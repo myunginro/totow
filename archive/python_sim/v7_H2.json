@@ -1,0 +1,120 @@
+{
+ "params": {
+  "settle_cost": [
+   3,
+   1
+  ],
+  "trade_focus_mult": 2.5,
+  "gold_cap": 25,
+  "vp_target": 50,
+  "agreements": false,
+  "mil_share": {
+   "war": 0.55,
+   "trade": 0.3,
+   "build": 0.3,
+   "explore": 0.3
+  },
+  "levy_cap": 2
+ },
+ "results": {
+  "games": 150,
+  "turns_mean": 19.54,
+  "turns_p10": 16,
+  "turns_p90": 22,
+  "timeout": 0,
+  "margin": 10.06,
+  "close_games": 0.25,
+  "final_flip": 0.17,
+  "midgame_leader_wins": 0.47,
+  "win_by_focus": {
+   "build": 0.24,
+   "explore": 0.25,
+   "trade": 0.33,
+   "war": 0.18
+  },
+  "win_by_civ": {
+   "Aldenburg": 0.35,
+   "Eisenmark": 0.2,
+   "Saltmere": 0.28,
+   "Vorland": 0.17
+  },
+  "win_by_seat": {
+   "P0": 0.19,
+   "P1": 0.31,
+   "P2": 0.22,
+   "P3": 0.27
+  },
+  "vp_sources": {
+   "Dominion": 0.26,
+   "Progress": 0.22,
+   "Wealth": 0.2,
+   "Prestige": 0.13,
+   "Discovery": 0.09,
+   "Accord": 0.07,
+   "Emperor": 0.03
+  },
+  "works_share": {
+   "wealth": 0.31,
+   "growth": 0.3,
+   "military": 0.23,
+   "explore": 0.1,
+   "society": 0.06
+  },
+  "military_share_by_focus": {
+   "trade": 0.13,
+   "build": 0.22,
+   "explore": 0.22,
+   "war": 0.33
+  },
+  "at_war_frac": 0.22,
+  "battle_outcomes": {
+   "Repulse": 0.32,
+   "Collapse": 0.25,
+   "Rout": 0.24,
+   "Stalemate": 0.19
+  },
+  "units_raised": {
+   "Levy": 28.2,
+   "Conscripts": 26.9,
+   "Grenadiers": 6.1,
+   "Cuirassiers": 1.2,
+   "Uhlans": 1.0,
+   "Artillery": 0.9,
+   "Jager": 0.7,
+   "Landship": 0.0
+  },
+  "regions_end": 8.75,
+  "deck": 26.5,
+  "army_units": 12.17,
+  "armies": 1.77,
+  "contracts": 14.77,
+  "contract_plays": 23.64,
+  "export_gold": 8.88,
+  "contracts_broken": 3.3,
+  "agreements": 0,
+  "agreements_broken": 0,
+  "purchases": 10.69,
+  "mercenaries": 1.73,
+  "pick_cards": 44.16,
+  "battles": 45.6,
+  "pvp_battles": 19.65,
+  "pvp_captures": 14.7,
+  "disputes": 3.84,
+  "full_wars": 1.51,
+  "disputes_settled": 3.78,
+  "disputes_expired": 0.03,
+  "full_peace": 0.37,
+  "gp_attacks": 17.99,
+  "gp_took_player": 3.15,
+  "take_conquest": 27.96,
+  "take_annex": 5.33,
+  "take_settle": 7.06,
+  "levelups": 45.2,
+  "missions": 24.21,
+  "generals": 4.07,
+  "desertions": 30.18,
+  "revolts": 2.19,
+  "expeditions": 5.05,
+  "imp_Rare": 2.12
+ }
+}

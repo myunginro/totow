@@ -1,0 +1,24 @@
+== {"subvert_share":0.17,"territories":true,"army_moves":2,"expand_per_turn":3,"terr_grow":2,"conquest_terr":2}
+winner VP mean 34.2  all VP mean 25.7  close (<=3) 55%
+  build    n=  79 win  1.44x  vp 25.8
+  explore  n=  76 win  0.87x  vp 25.5
+  trade    n=  66 win  1.09x  vp 27.3
+  war      n=  79 win  0.61x  vp 24.2
+  subvert  n=  60 win  1.00x  vp 25.9
+growth per game: expand 45.4 (overseas-side 6.9), organic 6.3, army claims 10.2, voyages launched 9.7 / landed 7.8 (+2nd 5.7, redirected 0.5, failed 1.8, lost 0.1, avg steps 3.9), annexed city-states 1.2 (2.2 regions), colony finds 0.5, conquests 22.3
+contact: nation first borders a rival round 6.3 (never 2%), first shares a sea 4.2; nations at a land border r6 61% r12 91% r18 98%
+first in game: land contact 3.0 (0% never), war 10.7 (8% never), covert vs rival 5.7 (5% never), route into rival land 4.4 (0% never), colonies touching 11.2 (13% never)
+holdings (cards from land) at end: mean 15.5; shared regions at end 3 per game; territories changed hands 218.9 per game
+regions at end: mean 14.3 (min 5, max 25), overseas 4.8; overseas upkeep 175.0 Gold/game, cut-off region-rounds 33.1, goods lost in shipping 111.9
+== {"subvert_share":0.17,"army_moves":2}
+winner VP mean 36.5  all VP mean 27.3  close (<=3) 45%
+  build    n=  79 win  0.91x  vp 27.6
+  explore  n=  76 win  0.71x  vp 26.7
+  trade    n=  66 win  1.36x  vp 28.3
+  war      n=  79 win  1.22x  vp 26.8
+  subvert  n=  60 win  0.80x  vp 27.1
+growth per game: expand 19.4 (overseas-side 5.0), organic 6.2, army claims 9.6, voyages launched 9.6 / landed 7.9 (+2nd 5.8, redirected 1.3, failed 1.5, lost 0.1, avg steps 4.0), annexed city-states 1.2 (2.2 regions), colony finds 0.4, conquests 21.2
+contact: nation first borders a rival round 4.4 (never 1%), first shares a sea 3.0; nations at a land border r6 81% r12 98% r18 99%
+first in game: land contact 2.3 (0% never), war 7.9 (10% never), covert vs rival 5.0 (1% never), route into rival land 3.2 (0% never), colonies touching 11.1 (16% never)
+holdings (cards from land) at end: mean 15.6; shared regions at end 0 per game; territories changed hands 0.0 per game
+regions at end: mean 15.6 (min 3, max 32), overseas 5.0; overseas upkeep 184.0 Gold/game, cut-off region-rounds 36.3, goods lost in shipping 119.2

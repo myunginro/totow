@@ -1,0 +1,101 @@
+{
+ "games": 200.0,
+ "turns_mean": 20.05,
+ "turns_p10": 19.0,
+ "turns_p90": 22.0,
+ "timeout": 0.0,
+ "margin": 11.0,
+ "close_games": 0.21,
+ "final_flip": 0.18,
+ "midgame_leader_wins": 0.51,
+ "win_by_focus": {
+  "explore": 0.2,
+  "build": 0.3,
+  "war": 0.18,
+  "trade": 0.32
+ },
+ "win_by_civ": {
+  "Eisenmark": 0.17,
+  "Vorland": 0.34,
+  "Saltmere": 0.22,
+  "Aldenburg": 0.27
+ },
+ "win_by_seat": {
+  "P3": 0.27,
+  "P0": 0.24,
+  "P2": 0.21,
+  "P1": 0.28
+ },
+ "vp_sources": {
+  "Emperor": 0.03,
+  "Prestige": 0.15,
+  "Dominion": 0.25,
+  "Discovery": 0.1,
+  "Wealth": 0.21,
+  "Accord": 0.08,
+  "Progress": 0.2
+ },
+ "works_share": {
+  "explore": 0.1,
+  "military": 0.23,
+  "growth": 0.32,
+  "society": 0.06,
+  "wealth": 0.29
+ },
+ "military_share_by_focus": {
+  "explore": 0.21,
+  "build": 0.22,
+  "war": 0.35,
+  "trade": 0.15
+ },
+ "at_war_frac": 0.34,
+ "battle_outcomes": {
+  "Repulse": 0.29,
+  "Stalemate": 0.15,
+  "Collapse": 0.34,
+  "Rout": 0.22
+ },
+ "units_raised": {
+  "Artillery": 0.85,
+  "Cuirassiers": 0.0,
+  "Conscripts": 29.9,
+  "Jager": 0.65,
+  "Grenadiers": 9.3,
+  "Landship": 0.0,
+  "Levy": 16.9,
+  "Uhlans": 1.15
+ },
+ "regions_end": 9.6,
+ "deck": 29.79,
+ "army_units": 12.24,
+ "armies": 1.68,
+ "contracts": 16.37,
+ "contract_plays": 23.51,
+ "export_gold": 9.79,
+ "contracts_broken": 4.73,
+ "agreements": 0.0,
+ "agreements_broken": 0.0,
+ "purchases": 11.46,
+ "mercenaries": 3.02,
+ "pick_cards": 54.09,
+ "battles": 61.28,
+ "pvp_battles": 32.38,
+ "pvp_captures": 24.69,
+ "disputes": 4.44,
+ "full_wars": 2.41,
+ "disputes_settled": 4.39,
+ "disputes_expired": 0.01,
+ "full_peace": 0.51,
+ "gp_attacks": 18.58,
+ "gp_took_player": 5.48,
+ "take_conquest": 41.34,
+ "take_annex": 5.12,
+ "take_settle": 6.65,
+ "levelups": 48.95,
+ "missions": 23.09,
+ "generals": 3.54,
+ "desertions": 24.96,
+ "revolts": 0.0,
+ "expeditions": 5.38,
+ "imp_Rare": 2.55
+}

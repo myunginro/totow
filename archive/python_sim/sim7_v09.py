@@ -1,0 +1,1098 @@
+"""Kleinstaaten v0.7 full-game simulator.
+
+Regions with identities and Works menus, start-small expansion, unit-based armies
+resolved with battle.py, border disputes vs full wars, region happiness, improvement
+picks with rarity, Imperial Diet scoring (5/3/1 + Imperial envy + Emperor).
+Uses the world generator from sim3.py.
+"""
+import random, collections, math, statistics, json, sys
+import sim, sim3, battle
+
+FOCI = ['war', 'trade', 'build', 'explore']
+CIVS = ['Eisenmark', 'Saltmere', 'Aldenburg', 'Vorland']
+CIVS12 = CIVS + ['Bergmark', 'Rheinpfalz', 'Hessenau', 'Kronberg', 'Seeland', 'Wendland', 'Hohenberg', 'Altstadt']
+CIV_TAGS = {'Eisenmark': ('Industrial',), 'Bergmark': ('Industrial', 'Frontier'), 'Rheinpfalz': ('Rural',), 'Kronberg': ('Academic', 'Capital'),
+            'Seeland': ('Maritime',), 'Wendland': ('Frontier',)}
+ROLE = {'Levy': 'line', 'Conscripts': 'line', 'Grenadiers': 'line', 'Landship': 'line', 'Uhlans': 'cav', 'Cuirassiers': 'cav', 'Artillery': 'art', 'Jager': 'skirm'}
+COMP = {'line': 0.55, 'cav': 0.15, 'art': 0.15, 'skirm': 0.15}
+TRACKS = ['Dominion', 'Progress', 'Wealth', 'Prestige', 'Accord', 'Discovery']
+
+Q = dict(hand=5, energy=3, works={1: 2, 2: 3, 3: 4}, diet_every=3, vp_target=45, max_turns=45,
+         amb=(5, 3, 1), envy=2, emperor_vp=2, gold_cap=20, infl_cap=6,
+         upkeep_rate=0.12, general_cost=(3, 2), general_upkeep=1, army_cap=8,
+         mil_share=dict(war=0.5, trade=0.25, build=0.25, explore=0.25), mil_threat_bonus=0.25,
+         dispute_aggr=dict(war=1.25, trade=1.35, build=1.3, explore=1.35), full_war_chance=0.15,
+         peace_chance=0.2, dispute_turns=3, levelup_cost={1: 4, 2: 6}, settle_cost=(4, 2), mp_regen=0.25, buy_lordship=7, tax=0.4, war_damage=False, contracts=True, twelve=True, bergmark_garrison=False, units_any_region=True, composition=True, vorland_cost=0.9, alden_every=2, war_need_cut=0.05, wealth_trade_only=True, wealth_trade_lvl=2, contract_cost=3, contract_cost_trade=2, contract_cap=dict(trade=6, build=2, war=1, explore=2), contract_pay=1, export_earn=2, contract_wealth=3, export_wealth=3, levy_cap=1, integrate_turns=4, strong_npc=True, dispute_limited=True, garrisons=True, agreements=True, agree_cost=3, agree_income=1, agree_wealth=3, trade_focus_mult=1.8, mp_cap_base=4, trade_income=0.5, pick_cards=True,
+         expedition_cost=3, festival_cost=2, rarity=(0.70, 0.25, 0.05), gp_every=2, gp_army=6,
+         annex_infl=3, minor_annex_infl=5, mission_infl=2, reform_infl=3, coalition=True)
+
+RTYPES = {
+    'City': ['Market Town', 'University Town', 'Garrison Town', 'Old Mint', 'Railway Hub', 'Fortress City'],
+    'Farmland': ['Breadbasket', 'Noble Estates', 'Vineyard Hills', 'Horse Plains', 'Poor Farm', 'Spa Town'],
+    'Coal': ['Coal Valley', 'Ironworks', 'Arsenal Town'],
+    'Oil': ['Oil Seep', 'Oil Seep', 'Forest March'],
+    'Port': ['Hanseatic Harbor', 'Fishing Coast', 'Naval Base', 'Canal Junction'],
+    'Cathedral': ['Pilgrim Shrine', 'Cathedral City', 'Monastery Valley'],
+}
+WILD_EXTRA = ['Forest March', 'Mountain Pass', 'Wild Moor', 'Old Castle']
+TAG = {'Market Town': 'Mercantile', 'University Town': 'Academic', 'Garrison Town': 'Martial', 'Old Mint': 'Mercantile',
+       'Railway Hub': 'Industrial', 'Fortress City': 'Martial', 'Breadbasket': 'Rural', 'Noble Estates': 'Rural',
+       'Vineyard Hills': 'Rural', 'Horse Plains': 'Martial', 'Poor Farm': 'Rural', 'Spa Town': 'Rural',
+       'Coal Valley': 'Industrial', 'Ironworks': 'Industrial', 'Arsenal Town': 'Martial', 'Oil Seep': 'Industrial',
+       'Forest March': 'Frontier', 'Hanseatic Harbor': 'Maritime', 'Fishing Coast': 'Maritime', 'Naval Base': 'Maritime',
+       'Canal Junction': 'Mercantile', 'Pilgrim Shrine': 'Pious', 'Cathedral City': 'Pious', 'Monastery Valley': 'Pious',
+       'Mountain Pass': 'Frontier', 'Wild Moor': 'Frontier', 'Old Castle': 'Frontier', 'Residenz': 'Capital'}
+# units each region type can raise (Levy everywhere; Conscripts at Town+)
+UNITS_AT = {'Garrison Town': ['Grenadiers'], 'Fortress City': ['Grenadiers', 'Artillery'], 'Noble Estates': ['Cuirassiers', 'Uhlans'],
+            'Horse Plains': ['Uhlans', 'Cuirassiers'], 'Ironworks': ['Artillery'], 'Arsenal Town': ['Artillery', 'Grenadiers'],
+            'Forest March': ['Jager'], 'Mountain Pass': ['Jager'], 'Wild Moor': ['Jager'], 'Railway Hub': ['Artillery'],
+            'Residenz': ['Grenadiers']}
+PICKS = {'Minister': dict(cat='society', w=3), 'Officer': dict(cat='military', w=4), 'Engineer': dict(cat='growth', w=4),
+         'Merchant': dict(cat='wealth', w=4), 'Scholar': dict(cat='explore', w=3), 'Edict': dict(cat='any', w=2)}
+UCOST = dict(Levy=0.5, Uhlans=1.5, Jager=2.5, Artillery=2.5, Conscripts=4, Cuirassiers=4, Grenadiers=6, Landship=15)
+
+
+def unit_value(u):
+    return 1.0  # costs are tuned so value per Works is roughly equal
+
+
+class Pl:
+    def __init__(self, pid, civ, focus, seat):
+        self.pid, self.civ, self.focus, self.seat = pid, civ, focus, seat
+        self.gold, self.infl, self.prestige, self.discovery = 4, 2, 0, 0
+        self.manpower = 6
+        self.deck, self.hand, self.discard = [], [], []
+        self.vp = 0
+        self.vp_src = collections.Counter()
+        self.works_spent = collections.Counter()
+        self.at_war_turns = 0
+        self.agreements = set()
+
+
+class Game7:
+    def __init__(self, seed, params=None, log=False):
+        self.rng = random.Random(seed)
+        self.q = dict(Q)
+        if params:
+            self.q.update(params)
+        base = dict(sim.PARAMS_BASE); base.update(sim3.GEN_DEFAULTS)
+        sim.P.clear(); sim.P.update(base)
+        self.world = sim3.gen_world(random.Random(seed * 7919 + 13))
+        self.R = self.world['R']
+        self.logging, self.logs = log, []
+        self.stats = collections.Counter()
+        self.turn = 0
+        civs = self.rng.sample(CIVS12, 4) if self.q['twelve'] else list(CIVS)
+        self.rng.shuffle(civs)
+        foci = list(FOCI); self.rng.shuffle(foci)
+        self.players = [Pl(i, civs[i], foci[i], sim3.SEATS3[i]) for i in range(4)]
+        self.rel = collections.defaultdict(lambda: 5)
+        self.wars = {}  # key(a,b) -> dict(kind, target, start, last_battle)
+        self.armies = []
+        self.ambitions = []
+        self.emperor = None
+        self.battle_results = collections.Counter()
+        self.lead_history = []
+        self.init_regions()
+
+    # ---------------- setup
+    def init_regions(self):
+        for name, r in self.R.items():
+            r['level'] = 1; r['mood'] = 2; r['imps'] = []; r['played_last'] = False
+            if r['kind'] == 'capital':
+                r['rtype'] = 'Residenz'; r['level'] = 2
+            elif r['kind'] == 'wild':
+                r['rtype'] = self.rng.choice(RTYPES[r['feat']] + WILD_EXTRA)
+            else:
+                r['rtype'] = self.rng.choice(RTYPES[r['feat']])
+            if r.get('seat') or (r['kind'] == 'gp' and r['npc_str'] >= 10):
+                r['level'] = 2 if r['kind'] != 'gp' else 3
+            r['tag'] = TAG[r['rtype']]
+        for p in self.players:
+            cap = f'{p.seat} Capital'
+            self.R[cap]['owner'] = p.pid
+            p.deck = [cap] + ['District'] * 4
+            self.rng.shuffle(p.deck)
+            self.armies.append(dict(owner=p.pid, reg=cap, units=[dict(t='Conscripts', hp=10.0), dict(t='Conscripts', hp=10.0), dict(t='Levy', hp=10.0)],
+                                    morale=7, gen=0))
+            if p.civ == 'Aldenburg':
+                for k, info in self.world['minors'].items():
+                    if info['pers'] == 'pious':
+                        self.rel[(p.pid, k)] = 6
+            if p.civ == 'Hohenberg':
+                cap = self.R[f'{p.seat} Capital']['cell']
+                near = sorted(self.world['minors'], key=lambda k: abs(self.R[self.world['minors'][k]['seat']]['cell'][0] - cap[0]) + abs(self.R[self.world['minors'][k]['seat']]['cell'][1] - cap[1]))[:3]
+                for k in near:
+                    self.rel[(p.pid, k)] = max(self.rel[(p.pid, k)], 6)
+
+    def log(self, s):
+        if self.logging:
+            self.logs.append(f'T{self.turn}: {s}')
+
+    def key(self, a, b):
+        return (a, b) if a < b else (b, a)
+
+    def owned(self, pid):
+        return [r for r in self.R.values() if r['owner'] == pid]
+
+    def get_rel(self, a, b):
+        if isinstance(b, int):
+            return self.rel[self.key(a, b)]
+        return self.rel[(a, b)]
+
+    def set_rel(self, a, b, v):
+        v = max(1, min(9, v))
+        if isinstance(b, int):
+            self.rel[self.key(a, b)] = v
+        else:
+            self.rel[(a, b)] = v
+
+    def at_war(self, a, b):
+        return self.key(a, b) in self.wars
+
+    def kingdoms(self):
+        return list(self.world['minors']) + list(self.world['gps'])
+
+    def npc_alive(self, k):
+        return any(r['npc'] == k and r['owner'] is None for r in self.R.values())
+
+    def patron(self, k):
+        vals = sorted(((self.get_rel(q, k), q) for q in range(4)), reverse=True)
+        if vals[0][0] >= 7 and vals[0][0] > vals[1][0]:
+            return vals[0][1]
+        return None
+
+    # ---------------- tracks and scoring
+    def track(self, pid, t):
+        p = self.players[pid]
+        own = self.owned(pid)
+        def wgt(r):
+            ct = r.get('conq_turn')
+            return 0.5 if (ct is not None and self.turn - ct < self.q['integrate_turns']) else 1.0
+        if t == 'Dominion':
+            return sum(wgt(r) for r in own)
+        if t == 'Progress':
+            return sum((r['level'] - 1 + len(r['imps'])) * wgt(r) for r in own) + (sum(1 for r in own if r['tag'] == 'Industrial') if p.civ == 'Eisenmark' else 0)
+        if t == 'Wealth':
+            trade = sum(r['level'] for r in own if r['tag'] in ('Mercantile', 'Maritime'))
+            w = (p.gold // 2 if not self.q['wealth_trade_only'] else 0) + trade * (self.q['wealth_trade_lvl'] + (1 if p.civ == 'Saltmere' else 0)) + self.q['agree_wealth'] * len(p.agreements)
+            if self.q['contracts']:
+                w += self.q['contract_wealth'] * len(self.contracts_of(pid)) + self.q['export_wealth'] * self.exports_of(pid) * (1.5 if p.civ == 'Saltmere' else 1)
+            return w
+        if t == 'Prestige':
+            return p.prestige
+        if t == 'Accord':
+            n = sum(1 for q in range(4) if q != pid and self.get_rel(pid, q) >= 7)
+            return n + sum(1 for k in self.kingdoms() if self.npc_alive(k) and self.patron(k) == pid)
+        if t == 'Discovery':
+            return p.discovery
+
+    def score(self, tracks, final=False):
+        leader_vp = max(p.vp for p in self.players)
+        leaders = [p.pid for p in self.players if p.vp == leader_vp]
+        sole = leaders[0] if len(leaders) == 1 and leader_vp > 0 else None
+        for t in tracks:
+            vals = collections.defaultdict(list)
+            for q in range(4):
+                vals[self.track(q, t)].append(q)
+            place = 0
+            pts = list(self.q['amb']) + [0]
+            for lv in sorted(vals, reverse=True):
+                if place >= 3 or lv <= 0:
+                    break
+                g = vals[lv]
+                share = sum((pts + [0, 0, 0])[place:place + len(g)]) // len(g)
+                for q in g:
+                    s = share
+                    if not final and q == sole and place == 0:
+                        s = max(0, s - self.q['envy'])
+                    self.players[q].vp += s; self.players[q].vp_src[t] += s
+                place += len(g)
+        self.election()
+
+    def election(self):
+        votes = collections.Counter()
+        electors = [f'{s} Capital' for s in sim3.SEATS3] + [m['seat'] for m in self.world['minors'].values()]
+        for rn in electors:
+            r = self.R[rn]
+            if r['owner'] is not None:
+                votes[r['owner']] += 1
+            elif r['npc'] in self.world['minors']:
+                pt = self.patron(r['npc'])
+                if pt is not None:
+                    votes[pt] += 1
+        if votes:
+            top = votes.most_common()
+            if len(top) == 1 or top[0][1] > top[1][1]:
+                self.emperor = top[0][0]
+                self.players[self.emperor].vp += self.q['emperor_vp']
+                self.players[self.emperor].vp_src['Emperor'] += self.q['emperor_vp']
+
+    def rank(self, pid, t):
+        mine = self.track(pid, t)
+        others = [self.track(q, t) for q in range(4) if q != pid]
+        return 1 + sum(1 for o in others if o > mine), mine - max(others)
+
+    # ---------------- armies
+    def armies_of(self, pid):
+        return [a for a in self.armies if a['owner'] == pid and a['units']]
+
+    def army_strength(self, a):
+        return sum(UCOST[u['t']] * u['hp'] / 10 for u in a['units']) * (0.8 + 0.04 * a['morale'])
+
+    def defenders(self, rname):
+        r = self.R[rname]
+        if r['owner'] is not None:
+            arm = [a for a in self.armies if a['reg'] == rname and a['owner'] == r['owner'] and a['units']]
+            if arm:
+                return arm[0], None
+            militia = (['Conscripts'] * r['level'] + ['Levy'] * r['level'] if self.q['garrisons'] else ['Levy'] * r['level']) + (['Conscripts'] if 'Fortifications' in r['imps'] or r['kind'] == 'capital' else [])
+            if self.players[r['owner']].civ == 'Bergmark' and self.q['bergmark_garrison']:
+                militia += ['Conscripts']
+            return None, militia
+        if r['kind'] == 'lordship':
+            return None, (['Conscripts', 'Conscripts', 'Levy', 'Levy'] if self.q['strong_npc'] else ['Levy', 'Levy', 'Conscripts'])
+        if r['kind'] in ('kingdom', 'militarist'):
+            base = ['Conscripts', 'Conscripts', 'Levy', 'Levy'] + (['Grenadiers'] if r['kind'] == 'militarist' else []) + (['Conscripts', 'Jager'] if self.q['strong_npc'] else [])
+            if r.get('seat'):
+                base += ['Conscripts', 'Artillery']
+            return None, base
+        if r['kind'] == 'gp':
+            base = ['Conscripts'] * 3 + ['Artillery', 'Cuirassiers', 'Levy', 'Levy']
+            if r['level'] >= 3:
+                base += ['Grenadiers', 'Grenadiers']
+            return None, base
+        if r['kind'] == 'wild':
+            return None, []
+        return None, ['Levy']
+
+    def def_strength(self, rname):
+        a, militia = self.defenders(rname)
+        if a:
+            s = self.army_strength(a)
+        else:
+            s = sum(UCOST[u] for u in militia) * 1.0
+        r = self.R[rname]
+        if 'Fortifications' in r['imps'] or r['rtype'] in ('Fortress City', 'Mountain Pass'):
+            s *= 1.25
+        return s
+
+    def stance(self, attacking):
+        if attacking:
+            return self.rng.choices(battle.STANCES, [0.3, 0.1, 0.25, 0.25, 0.1])[0]
+        return self.rng.choices(battle.STANCES, [0.15, 0.35, 0.15, 0.2, 0.15])[0]
+
+    def fight(self, att, rname):
+        r = self.R[rname]
+        darmy, militia = self.defenders(rname)
+        A = battle.Army([u['t'] for u in att['units']], morale=att['morale'], general=att['gen'])
+        for bu, u in zip(A.units, att['units']):
+            bu['hp'] = u['hp']
+        if darmy:
+            D = battle.Army([u['t'] for u in darmy['units']], morale=darmy['morale'], general=darmy['gen'],
+                            entrenched=('Fortifications' in r['imps']))
+            for bu, u in zip(D.units, darmy['units']):
+                bu['hp'] = u['hp']
+        else:
+            if not militia:
+                return 'Walkover'
+            D = battle.Army(militia, morale=6, entrenched=('Fortifications' in r['imps'] or r['rtype'] in ('Fortress City', 'Mountain Pass')))
+        terrain = {'Forest March': 'forest', 'Mountain Pass': 'hills', 'Wild Moor': 'forest', 'Fortress City': 'city',
+                   'Residenz': 'city', 'Market Town': 'city', 'Old Mint': 'city', 'Cathedral City': 'city'}.get(r['rtype'], self.rng.choice(['plains', 'plains', 'river', 'hills']))
+        res = battle.battle(A, D, self.stance(True), self.stance(False), terrain, self.rng)
+        for bu, u in zip(A.units, att['units']):
+            u['hp'] = bu['hp']
+        att['units'] = [u for u in att['units'] if u['hp'] > 1.0]
+        att['morale'] = max(1, A.morale)
+        if darmy:
+            for bu, u in zip(D.units, darmy['units']):
+                u['hp'] = bu['hp']
+            darmy['units'] = [u for u in darmy['units'] if u['hp'] > 1.0]
+            darmy['morale'] = max(1, D.morale)
+        self.battle_results[res['result']] += 1
+        self.stats['battles'] += 1
+        if r['owner'] is not None:
+            self.stats['pvp_battles'] += 1
+        return res['result'] if res['winner'] == 'att' else ('Stalemate' if res['winner'] == 'none' else 'Defeat')
+
+    # ---------------- region cards and Works
+    def works(self, p, rname):
+        r = self.R[rname]
+        if r['owner'] != p.pid or r['mood'] <= 0 or self.occupied(rname, p.pid):
+            return 0
+        w = self.q['works'][r['level']]
+        w += sum(1 for i in r['imps'] if i in ('Rare', 'Uncommon'))
+        if r['mood'] >= 3:
+            w += 1
+        if r['tag'] in CIV_TAGS.get(p.civ, ()):
+            w += 1
+        return w
+
+    def occupied(self, rname, pid):
+        return any(a['reg'] == rname and a['owner'] != pid and a['units'] for a in self.armies)
+
+    def draw(self, p, n):
+        for _ in range(n):
+            if not p.deck:
+                p.deck, p.discard = p.discard, []
+                self.rng.shuffle(p.deck)
+                if not p.deck:
+                    return
+            p.hand.append(p.deck.pop())
+
+    def threat(self, p):
+        """Strength of enemies next to our territory relative to our armies."""
+        mine = {r['name'] for r in self.owned(p.pid)}
+        enemy = 0
+        for a in self.armies:
+            if a['owner'] == p.pid or not a['units']:
+                continue
+            if self.R[a['reg']]['adj'] & mine and (self.at_war(p.pid, a['owner']) or self.get_rel(p.pid, a['owner']) <= 3):
+                enemy = max(enemy, self.army_strength(a))
+        for gname in self.world['gps']:
+            if self.get_rel(p.pid, gname) <= 4 and any(self.R[n]['npc'] == gname and self.R[n]['owner'] is None for r in mine for n in self.R[r]['adj']):
+                enemy = max(enemy, 14)
+        own = sum(self.army_strength(a) for a in self.armies_of(p.pid))
+        return enemy - own
+
+    def play_cards(self, p):
+        p.hand_regions = [c for c in p.hand if c != 'District']
+        played = []
+        energy = self.q['energy']
+        def cval(c):
+            if c == 'District': return 1.2
+            if c.startswith('C:'): return self.contract_works(p, c[2:])
+            if c in PICKS: return PICKS[c]['w'] + 0.5
+            return self.works(p, c)
+        cands = sorted(p.hand, key=lambda c: -cval(c))
+        W = 0
+        types = []
+        bonus = collections.Counter()
+        for c in cands:
+            if energy <= 0:
+                break
+            if c == 'District':
+                W += 1; energy -= 1; played.append(c); continue
+            if c in PICKS:
+                bonus[PICKS[c]['cat']] += PICKS[c]['w']; energy -= 1; played.append(c); continue
+            if c.startswith('C:'):
+                cw = self.contract_works(p, c[2:])
+                if cw > 0 and p.gold >= self.q['contract_pay']:
+                    W += cw; energy -= 1; played.append(c); self.pay_contract(p, c[2:])
+                continue
+            w = self.works(p, c)
+            if w <= 0:
+                continue
+            W += w; energy -= 1; played.append(c); types.append(self.R[c]['rtype'])
+            r = self.R[c]
+            if p.civ != 'Altstadt' or self.rng.random() < 0.5:
+                r['mood'] -= 1 if r['mood'] >= 2 else 0  # working a content region strains it
+            r['played_last'] = True
+        self.spend(p, W, [c for c in played if c != 'District' and c not in PICKS and not c.startswith('C:')], bonus)
+
+    def contract_works(self, p, rname):
+        r = self.R[rname]
+        o = r['owner']
+        if o == p.pid:
+            return 0
+        if o is not None and (self.at_war(p.pid, o) or r['mood'] <= 0):
+            return 0
+        if o is None and r['kind'] not in ('kingdom',):
+            return 0
+        if any(a['reg'] == rname and a['owner'] not in (o,) and a['units'] for a in self.armies):
+            return 0
+        return self.q['works'][r['level']]
+
+    def pay_contract(self, p, rname):
+        p.gold -= self.q['contract_pay']
+        o = self.R[rname]['owner']
+        if o is not None:
+            q = self.players[o]
+            earn = self.q['export_earn'] + (1 if q.civ == 'Saltmere' else 0) + (1 if q.civ == 'Eisenmark' and self.R[rname]['tag'] == 'Industrial' else 0)
+            q.gold = min(self.q['gold_cap'], q.gold + earn)
+            self.stats['export_gold'] += earn
+        self.stats['contract_plays'] += 1
+
+    def contracts_of(self, pid):
+        p = self.players[pid]
+        return [c[2:] for c in p.deck + p.hand + p.discard if c.startswith('C:')]
+
+    def exports_of(self, pid):
+        n = 0
+        for p in self.players:
+            if p.pid == pid:
+                continue
+            n += sum(1 for rn in self.contracts_of(p.pid) if self.R[rn]['owner'] == pid)
+        return n
+
+    def contract_holders(self, rname):
+        return sum(1 for p in self.players for rn in self.contracts_of(p.pid) if rn == rname)
+
+    def sign_contracts(self, p):
+        if not self.q['contracts']:
+            return
+        cap = self.q['contract_cap'][p.focus] + (1 if p.civ == 'Saltmere' else 0)
+        have = self.contracts_of(p.pid)
+        if len(have) >= cap:
+            return
+        cost = self.q['contract_cost_trade'] if (p.focus == 'trade' or p.civ == 'Saltmere') else self.q['contract_cost']
+        if p.gold < cost + (0 if p.focus == 'trade' else 4):
+            return
+        mine = {r['name'] for r in self.owned(p.pid)}
+        fleet = any(self.R[m]['tag'] == 'Maritime' for m in mine)
+        my_seas = set().union(*[self.R[m]['seas'] for m in mine]) if mine else set()
+        best = None
+        for rn, r in self.R.items():
+            if rn in have or r['owner'] == p.pid or r['tag'] in ('Capital',):
+                continue
+            o = r['owner']
+            if o is not None:
+                if self.at_war(p.pid, o) or self.get_rel(p.pid, o) < 4:
+                    continue
+            elif not (r['kind'] == 'kingdom' and r['npc'] and self.get_rel(p.pid, r['npc']) >= 5):
+                continue
+            near = bool(r['adj'] & mine) or any(self.R[n]['adj'] & mine for n in r['adj'])
+            sea = fleet and bool(r['seas'] & my_seas)
+            if not (near or sea):
+                continue
+            if self.contract_holders(rn) >= r['level']:
+                continue
+            v = r['level'] + self.rng.random()
+            if best is None or v > best[0]:
+                best = (v, rn)
+        if best:
+            rn = best[1]
+            p.gold -= cost; p.discard.append('C:' + rn); self.stats['contracts'] += 1
+            o = self.R[rn]['owner']
+            if o is not None:
+                self.set_rel(p.pid, o, self.get_rel(p.pid, o) + 1)
+            elif self.R[rn]['npc']:
+                self.set_rel(p.pid, self.R[rn]['npc'], self.get_rel(p.pid, self.R[rn]['npc']) + 1)
+
+    def unit_options(self, p, regs):
+        opts = {'Levy'}
+        if any(r['level'] >= 2 for r in self.owned(p.pid)):
+            opts.add('Conscripts')
+        for rn in regs:
+            r = self.R[rn]
+            if r['level'] >= 2:
+                opts.add('Conscripts')
+            for u in UNITS_AT.get(r['rtype'], []):
+                if u in ('Cuirassiers', 'Grenadiers') and r['level'] < 2:
+                    continue
+                opts.add(u)
+            if p.civ == 'Eisenmark' and r['rtype'] in ('Ironworks', 'Arsenal Town') and r['level'] >= 3:
+                opts.add('Landship')
+        return opts
+
+    def spend(self, p, W, regs, bonus=None):
+        bonus = bonus or collections.Counter()
+        W += bonus['any']
+        if W <= 0 and not bonus:
+            return
+        share = self.q['mil_share'][p.focus]
+        thr = self.threat(p)
+        if thr > 0:
+            share += self.q['mil_threat_bonus']
+        # commit whole budgets: spend on the military this turn if cumulative military share is below target
+        done = sum(p.works_spent.values())
+        cur = p.works_spent['military'] / done if done else 0
+        mil = (W if cur < share else 0) + bonus['military']
+        upk = sum(UCOST[u['t']] * self.q['upkeep_rate'] for a in self.armies_of(p.pid) for u in a['units'])
+        income = self.q['trade_income'] * sum(r['level'] for r in self.owned(p.pid) if r['tag'] in ('Mercantile', 'Maritime')) + self.q['tax'] * sum(r['level'] for r in self.owned(p.pid))
+        if upk > income + p.gold / 4 and thr <= 0:
+            mil = 0
+            bonus['growth'] += bonus['military']; bonus['military'] = 0
+        if thr > 3:
+            mil = W + bonus['military']
+        rest = W - (mil - bonus['military'])
+        self.cat_bonus = bonus
+        # ---- military
+        opts = self.unit_options(p, [r['name'] for r in self.owned(p.pid)] if self.q['units_any_region'] else regs)
+        armies = self.armies_of(p.pid)
+        target_army = min(armies, key=lambda a: len(a['units'])) if armies else None
+        spent_mil = 0
+        quality = sorted(opts - {'Levy'}, key=lambda u: -UCOST[u])
+        levies = 0
+        while mil > 0.4:
+            if target_army is None or len(target_army['units']) >= self.q['army_cap']:
+                if p.gold >= self.q['general_cost'][0] and p.infl >= self.q['general_cost'][1]:
+                    p.gold -= self.q['general_cost'][0]; p.infl -= self.q['general_cost'][1]
+                    cap = f'{p.seat} Capital'
+                    reg = cap if self.R[cap]['owner'] == p.pid else (self.owned(p.pid)[0]['name'] if self.owned(p.pid) else None)
+                    if reg is None:
+                        break
+                    target_army = dict(owner=p.pid, reg=reg, units=[], morale=7, gen=0)
+                    self.armies.append(target_army); self.stats['generals'] += 1
+                else:
+                    break
+            pick = None
+            disc = self.q['vorland_cost'] if p.civ == 'Vorland' else 1.0
+            afford = [u for u in quality if UCOST[u] * disc <= mil + 0.01]
+            if afford and self.q['composition']:
+                have = collections.Counter(ROLE[u['t']] for u in target_army['units'])
+                tot = max(1, len(target_army['units']))
+                roles = sorted({ROLE[u] for u in afford}, key=lambda ro: have[ro] / tot - COMP[ro])
+                pick = max([u for u in afford if ROLE[u] == roles[0]], key=lambda u: UCOST[u])
+            elif afford:
+                pick = afford[0]
+            if pick is None:
+                if p.manpower >= 1 and levies < self.q['levy_cap']:
+                    pick = 'Levy'; levies += 1
+                else:
+                    break
+            if pick == 'Levy':
+                if p.manpower < 1:
+                    break
+                p.manpower -= 1
+                if regs and p.civ != 'Altstadt':
+                    self.R[self.rng.choice(regs)]['mood'] -= 1 if self.rng.random() < 0.5 else 0
+            else:
+                if p.manpower < 0.5:
+                    break
+                p.manpower -= 0.5
+            target_army['units'].append(dict(t=pick, hp=10.0))
+            c = UCOST[pick] * (self.q['vorland_cost'] if p.civ == 'Vorland' else 1.0)
+            mil -= c; spent_mil += c
+            self.stats['units_' + pick] += 1
+        p.works_spent['military'] += spent_mil
+        rest += max(0, mil)
+        b = self.cat_bonus
+        if b['growth']:
+            for r in sorted([r for r in self.owned(p.pid) if r['level'] < 3], key=lambda r: -r['level']):
+                if b['growth'] + rest >= self.q['levelup_cost'][r['level']]:
+                    c = self.q['levelup_cost'][r['level']]; use = min(c, b['growth']); rest -= (c - use)
+                    p.works_spent['growth'] += c; r['level'] += 1; self.stats['levelups'] += 1; self.improvement_pick(p, r); break
+            else:
+                rest += b['growth']
+        if b['wealth']:
+            p.gold = min(self.q['gold_cap'], p.gold + b['wealth']); p.works_spent['wealth'] += b['wealth']
+        if b['society']:
+            p.prestige += 1; p.infl = min(self.q['infl_cap'], p.infl + 1); p.works_spent['society'] += b['society']
+        if b['explore']:
+            p.discovery += 2; p.works_spent['explore'] += b['explore']
+        # ---- non-military, by focus
+        order = {'build': ['grow', 'festival', 'wealth', 'culture', 'explore'],
+                 'trade': ['grow', 'wealth', 'culture', 'festival', 'explore'],
+                 'explore': ['explore', 'grow', 'wealth', 'culture', 'festival'],
+                 'war': ['grow', 'wealth', 'festival', 'culture', 'explore']}[p.focus]
+        for act in order:
+            if rest < 1:
+                break
+            if act == 'grow':
+                cands = sorted([r for r in self.owned(p.pid) if r['level'] < 3],
+                               key=lambda r: (not (p.focus == 'trade' and r['tag'] in ('Mercantile', 'Maritime')), r['name'] not in regs, -r['level']))
+                for r in cands:
+                    c = self.q['levelup_cost'][r['level']] - (1 if p.civ == 'Eisenmark' and r['tag'] == 'Industrial' else 0)
+                    if rest >= c:
+                        rest -= c; p.works_spent['growth'] += c
+                        r['level'] += 1; self.stats['levelups'] += 1
+                        self.improvement_pick(p, r)
+                        break
+            elif act == 'festival':
+                unhappy = [r for r in self.owned(p.pid) if r['mood'] <= 1]
+                fc = 1 if p.civ == 'Rheinpfalz' else self.q['festival_cost']
+                if unhappy and rest >= fc:
+                    rest -= fc; p.works_spent['society'] += fc
+                    for r in sorted(unhappy, key=lambda r: r['mood'])[:2]:
+                        r['mood'] += 1
+            elif act == 'explore':
+                coast = any(r['seas'] for r in self.owned(p.pid))
+                wild = self.settle_target(p)
+                sw, sg = (2, 0) if p.civ == 'Wendland' else self.q['settle_cost']
+                ec = 2 if p.civ == 'Seeland' else self.q['expedition_cost']
+                if wild and rest >= sw and p.gold >= sg:
+                    rest -= sw; p.gold -= sg
+                    p.works_spent['explore'] += sw
+                    self.take(p, wild, 'settle'); p.discovery += 1
+                elif coast and rest >= ec:
+                    rest -= ec; p.works_spent['explore'] += ec
+                    p.discovery += 3 if p.civ == 'Seeland' else 2; self.stats['expeditions'] += 1
+                    if self.rng.random() < (0.6 if p.civ == 'Seeland' else 0.3):
+                        p.gold += 2  # find
+            elif act == 'wealth':
+                rate = 1.0 + 0.5 * sum(1 for rn in regs if self.R[rn]['tag'] in ('Mercantile', 'Maritime'))
+                if p.civ == 'Saltmere':
+                    rate += 0.5
+                n = int(rest)
+                p.gold = min(self.q['gold_cap'], p.gold + int(n * rate * 0.6))
+                p.works_spent['wealth'] += n; rest -= n
+            elif act == 'culture':
+                n = int(rest)
+                pious = any(self.R[rn]['tag'] in ('Pious', 'Academic') for rn in regs)
+                p.prestige += n // (2 if pious else 3)
+                p.infl = min(self.q['infl_cap'], p.infl + n // 3)
+                p.works_spent['society'] += n; rest -= n
+        if rest >= 1:
+            n = int(rest)
+            p.gold = min(self.q['gold_cap'], p.gold + n // 2)
+            p.works_spent['wealth'] += n
+
+    def card_pick(self, p, pool=None):
+        if not self.q['pick_cards']:
+            return
+        pool = pool or list(PICKS)
+        pref = {'war': 'Officer', 'trade': 'Merchant', 'build': 'Engineer', 'explore': 'Scholar'}[p.focus]
+        opts = self.rng.sample(pool, min(3, len(pool)))
+        c = pref if pref in opts else self.rng.choice(opts)
+        p.discard.append(c); self.stats['pick_cards'] += 1
+
+    def improvement_pick(self, p, r):
+        if self.rng.random() < (0.45 if p.civ == 'Kronberg' else 0.35):
+            self.card_pick(p)
+            return
+        roll = self.rng.random()
+        a, b, _ = self.q['rarity'] if p.civ != 'Kronberg' else (0.6, 0.32, 0.08)
+        rar = 'Common' if roll < a else ('Uncommon' if roll < a + b else 'Rare')
+        r['imps'].append(rar)
+        self.stats['imp_' + rar] += 1
+        if rar == 'Common' and self.rng.random() < 0.3:
+            r['imps'][-1] = 'Fortifications'
+
+    def settle_target(self, p):
+        mine = {r['name'] for r in self.owned(p.pid)}
+        best = None
+        for rn, r in self.R.items():
+            if r['owner'] is not None or r['kind'] != 'wild':
+                continue
+            near = bool(r['adj'] & mine)
+            sea = bool(r['seas']) and any(self.R[m]['seas'] & r['seas'] for m in mine) and (p.focus == 'explore' or p.civ == 'Seeland')
+            if near or sea:
+                v = self.rng.random() + (1 if near else 0) + (1 if p.focus == 'trade' and r['tag'] in ('Mercantile', 'Maritime') else 0)
+                if best is None or v > best[0]:
+                    best = (v, rn)
+        return best[1] if best else None
+
+    def take(self, p, rname, how):
+        r = self.R[rname]
+        old = r['owner']
+        if old is not None:
+            q = self.players[old]
+            for pile in (q.deck, q.hand, q.discard):
+                if rname in pile:
+                    pile.remove(rname)
+            self.stats['pvp_captures'] += 1
+            for a in self.armies:
+                if a['reg'] == rname and a['owner'] == old:
+                    own = [x['name'] for x in self.owned(old) if x['name'] != rname]
+                    if own:
+                        a['reg'] = own[0]
+                    else:
+                        a['units'] = []
+        for pile in (p.deck, p.hand, p.discard):
+            if 'C:' + rname in pile:
+                pile.remove('C:' + rname)
+        r['owner'] = p.pid; r['npc'] = None
+        r['mood'] = 0 if old is not None else (1 if how == 'conquest' else 2)
+        r['conq_turn'] = self.turn if how == 'conquest' else None
+        if how == 'conquest' and self.q['war_damage'] and r['level'] > 1:
+            r['level'] -= 1
+            if r['imps'] and self.rng.random() < 0.5:
+                r['imps'].pop()
+        p.discard.append(rname)
+        self.stats['take_' + how] += 1
+        self.improvement_pick(p, r) if how in ('conquest', 'annex', 'settle') and self.rng.random() < 0.5 else None
+        self.log(f'P{p.pid} takes {rname} by {how}')
+
+    # ---------------- diplomacy and influence
+    def agreements(self, p):
+        if not self.q['agreements']:
+            return
+        cap = 5 if (p.focus == 'trade' or p.civ == 'Saltmere') else 2
+        if len(p.agreements) >= cap or p.gold < self.q['agree_cost'] + (0 if p.focus == 'trade' else 4):
+            return
+        mine = {r['name'] for r in self.owned(p.pid)}
+        cands = []
+        for q in range(4):
+            if q != p.pid and q not in p.agreements and not self.at_war(p.pid, q) and self.get_rel(p.pid, q) >= 4:
+                if any(self.R[n]['owner'] == q for rn in mine for n in self.R[rn]['adj']) or p.focus == 'trade':
+                    cands.append(q)
+        for k in self.world['minors']:
+            if k not in p.agreements and self.npc_alive(k) and self.get_rel(p.pid, k) >= 5:
+                if any(self.R[n]['npc'] == k for rn in mine for n in self.R[rn]['adj']):
+                    cands.append(k)
+        if cands:
+            c = self.rng.choice(cands)
+            p.gold -= self.q['agree_cost']; p.agreements.add(c)
+            if isinstance(c, int):
+                self.players[c].agreements.add(p.pid); self.set_rel(p.pid, c, self.get_rel(p.pid, c) + 1)
+            else:
+                self.set_rel(p.pid, c, self.get_rel(p.pid, c) + 1)
+            self.stats['agreements'] += 1
+
+    def gold_uses(self, p):
+        self.agreements(p)
+        self.sign_contracts(p)
+        mine = {r['name'] for r in self.owned(p.pid)}
+        buy = self.q['buy_lordship']
+        if p.gold >= buy + (10 if p.focus == 'trade' else 2):
+            cands = [rn for rn, r in sorted(self.R.items()) if r['owner'] is None and r['kind'] in ('lordship', 'wild') and r['adj'] & mine]
+            if p.focus == 'trade':
+                cands.sort(key=lambda rn: self.R[rn]['tag'] not in ('Mercantile', 'Maritime'))
+            if cands:
+                p.gold -= buy; self.take(p, cands[0], 'purchase'); self.stats['purchases'] += 1
+        if p.gold >= 8 and p.infl < self.q['infl_cap'] - 1 and p.focus == 'build':
+            p.gold -= 3; p.infl += 1; self.stats['bought_infl'] += 1
+        if p.civ == 'Hessenau' and p.gold >= 6 and self.armies_of(p.pid):
+            a = min(self.armies_of(p.pid), key=lambda a: len(a['units']))
+            if len(a['units']) < self.q['army_cap']:
+                p.gold -= 3; a['units'].append(dict(t='Conscripts', hp=10.0)); self.stats['mercenaries'] += 1
+                p.works_spent['military'] += 4
+        elif p.gold >= 10 and self.threat(p) > 0 and self.armies_of(p.pid):
+            p.gold -= 6; self.armies_of(p.pid)[0]['units'].append(dict(t='Conscripts', hp=10.0)); self.stats['mercenaries'] += 1
+
+    def diplomacy(self, p):
+        self.gold_uses(p)
+        p.infl = min(self.q['infl_cap'], p.infl + (1 if p.civ == 'Aldenburg' and self.turn % self.q['alden_every'] == 0 else 0) + (1 if self.turn % 2 == 0 else 0) + (1 if p.civ == 'Hohenberg' and self.turn % 2 == 1 else 0))
+        mine = {r['name'] for r in self.owned(p.pid)}
+        # annex adjacent lordships
+        for rn, r in self.R.items():
+            if r['owner'] is None and r['kind'] == 'lordship' and r['adj'] & mine and p.infl >= self.q['annex_infl']:
+                p.infl -= self.q['annex_infl']; self.take(p, rn, 'annex'); mine.add(rn)
+                break
+        # annex a minor region at relation 8+
+        for rn, r in self.R.items():
+            if r['owner'] is None and r['kind'] == 'kingdom' and r['adj'] & mine and self.get_rel(p.pid, r['npc']) >= 8 and p.infl >= self.q['minor_annex_infl']:
+                p.infl -= self.q['minor_annex_infl']; self.take(p, rn, 'annex'); break
+        # missions toward patronage
+        mcost = 1 if p.civ == 'Hohenberg' else self.q['mission_infl']
+        if p.infl >= mcost:
+            best = None
+            for k in self.kingdoms():
+                if not self.npc_alive(k):
+                    continue
+                near = any(self.R[n]['npc'] == k for rn in mine for n in self.R[rn]['adj'])
+                if not near and k not in self.world['gps']:
+                    continue
+                cur = self.get_rel(p.pid, k)
+                others = max(self.get_rel(q, k) for q in range(4) if q != p.pid)
+                v = (3 if cur + 1 >= 7 and cur + 1 > others else 1) + self.rng.random()
+                if k in self.world['gps'] and cur <= 4:
+                    v += 2
+                if best is None or v > best[0]:
+                    best = (v, k)
+            want = 2 if p.focus in ('trade', 'build') else 3
+            if best and best[0] >= want:
+                p.infl -= mcost; self.set_rel(p.pid, best[1], self.get_rel(p.pid, best[1]) + 1)
+                self.stats['missions'] += 1
+
+    # ---------------- war
+    def vp_leader(self):
+        vps = [p.vp for p in self.players]
+        top = max(vps)
+        ls = [i for i, v in enumerate(vps) if v == top]
+        return ls[0] if len(ls) == 1 and top > 0 else None
+
+    def can_attack(self, p, rname, ratio):
+        r = self.R[rname]
+        q = r['owner']
+        if q is None:
+            if r['kind'] == 'wild':
+                return False
+            if r['kind'] in ('kingdom', 'gp') and self.get_rel(p.pid, r['npc']) >= 7:
+                return False
+            return True
+        if q == p.pid:
+            return False
+        if self.at_war(p.pid, q):
+            w = self.wars[self.key(p.pid, q)]
+            if w['kind'] == 'dispute' and self.q['dispute_limited']:
+                return rname == w['target']
+            return True
+        aggr = self.q['dispute_aggr'][p.focus] + (0.4 if q in p.agreements else 0)
+        if self.q['contracts']:
+            ties = sum(1 for rn in self.contracts_of(p.pid) if self.R[rn]['owner'] == q) + sum(1 for rn in self.contracts_of(q) if self.R[rn]['owner'] == p.pid)
+            aggr += 0.15 * ties
+        if self.q['coalition'] and q == self.vp_leader():
+            aggr -= 0.3
+        return ratio >= aggr and self.get_rel(p.pid, q) <= 7
+
+    def break_contracts(self, a, b):
+        for x, y in ((a, b), (b, a)):
+            px = self.players[x]
+            for pile in (px.deck, px.hand, px.discard):
+                for c in list(pile):
+                    if c.startswith('C:') and self.R[c[2:]]['owner'] == y:
+                        pile.remove(c); self.stats['contracts_broken'] += 1
+
+    def start_war(self, p, q, rname):
+        if self.q['contracts']:
+            self.break_contracts(p.pid, q)
+        if q in p.agreements:
+            p.agreements.discard(q); self.players[q].agreements.discard(p.pid); self.stats['agreements_broken'] += 1
+        full = self.rng.random() < self.q['full_war_chance'] or self.get_rel(p.pid, q) <= 2
+        self.wars[self.key(p.pid, q)] = dict(kind='full' if full else 'dispute', target=rname, start=self.turn, last=self.turn)
+        self.set_rel(p.pid, q, self.get_rel(p.pid, q) - (3 if full else 1))
+        self.stats['full_wars' if full else 'disputes'] += 1
+        self.log(f'P{p.pid} starts a {"full war" if full else "border dispute"} with P{q} over {rname}')
+
+    def campaign(self, p):
+        for a in self.armies_of(p.pid):
+            if len(a['units']) == 0:
+                continue
+            mine_reg = self.R[a['reg']]
+            best = None
+            s = self.army_strength(a)
+            for n in sorted(mine_reg['adj']):
+                ds = self.def_strength(n)
+                ratio = s / max(0.5, ds)
+                if not self.can_attack(p, n, ratio):
+                    continue
+                need = 1.25 if self.R[n]['owner'] is None else 1.3
+                if p.focus == 'war':
+                    need -= self.q['war_need_cut']
+                if ratio >= need:
+                    val = ratio + (1.5 if self.R[n]['owner'] is not None else 0) + self.rng.random() * 0.3
+                    if p.focus == 'trade' and self.R[n]['tag'] in ('Mercantile', 'Maritime'):
+                        val += 1.5
+                    if best is None or val > best[0]:
+                        best = (val, n)
+            if not best:
+                # return home if outside territory
+                if self.R[a['reg']]['owner'] != p.pid:
+                    own = [x for x in mine_reg['adj'] if self.R[x]['owner'] == p.pid]
+                    if own: a['reg'] = own[0]
+                continue
+            tgt = best[1]
+            q = self.R[tgt]['owner']
+            if q is not None and not self.at_war(p.pid, q):
+                self.start_war(p, q, tgt)
+            if q is None and self.R[tgt]['kind'] in ('kingdom', 'gp', 'militarist') and self.R[tgt]['npc']:
+                self.set_rel(p.pid, self.R[tgt]['npc'], 2)
+            res = self.fight(a, tgt)
+            if q is not None:
+                self.wars[self.key(p.pid, q)]['last'] = self.turn
+            if res in ('Repulse', 'Rout', 'Collapse', 'Walkover'):
+                self.take(p, tgt, 'conquest'); a['reg'] = tgt
+                p.prestige += 1 if res in ('Rout', 'Collapse') else 0
+                if q is not None and self.rng.random() < 0.5:
+                    self.card_pick(p, ['Officer', 'Edict', 'Minister'])
+                if q is not None and self.wars.get(self.key(p.pid, q), {}).get('kind') == 'dispute' and self.wars[self.key(p.pid, q)]['target'] == tgt:
+                    del self.wars[self.key(p.pid, q)]; self.stats['disputes_settled'] += 1
+            elif res == 'Defeat':
+                a['morale'] = max(1, a['morale'] - 1)
+
+    def gp_turn(self):
+        for g in self.world['gps']:
+            terr = [r for r in self.R.values() if r['owner'] is None and r['npc'] == g]
+            if not terr:
+                continue
+            cands = set()
+            for r in terr:
+                for n in r['adj']:
+                    rn = self.R[n]
+                    if rn['owner'] is not None and self.get_rel(rn['owner'], g) <= 4:
+                        cands.add(n)
+                    elif rn['owner'] is None and rn['npc'] != g and rn['kind'] in ('kingdom', 'militarist', 'wild', 'lordship'):
+                        cands.add(n)
+            if not cands:
+                continue
+            t = min(sorted(cands), key=lambda x: self.def_strength(x) + self.rng.random() * 3)
+            army = dict(owner=-1, reg=t, units=[dict(t=u, hp=10.0) for u in ['Conscripts'] * 3 + ['Artillery', 'Cuirassiers', 'Levy'][:self.q['gp_army'] - 3]], morale=7, gen=1)
+            res = self.fight(army, t)
+            self.stats['gp_attacks'] += 1
+            if res in ('Repulse', 'Rout', 'Collapse', 'Walkover'):
+                rt = self.R[t]
+                old = rt['owner']
+                if old is not None:
+                    q = self.players[old]
+                    for pile in (q.deck, q.hand, q.discard):
+                        if t in pile: pile.remove(t)
+                    self.stats['gp_took_player'] += 1
+                    for a in self.armies:
+                        if a['reg'] == t and a['owner'] == old:
+                            own = [x['name'] for x in self.owned(old) if x['name'] != t]
+                            if own: a['reg'] = own[0]
+                            else: a['units'] = []
+                rt['owner'] = None; rt['npc'] = g; rt['kind'] = 'gp'
+
+    # ---------------- upkeep
+    def upkeep(self, p):
+        cost = sum(UCOST[u['t']] * self.q['upkeep_rate'] for a in self.armies_of(p.pid) for u in a['units'])
+        cost += self.q['general_upkeep'] * max(0, len(self.armies_of(p.pid)) - 1)
+        p.gold -= cost
+        while p.gold < 0:
+            units = [(a, u) for a in self.armies_of(p.pid) for u in a['units']]
+            if not units:
+                p.gold = 0; break
+            a, u = min(units, key=lambda x: UCOST[x[1]['t']])
+            a['units'].remove(u); p.gold += UCOST[u['t']] * self.q['upkeep_rate'] * 3
+            self.stats['desertions'] += 1
+        p.manpower = min(self.q['mp_cap_base'] + len(self.owned(p.pid)), p.manpower + self.q['mp_regen'] * (1.5 if p.civ == 'Altstadt' else 1) * sum(r['level'] for r in self.owned(p.pid)))
+        p.gold = min(self.q['gold_cap'], p.gold + self.q['tax'] * sum(r['level'] for r in self.owned(p.pid) if r['mood'] > 0))
+        p.gold = min(self.q['gold_cap'], p.gold + self.q['agree_income'] * len(p.agreements) * (1.5 if p.focus == 'trade' else 1))
+        # trade network income
+        trade = sum(r['level'] for r in self.owned(p.pid) if r['tag'] in ('Mercantile', 'Maritime'))
+        p.gold = min(self.q['gold_cap'], p.gold + self.q['trade_income'] * trade * (1.5 if p.civ == 'Saltmere' else 1) * (self.q['trade_focus_mult'] if p.focus == 'trade' else 1))
+        for r in self.owned(p.pid):
+            if not r['played_last'] and r['mood'] < 2:
+                r['mood'] += 1
+            r['played_last'] = False
+            if r['mood'] < 0:
+                self.stats['revolts'] += 1
+                for pile in (p.deck, p.hand, p.discard):
+                    if r['name'] in pile: pile.remove(r['name'])
+                r['owner'] = None; r['kind'] = 'kingdom'; r['npc'] = f'Free {r["name"]}'; r['mood'] = 2
+        for a in self.armies_of(p.pid):
+            if a['morale'] < (8 if p.civ == 'Vorland' else 7):
+                a['morale'] += 1
+            for u in a['units']:
+                u['hp'] = min(10.0, u['hp'] + 1.0)
+            if self.R[a['reg']]['owner'] != p.pid:
+                p.gold -= len(a['units']) * 0.1  # campaign supply
+
+    # ---------------- turn
+    def play_turn(self):
+        self.turn += 1
+        order = list(range(4)); self.rng.shuffle(order)
+        for i in order:
+            p = self.players[i]
+            self.draw(p, self.q['hand'])
+            self.play_cards(p)
+            self.diplomacy(p)
+            if self.turn % 3 == 0:
+                self.affairs(p)
+            self.declare_ambition(p)
+        for i in order:
+            self.campaign(self.players[i])
+        if self.turn % self.q['gp_every'] == 0:
+            self.gp_turn()
+        for p in self.players:
+            self.upkeep(p)
+            p.discard.extend(p.hand); p.hand = []
+            if any(self.at_war(p.pid, q) for q in range(4) if q != p.pid):
+                p.at_war_turns += 1
+        # war endings
+        for k, w in list(self.wars.items()):
+            if w['kind'] == 'dispute' and self.turn - w['start'] >= self.q['dispute_turns']:
+                del self.wars[k]; self.stats['disputes_expired'] += 1
+            elif w['kind'] == 'full' and self.turn - w['last'] >= 2 and self.rng.random() < self.q['peace_chance'] * 2:
+                del self.wars[k]; self.set_rel(k[0], k[1], 3); self.stats['full_peace'] += 1
+        if self.turn % 3 == 0:
+            for a in range(4):
+                for b in range(a + 1, 4):
+                    if self.get_rel(a, b) > 3 and not self.at_war(a, b):
+                        mine = {r['name'] for r in self.owned(a)}
+                        if any(self.R[n]['owner'] == b for rn in mine for n in self.R[rn]['adj']):
+                            self.set_rel(a, b, self.get_rel(a, b) - 1)
+            for (q, k), v in list(self.rel.items()):
+                if isinstance(k, str) and k in self.world['minors'] and v > 6:
+                    self.rel[(q, k)] = v - 1
+        if self.turn % self.q['diet_every'] == 0:
+            for p in self.players:
+                if p.civ == 'Rheinpfalz':
+                    p.prestige += 1
+        if self.turn % self.q['diet_every'] == 0 and self.ambitions:
+            self.score(sorted(set(t for _, t in self.ambitions)))
+            self.ambitions = []
+            self.stats['diets'] += 1
+        self.lead_history.append([p.vp for p in self.players])
+
+    def affairs(self, p):
+        if self.q['pick_cards'] and self.rng.random() < 0.6:
+            self.card_pick(p); return
+        opts = [('gold', 3), ('prestige', 2), ('mood', 1), ('infl', 2), ('unit', 1)]
+        picks = self.rng.sample(opts, 3)
+        kind, x = max(picks, key=lambda o: {'gold': 1.0, 'prestige': 1.5, 'mood': 1.2, 'infl': 1.1, 'unit': 1.3 if p.focus == 'war' else 0.8}[o[0]] * self.rng.uniform(0.8, 1.2))
+        if kind == 'gold': p.gold = min(self.q['gold_cap'], p.gold + x)
+        elif kind == 'prestige': p.prestige += x
+        elif kind == 'mood':
+            for r in self.owned(p.pid): r['mood'] = min(3, r['mood'] + 1)
+        elif kind == 'infl': p.infl = min(self.q['infl_cap'], p.infl + x)
+        elif kind == 'unit' and self.armies_of(p.pid):
+            self.armies_of(p.pid)[0]['units'].append(dict(t='Conscripts', hp=10.0))
+
+    def declare_ambition(self, p):
+        if any(q == p.pid for q, _ in self.ambitions):
+            return
+        best = None
+        for t in TRACKS:
+            if self.track(p.pid, t) <= 0:
+                continue
+            rk, gap = self.rank(p.pid, t)
+            v = {1: 3, 2: 2, 3: 1}.get(rk, 0) + (0.5 if gap >= 1 else 0)
+            if best is None or v > best[0]:
+                best = (v, t)
+        if best and best[0] >= 1:
+            self.ambitions.append((p.pid, best[1]))
+
+    def run(self):
+        trig = None
+        while self.turn < self.q['max_turns']:
+            self.play_turn()
+            if trig is None and max(p.vp for p in self.players) >= self.q['vp_target']:
+                trig = self.turn
+            elif trig is not None and self.turn >= trig + 1:
+                break
+        pre = max(self.players, key=lambda p: (p.vp, len(self.owned(p.pid))))
+        self.score(TRACKS, final=True)
+        rank = sorted(self.players, key=lambda p: (p.vp, len(self.owned(p.pid))), reverse=True)
+        self.stats['final_flip'] = int(rank[0] is not pre)
+        if trig is None:
+            self.stats['timeout'] += 1
+        return rank
+
+
+def summarize(n, params=None, seed0=0):
+    res = collections.defaultdict(list)
+    wins = collections.defaultdict(collections.Counter)
+    src = collections.Counter(); spent = collections.Counter(); spent_focus = collections.defaultdict(collections.Counter)
+    outcomes = collections.Counter(); units = collections.Counter()
+    lead_n = lead_w = 0
+    appear = collections.Counter()
+    for i in range(n):
+        g = Game7(seed0 + i, params)
+        for pl in g.players: appear[pl.civ] += 1
+        rank = g.run()
+        w = rank[0]
+        wins['focus'][w.focus] += 1; wins['civ'][w.civ] += 1; wins['seat'][w.seat] += 1
+        res['turns'].append(g.turn)
+        res['margin'].append(rank[0].vp - rank[1].vp)
+        res['final_flip'].append(g.stats['final_flip'])
+        res['timeout'].append(g.stats['timeout'])
+        for k in ('contracts', 'contract_plays', 'export_gold', 'contracts_broken', 'agreements', 'agreements_broken', 'purchases', 'mercenaries', 'pick_cards', 'battles', 'pvp_battles', 'pvp_captures', 'disputes', 'full_wars', 'disputes_settled', 'disputes_expired', 'full_peace',
+                  'gp_attacks', 'gp_took_player', 'take_conquest', 'take_annex', 'take_settle', 'levelups', 'missions', 'generals',
+                  'desertions', 'revolts', 'expeditions', 'imp_Rare'):
+            res[k].append(g.stats[k])
+        outcomes.update(g.battle_results)
+        units.update({k[6:]: v for k, v in g.stats.items() if k.startswith('units_')})
+        for p in g.players:
+            for k, v in p.vp_src.items(): src[k] += v
+            for k, v in p.works_spent.items():
+                spent[k] += v; spent_focus[p.focus][k] += v
+            res['at_war_frac'].append(p.at_war_turns / g.turn)
+            res['regions_end'].append(len(g.owned(p.pid)))
+            res['deck'].append(len(p.deck) + len(p.discard) + len(p.hand))
+            res['army_units'].append(sum(len(a['units']) for a in g.armies_of(p.pid)))
+            res['armies'].append(len(g.armies_of(p.pid)))
+        mid = g.lead_history[len(g.lead_history) // 2]
+        if max(mid) > 0:
+            ls = [j for j, v in enumerate(mid) if v == max(mid)]
+            if len(ls) == 1:
+                lead_n += 1; lead_w += int(g.players[ls[0]] is w)
+    m = lambda x: round(statistics.mean(x), 2)
+    tot = sum(src.values()); ts = sum(spent.values()); to = sum(outcomes.values())
+    out = dict(games=n, turns_mean=m(res['turns']), turns_p10=sorted(res['turns'])[n // 10], turns_p90=sorted(res['turns'])[9 * n // 10],
+               timeout=m(res['timeout']), margin=m(res['margin']), close_games=round(sum(1 for x in res['margin'] if x <= 3) / n, 2),
+               final_flip=m(res['final_flip']), midgame_leader_wins=round(lead_w / max(1, lead_n), 2),
+               win_by_focus={k: round(v / n, 2) for k, v in sorted(wins['focus'].items())},
+               win_by_civ={k: round(wins['civ'][k] / appear[k], 2) for k in sorted(appear)},
+               civ_games={k: appear[k] for k in sorted(appear)},
+               win_by_seat={k: round(v / n, 2) for k, v in sorted(wins['seat'].items())},
+               vp_sources={k: round(v / tot, 2) for k, v in src.most_common()},
+               works_share={k: round(v / ts, 2) for k, v in spent.most_common()},
+               military_share_by_focus={f: round(c['military'] / max(1, sum(c.values())), 2) for f, c in spent_focus.items()},
+               at_war_frac=m(res['at_war_frac']), battle_outcomes={k: round(v / to, 2) for k, v in outcomes.most_common()},
+               units_raised={k: round(v / n, 1) for k, v in units.most_common()},
+               regions_end=m(res['regions_end']), deck=m(res['deck']), army_units=m(res['army_units']), armies=m(res['armies']))
+    for k in ('contracts', 'contract_plays', 'export_gold', 'contracts_broken', 'agreements', 'agreements_broken', 'purchases', 'mercenaries', 'pick_cards', 'battles', 'pvp_battles', 'pvp_captures', 'disputes', 'full_wars', 'disputes_settled', 'disputes_expired', 'full_peace',
+              'gp_attacks', 'gp_took_player', 'take_conquest', 'take_annex', 'take_settle', 'levelups', 'missions', 'generals',
+              'desertions', 'revolts', 'expeditions', 'imp_Rare'):
+        out[k] = m(res[k])
+    return out
+
+
+if __name__ == '__main__':
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 50
+    params = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
+    print(json.dumps(summarize(n, params, seed0=int(params.pop('seed0', 1000)) if 'seed0' in params else 1000), indent=1))

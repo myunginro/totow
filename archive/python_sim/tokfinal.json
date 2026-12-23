@@ -1,0 +1,1 @@
+{"tokens": true, "tok_income": 4, "order_aware": 0.12, "mil_share": {"war": 0.45, "trade": 0.25, "build": 0.25, "explore": 0.25}, "war_need_cut": 0.25, "tok_alloc": {"war": [0.65, 0.2, 0.15], "trade": [0.75, 0.15, 0.1], "build": [0.7, 0.15, 0.15], "explore": [0.7, 0.15, 0.15]}, "alden_every": 3, "tok_mission_infl": 1, "contract_fit": 0, "fit_cap": 1, "tok_war_shift": 0.1}

@@ -1,0 +1,5607 @@
+{
+ "players": [
+  [
+   0,
+   "Zaporova",
+   "build"
+  ],
+  [
+   1,
+   "Vellaine",
+   "build"
+  ],
+  [
+   2,
+   "Hanlin",
+   "explore"
+  ],
+  [
+   3,
+   "Kaisen",
+   "explore"
+  ],
+  [
+   4,
+   "Albis",
+   "trade"
+  ],
+  [
+   5,
+   "Qolla",
+   "war"
+  ]
+ ],
+ "rank": [
+  [
+   4,
+   "Albis",
+   64,
+   11
+  ],
+  [
+   2,
+   "Hanlin",
+   60,
+   15
+  ],
+  [
+   5,
+   "Qolla",
+   59,
+   13
+  ],
+  [
+   1,
+   "Vellaine",
+   55,
+   9
+  ],
+  [
+   0,
+   "Zaporova",
+   39,
+   9
+  ],
+  [
+   3,
+   "Kaisen",
+   32,
+   1
+  ]
+ ],
+ "turns": 19,
+ "journal": {
+  "1": [
+   [
+    "status",
+    {
+     "gold": 4,
+     "infl": 2,
+     "mp": 6,
+     "prestige": 0,
+     "disc": 0,
+     "vp": 0,
+     "regions": [
+      [
+       "P4 Capital",
+       2,
+       2,
+       "Capital"
+      ]
+     ],
+     "units": {
+      "Conscripts": 2,
+      "Levy": 1
+     },
+     "armies": [
+      [
+       "P4 Capital",
+       3,
+       7,
+       0
+      ]
+     ],
+     "ships": {
+      "Frigate": 1
+     },
+     "fleets": [
+      [
+       "Sea11",
+       1
+      ]
+     ],
+     "contracts": [],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 5,
+     "prices": {
+      "Grain": 3,
+      "Steel": 3,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 2,
+       "mood": 2,
+       "works": 3,
+       "good": null,
+       "sale": null
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       1.9,
+       "mission",
+       "Aurelian Republic"
+      ],
+      [
+       1.7,
+       "mission",
+       "Jade Throne"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 1,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "commit",
+    {
+     "cards": [
+      "District"
+     ],
+     "armies": [
+      [
+       "P4 Capital",
+       3,
+       7,
+       1
+      ]
+     ],
+     "fleets": [
+      [
+       "Sea11",
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P4 Capital",
+      "District",
+      "District"
+     ],
+     "unplayed": [
+      "District"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 5,
+     "units": {},
+     "ships": {},
+     "levelups": [],
+     "new": [],
+     "gold": 2,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Halhoheim (pious)",
+     "old": 5,
+     "new": 6
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [
+      "Halhoheim"
+     ],
+     "bought": [],
+     "mercs": {},
+     "gold": -2
+    }
+   ],
+   [
+    "ambition",
+    {
+     "track": "Progress",
+     "ranks": {
+      "Dominion": [
+       2,
+       -1.0
+      ],
+      "Progress": [
+       1,
+       0.0
+      ],
+      "Wealth": [
+       1,
+       0
+      ],
+      "Prestige": [
+       1,
+       0
+      ],
+      "Accord": [
+       1,
+       0
+      ],
+      "Discovery": [
+       3,
+       -2
+      ]
+     },
+     "vals": {
+      "Dominion": 1.0,
+      "Progress": 1.0,
+      "Wealth": 3,
+      "Prestige": 0,
+      "Accord": 0,
+      "Discovery": 0
+     }
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": -0.4,
+     "gold": 3.6,
+     "deserted": 0
+    }
+   ]
+  ],
+  "2": [
+   [
+    "status",
+    {
+     "gold": 3.6,
+     "infl": 2,
+     "mp": 5,
+     "prestige": 0,
+     "disc": 0,
+     "vp": 0,
+     "regions": [
+      [
+       "P4 Capital",
+       2,
+       1,
+       "Capital"
+      ]
+     ],
+     "units": {
+      "Conscripts": 2,
+      "Levy": 1
+     },
+     "armies": [
+      [
+       "P4 Capital",
+       3,
+       7,
+       0
+      ]
+     ],
+     "ships": {
+      "Frigate": 1
+     },
+     "fleets": [
+      [
+       "Sea11",
+       1
+      ]
+     ],
+     "contracts": [
+      "Halhoheim"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 6,
+     "prices": {
+      "Grain": 3,
+      "Steel": 3,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 2,
+       "mood": 1,
+       "works": 3,
+       "good": null,
+       "sale": null
+      },
+      {
+       "card": "District",
+       "works": 1
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       1.7,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       1.7,
+       "mission",
+       "Velikan Empire"
+      ]
+     ]
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Jade Throne",
+     "old": 5,
+     "new": 7
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 0,
+      "D": 1
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "show",
+    {
+     "cards": [
+      "P4 Capital"
+     ]
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "C:Halhoheim",
+      "District",
+      "District"
+     ],
+     "unplayed": [
+      "District"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 5,
+     "units": {
+      "Conscripts": 1,
+      "Levy": 1
+     },
+     "ships": {},
+     "levelups": [],
+     "new": [],
+     "gold": -1.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Rivomar (mercantile)",
+     "old": 5,
+     "new": 6
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [
+      "Rivomar"
+     ],
+     "bought": [],
+     "mercs": {},
+     "gold": -2.0
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "P0 Port",
+     "defender": "P0-Port",
+     "result": "Repulse",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 2.6,
+     "gold": 3.2,
+     "deserted": 3
+    }
+   ]
+  ],
+  "3": [
+   [
+    "status",
+    {
+     "gold": 3.2,
+     "infl": 2,
+     "mp": 4.2,
+     "prestige": 0,
+     "disc": 0,
+     "vp": 0,
+     "regions": [
+      [
+       "P0 Port",
+       1,
+       2,
+       "Maritime"
+      ],
+      [
+       "P4 Capital",
+       2,
+       2,
+       "Capital"
+      ]
+     ],
+     "units": {
+      "Conscripts": 2
+     },
+     "armies": [
+      [
+       "P0 Port",
+       2,
+       7,
+       0
+      ]
+     ],
+     "ships": {
+      "Frigate": 1
+     },
+     "fleets": [
+      [
+       "Sea11",
+       1
+      ]
+     ],
+     "contracts": [
+      "Halhoheim",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 8,
+     "prices": {
+      "Grain": 3,
+      "Steel": 3,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 4
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      },
+      {
+       "card": "C:Rivomar",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 2,
+       "mood": 2,
+       "works": 3,
+       "good": null,
+       "sale": null
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.2,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       1.7,
+       "mission",
+       "Halmirville (industrial)"
+      ],
+      [
+       1.7,
+       "mission",
+       "Velikan Empire"
+      ],
+      [
+       1.6,
+       "mission",
+       "Aurelian Republic"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 1,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "commit",
+    {
+     "cards": [
+      "District"
+     ],
+     "armies": [
+      [
+       "P0 Port",
+       2,
+       7,
+       1
+      ]
+     ],
+     "fleets": [
+      [
+       "Sea11",
+       1
+      ]
+     ]
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "C:Halhoheim",
+      "C:Rivomar",
+      "P4 Capital"
+     ],
+     "unplayed": [
+      "District",
+      "District"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 9,
+     "units": {},
+     "ships": {
+      "Merchantman": 1
+     },
+     "levelups": [
+      [
+       "P0 Port",
+       1,
+       2
+      ]
+     ],
+     "new": [],
+     "gold": -1.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Halmirville (industrial)",
+     "old": 5,
+     "new": 6
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [
+      "Halmirville"
+     ],
+     "bought": [],
+     "mercs": {},
+     "gold": -2.0
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 5.4,
+     "gold": 5.6,
+     "deserted": 1
+    }
+   ],
+   [
+    "diet",
+    {
+     "final": false,
+     "tracks": [
+      "Dominion",
+      "Progress",
+      "Wealth"
+     ],
+     "vals": {
+      "Dominion": [
+       1.0,
+       1.0,
+       4.5,
+       3.0,
+       1.5,
+       2.5
+      ],
+      "Progress": [
+       1.0,
+       1.0,
+       1.5,
+       1.0,
+       2.5,
+       1.5
+      ],
+      "Wealth": [
+       0,
+       3,
+       5,
+       3,
+       14,
+       0
+      ]
+     },
+     "gained": [
+      0,
+      0,
+      10,
+      3,
+      10,
+      3
+     ],
+     "vp": [
+      0,
+      0,
+      10,
+      3,
+      10,
+      3
+     ],
+     "emperor": null
+    }
+   ]
+  ],
+  "4": [
+   [
+    "status",
+    {
+     "gold": 5.6,
+     "infl": 2,
+     "mp": 5.2,
+     "prestige": 0,
+     "disc": 0,
+     "vp": 10,
+     "regions": [
+      [
+       "P0 Port",
+       2,
+       2,
+       "Maritime"
+      ],
+      [
+       "P4 Capital",
+       2,
+       1,
+       "Capital"
+      ]
+     ],
+     "units": {
+      "Conscripts": 1
+     },
+     "armies": [
+      [
+       "P0 Port",
+       1,
+       7,
+       0
+      ]
+     ],
+     "ships": {
+      "Frigate": 1,
+      "Merchantman": 1
+     },
+     "fleets": [
+      [
+       "Sea11",
+       2
+      ]
+     ],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 10,
+     "prices": {
+      "Grain": 3,
+      "Steel": 3,
+      "Cloth": 3,
+      "Timber": 2,
+      "Spice": 5
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "P0 Port",
+       "tag": "Maritime",
+       "level": 2,
+       "mood": 2,
+       "works": 3,
+       "good": null,
+       "sale": null
+      },
+      {
+       "card": "C:Rivomar",
+       "works": 3
+      },
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": null
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.9,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.1,
+       "mission",
+       "Halmirville (industrial)"
+      ],
+      [
+       1.7,
+       "mission",
+       "Aurelian Republic"
+      ]
+     ]
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Jade Throne",
+     "old": 7,
+     "new": 8
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 0,
+      "D": 1
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P0 Port",
+      "C:Rivomar",
+      "C:Halhoheim"
+     ],
+     "unplayed": [
+      "District",
+      "District"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 9,
+     "units": {},
+     "ships": {
+      "Merchantman": 1
+     },
+     "levelups": [
+      [
+       "P0 Port",
+       2,
+       3
+      ]
+     ],
+     "new": [],
+     "gold": -2.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "ambition",
+    {
+     "track": "Wealth",
+     "ranks": {
+      "Dominion": [
+       4,
+       -3.0
+      ],
+      "Progress": [
+       1,
+       0.5
+      ],
+      "Wealth": [
+       1,
+       12
+      ],
+      "Prestige": [
+       4,
+       -2
+      ],
+      "Accord": [
+       1,
+       0
+      ],
+      "Discovery": [
+       3,
+       -6
+      ]
+     },
+     "vals": {
+      "Dominion": 1.5,
+      "Progress": 3.5,
+      "Wealth": 17,
+      "Prestige": 0,
+      "Accord": 1,
+      "Discovery": 0
+     }
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "P0",
+     "old": 5,
+     "new": 2
+    }
+   ],
+   [
+    "war",
+    {
+     "attacker": "P0",
+     "defender": "P4",
+     "kind": "full",
+     "target": "P0 Port"
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P0",
+     "target": "P0 Port",
+     "defender": "P4",
+     "result": "Rout",
+     "mine": false
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 2.2,
+     "gold": 5.8,
+     "deserted": 0
+    }
+   ]
+  ],
+  "5": [
+   [
+    "status",
+    {
+     "gold": 5.8,
+     "infl": 2,
+     "mp": 5,
+     "prestige": 0,
+     "disc": 0,
+     "vp": 10,
+     "regions": [
+      [
+       "P4 Capital",
+       2,
+       2,
+       "Capital"
+      ]
+     ],
+     "units": {},
+     "armies": [],
+     "ships": {
+      "Frigate": 1,
+      "Merchantman": 2
+     },
+     "fleets": [
+      [
+       "Sea11",
+       3
+      ]
+     ],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [
+      [
+       0,
+       "full"
+      ]
+     ],
+     "deck": 9,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 8
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "C:Halmirville",
+       "works": 3
+      },
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 2,
+       "mood": 2,
+       "works": 3,
+       "good": null,
+       "sale": null
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "general"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.5,
+       "mission",
+       "Jade Throne"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 1,
+      "G": 3,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "commit",
+    {
+     "cards": [
+      "District",
+      "District"
+     ],
+     "armies": [
+      [
+       "P4 Capital",
+       0,
+       7,
+       1
+      ]
+     ],
+     "fleets": [
+      [
+       "Sea11",
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "Merchant"
+     ],
+     "unplayed": [
+      "C:Halmirville",
+      "P4 Capital"
+     ],
+     "used": 1
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 4,
+     "units": {},
+     "ships": {},
+     "levelups": [],
+     "new": [],
+     "gold": 4.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -3.0
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 1.7,
+     "gold": 8.5,
+     "deserted": 0
+    }
+   ]
+  ],
+  "6": [
+   [
+    "status",
+    {
+     "gold": 8.5,
+     "infl": 2,
+     "mp": 5,
+     "prestige": 0,
+     "disc": 0,
+     "vp": 10,
+     "regions": [
+      [
+       "P4 Capital",
+       2,
+       2,
+       "Capital"
+      ]
+     ],
+     "units": {
+      "Conscripts": 1
+     },
+     "armies": [
+      [
+       "P4 Capital",
+       1,
+       7,
+       1
+      ]
+     ],
+     "ships": {
+      "Frigate": 1,
+      "Merchantman": 2
+     },
+     "fleets": [
+      [
+       "Sea11",
+       3
+      ]
+     ],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 1,
+      "D": 0
+     },
+     "wars": [
+      [
+       0,
+       "full"
+      ]
+     ],
+     "deck": 9,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 7
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 2,
+       "mood": 2,
+       "works": 3,
+       "good": null,
+       "sale": null
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       6,
+       "peace",
+       0
+      ],
+      [
+       3.5,
+       "mission",
+       "Jade Throne"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 1,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 1,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "commit",
+    {
+     "cards": [
+      "District"
+     ],
+     "armies": [
+      [
+       "P4 Capital",
+       1,
+       7,
+       1
+      ]
+     ],
+     "fleets": [
+      [
+       "Sea11",
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "C:Halhoheim",
+      "P4 Capital",
+      "District"
+     ],
+     "unplayed": [
+      "District"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 7,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "P4 Capital",
+       2,
+       3
+      ]
+     ],
+     "new": [],
+     "gold": -1.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "P0",
+     "old": 2,
+     "new": 3
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "P0",
+     "old": 3,
+     "new": 2
+    }
+   ],
+   [
+    "war",
+    {
+     "attacker": "P0",
+     "defender": "P4",
+     "kind": "dispute",
+     "target": "P4 Capital"
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P0",
+     "target": "P4 Capital",
+     "defender": "P4",
+     "result": "Stalemate",
+     "mine": false
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 2.2,
+     "gold": 9.6,
+     "deserted": 0
+    }
+   ],
+   [
+    "diet",
+    {
+     "final": false,
+     "tracks": [
+      "Discovery",
+      "Dominion",
+      "Progress",
+      "Wealth"
+     ],
+     "vals": {
+      "Discovery": [
+       0,
+       0,
+       10,
+       8,
+       0,
+       0
+      ],
+      "Dominion": [
+       1.5,
+       2.0,
+       7.0,
+       3.0,
+       1.0,
+       3.0
+      ],
+      "Progress": [
+       5.5,
+       4.5,
+       2.0,
+       1.0,
+       3.0,
+       4.0
+      ],
+      "Wealth": [
+       13,
+       7,
+       9,
+       3,
+       11,
+       5
+      ]
+     },
+     "gained": [
+      10,
+      3,
+      11,
+      5,
+      3,
+      3
+     ],
+     "vp": [
+      10,
+      3,
+      21,
+      8,
+      13,
+      6
+     ],
+     "emperor": null
+    }
+   ]
+  ],
+  "7": [
+   [
+    "status",
+    {
+     "gold": 9.6,
+     "infl": 3,
+     "mp": 5,
+     "prestige": 2,
+     "disc": 0,
+     "vp": 13,
+     "regions": [
+      [
+       "P4 Capital",
+       3,
+       1,
+       "Capital"
+      ]
+     ],
+     "units": {
+      "Conscripts": 1
+     },
+     "armies": [
+      [
+       "P4 Capital",
+       1,
+       7,
+       0
+      ]
+     ],
+     "ships": {
+      "Frigate": 1,
+      "Merchantman": 2
+     },
+     "fleets": [
+      [
+       "Sea11",
+       3
+      ]
+     ],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 1,
+      "D": 0
+     },
+     "wars": [
+      [
+       0,
+       "dispute"
+      ]
+     ],
+     "deck": 9,
+     "prices": {
+      "Grain": 3,
+      "Steel": 2,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 4
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "C:Halmirville",
+       "works": 3
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "C:Rivomar",
+       "works": 3
+      },
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": null
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       4,
+       "annex",
+       "P4 Farmland"
+      ],
+      [
+       4,
+       "annex",
+       "P4 Port"
+      ],
+      [
+       3.2,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       1.9,
+       "mission",
+       "Velikan Empire"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 0,
+      "D": 1
+     },
+     "carried": {
+      "C": 0,
+      "G": 1,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "Merchant",
+      "C:Halmirville",
+      "C:Rivomar"
+     ],
+     "unplayed": [
+      "C:Halhoheim",
+      "District"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 10,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "P4 Farmland",
+       1,
+       2
+      ]
+     ],
+     "new": [],
+     "gold": 3.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -3.0
+    }
+   ],
+   [
+    "ambition",
+    {
+     "track": "Accord",
+     "ranks": {
+      "Dominion": [
+       5,
+       -6.5
+      ],
+      "Progress": [
+       3,
+       -0.5
+      ],
+      "Wealth": [
+       3,
+       -2
+      ],
+      "Prestige": [
+       3,
+       -1
+      ],
+      "Accord": [
+       1,
+       0
+      ],
+      "Discovery": [
+       4,
+       -11
+      ]
+     },
+     "vals": {
+      "Dominion": 2.0,
+      "Progress": 5.0,
+      "Wealth": 11,
+      "Prestige": 2,
+      "Accord": 1,
+      "Discovery": 0
+     }
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 2.7,
+     "gold": 12.3,
+     "deserted": 0
+    }
+   ]
+  ],
+  "8": [
+   [
+    "status",
+    {
+     "gold": 12.3,
+     "infl": 0,
+     "mp": 6,
+     "prestige": 3,
+     "disc": 0,
+     "vp": 13,
+     "regions": [
+      [
+       "P4 Capital",
+       3,
+       2,
+       "Capital"
+      ],
+      [
+       "P4 Farmland",
+       2,
+       2,
+       "Rural"
+      ]
+     ],
+     "units": {
+      "Conscripts": 2
+     },
+     "armies": [
+      [
+       "P4 Capital",
+       2,
+       7,
+       0
+      ]
+     ],
+     "ships": {
+      "Frigate": 1,
+      "Merchantman": 2
+     },
+     "fleets": [
+      [
+       "Sea11",
+       3
+      ]
+     ],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 1,
+      "D": 0
+     },
+     "wars": [
+      [
+       0,
+       "dispute"
+      ]
+     ],
+     "deck": 10,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 5,
+      "Timber": 3,
+      "Spice": 5
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 3,
+       "mood": 2,
+       "works": 4,
+       "good": null,
+       "sale": null
+      },
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": []
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 2,
+      "G": 2,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 1,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "commit",
+    {
+     "cards": [
+      "District",
+      "District",
+      "District"
+     ],
+     "armies": [
+      [
+       "P4 Capital",
+       2,
+       7,
+       2
+      ]
+     ],
+     "fleets": [
+      [
+       "Sea11",
+       3
+      ]
+     ]
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P4 Capital",
+      "C:Halhoheim"
+     ],
+     "unplayed": [],
+     "used": 2
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 7,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "P4 Farmland",
+       2,
+       3
+      ]
+     ],
+     "new": [],
+     "gold": -1.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -3.0
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "P4 Port",
+     "defender": "P4-Port",
+     "result": "Rout",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 3.3,
+     "gold": 11.7,
+     "deserted": 0
+    }
+   ]
+  ],
+  "9": [
+   [
+    "status",
+    {
+     "gold": 11.7,
+     "infl": 1,
+     "mp": 7,
+     "prestige": 5,
+     "disc": 0,
+     "vp": 13,
+     "regions": [
+      [
+       "P4 Capital",
+       3,
+       1,
+       "Capital"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       1,
+       2,
+       "Mercantile"
+      ]
+     ],
+     "units": {
+      "Conscripts": 3
+     },
+     "armies": [
+      [
+       "P4 Port",
+       3,
+       7,
+       1
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [
+      [
+       0,
+       "dispute"
+      ]
+     ],
+     "deck": 12,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 4,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": null
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "C:Rivomar",
+       "works": 3
+      },
+      {
+       "card": "C:Halmirville",
+       "works": 3
+      },
+      {
+       "card": "P4 Farmland",
+       "tag": "Rural",
+       "level": 3,
+       "mood": 2,
+       "works": 5,
+       "good": "Grain",
+       "sale": 5
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.6,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       3.4,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.4,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       1.5,
+       "mission",
+       "Velikan Empire"
+      ]
+     ]
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Halhoheim (pious)",
+     "old": 6,
+     "new": 7
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 2,
+      "G": 1,
+      "D": 1
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "commit",
+    {
+     "cards": [
+      "District"
+     ],
+     "armies": [
+      [
+       "P4 Port",
+       3,
+       7,
+       2
+      ]
+     ],
+     "fleets": []
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "P4 Farmland",
+     "works": 5,
+     "good": "Grain",
+     "price": 3
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P4 Farmland",
+      "Merchant"
+     ],
+     "unplayed": [
+      "C:Rivomar",
+      "C:Halmirville"
+     ],
+     "used": 2
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 9,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "P4 Port",
+       1,
+       2
+      ]
+     ],
+     "new": [],
+     "gold": 4.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -3.0
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "P4 Coal",
+     "defender": "P4-Coal",
+     "result": "Collapse",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 5.1,
+     "gold": 17.7,
+     "deserted": 0
+    }
+   ],
+   [
+    "diet",
+    {
+     "final": false,
+     "tracks": [
+      "Accord",
+      "Discovery",
+      "Dominion",
+      "Prestige",
+      "Progress",
+      "Wealth"
+     ],
+     "vals": {
+      "Accord": [
+       1,
+       2,
+       1,
+       0,
+       1,
+       1
+      ],
+      "Discovery": [
+       0,
+       0,
+       14,
+       14,
+       0,
+       2
+      ],
+      "Dominion": [
+       4.5,
+       5.5,
+       12.0,
+       3.0,
+       3.0,
+       3.5
+      ],
+      "Prestige": [
+       3,
+       8,
+       4,
+       4,
+       6,
+       8
+      ],
+      "Progress": [
+       10.0,
+       9.0,
+       5.0,
+       2.0,
+       8.0,
+       6.5
+      ],
+      "Wealth": [
+       12,
+       12,
+       9,
+       5,
+       13,
+       3
+      ]
+     },
+     "gained": [
+      9,
+      17,
+      6,
+      4,
+      8,
+      8
+     ],
+     "vp": [
+      19,
+      20,
+      27,
+      12,
+      21,
+      14
+     ],
+     "emperor": 5
+    }
+   ]
+  ],
+  "10": [
+   [
+    "status",
+    {
+     "gold": 17.7,
+     "infl": 0,
+     "mp": 8,
+     "prestige": 6,
+     "disc": 0,
+     "vp": 21,
+     "regions": [
+      [
+       "P4 Capital",
+       3,
+       2,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       1,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       2,
+       2,
+       "Mercantile"
+      ]
+     ],
+     "units": {
+      "Conscripts": 4
+     },
+     "armies": [
+      [
+       "P4 Coal",
+       4,
+       7,
+       1
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 14,
+     "prices": {
+      "Grain": 3,
+      "Steel": 3,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 3,
+       "mood": 2,
+       "works": 4,
+       "good": null,
+       "sale": null
+      },
+      {
+       "card": "C:Halmirville",
+       "works": 3
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": null
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": []
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 4,
+      "G": 0,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "Merchant",
+      "P4 Capital",
+      "C:Halmirville",
+      "District"
+     ],
+     "unplayed": [
+      "District"
+     ],
+     "used": 4
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 12,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "P4 Port",
+       2,
+       3
+      ]
+     ],
+     "new": [],
+     "gold": 4.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [
+      "Bertela"
+     ],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -10.0
+    }
+   ],
+   [
+    "ambition",
+    {
+     "track": "Wealth",
+     "ranks": {
+      "Dominion": [
+       4,
+       -10.0
+      ],
+      "Progress": [
+       3,
+       -1.0
+      ],
+      "Wealth": [
+       1,
+       3
+      ],
+      "Prestige": [
+       3,
+       -2
+      ],
+      "Accord": [
+       2,
+       -1
+      ],
+      "Discovery": [
+       4,
+       -16
+      ]
+     },
+     "vals": {
+      "Dominion": 4.0,
+      "Progress": 9.0,
+      "Wealth": 15,
+      "Prestige": 6,
+      "Accord": 1,
+      "Discovery": 0
+     }
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 6.8,
+     "gold": 18.6,
+     "deserted": 0
+    }
+   ]
+  ],
+  "11": [
+   [
+    "status",
+    {
+     "gold": 18.6,
+     "infl": 1,
+     "mp": 9,
+     "prestige": 6,
+     "disc": 0,
+     "vp": 21,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "P4 Capital",
+       3,
+       1,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       2,
+       "Mercantile"
+      ]
+     ],
+     "units": {
+      "Conscripts": 5
+     },
+     "armies": [
+      [
+       "P4 Coal",
+       5,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 15,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 1,
+      "Spice": 6
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      },
+      {
+       "card": "P4 Port",
+       "tag": "Mercantile",
+       "level": 3,
+       "mood": 2,
+       "works": 4,
+       "good": "Cloth",
+       "sale": 5
+      },
+      {
+       "card": "P4 Coal",
+       "tag": "Industrial",
+       "level": 1,
+       "mood": 2,
+       "works": 3,
+       "good": "Steel",
+       "sale": 4
+      },
+      {
+       "card": "C:Rivomar",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.9,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       3.4,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.4,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       1.5,
+       "mission",
+       "Koguville (militarist)"
+      ],
+      [
+       1.5,
+       "mission",
+       "Aurelian Republic"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 4,
+      "G": 0,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "P4 Port",
+     "works": 4,
+     "good": "Cloth",
+     "price": 3
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "P4 Coal",
+     "works": 3,
+     "good": "Steel",
+     "price": 4
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P4 Port",
+      "C:Halhoheim",
+      "P4 Coal",
+      "C:Rivomar"
+     ],
+     "unplayed": [
+      "District"
+     ],
+     "used": 4
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 13,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "P4 Coal",
+       1,
+       2
+      ]
+     ],
+     "new": [],
+     "gold": 2.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [
+      "Halshaabad"
+     ],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -10.0
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 7.4,
+     "gold": 18.0,
+     "deserted": 0
+    }
+   ]
+  ],
+  "12": [
+   [
+    "status",
+    {
+     "gold": 18.0,
+     "infl": 1,
+     "mp": 10,
+     "prestige": 6,
+     "disc": 0,
+     "vp": 21,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Halshaabad",
+       1,
+       2,
+       "Frontier"
+      ],
+      [
+       "P4 Capital",
+       3,
+       2,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       2,
+       1,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       1,
+       "Mercantile"
+      ]
+     ],
+     "units": {
+      "Conscripts": 6
+     },
+     "armies": [
+      [
+       "P4 Coal",
+       6,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 16,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 2,
+      "Spice": 6
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "P4 Farmland",
+       "tag": "Rural",
+       "level": 3,
+       "mood": 2,
+       "works": 5,
+       "good": "Grain",
+       "sale": 5
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "Halshaabad",
+       "tag": "Frontier",
+       "level": 1,
+       "mood": 2,
+       "works": 2,
+       "good": "Timber",
+       "sale": 2
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.3,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       3.2,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.1,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       1.9,
+       "mission",
+       "Aurelian Republic"
+      ],
+      [
+       1.7,
+       "mission",
+       "Velikan Empire"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 4,
+      "G": 0,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "P4 Farmland",
+     "works": 5,
+     "good": "Grain",
+     "price": 3
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P4 Farmland",
+      "Merchant",
+      "Merchant",
+      "Merchant"
+     ],
+     "unplayed": [
+      "Halshaabad"
+     ],
+     "used": 4
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 17,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "Halshaabad",
+       1,
+       2
+      ]
+     ],
+     "new": [],
+     "gold": 7.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [
+      "Hesbadmar"
+     ],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -10
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Koguville (militarist)",
+     "old": 5,
+     "new": 2
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "Velgutan",
+     "defender": "Koguville (militarist)",
+     "result": "Stalemate",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 7.9,
+     "gold": 22.9,
+     "deserted": 0
+    }
+   ],
+   [
+    "diet",
+    {
+     "final": false,
+     "tracks": [
+      "Accord",
+      "Discovery",
+      "Dominion",
+      "Prestige",
+      "Progress",
+      "Wealth"
+     ],
+     "vals": {
+      "Accord": [
+       1,
+       1,
+       1,
+       0,
+       1,
+       1
+      ],
+      "Discovery": [
+       0,
+       0,
+       16,
+       20,
+       0,
+       2
+      ],
+      "Dominion": [
+       7.0,
+       9.5,
+       12.0,
+       0,
+       6.5,
+       6.5
+      ],
+      "Prestige": [
+       5,
+       11,
+       5,
+       4,
+       6,
+       14
+      ],
+      "Progress": [
+       12.5,
+       12.0,
+       7.0,
+       0,
+       14.5,
+       12.0
+      ],
+      "Wealth": [
+       12,
+       14,
+       9,
+       3,
+       15,
+       7
+      ]
+     },
+     "gained": [
+      6,
+      10,
+      6,
+      5,
+      12,
+      9
+     ],
+     "vp": [
+      25,
+      30,
+      33,
+      17,
+      33,
+      23
+     ],
+     "emperor": 5
+    }
+   ]
+  ],
+  "13": [
+   [
+    "status",
+    {
+     "gold": 22.9,
+     "infl": 2,
+     "mp": 11,
+     "prestige": 6,
+     "disc": 0,
+     "vp": 33,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       3,
+       "Industrial"
+      ],
+      [
+       "Halshaabad",
+       2,
+       3,
+       "Frontier"
+      ],
+      [
+       "Hesbadmar",
+       1,
+       3,
+       "Pious"
+      ],
+      [
+       "P4 Capital",
+       3,
+       3,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       2,
+       2,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       2,
+       "Mercantile"
+      ]
+     ],
+     "units": {
+      "Conscripts": 7
+     },
+     "armies": [
+      [
+       "P4 Coal",
+       7,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 17,
+     "prices": {
+      "Grain": 2,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 3,
+       "mood": 3,
+       "works": 5,
+       "good": null,
+       "sale": null
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.7,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       3.2,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.2,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       1.9,
+       "mission",
+       "Koguville (militarist)"
+      ],
+      [
+       1.8,
+       "mission",
+       "Aurelian Republic"
+      ]
+     ]
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Rivomar (mercantile)",
+     "old": 6,
+     "new": 7
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 0,
+      "D": 1
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P4 Capital",
+      "C:Halhoheim",
+      "District"
+     ],
+     "unplayed": [
+      "District",
+      "District"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 9,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "Halshaabad",
+       2,
+       3
+      ]
+     ],
+     "new": [],
+     "gold": 0.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [
+      "Kagumar"
+     ],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -10.0
+    }
+   ],
+   [
+    "ambition",
+    {
+     "track": "Progress",
+     "ranks": {
+      "Dominion": [
+       3,
+       -5.0
+      ],
+      "Progress": [
+       1,
+       3.0
+      ],
+      "Wealth": [
+       1,
+       1
+      ],
+      "Prestige": [
+       3,
+       -8
+      ],
+      "Accord": [
+       1,
+       1
+      ],
+      "Discovery": [
+       4,
+       -20
+      ]
+     },
+     "vals": {
+      "Dominion": 8.0,
+      "Progress": 17.0,
+      "Wealth": 15,
+      "Prestige": 6,
+      "Accord": 2,
+      "Discovery": 0
+     }
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "Velgutan",
+     "defender": "Koguville (militarist)",
+     "result": "Rout",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 8.9,
+     "gold": 21.8,
+     "deserted": 0
+    }
+   ]
+  ],
+  "14": [
+   [
+    "status",
+    {
+     "gold": 21.8,
+     "infl": 1,
+     "mp": 13,
+     "prestige": 7,
+     "disc": 0,
+     "vp": 33,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       3,
+       "Industrial"
+      ],
+      [
+       "Halshaabad",
+       3,
+       3,
+       "Frontier"
+      ],
+      [
+       "Hesbadmar",
+       1,
+       3,
+       "Pious"
+      ],
+      [
+       "Kagumar",
+       1,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Capital",
+       3,
+       2,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       2,
+       2,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       2,
+       "Mercantile"
+      ],
+      [
+       "Velgutan",
+       1,
+       2,
+       "Frontier"
+      ]
+     ],
+     "units": {
+      "Conscripts": 8
+     },
+     "armies": [
+      [
+       "Velgutan",
+       8,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 20,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "P4 Port",
+       "tag": "Mercantile",
+       "level": 3,
+       "mood": 2,
+       "works": 4,
+       "good": "Cloth",
+       "sale": 5
+      },
+      {
+       "card": "Bertela",
+       "tag": "Industrial",
+       "level": 1,
+       "mood": 3,
+       "works": 3,
+       "good": "Steel",
+       "sale": 4
+      },
+      {
+       "card": "P4 Coal",
+       "tag": "Industrial",
+       "level": 2,
+       "mood": 2,
+       "works": 4,
+       "good": "Steel",
+       "sale": 5
+      },
+      {
+       "card": "C:Halmirville",
+       "works": 3
+      },
+      {
+       "card": "C:Rivomar",
+       "works": 3
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.9,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.3,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       3.0,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       2.0,
+       "mission",
+       "Yenver (pious)"
+      ],
+      [
+       1.8,
+       "mission",
+       "Koguville (militarist)"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 4,
+      "G": 0,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "P4 Port",
+     "works": 4,
+     "good": "Cloth",
+     "price": 3
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "P4 Coal",
+     "works": 4,
+     "good": "Steel",
+     "price": 4
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "Bertela",
+     "works": 3,
+     "good": "Steel",
+     "price": 4
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P4 Port",
+      "P4 Coal",
+      "Bertela",
+      "C:Halmirville"
+     ],
+     "unplayed": [
+      "C:Rivomar"
+     ],
+     "used": 4
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 14,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "P4 Coal",
+       2,
+       3
+      ]
+     ],
+     "new": [],
+     "gold": 3.0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [
+      "Saizuia"
+     ],
+     "mercs": {},
+     "gold": -7.0
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Aurelian Republic",
+     "old": 5,
+     "new": 2
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "Dorlina",
+     "defender": "Aurelian Republic",
+     "result": "Rout",
+     "mine": true
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "great power",
+     "target": "Velgutan",
+     "defender": "P4",
+     "result": "Collapse",
+     "mine": false
+    }
+   ],
+   [
+    "gp_loss",
+    {
+     "regions": [
+      "Velgutan"
+     ]
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 7.2,
+     "gold": 25,
+     "deserted": 0
+    }
+   ]
+  ],
+  "15": [
+   [
+    "status",
+    {
+     "gold": 25,
+     "infl": 2,
+     "mp": 14,
+     "prestige": 8,
+     "disc": 0,
+     "vp": 33,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Dorlina",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Halshaabad",
+       3,
+       3,
+       "Frontier"
+      ],
+      [
+       "Hesbadmar",
+       1,
+       3,
+       "Pious"
+      ],
+      [
+       "Kagumar",
+       1,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Capital",
+       3,
+       2,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       3,
+       1,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       1,
+       "Mercantile"
+      ],
+      [
+       "Saizuia",
+       1,
+       2,
+       "Frontier"
+      ]
+     ],
+     "units": {
+      "Conscripts": 8
+     },
+     "armies": [
+      [
+       "Dorlina",
+       8,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 22,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "Bertela",
+       "tag": "Industrial",
+       "level": 1,
+       "mood": 2,
+       "works": 2,
+       "good": "Steel",
+       "sale": 4
+      },
+      {
+       "card": "Minister",
+       "pick": true
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "C:Halmirville",
+       "works": 3
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.8,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       3.8,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       3.1,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.0,
+       "mission",
+       "Aurelian Republic"
+      ],
+      [
+       1.9,
+       "mission",
+       "Koguville (militarist)"
+      ]
+     ]
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Halhoheim (pious)",
+     "old": 6,
+     "new": 7
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 0,
+      "D": 1
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "Merchant",
+      "Minister",
+      "C:Halmirville"
+     ],
+     "unplayed": [
+      "District",
+      "Bertela"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 10,
+     "units": {},
+     "ships": {},
+     "levelups": [],
+     "new": [],
+     "gold": 0,
+     "disc": 0,
+     "prestige": 1,
+     "infl": 1
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "Orros",
+     "defender": "Aurelian Republic",
+     "result": "Stalemate",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 0,
+     "gold": 25,
+     "deserted": 0
+    }
+   ],
+   [
+    "diet",
+    {
+     "final": false,
+     "tracks": [
+      "Discovery",
+      "Dominion",
+      "Prestige",
+      "Progress",
+      "Wealth"
+     ],
+     "vals": {
+      "Discovery": [
+       0,
+       2,
+       20,
+       29,
+       0,
+       4
+      ],
+      "Dominion": [
+       8.0,
+       9.5,
+       11.5,
+       0,
+       9.5,
+       8.5
+      ],
+      "Prestige": [
+       8,
+       16,
+       7,
+       4,
+       11,
+       16
+      ],
+      "Progress": [
+       16.0,
+       15.5,
+       7.5,
+       0,
+       19.0,
+       16.5
+      ],
+      "Wealth": [
+       12,
+       15,
+       9,
+       3,
+       15,
+       7
+      ]
+     },
+     "gained": [
+      2,
+      10,
+      8,
+      5,
+      12,
+      10
+     ],
+     "vp": [
+      27,
+      40,
+      41,
+      22,
+      45,
+      33
+     ],
+     "emperor": 5
+    }
+   ]
+  ],
+  "16": [
+   [
+    "status",
+    {
+     "gold": 25,
+     "infl": 2,
+     "mp": 14,
+     "prestige": 11,
+     "disc": 0,
+     "vp": 45,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Dorlina",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Halshaabad",
+       3,
+       3,
+       "Frontier"
+      ],
+      [
+       "Hesbadmar",
+       1,
+       3,
+       "Pious"
+      ],
+      [
+       "Kagumar",
+       1,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Capital",
+       3,
+       2,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       3,
+       2,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       2,
+       "Mercantile"
+      ],
+      [
+       "Saizuia",
+       1,
+       2,
+       "Frontier"
+      ]
+     ],
+     "units": {
+      "Conscripts": 8
+     },
+     "armies": [
+      [
+       "Dorlina",
+       8,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 22,
+     "prices": {
+      "Grain": 3,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 8
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "P4 Capital",
+       "tag": "Capital",
+       "level": 3,
+       "mood": 2,
+       "works": 4,
+       "good": null,
+       "sale": null
+      },
+      {
+       "card": "Saizuia",
+       "tag": "Frontier",
+       "level": 1,
+       "mood": 2,
+       "works": 2,
+       "good": "Timber",
+       "sale": 3
+      },
+      {
+       "card": "P4 Farmland",
+       "tag": "Rural",
+       "level": 3,
+       "mood": 2,
+       "works": 5,
+       "good": "Grain",
+       "sale": 5
+      },
+      {
+       "card": "P4 Port",
+       "tag": "Mercantile",
+       "level": 3,
+       "mood": 2,
+       "works": 4,
+       "good": "Cloth",
+       "sale": 5
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.7,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.5,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       3.5,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       3.4,
+       "mission",
+       "Aurelian Republic"
+      ],
+      [
+       1.8,
+       "mission",
+       "Koguville (militarist)"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 1,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "commit",
+    {
+     "cards": [
+      "Saizuia"
+     ],
+     "armies": [
+      [
+       "Dorlina",
+       8,
+       7,
+       1
+      ]
+     ],
+     "fleets": []
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "P4 Farmland",
+     "works": 5,
+     "good": "Grain",
+     "price": 3
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "P4 Farmland",
+      "Merchant",
+      "P4 Capital"
+     ],
+     "unplayed": [
+      "P4 Port"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 13,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "Hesbadmar",
+       1,
+       2
+      ]
+     ],
+     "new": [],
+     "gold": 0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "ambition",
+    {
+     "track": "Wealth",
+     "ranks": {
+      "Dominion": [
+       3,
+       -2.0
+      ],
+      "Progress": [
+       2,
+       -2.0
+      ],
+      "Wealth": [
+       1,
+       0
+      ],
+      "Prestige": [
+       3,
+       -5
+      ],
+      "Accord": [
+       3,
+       -1
+      ],
+      "Discovery": [
+       5,
+       -29
+      ]
+     },
+     "vals": {
+      "Dominion": 9.5,
+      "Progress": 20.0,
+      "Wealth": 15,
+      "Prestige": 11,
+      "Accord": 1,
+      "Discovery": 0
+     }
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "Orros",
+     "defender": "Aurelian Republic",
+     "result": "Stalemate",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 0,
+     "gold": 25,
+     "deserted": 0
+    }
+   ]
+  ],
+  "17": [
+   [
+    "status",
+    {
+     "gold": 25,
+     "infl": 3,
+     "mp": 14,
+     "prestige": 11,
+     "disc": 0,
+     "vp": 45,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Dorlina",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Halshaabad",
+       3,
+       3,
+       "Frontier"
+      ],
+      [
+       "Hesbadmar",
+       2,
+       3,
+       "Pious"
+      ],
+      [
+       "Kagumar",
+       1,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Capital",
+       3,
+       1,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       3,
+       2,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       1,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       2,
+       "Mercantile"
+      ],
+      [
+       "Saizuia",
+       1,
+       2,
+       "Frontier"
+      ]
+     ],
+     "units": {
+      "Conscripts": 8
+     },
+     "armies": [
+      [
+       "Dorlina",
+       8,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 23,
+     "prices": {
+      "Grain": 1,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 7
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "Kagumar",
+       "tag": "Rural",
+       "level": 1,
+       "mood": 2,
+       "works": 2,
+       "good": "Grain",
+       "sale": 1
+      },
+      {
+       "card": "Dorlina",
+       "tag": "Industrial",
+       "level": 1,
+       "mood": 2,
+       "works": 2,
+       "good": "Steel",
+       "sale": 4
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "C:Halhoheim",
+       "works": 3
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "general"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.6,
+       "mission",
+       "Jade Throne"
+      ],
+      [
+       3.6,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       3.2,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       3.1,
+       "mission",
+       "Aurelian Republic"
+      ],
+      [
+       2.0,
+       "mission",
+       "Koguville (militarist)"
+      ]
+     ]
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Jade Throne",
+     "old": 8,
+     "new": 9
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 0,
+      "D": 1
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "Kagumar",
+     "works": 2,
+     "good": "Grain",
+     "price": 1
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "Merchant",
+      "C:Halhoheim",
+      "Kagumar"
+     ],
+     "unplayed": [
+      "District",
+      "Dorlina"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 9,
+     "units": {},
+     "ships": {},
+     "levelups": [
+      [
+       "Kagumar",
+       1,
+       2
+      ]
+     ],
+     "new": [],
+     "gold": 0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "Orros",
+     "defender": "Aurelian Republic",
+     "result": "Repulse",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 0,
+     "gold": 25,
+     "deserted": 0
+    }
+   ]
+  ],
+  "18": [
+   [
+    "status",
+    {
+     "gold": 25,
+     "infl": 2,
+     "mp": 15,
+     "prestige": 11,
+     "disc": 0,
+     "vp": 45,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Dorlina",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Halshaabad",
+       3,
+       3,
+       "Frontier"
+      ],
+      [
+       "Hesbadmar",
+       2,
+       3,
+       "Pious"
+      ],
+      [
+       "Kagumar",
+       2,
+       1,
+       "Rural"
+      ],
+      [
+       "Orros",
+       1,
+       2,
+       "Frontier"
+      ],
+      [
+       "P4 Capital",
+       3,
+       2,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       3,
+       2,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       2,
+       "Mercantile"
+      ],
+      [
+       "Saizuia",
+       1,
+       2,
+       "Frontier"
+      ]
+     ],
+     "units": {
+      "Conscripts": 8
+     },
+     "armies": [
+      [
+       "Orros",
+       8,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 24,
+     "prices": {
+      "Grain": 2,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "P4 Coal",
+       "tag": "Industrial",
+       "level": 3,
+       "mood": 2,
+       "works": 5,
+       "good": "Steel",
+       "sale": 6
+      },
+      {
+       "card": "Hesbadmar",
+       "tag": "Pious",
+       "level": 2,
+       "mood": 3,
+       "works": 4,
+       "good": null,
+       "sale": null
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "Halshaabad",
+       "tag": "Frontier",
+       "level": 3,
+       "mood": 3,
+       "works": 6,
+       "good": "Timber",
+       "sale": 5
+      },
+      {
+       "card": "C:Rivomar",
+       "works": 3
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "general"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.6,
+       "mission",
+       "Aurelian Republic"
+      ],
+      [
+       3.4,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       3.0,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       2.0,
+       "mission",
+       "Velikan Empire"
+      ],
+      [
+       1.6,
+       "mission",
+       "Yenver (pious)"
+      ]
+     ]
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 1,
+      "D": 0
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "commit",
+    {
+     "cards": [
+      "District"
+     ],
+     "armies": [
+      [
+       "Orros",
+       8,
+       7,
+       0
+      ],
+      [
+       "P4 Capital",
+       0,
+       7,
+       1
+      ]
+     ],
+     "fleets": []
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "Halshaabad",
+     "works": 6,
+     "good": "Timber",
+     "price": 3
+    }
+   ],
+   [
+    "nosell",
+    {
+     "card": "P4 Coal",
+     "works": 5,
+     "good": "Steel",
+     "price": 4
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "Halshaabad",
+      "P4 Coal",
+      "Hesbadmar"
+     ],
+     "unplayed": [
+      "C:Rivomar"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 15,
+     "units": {
+      "Grenadiers": 2,
+      "Jager": 1,
+      "Levy": 1
+     },
+     "ships": {},
+     "levelups": [],
+     "new": [],
+     "gold": 0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -3
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "Galssaa",
+     "defender": "Aurelian Republic",
+     "result": "Rout",
+     "mine": true
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "great power",
+     "target": "Dorlina",
+     "defender": "P4",
+     "result": "Collapse",
+     "mine": false
+    }
+   ],
+   [
+    "gp_loss",
+    {
+     "regions": [
+      "Dorlina"
+     ]
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 3,
+     "gold": 25,
+     "deserted": 0
+    }
+   ],
+   [
+    "diet",
+    {
+     "final": false,
+     "tracks": [
+      "Accord",
+      "Discovery",
+      "Dominion",
+      "Progress",
+      "Wealth"
+     ],
+     "vals": {
+      "Accord": [
+       2,
+       1,
+       1,
+       0,
+       1,
+       1
+      ],
+      "Discovery": [
+       0,
+       6,
+       25,
+       39,
+       0,
+       4
+      ],
+      "Dominion": [
+       7.5,
+       9.0,
+       13.0,
+       1.0,
+       10.0,
+       11.0
+      ],
+      "Progress": [
+       20.5,
+       17.0,
+       10.0,
+       1.0,
+       22.5,
+       26.0
+      ],
+      "Wealth": [
+       12,
+       17,
+       9,
+       3,
+       15,
+       9
+      ]
+     },
+     "gained": [
+      7,
+      7,
+      9,
+      5,
+      8,
+      11
+     ],
+     "vp": [
+      34,
+      47,
+      50,
+      27,
+      53,
+      44
+     ],
+     "emperor": 5
+    }
+   ]
+  ],
+  "19": [
+   [
+    "status",
+    {
+     "gold": 25,
+     "infl": 3,
+     "mp": 15,
+     "prestige": 14,
+     "disc": 0,
+     "vp": 53,
+     "regions": [
+      [
+       "Bertela",
+       1,
+       2,
+       "Industrial"
+      ],
+      [
+       "Galssaa",
+       1,
+       2,
+       "Frontier"
+      ],
+      [
+       "Halshaabad",
+       3,
+       2,
+       "Frontier"
+      ],
+      [
+       "Hesbadmar",
+       2,
+       2,
+       "Pious"
+      ],
+      [
+       "Kagumar",
+       2,
+       2,
+       "Rural"
+      ],
+      [
+       "Orros",
+       1,
+       2,
+       "Frontier"
+      ],
+      [
+       "P4 Capital",
+       3,
+       2,
+       "Capital"
+      ],
+      [
+       "P4 Coal",
+       3,
+       1,
+       "Industrial"
+      ],
+      [
+       "P4 Farmland",
+       3,
+       2,
+       "Rural"
+      ],
+      [
+       "P4 Port",
+       3,
+       2,
+       "Mercantile"
+      ],
+      [
+       "Saizuia",
+       1,
+       2,
+       "Frontier"
+      ]
+     ],
+     "units": {
+      "Conscripts": 9,
+      "Grenadiers": 2,
+      "Jager": 1,
+      "Levy": 1
+     },
+     "armies": [
+      [
+       "Galssaa",
+       8,
+       7,
+       0
+      ],
+      [
+       "P4 Capital",
+       5,
+       7,
+       0
+      ]
+     ],
+     "ships": {},
+     "fleets": [],
+     "contracts": [
+      "Halhoheim",
+      "Halmirville",
+      "Rivomar"
+     ],
+     "tok": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     },
+     "wars": [],
+     "deck": 25,
+     "prices": {
+      "Grain": 5,
+      "Steel": 4,
+      "Cloth": 3,
+      "Timber": 3,
+      "Spice": 6
+     },
+     "emperor": 5
+    }
+   ],
+   [
+    "hand",
+    {
+     "cards": [
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "Merchant",
+       "pick": true
+      },
+      {
+       "card": "C:Halmirville",
+       "works": 3
+      },
+      {
+       "card": "District",
+       "works": 1
+      },
+      {
+       "card": "Saizuia",
+       "tag": "Frontier",
+       "level": 1,
+       "mood": 2,
+       "works": 2,
+       "good": "Timber",
+       "sale": 3
+      }
+     ]
+    }
+   ],
+   [
+    "gs_need",
+    {
+     "need": "commit"
+    }
+   ],
+   [
+    "ch_options",
+    {
+     "opts": [
+      [
+       3.9,
+       "mission",
+       "Halhoheim (pious)"
+      ],
+      [
+       3.6,
+       "mission",
+       "Aurelian Republic"
+      ],
+      [
+       3.5,
+       "mission",
+       "Rivomar (mercantile)"
+      ],
+      [
+       1.9,
+       "mission",
+       "Velikan Empire"
+      ],
+      [
+       1.9,
+       "mission",
+       "Yenver (pious)"
+      ]
+     ]
+    }
+   ],
+   [
+    "rel",
+    {
+     "who": "Halhoheim (pious)",
+     "old": 6,
+     "new": 7
+    }
+   ],
+   [
+    "tokens",
+    {
+     "alloc": {
+      "C": 3,
+      "G": 0,
+      "D": 1
+     },
+     "carried": {
+      "C": 0,
+      "G": 0,
+      "D": 0
+     }
+    }
+   ],
+   [
+    "sell",
+    {
+     "card": "Saizuia",
+     "works": 2,
+     "good": "Timber",
+     "price": 3
+    }
+   ],
+   [
+    "council",
+    {
+     "played": [
+      "Merchant",
+      "C:Halmirville",
+      "Saizuia"
+     ],
+     "unplayed": [
+      "District",
+      "District"
+     ],
+     "used": 3
+    }
+   ],
+   [
+    "spend",
+    {
+     "works": 7,
+     "units": {},
+     "ships": {},
+     "levelups": [],
+     "new": [],
+     "gold": 0,
+     "disc": 0,
+     "prestige": 0,
+     "infl": 0
+    }
+   ],
+   [
+    "gold_actions",
+    {
+     "contracts": [],
+     "bought": [],
+     "mercs": {
+      "Conscripts": 1
+     },
+     "gold": -3
+    }
+   ],
+   [
+    "ambition",
+    {
+     "track": "Accord",
+     "ranks": {
+      "Dominion": [
+       3,
+       -3.5
+      ],
+      "Progress": [
+       2,
+       -3.5
+      ],
+      "Wealth": [
+       2,
+       -4
+      ],
+      "Prestige": [
+       4,
+       -4
+      ],
+      "Accord": [
+       1,
+       0
+      ],
+      "Discovery": [
+       5,
+       -41
+      ]
+     },
+     "vals": {
+      "Dominion": 10.0,
+      "Progress": 22.5,
+      "Wealth": 15,
+      "Prestige": 14,
+      "Accord": 2,
+      "Discovery": 0
+     }
+    }
+   ],
+   [
+    "battle",
+    {
+     "attacker": "P4",
+     "target": "Dorlina",
+     "defender": "Aurelian Republic",
+     "result": "Stalemate",
+     "mine": true
+    }
+   ],
+   [
+    "upkeep",
+    {
+     "gold_change": 3,
+     "gold": 25,
+     "deserted": 0
+    }
+   ],
+   [
+    "diet",
+    {
+     "final": true,
+     "tracks": [
+      "Dominion",
+      "Progress",
+      "Wealth",
+      "Prestige",
+      "Accord",
+      "Discovery"
+     ],
+     "vals": {
+      "Dominion": [
+       7.0,
+       9.0,
+       13.0,
+       1.0,
+       10.0,
+       11.5
+      ],
+      "Progress": [
+       17.0,
+       19.0,
+       13.0,
+       3.0,
+       22.5,
+       26.5
+      ],
+      "Wealth": [
+       12,
+       19,
+       8,
+       3,
+       15,
+       11
+      ],
+      "Prestige": [
+       12,
+       17,
+       17,
+       4,
+       14,
+       19
+      ],
+      "Accord": [
+       2,
+       1,
+       1,
+       0,
+       2,
+       1
+      ],
+      "Discovery": [
+       0,
+       6,
+       27,
+       41,
+       0,
+       6
+      ]
+     },
+     "gained": [
+      5,
+      8,
+      10,
+      5,
+      11,
+      15
+     ],
+     "vp": [
+      39,
+      55,
+      60,
+      32,
+      64,
+      59
+     ],
+     "emperor": 5
+    }
+   ]
+  ]
+ },
+ "log": [
+  "T1: P2 takes Dorvoville by settle",
+  "T2: P3 takes Selvertan by settle",
+  "T2: P2 takes Lurako by settle",
+  "T2: P4 takes P0 Port by conquest",
+  "T3: P5 takes P5 Coal by annex",
+  "T3: P3 takes P3 Farmland by annex",
+  "T3: P2 takes P2 Coal by annex",
+  "T3: P5 takes P3 Coal by conquest",
+  "T3: P2 takes P2 Port by conquest",
+  "T3: DIET scores Dominion, Progress, Wealth; Emperor PNone; VP P0:0 P1:0 P2:10 P3:3 P4:10 P5:3",
+  "T4: P2 takes Jorlino by settle",
+  "T4: P0 starts a full war with P4 over P0 Port",
+  "T4: P0 takes P0 Port by conquest",
+  "T4: P3 takes P3 Port by conquest",
+  "T4: P2 takes P2 Farmland by conquest",
+  "T4: P5 starts a border dispute with P3 over P3 Port",
+  "T5: P2 takes Belmirpur by purchase",
+  "T5: P1 takes P1 Port by conquest",
+  "T6: P0 sues P4 for peace",
+  "T6: P5 takes P3 Port by conquest",
+  "T6: P1 takes P1 Coal by conquest",
+  "T6: P0 starts a border dispute with P4 over P4 Capital",
+  "T6: DIET scores Discovery, Dominion, Progress, Wealth; Emperor PNone; VP P0:10 P1:3 P2:21 P3:8 P4:13 P5:6",
+  "T7: P2 takes Ulqaga by settle",
+  "T7: P0 takes Belhoga by purchase",
+  "T7: P3 takes Galveria by settle",
+  "T7: P4 takes P4 Farmland by annex",
+  "T7: Sea battle in Sea12: P4 beats P0 (Held)",
+  "T7: P5 starts a full war with P3 over P3 Farmland",
+  "T7: P5 takes P3 Farmland by conquest",
+  "T7: P0 takes P0 Coal by conquest",
+  "T7: P1 takes P1 Farmland by conquest",
+  "T7: P3 takes P3 Port by conquest",
+  "T8: P0 takes P0 Farmland by purchase",
+  "T8: P1 takes Caswenia by purchase",
+  "T8: P2 takes Galnoria by settle",
+  "T8: P2 takes Halver by purchase",
+  "T8: Sea battle in Sea9: P0 beats P4 (Rout)",
+  "T8: Sea battle in Sea11: P4 beats P0 (Rout)",
+  "T8: P4 takes P4 Port by conquest",
+  "T8: P5 takes P3 Capital by conquest",
+  "T9: P1 takes Ostbadmar by purchase",
+  "T9: P2 takes Pavoheim by purchase",
+  "T9: P3 takes Zarbadtan by settle",
+  "T9: P1 starts a border dispute with P3 over Zarbadtan",
+  "T9: P1 takes Zarbadtan by conquest",
+  "T9: P3 takes P3 Farmland by conquest",
+  "T9: P4 takes P4 Coal by conquest",
+  "T9: DIET scores Accord, Discovery, Dominion, Prestige, Progress, Wealth; Emperor P5; VP P0:19 P1:20 P2:27 P3:12 P4:21 P5:14",
+  "T10: P2 takes Qudanpur by settle",
+  "T10: P2 takes Saimiro by purchase",
+  "T10: P4 takes Bertela by purchase",
+  "T10: P0 takes Velgarville by purchase",
+  "T10: P1 starts a border dispute with P3 over Galveria",
+  "T10: P1 takes Galveria by conquest",
+  "T10: P5 takes P3 Port by conquest",
+  "T10: P0 starts a border dispute with P2 over Belmirpur",
+  "T10: P0 takes Belmirpur by conquest",
+  "T11: P4 takes Halshaabad by purchase",
+  "T11: P1 takes Selwentan by purchase",
+  "T11: P5 takes P3 Farmland by conquest",
+  "T11: P5 takes P5 Port by conquest",
+  "T11: P0 starts a border dispute with P2 over Jorlino",
+  "T11: P1 starts a full war with P3 over Selvertan",
+  "T11: P1 takes Selvertan by conquest",
+  "T12: P4 takes Hesbadmar by purchase",
+  "T12: P1 takes Tanlenmar by purchase",
+  "T12: P5 takes Tanvotan by conquest",
+  "T12: P5 takes P5 Farmland by conquest",
+  "T12: P1 takes Galqastad by conquest",
+  "T12: P0 takes Jorlino by conquest",
+  "T12: Jade Throne takes Galveria from P1",
+  "T12: DIET scores Accord, Discovery, Dominion, Prestige, Progress, Wealth; Emperor P5; VP P0:25 P1:30 P2:33 P3:17 P4:33 P5:23",
+  "T13: P2 takes Berbad by settle",
+  "T13: P4 takes Kagumar by purchase",
+  "T13: P3 sues P1 for peace",
+  "T13: P3 sues P5 for peace",
+  "T13: P4 takes Velgutan by conquest",
+  "T13: P0 starts a full war with P2 over Galnoria",
+  "T14: P4 takes Saizuia by purchase",
+  "T14: P4 takes Dorlina by conquest",
+  "T14: P0 takes P2 Coal by conquest",
+  "T14: P5 takes Pasha by conquest",
+  "T14: Aurelian Republic takes Velgutan from P4",
+  "T14: Jade Throne takes Selvertan from P1",
+  "T15: Sea battle in Sea19: P2 beats P0 (Rout)",
+  "T15: P0 takes Galnoria by conquest",
+  "T15: P2 takes P2 Coal by conquest",
+  "T15: DIET scores Discovery, Dominion, Prestige, Progress, Wealth; Emperor P5; VP P0:27 P1:40 P2:41 P3:22 P4:45 P5:33",
+  "T16: P3 takes Halnorga by settle",
+  "T16: Sea battle in Sea16: P2 beats P0 (Held)",
+  "T16: P0 takes Halver by conquest",
+  "T16: P2 takes Galnoria by conquest",
+  "T16: Jade Throne takes Zarbadtan from P1",
+  "T17: P2 takes Ostmbeheim by settle",
+  "T17: P2 takes Qutaga by purchase",
+  "T17: P1 takes Arvoia by annex",
+  "T17: Sea battle in Sea11: P2 beats P0 (Held)",
+  "T17: Sea battle in Sea11: P2 beats P0 (Collapse)",
+  "T17: P0 takes Qudanpur by conquest",
+  "T17: P5 takes Ashzutan by conquest",
+  "T17: P2 takes Belmirpur by conquest",
+  "T17: P4 takes Orros by conquest",
+  "T18: P2 takes Kadelko by settle",
+  "T18: Sea battle in Sea11: P2 beats P0 (Repulse)",
+  "T18: P4 takes Galssaa by conquest",
+  "T18: P5 takes Zarkaheim by conquest",
+  "T18: P2 takes P0 Farmland by conquest",
+  "T18: P0 takes Pavoheim by conquest",
+  "T18: Aurelian Republic takes Dorlina from P4",
+  "T18: Jade Throne takes Arvoia from P1",
+  "T18: DIET scores Accord, Discovery, Dominion, Progress, Wealth; Emperor P5; VP P0:34 P1:47 P2:50 P3:27 P4:53 P5:44",
+  "T19: Sea battle in Sea12: P0 beats P2 (Rout)",
+  "T19: Sea battle in Sea11: P0 beats P2 (Held)",
+  "T19: P5 takes Zarrapur by conquest",
+  "T19: P0 takes Saimiro by conquest",
+  "T19: P2 takes Velgarville by conquest"
+ ]
+}

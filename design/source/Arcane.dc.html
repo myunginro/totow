@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arcane instrument panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.map{background:url(/_blob/6d38fa021269280df52a7e5d74bf9946) center/cover}
+.glass{background:linear-gradient(160deg,rgba(18,22,30,.86),rgba(10,12,18,.9));border:1px solid #8f6f3a;box-shadow:0 0 0 1px #2a2118,0 0 18px rgba(78,230,214,.18),inset 0 0 22px rgba(78,230,214,.08)}
+a{color:#5ff0de}a:hover{color:#a6fff3}
+</style>
+</helmet>
+<div class="map" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: 'Chakra Petch', sans-serif; color: #e9e2d2">
+<!-- faint scanning grid over the map -->
+<div style="position: absolute; inset: 0; background-image: linear-gradient(rgba(95,240,222,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(95,240,222,0.05) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none"></div>
+<!-- left rail: gauges -->
+<div class="glass" style="position: absolute; left: 18px; top: 18px; bottom: 18px; width: 112px; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 16px 0; box-sizing: border-box">
+<sc-for list="{{gauges}}" as="g" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 76px; height: 76px; border-radius: 50%; background: conic-gradient({{g.c}} 0 {{g.p}}, rgba(255,255,255,0.08) {{g.p}} 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 14px {{g.glow}}">
+<div style="width: 58px; height: 58px; border-radius: 50%; background: #0c0f15; border: 1px solid #8f6f3a; display: flex; align-items: center; justify-content: center; font: 600 18px/1 'JetBrains Mono'">{{g.v}}</div>
+</div>
+<div style="font: 600 11px/1 'Chakra Petch'; letter-spacing: 0.18em; color: #b8a67e">{{g.k}}</div>
+</div>
+</sc-for>
+</div>
+<!-- top readout strip -->
+<div class="glass" style="position: absolute; left: 148px; right: 18px; top: 18px; height: 54px; display: flex; align-items: center; gap: 26px; padding: 0 20px; box-sizing: border-box">
+<div style="font: 700 18px/1 'Chakra Petch'; letter-spacing: 0.14em; color: #5ff0de">KESSELMARK</div>
+<sc-for list="{{res}}" as="r" hint-placeholder-count="6">
+<div style="font: 400 14px/1 'JetBrains Mono'; color: #b8a67e">{{r.k}} <span style="color: #e9e2d2; font-weight: 600">{{r.v}}</span></div>
+</sc-for>
+<div style="margin-left: auto; font: 600 14px/1 'JetBrains Mono'; color: #e9e2d2">R10/18 · VP 21 · <span style="color: #5ff0de">ACTIVE</span></div>
+</div>
+<!-- right: scope readout for the selection -->
+<div class="glass" style="position: absolute; right: 18px; top: 90px; width: 340px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; font: 600 11px/1 'Chakra Petch'; letter-spacing: 0.18em; color: #b8a67e"><span>TARGET · REGION</span><span style="color: #5ff0de">LOCKED</span></div>
+<div style="font: 700 30px/1 'Chakra Petch'">BELLINSTAD</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font: 400 13px/1.2 'JetBrains Mono'">
+<div style="padding: 8px; border: 1px solid rgba(95,240,222,0.3)">HELD 3/4</div>
+<div style="padding: 8px; border: 1px solid rgba(95,240,222,0.3)">TIER 2 · CAP 2</div>
+<div style="padding: 8px; border: 1px solid rgba(95,240,222,0.3)">COAL +1.5</div>
+<div style="padding: 8px; border: 1px solid rgba(95,240,222,0.3)">RIVER ULWEN</div>
+</div>
+<div style="font: 400 13px/1.45 'JetBrains Mono'; color: #b8a67e">&gt; forest parish held by Velkaga<br>&gt; 1st army on hills · MP 2/3<br>&gt; circle detected: the Druid Circle</div>
+<button style="height: 44px; background: rgba(95,240,222,0.12); border: 1px solid #5ff0de; color: #5ff0de; font: 700 14px 'Chakra Petch'; letter-spacing: 0.16em; cursor: pointer">BUILD · 6 INDUSTRY</button>
+</div>
+<!-- right lower: signals log -->
+<div class="glass" style="position: absolute; right: 18px; top: 418px; width: 340px; padding: 12px 16px; box-sizing: border-box; font: 400 12.5px/1.55 'JetBrains Mono'; color: #b8a67e">
+<div style="font: 600 11px/1 'Chakra Petch'; letter-spacing: 0.18em; margin-bottom: 8px">SIGNALS</div>
+<sc-for list="{{log}}" as="l" hint-placeholder-count="4">
+<div><span style="color: {{l.c}}">{{l.t}}</span> {{l.m}}</div>
+</sc-for>
+</div>
+<!-- bottom: the hand as glass slides -->
+<div style="position: absolute; left: 148px; right: 220px; bottom: 18px; display: flex; gap: 10px; align-items: flex-end">
+<sc-for list="{{hand}}" as="c" hint-placeholder-count="5">
+<button class="glass" style="flex: 1; height: 150px; padding: 12px; box-sizing: border-box; color: #e9e2d2; text-align: left; display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-width: 0; border-top: 2px solid {{c.c}}">
+<div style="display: flex; justify-content: space-between; width: 100%; font: 600 11px/1 'Chakra Petch'; letter-spacing: 0.16em; color: {{c.c}}"><span>{{c.k}}</span><span>{{c.cost}} ϟ</span></div>
+<div style="font: 700 18px/1.1 'Chakra Petch'">{{c.n}}</div>
+<div style="font: 400 12px/1.35 'JetBrains Mono'; color: #b8a67e">{{c.e}}</div>
+</button>
+</sc-for>
+</div>
+<!-- bottom-right: lever -->
+<button style="position: absolute; right: 18px; bottom: 18px; width: 186px; height: 150px; background: radial-gradient(circle at 50% 40%, rgba(95,240,222,0.35), rgba(12,15,21,0.95) 65%); border: 1px solid #5ff0de; box-shadow: 0 0 26px rgba(95,240,222,0.35); color: #e9fffb; font: 700 20px/1.2 'Chakra Petch'; letter-spacing: 0.16em; cursor: pointer">END<br>TURN</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      gauges: [
+        {k:'ENERGY',v:'3',p:'75%',c:'#5ff0de',glow:'rgba(95,240,222,0.35)'},
+        {k:'VEIL',v:'18',p:'60%',c:'#b26bff',glow:'rgba(178,107,255,0.35)'},
+        {k:'MAGES',v:'2',p:'40%',c:'#ffb547',glow:'rgba(255,181,71,0.25)'},
+        {k:'RENOWN',v:'3',p:'30%',c:'#e9e2d2',glow:'rgba(233,226,210,0.15)'}
+      ],
+      res: [{k:'AU',v:'23'},{k:'IND',v:'7'},{k:'GRN',v:'40'},{k:'STL',v:'12'},{k:'FUE',v:'6'},{k:'LUX',v:'4'}],
+      log: [{t:'r10',m:'Hanlin masses troops: threat 14',c:'#ff7a66'},{t:'r10',m:'Workers petition: 2 steel by r12',c:'#ffb547'},{t:'r9',m:'Veil turbulence +3 (rite at Ashdelo)',c:'#b26bff'},{t:'r9',m:'Route to Kotapur opened',c:'#5ff0de'}],
+      hand: [
+        {k:'ACTION',cost:'2',n:'Rail Bonds',e:'lay rail · +2 ind',c:'#5ff0de'},
+        {k:'ARMY',cost:'1',n:'Forced March',e:'+1 campaign',c:'#ff7a66'},
+        {k:'REGION',cost:'1',n:'Bellinstad',e:'order · +3 ind',c:'#9be36d'},
+        {k:'ARMY',cost:'0',n:'Pontoon Bridge',e:'rivers bridged',c:'#ff7a66'},
+        {k:'SIGNATURE',cost:'1',n:'Hanseatic Charter',e:'route · sell +1',c:'#ffb547'}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

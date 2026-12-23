@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Belle Époque</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.map{background:url(/_blob/6d38fa021269280df52a7e5d74bf9946) center/cover}
+.gilt{background:rgba(18,38,32,0.9);border:1px solid #c9a24a;box-shadow:0 0 0 4px rgba(18,38,32,0.9),0 0 0 5px #8a6a2a,0 14px 30px rgba(0,0,0,.45)}
+a{color:#e6c574}a:hover{color:#f4dc9c}
+</style>
+</helmet>
+<div class="map" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: 'Cormorant Garamond', serif; color: #f1e6cc">
+<!-- top: a single arched cartouche, centred -->
+<div class="gilt" style="position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: 720px; height: 74px; border-radius: 0 0 160px 160px / 0 0 60px 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 56px; box-sizing: border-box">
+<sc-for list="{{left}}" as="r" hint-placeholder-count="4">
+<div style="text-align: center"><div style="font: 600 12px/1 'Cormorant SC'; letter-spacing: 0.16em; color: #c9a24a">{{r.k}}</div><div style="font: 700 22px/1.1 'Cormorant Garamond'">{{r.v}}</div></div>
+</sc-for>
+<div style="text-align: center; padding: 0 10px"><div style="font: 700 24px/1 'Cormorant SC'; color: #e6c574; letter-spacing: 0.08em">Kesselmark</div><div style="font: italic 500 15px/1.2 'Cormorant Garamond'">Round 10 of 18 · 21 VP</div></div>
+<sc-for list="{{right}}" as="r" hint-placeholder-count="4">
+<div style="text-align: center"><div style="font: 600 12px/1 'Cormorant SC'; letter-spacing: 0.16em; color: #c9a24a">{{r.k}}</div><div style="font: 700 22px/1.1 'Cormorant Garamond'">{{r.v}}</div></div>
+</sc-for>
+</div>
+<!-- left: tall arched window with dispatches -->
+<div class="gilt" style="position: absolute; left: 24px; top: 130px; width: 270px; padding: 34px 20px 20px; box-sizing: border-box; border-radius: 135px 135px 6px 6px">
+<div style="font: 700 18px/1 'Cormorant SC'; text-align: center; color: #e6c574; letter-spacing: 0.1em; margin-bottom: 14px">Dispatches</div>
+<sc-for list="{{news}}" as="n" hint-placeholder-count="3">
+<div style="padding: 9px 0; border-top: 1px solid rgba(201,162,74,0.4); font-size: 16px; line-height: 1.3"><span style="color: {{n.c}}; font-weight: 700">{{n.k}}.</span> {{n.t}}</div>
+</sc-for>
+</div>
+<!-- right: the region in an arched frame -->
+<div class="gilt" style="position: absolute; right: 24px; top: 130px; width: 330px; padding: 40px 24px 22px; box-sizing: border-box; border-radius: 165px 165px 6px 6px; text-align: center">
+<div style="font: 600 13px/1 'Cormorant SC'; letter-spacing: 0.18em; color: #c9a24a">Coal · Second Rank</div>
+<div style="font: 700 40px/1.05 'Cormorant Garamond'; margin: 8px 0 12px">Bellinstad</div>
+<div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 12px">
+<div style="width: 46px; height: 46px; border-radius: 50%; background: #2a62c9; box-shadow: 0 0 0 2px #c9a24a; font: 600 11px/46px 'Cormorant SC'">hills</div>
+<div style="width: 46px; height: 46px; border-radius: 50%; background: #2a62c9; box-shadow: 0 0 0 2px #c9a24a; font: 600 11px/46px 'Cormorant SC'">plain</div>
+<div style="width: 46px; height: 46px; border-radius: 50%; background: #2a62c9; box-shadow: 0 0 0 2px #c9a24a; font: 600 11px/46px 'Cormorant SC'">plain</div>
+<div style="width: 46px; height: 46px; border-radius: 50%; background: #3a3a33; box-shadow: 0 0 0 2px #6b5a3a; font: 600 11px/46px 'Cormorant SC'; color: #bdb39a">forest</div>
+</div>
+<div style="font: italic 500 17px/1.35 'Cormorant Garamond'">Three of four parishes are yours; the forest keeps the province at the second rank.</div>
+<button style="margin-top: 16px; width: 100%; height: 46px; background: #c9a24a; color: #1a1a12; border: 0; border-radius: 23px; font: 700 18px 'Cormorant SC'; letter-spacing: 0.08em; cursor: pointer">Raise to the third rank</button>
+</div>
+<!-- bottom: the hand as tall arched tarot-like cards -->
+<div style="position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 14px; align-items: flex-end">
+<sc-for list="{{hand}}" as="c" hint-placeholder-count="5">
+<button class="gilt" style="width: 136px; height: 196px; border-radius: 68px 68px 6px 6px; padding: 30px 12px 12px; box-sizing: border-box; color: #f1e6cc; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer; font-family: 'Cormorant Garamond', serif">
+<div style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #c9a24a; font: 700 18px/34px 'Cormorant Garamond'; color: #e6c574">{{c.cost}}</div>
+<div style="font: 700 19px/1.05 'Cormorant Garamond'">{{c.n}}</div>
+<div style="font: italic 500 14px/1.25 'Cormorant Garamond'; color: #d9cba8">{{c.e}}</div>
+</button>
+</sc-for>
+</div>
+<!-- bottom-right: end turn -->
+<button style="position: absolute; right: 24px; bottom: 24px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, #1d3d33 60%, #12261f); border: 1px solid #c9a24a; box-shadow: 0 0 0 5px #12261f, 0 0 0 6px #8a6a2a; color: #e6c574; font: 700 20px/1.15 'Cormorant SC'; letter-spacing: 0.08em; cursor: pointer">End the<br>round</button>
+<!-- bottom-left: oval minimap -->
+<div class="gilt" style="position: absolute; left: 24px; bottom: 24px; width: 230px; height: 150px; border-radius: 50%; overflow: hidden; padding: 0">
+<div class="map" style="width: 100%; height: 100%; filter: saturate(0.7) sepia(0.2)"></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      left: [{k:'Gold',v:'23'},{k:'Energy',v:'3/4'},{k:'Industry',v:'7'}],
+      right: [{k:'Grain',v:'40'},{k:'Steel',v:'12'},{k:'Veil',v:'18'}],
+      news: [{k:'Hanlin',t:'masses troops along our eastern border',c:'#ff8f76'},{k:'The Workers',t:'ask for two Steel by round twelve',c:'#e6c574'},{k:'Engineers',t:'report the Ulwen can be bridged',c:'#8fc7ff'}],
+      hand: [
+        {cost:'2',n:'Rail Bonds',e:'A railway, and Industry'},
+        {cost:'1',n:'Forced March',e:'One more campaign'},
+        {cost:'1',n:'Bellinstad',e:'Order: three Industry'},
+        {cost:'0',n:'Pontoon Bridge',e:'Every river bridged'},
+        {cost:'1',n:'Hanseatic Charter',e:'A route; sell dearer'}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

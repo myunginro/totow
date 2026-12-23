@@ -1,0 +1,285 @@
+## Draws the hex map from the game state: seas, land by owner, voyages, selection and legal targets.
+class_name MapView
+extends Node2D
+
+signal region_clicked(name: String)
+signal sea_clicked(name: String)
+
+const SQ3 := 1.7320508
+var hex_size := 30.0
+var state: GameState
+var selected := ""
+var targets: Dictionary = {}      # region -> true (highlighted legal targets)
+var attack_targets: Dictionary = {}
+var sea_targets: Dictionary = {}
+var selected_sea := ""
+var sea_center: Dictionary = {}
+var font: Font
+
+const SEA := Color("#2c4a63")
+const SEA_FAR := Color("#22394d")
+const TERRAIN_COL := {"plains": Color("#c4be78"), "steppe": Color("#d6c48c"), "urban": Color("#b0a08c"), "forest": Color("#60884e"),
+	"hills": Color("#a09262"), "marsh": Color("#788a6e"), "jungle": Color("#3c7042"), "mountains": Color("#827c78")}
+const LAKE := Color("#4a84a8")
+const RIVER := Color("#3c78be")
+const NEUTRAL := {"wild": Color("#c9b98f"), "kingdom": Color("#8d8f86"), "militarist": Color("#7a7068"),
+	"gp": Color("#5e5a57"), "lordship": Color("#b0a37c"), "capital": Color("#ffffff")}
+
+
+func _ready() -> void:
+	font = ThemeDB.fallback_font
+
+
+func center(cell: Vector2i) -> Vector2:
+	return Vector2(SQ3 * hex_size * (cell.x + 0.5 * (cell.y % 2)) + hex_size, 1.5 * hex_size * cell.y + hex_size)
+
+
+func hex_points(c: Vector2, size: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 6:
+		var a := deg_to_rad(60.0 * i - 30.0)
+		pts.append(c + Vector2(cos(a), sin(a)) * size)
+	return pts
+
+
+func _draw() -> void:
+	if state == null:
+		return
+	for sz in state.seas:
+		var sea: Dictionary = state.seas[sz]
+		for cell in sea["cells"]:
+			draw_colored_polygon(hex_points(center(cell), hex_size), SEA_FAR if sea["far"] else SEA)
+	if not state.T.is_empty():
+		_draw_territories()
+	for n in state.region_names:
+		var r: Dictionary = state.regions[n]
+		var c := center(r["cell"])
+		if not state.T.is_empty():
+			if targets.has(n) or n == selected or attack_targets.has(n):
+				var colr: Color = Color.WHITE if n == selected else (Color("#ff4a3d") if attack_targets.has(n) else Color("#ffe27a"))
+				for t in r["terr"]:
+					draw_polyline(_closed(wedge(t, hex_size - 3.0)), colr, 2.5)
+			continue
+		var col: Color = NEUTRAL.get(r["kind"], Color.GRAY)
+		if r["owner"] >= 0:
+			col = state.players[r["owner"]].color
+		draw_colored_polygon(hex_points(c, hex_size - 1.0), col)
+		if r["cut_off"]:
+			draw_line(c + Vector2(-10, -10), c + Vector2(10, 10), Color("#d33"), 2.5)
+			draw_line(c + Vector2(-10, 10), c + Vector2(10, -10), Color("#d33"), 2.5)
+		if targets.has(n):
+			draw_polyline(_closed(hex_points(c, hex_size - 3.0)), Color("#ffe27a"), 3.0)
+		if n == selected:
+			draw_polyline(_closed(hex_points(c, hex_size - 3.0)), Color.WHITE, 3.0)
+		# tier pips and a short label
+		var label: String = n.substr(0, 6) if r["kind"] != "capital" else "★"
+		draw_string(font, c + Vector2(-hex_size * 0.8, 4), label, HORIZONTAL_ALIGNMENT_CENTER, hex_size * 1.6, 10, Color(0, 0, 0, 0.85))
+		for i in int(r["level"]):
+			draw_circle(c + Vector2(-8 + 8 * i, 14), 2.5, Color(0, 0, 0, 0.8))
+		if r["good"] != "" and r["kind"] != "capital":
+			draw_string(font, c + Vector2(-hex_size * 0.8, -8), r["good"].substr(0, 1), HORIZONTAL_ALIGNMENT_CENTER, hex_size * 1.6, 10, Color(0, 0, 0, 0.6))
+	for sz in sea_targets:
+		draw_arc(sea_pos(sz), hex_size * 0.6, 0, TAU, 24, Color("#7fd3ff"), 2.5)
+	for n in attack_targets:
+		draw_polyline(_closed(hex_points(center(state.regions[n]["cell"]), hex_size - 3.0)), Color("#ff4a3d"), 3.5)
+	# armies: a disc in the owner's colour with the unit count
+	for a in state.armies:
+		if a["units"].is_empty():
+			continue
+		var c := center(state.regions[a["reg"]]["cell"]) + Vector2(hex_size * 0.42, -hex_size * 0.42)
+		if state.T.has(a.get("ter", "")):
+			c = wedge_center(a["ter"])
+		var col: Color = state.players[a["owner"]].color
+		draw_circle(c, hex_size * 0.32, Color.BLACK)
+		draw_circle(c, hex_size * 0.27, col.lightened(0.15))
+		draw_string(font, c + Vector2(-hex_size * 0.3, 4), str(a["units"].size()), HORIZONTAL_ALIGNMENT_CENTER, hex_size * 0.6, 11, Color.BLACK)
+	# fleets: a hull shape in the sea zone
+	var stack := {}
+	for f in state.fleets:
+		if f["ships"].is_empty():
+			continue
+		var k: int = stack.get(f["sea"], 0)
+		stack[f["sea"]] = k + 1
+		var c2 := sea_pos(f["sea"]) + Vector2(k * hex_size * 0.7, 0)
+		var col2: Color = Color("#222") if f["owner"] < 0 else state.players[f["owner"]].color
+		var hull := PackedVector2Array([c2 + Vector2(-13, -2), c2 + Vector2(13, -2), c2 + Vector2(8, 7), c2 + Vector2(-8, 7)])
+		draw_colored_polygon(hull, col2)
+		draw_line(c2 + Vector2(0, -2), c2 + Vector2(0, -14), Color.WHITE, 1.5)
+		draw_colored_polygon(PackedVector2Array([c2 + Vector2(1, -13), c2 + Vector2(9, -5), c2 + Vector2(1, -5)]), Color.WHITE if f["owner"] >= 0 else Color("#111"))
+		draw_string(font, c2 + Vector2(-10, 18), str(f["ships"].size()), HORIZONTAL_ALIGNMENT_CENTER, 20, 10, Color.WHITE)
+		if f["sea"] == selected_sea and f["owner"] == 0:
+			draw_arc(c2, 16, 0, TAU, 20, Color.WHITE, 2.0)
+	for v in state.voyages:
+		var a := center(state.regions[v["from"]]["cell"])
+		var b := center(state.regions[v["target"]]["cell"])
+		draw_dashed_line(a, b, state.players[v["pid"]].color.lightened(0.4), 2.0, 8.0)
+
+
+## The polygon of territory tid: the hex centre plus the corners of the sides it owns.
+func wedge(tid: String, size: float = -1.0) -> PackedVector2Array:
+	if size < 0:
+		size = hex_size
+	var parts: PackedStringArray = tid.split("#")
+	var geo := parts[0]
+	var j := int(parts[1])
+	var c := center(state.regions[geo]["cell"]) if state.regions.has(geo) else Vector2.ZERO
+	var k: int = int(state.orig_size.get(geo, 3))
+	var sides: Array = []
+	for d in 6:
+		if Territories.SIDES[k][d] == j:
+			sides.append(d)
+	var mid := Vector2.ZERO
+	for d in sides:
+		mid += Vector2(cos(deg_to_rad(-60.0 * d)), sin(deg_to_rad(-60.0 * d)))
+	var ma := mid.angle()
+	var angs := {}
+	for d in sides:
+		for o in [-30.0, 30.0]:
+			angs[fposmod(-60.0 * d + o, 360.0)] = true
+	var lst: Array = angs.keys()
+	lst.sort_custom(func(a, b): return fposmod(deg_to_rad(a) - ma + PI, TAU) < fposmod(deg_to_rad(b) - ma + PI, TAU))
+	var pts := PackedVector2Array([c])
+	for an in lst:
+		pts.append(c + Vector2(cos(deg_to_rad(an)), sin(deg_to_rad(an))) * size)
+	return pts
+
+
+func wedge_center(tid: String) -> Vector2:
+	var pts := wedge(tid)
+	var m := Vector2.ZERO
+	for p in pts:
+		m += p
+	return m / pts.size()
+
+
+func side_points(cell: Vector2i, d: int) -> Array:
+	var c := center(cell)
+	return [c + Vector2(cos(deg_to_rad(-60.0 * d - 30)), sin(deg_to_rad(-60.0 * d - 30))) * hex_size,
+		c + Vector2(cos(deg_to_rad(-60.0 * d + 30)), sin(deg_to_rad(-60.0 * d + 30))) * hex_size]
+
+
+func _draw_territories() -> void:
+	var lakes := {}
+	for L in state.lakes:
+		for x in L:
+			lakes[x] = true
+	var geos: Array = state.orig_size.keys()
+	for geo in geos:
+		if not state.regions.has(geo):
+			continue
+		var k: int = state.orig_size[geo]
+		for j in k:
+			var tid := "%s#%d" % [geo, j]
+			var col := LAKE
+			if not lakes.has(tid) and state.T.has(tid):
+				col = TERRAIN_COL.get(state.TT.get(tid, "plains"), Color.GRAY)
+				var h: Dictionary = state.regions[state.T[tid]["h"]]
+				if h["owner"] >= 0:
+					col = col.lerp(state.players[h["owner"]].color, 0.6)
+				elif h["kind"] in ["kingdom", "militarist"]:
+					col = col.lerp(Color("#8a8f99"), 0.4)
+				elif h["kind"] == "gp":
+					col = col.lerp(Color("#5e5a57"), 0.5)
+			var poly := wedge(tid)
+			draw_colored_polygon(poly, col)
+			if state.TT.get(tid, "") == "mountains":
+				var wc := wedge_center(tid)
+				draw_colored_polygon(PackedVector2Array([wc + Vector2(-5, 4), wc + Vector2(0, -5), wc + Vector2(5, 4)]), Color("#4a4440"))
+			draw_polyline(_closed(poly), Color(0, 0, 0, 0.18), 1.0)
+		var c := center(state.regions[geo]["cell"])
+		draw_polyline(_closed(hex_points(c, hex_size)), Color(0.15, 0.12, 0.1, 0.9), 1.6)
+		var r0: Dictionary = state.regions[geo]
+		var label: String = geo.substr(0, 6) if r0["kind"] != "capital" else "★"
+		draw_string(font, c + Vector2(-hex_size * 0.8, 4), label, HORIZONTAL_ALIGNMENT_CENTER, hex_size * 1.6, 9, Color(0, 0, 0, 0.8))
+	# rivers and passes lie on hex sides between regions
+	for e in state.rivers:
+		var seg := _shared_side(e)
+		if not seg.is_empty():
+			draw_line(seg[0], seg[1], RIVER, max(2.0, hex_size * 0.16))
+	for e in state.passes:
+		if state.blocked.has(e):
+			continue
+		var seg2 := _shared_side(e)
+		if not seg2.is_empty():
+			draw_circle((seg2[0] + seg2[1]) * 0.5, max(2.0, hex_size * 0.1), Color("#f0e6c8"))
+
+
+func _shared_side(e: String) -> Array:
+	var ab: PackedStringArray = e.split("|")
+	var ga: String = ab[0].split("#")[0]
+	var gb: String = ab[1].split("#")[0]
+	if ga == gb or not state.regions.has(ga) or not state.regions.has(gb):
+		return []
+	var ca: Vector2i = state.regions[ga]["cell"]
+	var nbs: Array = OrganicMap.neighbours(ca)
+	for d in 6:
+		if nbs[d] == state.regions[gb]["cell"]:
+			return side_points(ca, d)
+	return []
+
+
+func _closed(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := pts.duplicate()
+	out.append(pts[0])
+	return out
+
+
+func sea_pos(sz: String) -> Vector2:
+	if not sea_center.has(sz):
+		var cells: Array = state.seas[sz]["cells"]
+		var m := Vector2.ZERO
+		for c in cells:
+			m += center(c)
+		m /= max(1, cells.size())
+		var best: Vector2 = center(cells[0])
+		for c in cells:
+			if center(c).distance_squared_to(m) < best.distance_squared_to(m):
+				best = center(c)
+		sea_center[sz] = best
+	return sea_center[sz]
+
+
+func sea_at(pos: Vector2) -> String:
+	for sz in state.seas:
+		for c in state.seas[sz]["cells"]:
+			if center(c).distance_squared_to(pos) < hex_size * hex_size * 0.8:
+				return sz
+	return ""
+
+
+func region_at(pos: Vector2) -> String:
+	var best := ""
+	var bd := hex_size * hex_size
+	if not state.T.is_empty():
+		# the territory under the point, then the holding it belongs to
+		for geo in state.orig_size:
+			if not state.regions.has(geo):
+				continue
+			var d0 := center(state.regions[geo]["cell"]).distance_squared_to(pos)
+			if d0 < bd:
+				bd = d0
+				best = geo
+		if best == "":
+			return ""
+		var c := center(state.regions[best]["cell"])
+		var ang := fposmod(-rad_to_deg((pos - c).angle()), 360.0)
+		var dd := int(fposmod(ang + 30.0, 360.0) / 60.0) % 6
+		var tid := "%s#%d" % [best, Territories.SIDES[int(state.orig_size[best])][dd]]
+		return state.T[tid]["h"] if state.T.has(tid) else ""
+	for n in state.region_names:
+		var d := center(state.regions[n]["cell"]).distance_squared_to(pos)
+		if d < bd:
+			bd = d
+			best = n
+	return best
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		var n := region_at(to_local(ev.position))
+		if n != "":
+			region_clicked.emit(n)
+			return
+		var sz := sea_at(to_local(ev.position))
+		if sz != "":
+			sea_clicked.emit(sz)

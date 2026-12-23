@@ -1,0 +1,103 @@
+land 75 islands 2 seas 15
+Counter({'wild': 33, 'gp': 14, 'lordship': 12, 'kingdom': 11, 'capital': 4, 'militarist': 1})
+{'Calw (mercantile)': 'mercantile', 'Forchheim (pious)': 'pious', 'Olpe (industrial)': 'industrial', 'Kirn (militarist)': 'militarist', 'Dessau (mercantile)': 'mercantile', 'Wesel (pious)': 'pious', 'Lingen (industrial)': 'industrial'} ['Gallic Republic', 'Danubian Empire']
+~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ m  ~~ ~~ ~~ ~~ ~~
+ ~~ ~~ h1 C1 h1 .  m  m  h3 .  G  G  ~~ ~~
+~~ m  .  .  h1 .  .  m  C3 h3 .  G  G  ~~
+ ~~ m  .  m  .  G  .  .  h3 .  G  G  G  ~~
+~~ .  .  .  .  .  G  .  .  .  G  G  G  ~~
+ ~~ ~~ h2 h2 M  .  .  G  .  .  .  G  ~~ ~~
+~~ ~~ h2 C2 .  m  .  .  m  h0 h0 .  ~~ ~~
+ ~~ ~~ ~~ ~~ .  m  .  m  h0 C0 ~~ ~~ ~~ .i
+.i ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~ ~~
+P0 Eisenmark explore
+P1 Vorland build
+P2 Saltmere trade
+P3 Aldenburg war
+133
+T1: P1 takes Altmark by colonize
+T1: P2 takes Itzehoe by colonize
+T1: P3 takes Uelzen by colonize
+T1: P1 takes P1 Farmland by conquest
+T1: P0 takes P0 Coal by conquest
+T1: P3 takes P3 Port by conquest
+T2: P1 takes P1 Coal by annex
+T2: P2 takes P2 Coal by annex
+T2: P3 takes P3 Farmland by annex
+T2: P0 takes P0 Port by annex
+T2: P2 takes P2 Farmland by conquest
+T2: Gallic Republic takes Lahr
+T2: Danubian Empire takes Hohenfels
+T3: P1 takes Tecklenburg by colonize
+T3: P0 takes P0 Farmland by conquest
+T3: Ambition scoring ['Accord', 'Dominion', 'Progress', 'Wealth']: P0=5, P1=7, P2=5, P3=7
+T4: P3 takes P3 Coal by annex
+T4: P1 takes P1 Port by annex
+T4: Gallic Republic takes Passau
+T4: Danubian Empire takes Gotha
+T5: P2 takes Husum by colonize
+T5: P3 takes Passau by conquest
+T6: P2 takes P2 Port by annex
+T6: P3 takes Dahn by annex
+T6: P3 takes Lahr by conquest
+T6: Ambition scoring ['Progress']: P0=7, P1=12, P2=5, P3=9
+T6: Gallic Republic takes Varel
+T6: Danubian Empire takes Weimar
+T7: P0 takes Unna by colonize
+T7: P3 takes Varel by conquest
+T8: P3 takes Wesel by annex
+T8: P0 takes Quedlin by conquest
+T8: Gallic Republic takes Ohrdruf
+T8: Danubian Empire takes Rotenburg
+T9: P3 takes Ohrdruf by conquest
+T9: Ambition scoring ['Discovery', 'Dominion', 'Progress', 'Wealth']: P0=12, P1=19, P2=13, P3=16
+T10: P3 declares war on P0
+T10: P3 takes Unna by conquest
+T10: Gallic Republic takes Arnstadt
+T10: Danubian Empire takes Rastatt
+T11: P3 declares war on P0
+T11: P3 takes P0 Farmland by conquest
+T11: P0 takes Lingen by conquest
+T12: P3 takes Quedlin by conquest
+T12: Ambition scoring ['Discovery', 'Dominion', 'Progress', 'Wealth']: P0=17, P1=27, P2=23, P3=23
+T12: Gallic Republic takes Ohrdruf
+T12: Danubian Empire takes Idar
+T13: P3 declares war on P0
+T13: P3 takes P0 Coal by conquest
+T14: P3 declares war on P0
+T14: P3 takes P0 Capital by conquest
+T14: P0 takes Quedlin by conquest
+T14: Gallic Republic takes Unna
+T14: Danubian Empire takes Hanau
+T15: P3 takes P0 Port by conquest
+T15: P0 takes P0 Farmland by conquest
+T15: Ambition scoring ['Discovery', 'Dominion', 'Progress', 'Wealth']: P0=22, P1=35, P2=29, P3=33
+T16: P0 takes P0 Coal by conquest
+T16: P3 takes P0 Farmland by conquest
+T16: Gallic Republic takes Celle
+T16: Danubian Empire takes Soest
+T17: P3 takes Quedlin by conquest
+T18: P0 takes P0 Farmland by conquest
+T18: P3 takes Lingen by conquest
+T18: Ambition scoring ['Discovery', 'Dominion', 'Progress', 'Wealth']: P0=27, P1=43, P2=35, P3=43
+T18: Gallic Republic takes P3 Coal
+T18: Danubian Empire takes Isenburg
+T19: P0 takes Quedlin by conquest
+T19: P3 takes P0 Coal by conquest
+T20: P0 takes Lingen by conquest
+T20: P3 takes P0 Farmland by conquest
+T20: Gallic Republic takes Uelzen
+T20: Danubian Empire takes Sulz
+T21: P3 takes Quedlin by conquest
+T21: P0 takes P0 Coal by conquest
+T21: Ambition scoring ['Discovery', 'Dominion', 'Progress', 'Wealth']: P0=32, P1=53, P2=42, P3=51
+T21: Great War triggered
+T22: P3 declares war on P0
+T22: P3 takes Lingen by conquest
+T22: Gallic Republic takes Falkenau
+T22: Danubian Empire takes Bergen
+3 Aldenburg war 68 {'Accord': 8, 'Dominion': 30, 'Progress': 9, 'Emperor': 16, 'Prestige': 5} regions 13 disc 35 fleets 1 contracts 1
+1 Vorland build 66 {'Dominion': 10, 'Progress': 29, 'Wealth': 14, 'Discovery': 10, 'Accord': 3} regions 6 disc 63 fleets 2 contracts 5
+2 Saltmere trade 48 {'Dominion': 5, 'Progress': 6, 'Wealth': 35, 'Discovery': 2} regions 6 disc 55 fleets 1 contracts 7
+0 Eisenmark explore 39 {'Dominion': 0, 'Progress': 7, 'Discovery': 30, 'Prestige': 2} regions 1 disc 96 fleets 2 contracts 5
+turns 22

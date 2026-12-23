@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cartographer's desk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.map{background:url(/_blob/6d38fa021269280df52a7e5d74bf9946) center/cover}
+.paper{background:#efe2c2;box-shadow:0 10px 24px rgba(30,18,6,.45),inset 0 0 40px rgba(120,80,30,.28)}
+.brass{border:2px solid #9a7a3c;box-shadow:inset 0 0 0 1px #e9cf8a,0 0 0 1px #5a4320}
+a{color:#7a2d16}a:hover{color:#4f1a0a}
+</style>
+</helmet>
+<div class="map" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: 'EB Garamond', serif; color: #2b1d10">
+<!-- vignette: the map as a chart on a desk -->
+<div style="position: absolute; inset: 0; box-shadow: inset 0 0 160px 40px rgba(40,24,8,0.75); pointer-events: none"></div>
+<!-- top-left: the nation's ledger card -->
+<div class="paper" style="position: absolute; left: 24px; top: 22px; width: 430px; padding: 14px 18px; box-sizing: border-box; transform: rotate(-0.6deg)">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<div style="font: 26px/1 'IM Fell English SC'; color: #1e3a6e">Kesselmark</div>
+<div style="font: italic 16px/1 'IM Fell English'">Anno X of XVIII · 21 laurels</div>
+</div>
+<div style="height: 1px; background: #8a6a3a; margin: 10px 0 8px"></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 14px; font-size: 15px">
+<sc-for list="{{res}}" as="r" hint-placeholder-count="8">
+<div style="display: flex; justify-content: space-between; border-bottom: 1px dotted #a88a5a"><span style="font-style: italic">{{r.k}}</span><span style="font-weight: 600">{{r.v}}</span></div>
+</sc-for>
+</div>
+</div>
+<!-- top-right: compass rose + standings, pinned -->
+<div class="paper" style="position: absolute; right: 26px; top: 22px; width: 250px; padding: 14px 16px; box-sizing: border-box; transform: rotate(0.8deg)">
+<div style="font: 18px/1 'IM Fell English SC'; text-align: center; margin-bottom: 8px">The Standings</div>
+<sc-for list="{{race}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; gap: 8px; align-items: center; font-size: 15px; padding: 3px 0; border-bottom: 1px dotted #a88a5a">
+<div style="width: 12px; height: 12px; border-radius: 50%; background: {{p.c}}; box-shadow: 0 0 0 1px #2b1d10"></div>
+<div style="flex: 1">{{p.n}}</div>
+<div style="font-weight: 600">{{p.vp}}</div>
+</div>
+</sc-for>
+</div>
+<!-- left: telegrams -->
+<div style="position: absolute; left: 24px; top: 188px; width: 290px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{wires}}" as="w" hint-placeholder-count="3">
+<div style="background: #f6ecd2; padding: 10px 12px; box-shadow: 0 6px 14px rgba(30,18,6,.4); font: 13px/1.35 'Courier New', monospace; color: #3a2a18; transform: rotate({{w.r}})">
+<div style="font: 13px/1 'IM Fell English SC'; color: #7a2d16; margin-bottom: 4px">Telegram · {{w.k}}</div>
+{{w.t}}
+</div>
+</sc-for>
+</div>
+<!-- right: the region, as a page of the atlas -->
+<div class="paper brass" style="position: absolute; right: 26px; top: 238px; width: 340px; padding: 18px; box-sizing: border-box">
+<div style="font: italic 14px/1 'IM Fell English'; color: #6b4f2a">Province of the Coal Country</div>
+<div style="font: 34px/1.1 'IM Fell English SC'; color: #1e3a6e; margin: 4px 0 8px">Bellinstad</div>
+<div style="font-size: 15px; line-height: 1.45">Three of its four parishes fly your colours: the hills, and the two plains along the Ulwen. The forest parish answers to Velkaga, and until it is yours the province cannot rise past the second rank.</div>
+<div style="display: flex; gap: 8px; margin-top: 14px">
+<button class="brass" style="flex: 1; height: 44px; background: #1e3a6e; color: #f6ecd2; font: 17px 'IM Fell English SC'; cursor: pointer">Raise works · 6</button>
+<button class="brass" style="flex: 1; height: 44px; background: #efe2c2; color: #2b1d10; font: 17px 'IM Fell English SC'; cursor: pointer">The 1st Army</button>
+</div>
+</div>
+<!-- bottom: a fanned hand of playing cards -->
+<div style="position: absolute; left: 0; right: 0; bottom: -40px; display: flex; justify-content: center; align-items: flex-end">
+<sc-for list="{{hand}}" as="c" hint-placeholder-count="5">
+<button class="paper" style="width: 150px; height: 210px; margin: 0 -12px; border: 0; border-radius: 8px; padding: 12px; box-sizing: border-box; transform: rotate({{c.r}}) translateY({{c.y}}); display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer; font-family: 'EB Garamond', serif; color: #2b1d10; box-shadow: 0 8px 18px rgba(30,18,6,.5), inset 0 0 0 6px #efe2c2, inset 0 0 0 7px {{c.c}}">
+<div style="display: flex; justify-content: space-between; width: 100%; font: 13px/1 'IM Fell English SC'; color: {{c.c}}"><span>{{c.k}}</span><span>{{c.cost}}</span></div>
+<div style="font: 19px/1.1 'IM Fell English SC'">{{c.n}}</div>
+<div style="font-size: 13px; line-height: 1.3; font-style: italic">{{c.e}}</div>
+</button>
+</sc-for>
+</div>
+<!-- bottom-right: wax seal end turn -->
+<button aria-label="End turn" style="position: absolute; right: 40px; bottom: 34px; width: 128px; height: 128px; border-radius: 50%; border: 0; background: radial-gradient(circle at 40% 35%, #b8392a, #7a1d12 70%); box-shadow: 0 8px 18px rgba(30,18,6,.55), inset 0 0 0 8px rgba(0,0,0,0.12); color: #f6dcc4; font: 18px/1.1 'IM Fell English SC'; cursor: pointer">Seal the<br>orders</button>
+<!-- bottom-left: compass minimap -->
+<div style="position: absolute; left: 30px; bottom: 30px; width: 170px; height: 170px; border-radius: 50%; padding: 8px; box-sizing: border-box; background: #efe2c2; box-shadow: 0 8px 18px rgba(30,18,6,.5), inset 0 0 0 3px #9a7a3c">
+<div class="map" style="width: 100%; height: 100%; border-radius: 50%; filter: sepia(0.55) saturate(0.8)"></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      res: [{k:'Gold',v:'23'},{k:'Energy',v:'3/4'},{k:'Industry',v:'7'},{k:'Grain',v:'40'},{k:'Steel',v:'12'},{k:'Fuel',v:'6'},{k:'Luxuries',v:'4'},{k:'Veil',v:'18'}],
+      race: [{n:'Novgara',vp:24,c:'#c2552c'},{n:'Kesselmark',vp:21,c:'#1e3a6e'},{n:'Hanlin',vp:19,c:'#7b3f9e'},{n:'Tavaru',vp:15,c:'#3e7a3a'}],
+      wires: [{k:'Frontier',t:'HANLIN MASSES TROOPS ON OUR BORDER STOP ADVISE',r:'-1deg'},{k:'Workers',t:'GUILDS ASK TWO STEEL BY ROUND TWELVE STOP',r:'0.8deg'},{k:'Engineers',t:'PONTOON READY FOR THE ULWEN STOP',r:'-0.4deg'}],
+      hand: [
+        {k:'Action',cost:'ii',n:'Rail Bonds',e:'Lay a railway; two Industry',c:'#1e3a6e',r:'-12deg',y:'26px'},
+        {k:'Army',cost:'i',n:'Forced March',e:'One more campaign',c:'#7a2d16',r:'-6deg',y:'6px'},
+        {k:'Region',cost:'i',n:'Bellinstad',e:'Order: three Industry',c:'#3e7a3a',r:'0deg',y:'-4px'},
+        {k:'Army',cost:'—',n:'Pontoon Bridge',e:'Every river bridged',c:'#7a2d16',r:'6deg',y:'6px'},
+        {k:'Signature',cost:'i',n:'Hanseatic Charter',e:'A route; sell dearer',c:'#8a6a1e',r:'12deg',y:'26px'}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

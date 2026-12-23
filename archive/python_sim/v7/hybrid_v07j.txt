@@ -1,0 +1,30 @@
+games 300 seats 6
+winner VP mean 37.5  all VP mean 27.8  close (<=3) 49%
+  build    n= 380 win  0.92x  vp 26.6
+  explore  n= 369 win  1.06x  vp 27.7
+  trade    n= 378 win  1.25x  vp 29.6
+  war      n= 373 win  1.09x  vp 29.0
+  subvert  n= 300 win  0.60x  vp 25.6
+  civs: Ambara 1.40, Zanjar 1.26, Tarkhan 1.21, Vantaro 1.20, Albis 1.19, Vellaine 1.19, Morwen 1.18, Novgara 1.13, Tavaru 1.12, Kesselmark 0.98, Columbra 0.97, Hanlin 0.75, Pashar 0.72, Zaporova 0.60, Qolla 0.51, Kaisen 0.42
+4th energy: 54% of nations, median round 15
+per nation-round: issues 0.43  covert 0.59  plays 3.09  energy wasted 0.03
+per game: wars_declared 3.53, peace 3.04, battles 15.75, conquests 15.50, defections 0.34, riots 3.41, settled 38.28, routes_opened 32.15, expeditions 12.65, wonders_built 3.96, enh_drafted 51.88, enh_t2 10.59, surge 1.30, free_plays 1.32, covert_exposed 0.74, cs_alliances 1.72, tree_t3 3.45, hungry 14.41, famine_unrest 2.95, admin_paid 164.44, admin_unpaid 1.94, colony_gold 16.39, colony_cut_off 0.12, spoils 37.56, spoiled 0.00, short_people 33.80, short_army 22.15, short_regions 91.11, short_colonies 0.00, want_restless 0.00, lean_strain 24.64, subs_used 0.64, petition_met 27.20, issue_cured 28.39, purged 2.63, renown_cure 6.90, units_raised 58.57, fieldworks 18.56
+content share 0.97  distinct wants per empire 0.0  wants unmet 0%  dormant enh-plays 13.7/game  deliveries 11.3/game
+magic: circles in world 26.6 (public 4.0), found by enhance 1.7 / develop 1.8 / search 0.8, allied 5.0 per game; users spent 18.4 per nation-game (enhancements 0.6, wizards 0.7, rites 16.9)
+warehousing: overflow 29.2 per nation-game, policies 0.57, temp 0.00, storage enh 0.31 per nation
+covert bands: great 18%, success 33%, nothing 32%, fail 16%, discovered 1%
+issues: Agitators 2.0, Bread Riots 10.0, Debt Due 0.2, Fey Debt 2.7, Hex 2.3, Miscast 6.8, Mobilization 8.1, Mutiny 0.1, Nationalist Surge 1.3, Scandal 1.1, Strike 0.0, War Weariness 11.5
+VP sources per nation: Petitions 6.0, Awards 5.0, Imports 2.6, Conquests held 2.2, Trade network 2.0, Intelligence 2.0, Enhancements 1.6, Tier-3 towns 1.5, Wonders 1.3, War goals 1.2, Concessions 1.1, Capstones 0.6, Landmarks 0.4, Relics 0.2
+  build    regions 9.5 Petitions 5.6, Awards 5.0, Tier-3 towns 2.9, Enhancements 2.7, Imports 2.5, Trade network 1.9, Intelligence 1.9, Wonders 1.4, Conquests held 1.1, War goals 0.5, Capstones 0.5, Landmarks 0.4, Relics 0.1, Concessions 0.1
+  explore  regions 10.9 Petitions 6.9, Awards 5.4, Imports 3.0, Trade network 2.4, Intelligence 2.1, Wonders 1.5, Conquests held 1.3, Enhancements 1.2, Tier-3 towns 1.1, Relics 0.8, Capstones 0.7, War goals 0.5, Landmarks 0.4, Concessions 0.2
+  trade    regions 10.2 Petitions 6.3, Awards 4.2, Concessions 4.1, Imports 2.9, Trade network 2.7, Wonders 2.3, Intelligence 2.2, Conquests held 1.2, Enhancements 1.2, Tier-3 towns 0.9, Capstones 0.8, War goals 0.5, Landmarks 0.3, Relics 0.0
+  war      regions 14.1 Awards 5.9, Conquests held 5.6, Petitions 5.3, War goals 3.7, Imports 2.1, Enhancements 1.6, Trade network 1.3, Tier-3 towns 1.3, Intelligence 1.2, Landmarks 0.5, Capstones 0.3, Relics 0.1, Concessions 0.1
+  subvert  regions 10.4 Petitions 6.0, Awards 4.6, Intelligence 2.7, Imports 2.5, Trade network 1.8, Enhancements 1.5, Conquests held 1.5, Wonders 1.3, Tier-3 towns 1.0, Concessions 0.9, War goals 0.7, Capstones 0.5, Landmarks 0.4, Relics 0.2
+hybrids (win vs fair share by number of secondary interests):
+  build    0: 0.84 (n=93)  1: 0.76 (n=95)  2: 0.94 (n=89)  3: 1.11 (n=103)
+  explore  0: 0.53 (n=90)  1: 1.08 (n=83)  2: 0.95 (n=101)  3: 1.64 (n=95)
+  trade    0: 0.52 (n=80)  1: 1.21 (n=94)  2: 1.73 (n=104)  3: 1.38 (n=100)
+  war      0: 0.73 (n=91)  1: 1.16 (n=83)  2: 0.88 (n=96)  3: 1.57 (n=103)
+  pairs: trade+build 1.54, trade+war 1.53, war+trade 1.51, explore+trade 1.35, trade+explore 1.34, explore+build 1.31, explore+war 1.29, war+build 1.20, war+explore 1.16, build+explore 1.14, build+war 0.94, build+trade 0.92
+modes: campaign 0.14, card 1.28, covert 0.59, envoy 0.02, expedition 0.06, invest 0.08, order 0.43, route 0.11, sell 0.05, sig 0.32
+34.8s

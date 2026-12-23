@@ -1,0 +1,966 @@
+
+# v0.8 proposal: supply, industry and navy
+This is a design proposal, not yet built or simulated. It collects the decisions from the war-economy discussion into one ruleset.
+The idea: war is paid for through the same goods ledger as everything else, not through a separate strain track. The economy has fewer, clearer resources. Seas become a real battlefield, where trade is contested without any special “disrupt” action.
+## 1. The resources
+Resource
+ | What it is
+ | Kept between rounds?
+ | Main uses
+ | 
+Gold
+ | Money
+ | Yes (cap 250)
+ | Wages, upkeep, administration, purchases, Spies, circles
+ | 
+Industry
+ | What your industrial capacity can turn out this turn, if it is fully supplied. Replaces Works and Timber.
+ | No: use it or lose it; leftovers become a little Gold
+ | Every build: levels, Cities, improvements, settling, field works, mustering troops, building ships
+ | 
+Grain
+ | Food
+ | Yes (warehoused)
+ | People, armies, crews, horses, giants
+ | 
+Steel
+ | Metal and munitions
+ | Yes
+ | Guns, shells, Rail, Forts, war machines, ironclads
+ | 
+Fuel
+ | Coal and oil
+ | Yes
+ | Factories, Landships, steamships, campaign transport
+ | 
+Luxuries
+ | Wine, silk, porcelain, tea, spice, silver
+ | Yes
+ | Estates, courts, Cities, enhancements, circles, the best exports
+ | 
+The four goods and Gold are ×10 the old values, so unit costs can be set in 10% steps. Energy, VP, Renown, Spies and magic users stay small whole numbers, because they are actions and people rather than commodities.
+### Industry in detail
+Industry is throughput, not a stockpile.
+Ordering a region gives 10 × (level + 1) Industry.
+Industrial regions, Rail hubs and Cities add factory output: +10, +10 and +20.
+Factory output must be fed: 1 Fuel per 10 factory Industry, and 1 Steel per 20 for heavy builds (guns, ironclads, Rail). If the Fuel isn’t there, the factory part simply doesn’t run. Farm and artisan labour needs no inputs.
+Passive Industry of 5 per region level keeps small builds possible without an Order.
+Build costs at the new scale:
+Level 2: 40.
+Level 3: 80, plus the region’s listed good.
+City: 80, plus 20 Luxuries.
+Fort: 30, plus 10 Steel.
+Port: 30.
+Rail: 30, plus 10 Steel.
+Settling: 20 + 8 × regions owned.
+Field works: 10.
+What goes away: Timber as a good, the Works-to-Gold and Gold-to-Works conversions (Gold still buys Industry at 2 Gold per Industry for emergencies), and the per-good build substitutes.
+### Luxuries in detail
+The four luxury goods (cloth, tea, wine, spice) become one good.
+Rare by nature: about 1 region in 15 makes Luxuries with no development (a spice coast, a silver mountain, a famous vineyard).
+Made on developed land: a new workshop enhancement family (vineyards, weavers, porcelain kilns), offered on tier-2+ rural, mercantile and academic land.
+Found abroad: colonies and trade routes (tea, spice, silk, silver). The rich stuff is overseas.
+Wanted by:
+estate deliveries and courts;
+Cities (20 to build, 5 a round to keep content);
+gold, renown and draw enhancements;
+circle demands;
+the administration discount.
+Exports: the best-paying lot on the world market.
+What it means: peacetime nations chase Luxuries; warring nations chase Steel and Fuel.
+## 2. Supply: armies and fleets eat from the ledger
+Each unit and ship has a basket it consumes every round. There are three states:
+Garrison: in peace, at home or in port.
+Mobilized: at war, or deployed.
+Total mobilization: the mobilized basket ×1.4, for more morale and combat edge.
+Away from friendly land, a Rail hub or a Port, supply costs 10% more per step, up to +60%.
+One priority, “supply the front”. In the national priority order the army and navy share one category. If the front is short of a good, every army and fleet degrades together, each by the good that is missing:
+No Grain: units lose health; the weakest desert; ship crews fall sick (ships slowed).
+No Gold: morale falls; mercenaries and Mamluks mutiny; desertion follows.
+No Steel: artillery and naval guns fire at half strength.
+No Fuel: Landships, steamships and ironclads cannot move or attack.
+If the home is short instead, the familiar effects apply:
+Bread Riots and unrest.
+Dormant enhancements.
+Stalled development.
+Colonies cut off.
+Courts and estates soured when Luxuries run out.
+Raiding is an army action. A raid takes about 3 Grain per raiding unit, plus a trickle of Steel and Fuel (about 1 of each per 4 units). Small light forces of 6 or fewer, mostly cavalry and scouts, get nearly full value. Large or complex armies get very little. The raided region turns Restless and its owner turns hostile.
+What is removed: the strain track, the separate rations and campaign-fuel formulas, and the squared Gold upkeep. Superlinear cost now comes from complex units needing scarce goods, stockpiles running dry in long wars, longer supply lines, and wartime market prices.
+War measures stay, now aimed at specific lines of the ledger:
+Gold: War Taxes, War Bonds.
+Grain: Rationing; forage and requisition.
+Steel and Fuel: Seize Private Enterprise; Nationalize the Foundries (factories make war goods); Melt the Bells.
+Everything to the front: Total War. Region demand is suspended and baskets are cheaper; estates sour every round; demobilizing brings a debt.
+## 3. Land units (×10 scale)
+Unit
+ | Build (Industry + goods)
+ | Garrison per round
+ | Mobilized per round
+ | 
+Levy
+ | 10
+ | 4 Grain
+ | 5 Grain, 3 Gold
+ | 
+Conscripts
+ | 30
+ | 5 Grain, 3 Gold
+ | 8 Grain, 6 Gold
+ | 
+Jäger
+ | 30
+ | 5 Grain, 4 Gold
+ | 7 Grain, 8 Gold
+ | 
+Uhlans
+ | 30
+ | 8 Grain, 4 Gold
+ | 12 Grain, 10 Gold
+ | 
+Grenadiers
+ | 50
+ | 6 Grain, 8 Gold
+ | 10 Grain, 14 Gold
+ | 
+Cuirassiers, Mamluks
+ | 50
+ | 8 Grain, 10 Gold
+ | 12 Grain, 18 Gold
+ | 
+Artillery
+ | 40 + 10 Steel
+ | 3 Grain, 6 Gold
+ | 6 Grain, 12 Gold, 8 Steel
+ | 
+Landship
+ | 100 + 30 Steel
+ | 8 Gold, 2 Fuel
+ | 15 Gold, 12 Fuel, 5 Steel
+ | 
+Battle Wizards
+ | 40 + 2 magic users
+ | 8 Gold
+ | 12 Gold, 1 magic user (adds to the Veil)
+ | 
+Giant
+ | hired
+ | 20 Grain
+ | 25 Grain
+ | 
+Mustering stays as before: a region card in Muster mode raises a unit and sends it to an army. The cost is the build cost plus 10 Industry per step to the army it joins.
+### National units (two per nation)
+Nation
+ | Unit 1
+ | Unit 2
+ | 
+Kesselmark
+ | Foundry Guns: heavy artillery, more Steel
+ | Steam Walkers: an earlier, cheaper war machine
+ | 
+Vantaro
+ | Condottieri: Gold-only upkeep, no Grain
+ | Galleasses: oared warships that fight in any wind
+ | 
+Ambara
+ | Highland Spearmen: cheap, strong in hills
+ | Synod Wardens: resist magic, banish Breaches
+ | 
+Kaisen
+ | Samurai Retainers: elite, never rout
+ | Onmyōji: battle mages needing 1 magic user
+ | 
+Qolla
+ | Mountain Runners: scouts and the best raiders
+ | Silver Guard: elite, paid in Luxuries instead of Gold
+ | 
+Vellaine
+ | Musketeers of the Crown: elite line
+ | Balloon Corps: reveal the enemy, battle edge
+ | 
+Albis
+ | Free Pike Companies: strong defence
+ | Mountain Gunners: light artillery for hills
+ | 
+Hanlin
+ | Bannermen: elite cavalry
+ | Rocket Batteries: cheap artillery, unreliable
+ | 
+Tavaru
+ | Tattooed Warriors: high morale, cheap
+ | Star Voyager Canoes: explorers that can cross far seas and carry troops
+ | 
+Zaporova
+ | Cossack Host: raid at full value at any army size
+ | Tachanka Carts: fast firepower, burn Fuel
+ | 
+Pashar
+ | Janissaries: elite gunpowder infantry
+ | Akıncı Raiders: light raiding cavalry
+ | 
+Novgara
+ | Ushkuiniki: river raiders who move along rivers
+ | Veche Militia: cheap, strong defending home
+ | 
+Morwen
+ | Royal Marines: land from ships without penalty
+ | Ironclads of the Line: the best heavy warships
+ | 
+Zanjar
+ | Dhow Raiders: fast raiders of sea trade
+ | Askari: cheap colonial infantry
+ | 
+Tarkhan
+ | Horse Archers: skirmishers, Grain-only upkeep
+ | Kheshig Guard: elite cavalry
+ | 
+Columbra
+ | Rail Guns: free movement along Rail when mustered
+ | Frontier Rangers: scouts, light upkeep
+ | 
+Each unit’s basket is part of its identity: Condottieri lean on Gold, Silver Guard on Luxuries, Steam Walkers on Fuel.
+## 4. Navies
+### Fleets on the map
+Sea zones: the existing seas become map spaces, each touching coastal regions and other seas.
+Fleets are groups of ships in a sea zone, up to 8 ships each.
+Building: a coastal region with a Port can be played in Commission mode. The cost is the ship’s build cost plus 10 Industry per step to the fleet it joins.
+Actions every turn, like armies:
+Move 1 zone for free (2 for fast ships).
+Attack a hostile fleet in the same zone: 1 Energy.
+Bombard a coastal region under siege: free, −1 defender morale.
+Carry a landing: 1 Energy.
+Upkeep: the same “supply the front” ledger. Garrison rate in a friendly port; full rate at sea; +10% per zone from a friendly Port.
+### Ship classes
+Ship
+ | Role
+ | Build
+ | At sea per round
+ | 
+Survey Sloop
+ | Explorer. Does not fight; always evades. Expeditions launched from its zone reach far seas and colonies.
+ | 20 Industry
+ | 2 Grain, 2 Gold
+ | 
+Packet Schooner
+ | Fast messenger and scout: reveals fleets in nearby zones, moves 2. Barely fights.
+ | 20
+ | 2 Grain, 3 Gold
+ | 
+Transport
+ | Carries up to 4 land units across one zone a turn. Does not fight.
+ | 30
+ | 3 Grain, 3 Gold
+ | 
+Frigate
+ | Light warship. Fast (2 moves); patrols and hunts raiders.
+ | 40
+ | 4 Grain, 6 Gold
+ | 
+Ship of the Line
+ | Heavy wooden battleship. Slow but powerful.
+ | 80
+ | 8 Grain, 10 Gold
+ | 
+Steam Corvette
+ | Fast steam raider and escort.
+ | 50 + 10 Steel
+ | 3 Grain, 6 Gold, 4 Fuel
+ | 
+Ironclad
+ | Heavy steam warship. Dominates wooden ships.
+ | 100 + 30 Steel
+ | 4 Grain, 12 Gold, 8 Fuel, 4 Steel
+ | 
+Monitor
+ | Coastal gunship. Best at bombardment, weak in open sea.
+ | 70 + 20 Steel
+ | 2 Grain, 8 Gold, 5 Fuel
+ | 
+National ships
+ | Galleasses (Vantaro), Ironclads of the Line (Morwen), Dhow Raiders (Zanjar), Star Voyager Canoes (Tavaru)
+ |  |  | 
+The ladder runs from cheap explorers that never fight, through wooden warships that need only food and pay, to steam and iron fleets that need the industrial economy behind them.
+### Naval battles
+When hostile fleets share a zone, the attacker can force a battle. It uses the same automatic resolver as land battles.
+Ships have stats for:
+guns (lowered by Steel shortage);
+hull;
+speed (the faster fleet may evade);
+morale.
+Weather: a random sea state favours steam over sail in storms. Storm-Callers can raise one.
+Explorers, transports and schooners never fight. They evade, or are taken if caught.
+Losers retreat to the nearest friendly port.
+### Trade at sea: disruption without a disrupt action
+Every sea trade route is a path through sea zones, from the source region to one of your Ports.
+No safe path through hostile water. A route cannot pass through a zone holding an enemy warship, or a zone next to one, unless your own warships there are at least as strong. It takes the shortest safe path instead.
+Longer routes yield less. Each extra zone costs 15% of the route’s goods, income and export capacity, and the trip takes longer.
+No safe path at all means no route: no imports, no income, no export capacity until the seas clear.
+Blockade emerges on its own. Enemy warships parked outside a Port leave no safe path out of it, so that Port’s routes all stop. Enough ships spread across a sea strangle a trade empire with no special action.
+Your own warships secure water. Sitting in a zone keeps your routes through it open. Patrolling is just being there.
+Who can do it: only nations at war with you, plus pirates if a pirate city-state or event is added later.
+Colonies need a safe sea path for their upkeep and output. A blockaded colony is cut off.
+Land routes stay as they are for now. The same rule could later apply to hostile armies next to a land route.
+This gives trade nations a real counter. A navy protects a trade empire, and a rival’s navy can starve it without firing a shot.
+### Naval interactions with other systems
+Exploration: far colonies and far-sea expeditions need a Survey Sloop (or Star Voyager Canoes) in reach. Expeditions become part of naval play.
+Invasion: islands and colonies can be invaded by carrying an army over. Landing against a defended coast takes a penalty, except for Royal Marines.
+Sieges: bombardment from Monitors and heavy ships weakens coastal sieges.
+Estates: the Admiralty gains a real role. Its petitions become “keep a sea route open” and “win a sea battle”.
+Magic: Storm-Callers raise weather; Sisterhood scrying reveals fleets.
+Market: blockades cut a nation’s export capacity, and wartime demand for Steel and Fuel raises their prices.
+## 5. Open questions
+Should land trade routes also be disrupted by hostile armies standing next to their path, or stay safe so that only navies contest trade?
+Should fleets also be capped by Ports (each Port supports so many ships), or only by upkeep?
+Pirates: a neutral sea threat that harasses everyone’s routes until hunted down? It would give peacetime navies a job.
+Is the Gold-to-Industry purchase (2 Gold per Industry) a useful emergency valve, or should Industry come only from the land?
+## 6. As built: first results (v0.8, 1,000 games)
+The whole proposal is now implemented in the new v8 simulator, with your answers applied:
+hostile armies also disrupt land routes;
+upkeep is the only cap on fleets;
+pirates exist;
+Industry comes only from the land.
+The data tables were consolidated into one clean file. New modules hold supply (supply.py) and navies (navy.py).
+### Tuning from the test batch
+A 60-game test showed the as-written baskets were too hungry, so two multipliers were added:
+Grain ×0.6: at full value the front starved in most games and Bread Riots doubled.
+Gold ×0.85.
+The test also showed that bots almost never built warships. Coastal nations now want at least one warship, plus more for sea routes, nearby pirates and war. They pick the best warship they can afford, and new ships join the nearest fleet. Fleets hunt pirates and weaker enemy fleets.
+### Results
+ | 4 seats
+ | 6 seats
+ | 8 seats
+ | 
+Winner VP
+ | 35.4
+ | 36.3
+ | 36.7
+ | 
+build
+ | 1.32×
+ | 1.11×
+ | 1.32×
+ | 
+explore
+ | 0.69×
+ | 0.78×
+ | 0.49×
+ | 
+trade
+ | 1.19×
+ | 1.13×
+ | 0.71×
+ | 
+war
+ | 1.16×
+ | 1.06×
+ | 1.52×
+ | 
+spy-heavy
+ | 0.75×
+ | 0.90×
+ | 0.93×
+ | 
+Issues per nation-round
+ | 0.33
+ | 0.33
+ | 0.33
+ | 
+Ships built per game
+ | 5.5
+ | 7.3
+ | 10.2
+ | 
+Sea battles per game
+ | 0.6
+ | 0.7
+ | 1.1
+ | 
+Routes rerouted / blocked per game
+ | 2.7 / 2.0
+ | 3.9 / 3.6
+ | 5.2 / 5.5
+ | 
+Supply at the front (6 seats): about 12 hungry rounds, 7 unpaid, 2 short of Steel and 1 short of Fuel per game. That adds up to about 4 desertions and 4 mutinies per game.
+Fleets: mostly Frigates (4 per game), then Steam Corvettes, Survey Sloops and Ships of the Line. Ironclads are rare, because Steel is scarce.
+National units mustered: Condottieri, Synod Wardens, Steam Walkers, Musketeers, Janissaries and Frontier Rangers lead. All 26 national land units appear.
+### What works, and what is still off
+Working as designed:
+War is paid for through the ledger; the strain track is gone.
+Big mobilized armies run short of Grain and Gold and degrade.
+Steel and Fuel shortages bench guns and engines.
+Issues are back at about one every 3 rounds.
+Disruption happens on its own: routes reroute around enemy and pirate ships and armies, and blockades occur (about 1.2 nation-rounds per 6-seat game).
+Still off:
+Navies are light. Sea battles happen about once a game, pirates are rarely hunted (0.2 sunk per game), and no bot has yet used Transports or made a landing. Better fleet AI is the next job.
+Explore collapsed (0.49–0.78×). Far colonies now need an explorer ship, and bots build Survey Sloops late.
+War is strong at 8 seats (1.52×) and trade weak there (0.71×). More wars mean more blocked routes, and the trade bot doesn’t escort its lanes.
+Raids almost never happen (0.5 per game), because big armies rarely qualify.
+Nation spread is about 0.5–1.6×. Albis, Columbra and Hanlin are lowest.
+## 7. v0.8b: growth and overseas logistics
+Goal: faster growth (about 15 regions per nation at game end, up from 9 to 12), with a different growth engine for each playstyle. Survey ships are no longer required for anything.
+### Ways to gain land
+Way
+ | How
+ | Cost and limits
+ | 
+Expand
+ | Region-card mode: claim an empty region next to that region
+ | 2 + 0.3 Industry per region held; 2 per turn at most
+ | 
+Set Sail
+ | Region-card mode from a coastal region: an expedition crosses to empty coast that borders no nation (yours included) and founds a foothold of 2 regions
+ | 3 + 0.5 Gold per sea step, 3 Industry, 10 Grain; arrives after 1 + (steps ÷ 3) rounds; one voyage at sea at a time; you can Expand from the foothold afterwards
+ | 
+Organic growth
+ | End of round: a well-fed realm with spare Grain spreads settlers from a content tier-2+ region into empty land next to it
+ | 30% chance per 10 spare Grain (max 60%), 1 per round, uses 10 Grain; Homestead Act policy raises it
+ | 
+Army claim
+ | An army that spends a whole round on empty land annexes it
+ | Once every 2 rounds; the land starts Restless; the army pays the off-border supply surcharge meanwhile
+ | 
+Annex a city-state
+ | An Envoy to a city-state allied for 2+ rounds at relations 8+
+ | 3 Gold + 2 per region; its garrison becomes a Conscripts company
+ | 
+Conquest
+ | As before
+ |  | 
+If someone reaches a voyage’s landing first, it tries elsewhere on the same coast, otherwise returns with half its Gold. Pirate or enemy waters at arrival can sink it (50%).
+### Overseas logistics
+Any region not joined to the capital by your own land is overseas, whether a colony, an island or a conquered enclave.
+Goods home: 8% lost per sea leg (minimum 40% arrives), and Industry from the region is reduced the same way.
+Needs out: the region’s wants and its share of the population’s Grain cost 10% more per leg (at most 60% more).
+Upkeep: 0.35 Gold per overseas region plus 0.75 per separate cluster, each round.
+Armies: an army standing overseas, or marching from an overseas foothold, adds that sea leg to its supply basket.
+Enemy warships on every sea path cut a cluster off. It produces nothing for you and may turn Restless. Pirates only harry the convoys (+2 legs), and a safe overland path also counts.
+Unpaid upkeep cuts off the farthest regions first.
+Other changes: the Colonial Empire award and Sell the Colonies now count overseas regions. Administration Gold is slightly flatter (quadratic term 0.02 to 0.01), so growth isn’t immediately punished.
+### Results (1,000 games)
+Win rate vs fair share at 4 / 6 / 8 seats:
+ | 4
+ | 6
+ | 8
+ | 
+Regions at end (mean)
+ | 15.0
+ | 14.5
+ | 14.6
+ | 
+build
+ | 1.48
+ | 1.15
+ | 1.46
+ | 
+explore
+ | 0.70
+ | 0.89
+ | 0.70
+ | 
+trade
+ | 0.91
+ | 1.06
+ | 1.02
+ | 
+war
+ | 1.14
+ | 1.01
+ | 0.95
+ | 
+spy-heavy
+ | 0.85
+ | 0.84
+ | 0.80
+ | 
+Growth per 6-seat game:
+Expand 18.1
+Army claims 9.2
+Organic growth 6.1
+Voyages 6.7 launched, 5.7 landed (4.3 with a second region)
+City-states annexed 1.0 (1.8 regions)
+Conquests 22
+Regions at end by plan (6 seats): build 11.2, explore 16.9, trade 13.7, war 17.1. About 3.6 regions per nation end overseas.
+What it did: growth hit the target. War at 8 seats came back to par (1.52 to 0.95), and trade at 8 recovered (0.71 to 1.02). Front shortages rose a little at 8 seats because of bigger empires.
+Open issues:
+Explorers now hold the most land but still score least, because land converts poorly into VP. A Dominion or Colonial VP track would fix that.
+Build is strong (1.15 to 1.48).
+Free land saturates by the late game, so organic growth and claims taper.
+The bots still never land troops by sea.
+## 8. v0.8c: land VP tracks
+Two public tracks, scored on what you hold at the end of the game. The random hidden awards stay as they were (4 to 6 drawn per game, each nation sees one at the start, and one more is revealed every 4 rounds).
+Dominion: 1 VP each at 12, 15, 18, 22 and 26 regions held (max 5). Land conquered in the last 3 rounds doesn’t count yet.
+Development: development points = each tier above 1 plus each City, summed over your regions. 1 VP each at 4, 7, 11, 15 and 20 points (max 5).
+The Tier-3 towns track (1 VP per tier-3 region) is folded into Development, so builders aren’t paid twice.
+Typical end values (6 seats):
+ | build
+ | explore
+ | trade
+ | war
+ | 
+Regions
+ | 11
+ | 17
+ | 14
+ | 17
+ | 
+Development points
+ | 13
+ | 3
+ | 5
+ | 7
+ | 
+### Results (1,000 games)
+Win rate vs fair share at 4 / 6 / 8 seats:
+ | 4
+ | 6
+ | 8
+ | 
+build
+ | 1.25
+ | 0.98
+ | 0.98
+ | 
+explore
+ | 0.83
+ | 1.01
+ | 0.76
+ | 
+trade
+ | 0.91
+ | 0.97
+ | 0.88
+ | 
+war
+ | 1.36
+ | 1.25
+ | 1.44
+ | 
+spy-heavy
+ | 0.75
+ | 0.74
+ | 0.88
+ | 
+On average the tracks pay Dominion 1.6 VP and Development 1.4 VP per nation.
+What it did: build came back to par. Explore improved at 4 and 6 seats.
+Open issues:
+War is now the strongest plan, because conquest earns both tracks plus Conquests held and War goals. The 3-round holding rule trims only a little (8 seats: 1.35 to 1.31 in a 100-game test).
+Next lever: Development could count only land held since before the war, or Conquests held could be capped lower.
+Explore at 8 seats is still low (0.76).
+Spy-heavy play is weak (0.74 to 0.88).
+## 9. v0.8d: contact, colonial race, pirates that follow the money
+Nations now meet early and keep meeting. At 6 seats a nation first borders a rival in round 4.6; 81% share a land border by round 6 and 96% by round 12. Faster growth wasn’t needed beyond v0.8b.
+Changes
+Pirates start tiny and follow the money. The game opens with a few lone brigs (1 fleet per 4 seats). Their numbers track lane wealth (sea routes plus overseas regions across all nations): about 0.4 brigs per point, added every 2 rounds, at most 6 per band.
+Small bands only skim. A band of 1–2 brigs skims 5% per brig (max 30%) from sea routes next to it, unless your warships there match it. Bands of 3 or more close seas like a hostile fleet, and route around them as before.
+Pirates harry overseas convoys (+2 legs) instead of cutting colonies off. Only enemy warships at war cut a colony off.
+Colonial land is rich: far-shore regions produce +1 good.
+Every nation is tempted overseas: CPU nations of any focus now sail for rich far-shore land after round 3, not only explorers and traders.
+Landings give +2 discovery.
+Overseas regions count 1.5 for Dominion.
+Contact and conflict (first round, mean; per-nation figures marked)
+ | 4 seats
+ | 6 seats
+ | 8 seats
+ | 
+A nation first borders a rival
+ | 5.5
+ | 4.6
+ | 4.8
+ | 
+First covert action against a rival
+ | 6.0
+ | 4.8
+ | 4.4
+ | 
+First trade route into rival land
+ | 4.6
+ | 3.0
+ | 2.6
+ | 
+First war
+ | 10.9 (27% of games none)
+ | 7.9 (10% none)
+ | 6.4 (2% none)
+ | 
+Colonies of two nations touch
+ | 13.8 (37% none)
+ | 11.3 (17% none)
+ | 12.6 (22% none)
+ | 
+Pirates at 6 seats:
+Brigs at sea: 0.9 in round 4, 3.0 in round 10, 4.2 in round 16.
+Routes blocked: 5.0 per game, down from 8.7 when pirates started strong.
+About 2.8 pirate bands sunk per game.
+Win rate vs fair share at 4 / 6 / 8 seats
+ | 4
+ | 6
+ | 8
+ | 
+build
+ | 1.11
+ | 1.01
+ | 1.14
+ | 
+explore
+ | 1.03
+ | 0.86
+ | 0.98
+ | 
+trade
+ | 1.14
+ | 1.02
+ | 0.77
+ | 
+war
+ | 1.15
+ | 1.13
+ | 1.19
+ | 
+spy-heavy
+ | 0.68
+ | 0.98
+ | 0.85
+ | 
+This is the flattest spread so far. Nations end with 15–16 regions, about 4–5 of them overseas.
+Open issues:
+At 4 seats wars come late (round 11, none in 27% of games), although borders, spies and trade still meet early.
+Spy-heavy play is weak at 4 seats.
+Trade is weak at 8 seats.
+The bots never land troops overseas, so colonial wars are fought only by armies raised in the colony.
+## 10. Variant under test: territories (v0.9 experiment)
+Each region is split into 3 territories. The region card still comes with holding any one of them, but the region’s tier is capped by how many territories you hold (1 → tier 1, 2 → tier 2, 3 → tier 3). Two nations can hold the same region at once: each gets its own copy of the card with its own developments. When one absorbs the other’s holding, it keeps the higher tier, every improvement either had, and up to 5 enhancements. A holding with 1–2 territories yields (n+1)/4 of the region’s goods.
+Armies march on territories, not regions, and every army now has a move distance (army_moves, 2 in the test), in both modes.
+Tuned rules used in the test: Expand takes 2 territories at half cost per territory; claims and voyages take the whole region; a decisive battle takes the whole holding; organic growth adds 2 territories; each won battle otherwise takes 2 territories; 3 expands per turn.
+Results (60 games each, 6 seats):
+ | Territories
+ | Regions (army_moves 2)
+ | 
+Regions held at end (territories/3)
+ | 14.3
+ | 15.6
+ | 
+Close games (≤3 VP)
+ | 55%
+ | 45%
+ | 
+First war (round)
+ | 10.7
+ | 7.9
+ | 
+Win rate, build
+ | 1.44×
+ | 0.91×
+ | 
+Win rate, war
+ | 0.61×
+ | 1.22×
+ | 
+Shared regions at end
+ | 3 per game
+ | 0
+ | 
+Territories changing hands
+ | 219 per game
+ | –
+ | 
+Read. The variant works and gives the closer games and finer maps it was meant to give, but it moves power from war to build: a conqueror who takes one territory gets a tier-1 copy that is worth little, while the defender keeps their developed copy. Move distance 2 alone changes almost nothing in regions mode.
+Levers to try next: let the last territory taken absorb the whole holding with its tier (already in), and in addition let a holder of 2 of 3 territories force the third holder’s copy down one tier; give the war focus +1 territory per win; count shared regions toward Dominion for both holders.
+The 3D map already supports this: each organic region can be cut into 3 wedges around its jittered centre, so territories show as sub-pieces without changing the rules code.
+## 11. Territories, second pass: varied region sizes, whole-region bonus, expansion pace
+Rules changed
+Regions vary in size. A region has 2 territories (20%), 3 (50%), 4 (25%) or 5 (5%); capitals always have 3. A larger region is shared and fought over in more pieces.
+Tier needs the land. Tier 2 needs a majority of the region’s territories; tier 3 needs the whole region. A 2-territory region therefore jumps from tier 1 to tier 3 when you take its second half.
+Partial holdings yield 25% plus 75% × (share held) of the region’s goods.
+Owning the whole region gives +25% goods (the small built-in bonus). It is also the only way past one enhancement: a partial holding keeps at most one.
+Conquest: a won battle takes 3 territories, and a decisive one takes the whole holding. If the defender is left with a single territory, it falls with the battle too (the mop-up). Conquered land keeps its tier, up to the new cap.
+Expand takes 3 territories, at half the cost of a regions-mode Expand; overseas the same. Up to 3 Expands a turn. Organic growth adds 2 territories.
+How we got there (300 games each, 6 seats, same seeds). Each change is cumulative:
+Step
+ | Build
+ | Explore
+ | Trade
+ | War
+ | Spy
+ | Close
+ | First war
+ | Land r8 / r16
+ | 
+Regions mode (reference)
+ | 1.01
+ | 0.88
+ | 1.02
+ | 1.14
+ | 0.94
+ | 43%
+ | 7.9
+ | 11.7 / 14.9
+ | 
+Varied sizes, whole bonus
+ | 0.98
+ | 0.89
+ | 1.32
+ | 0.71
+ | 1.12
+ | 50%
+ | 10.0
+ | 10.3 / 13.6
+ | 
++ Expand takes 3
+ | 1.26
+ | 1.01
+ | 1.29
+ | 0.48
+ | 0.94
+ | 49%
+ | 9.7
+ | 10.9 / 14.1
+ | 
++ mop-up
+ | 1.04
+ | 0.86
+ | 1.21
+ | 0.90
+ | 0.98
+ | 44%
+ | 9.5
+ | 10.4 / 13.8
+ | 
++ wins take 3 (final)
+ | 1.15
+ | 0.89
+ | 0.92
+ | 0.98
+ | 1.06
+ | 50%
+ | 8.6
+ | 11.1 / 14.3
+ | 
+The first two war fixes were the important ones. The mop-up stops a single leftover territory from holding a region hostage, and wins that take 3 territories stop each victory being worth only half a region. The first version of the bonus counted a whole region as 1.25 in Dominion; that tested the same (war 1.00, build 1.09), so the goods version stays because players feel it every round. Expansion now runs within about half a region of regions mode at every point of the game.
+Full batch with the final rules (1,000 games; win rate against a fair share):
+Plan
+ | 4 seats
+ | 6 seats
+ | 8 seats
+ | 
+Build
+ | 1.21
+ | 1.15
+ | 1.15
+ | 
+Explore
+ | 0.86
+ | 0.89
+ | 0.94
+ | 
+Trade
+ | 1.10
+ | 0.92
+ | 0.85
+ | 
+War
+ | 0.95
+ | 0.98
+ | 1.28
+ | 
+Spy-heavy
+ | 0.92
+ | 1.06
+ | 0.61
+ | 
+Close games
+ | 44%
+ | 50%
+ | 53%
+ | 
+First war (round)
+ | 11.7
+ | 8.6
+ | 7.3
+ | 
+The spread is about the same as regions mode (v0.8d), including the same 8-seat pattern: war strong, spies weak. Build is a touch high everywhere, so the next lever is the build bots’ Expand appetite or the tier-3 requirement.
+Two levers made no difference: letting Expand take whole regions on far shores, and a 0.4 cost multiplier with faster organic growth.
+Bugs fixed along the way: taking a region’s heart left a missing circle on the old holding, and a rite could fire on a holding whose heart had changed hands that turn.
+## 12. Terrain and world shapes (v0.10)
+This builds on the territories rules in section 11. There are two layers: the terrain of each territory, and the edges between territories.
+Terrain (each territory):
+Terrain
+ | Move cost
+ | Battle
+ | Economy and growth
+ | 
+Plains
+ | 1
+ | open
+ | –
+ | 
+Steppe
+ | 1
+ | wide front, cavalry ×1.25
+ | –
+ | 
+Urban (heart of town regions, capitals, city-states)
+ | 1
+ | open, or siege rules
+ | –
+ | 
+Forest
+ | 2
+ | cover, cavalry −
+ | Expand +1
+ | 
+Hills
+ | 2
+ | cover, artillery +
+ | Expand +1
+ | 
+Marsh
+ | 3
+ | narrow front, artillery −−
+ | Expand +2; tier 1 until the Drainage Act
+ | 
+Jungle (far shores)
+ | 3
+ | narrow, cover
+ | Expand +2
+ | 
+Mountains
+ | 3, and only through a pass
+ | narrow front, heavy cover
+ | Expand +2
+ | 
+The extra Industry for rough land is ½ per point, and Expand takes the easiest territories first. Mountain Pass regions need Steel for tier 2. An army outside its own land loses 1 hp per unit each round in marsh, jungle or mountains.
+Edges:
+Mountains are impassable except at passes: 1–2 per mountain territory. The generator opens extra passes until every landmass is one piece for armies.
+Rivers run along region borders (hex sides), from high ground toward the sea, and stop if they reach a lake.
+Crossing costs +1.
+An attack across an unbridged river gives the defender +1 morale and the attacker −1 edge.
+A railway on either bank, or a Pontoon Bridge played this turn, bridges it.
+Holdings on a river or lake shore get +½ Grain and +¼ of their good.
+Roads and rail: between two of your own holdings, a step costs ½ with roads and ¼ on rail.
+Movement:
+Armies have 3 move points a turn, 4 if all cavalry.
+Artillery and engines pay +1 in rough land. Mountain troops (Jager, Highland Spearmen, the mountain gunners and so on) cross hills and mountains for 1.
+Entering a territory next to an enemy army at war ends the move (zone of control).
+An army that hasn’t moved may always take one step.
+An army can deploy anywhere in the holding it stands in to attack across any open border of it. It can’t attack through a mountain edge with no pass. Without this rule, wars came 2 rounds later and war won 0.7×.
+New cards:
+Pontoon Bridge (Army): bridges every river this turn, +1 Industry.
+Alpine Corps (Army): mountains cost 2 and open to you this turn, + drill.
+Road Building (Industrialists): roads in 2 border holdings.
+Drainage Act (Nobility): a policy that lifts the marsh tier cap.
+World shapes:
+Coasts are roughened with long waves.
+Bays cut 1–3 cells into the coast; peninsulas reach 2–4 cells out.
+Lakes turn 1–2 inland territories (sometimes across a region border) into water. The region shrinks, armies go around, and the shore fishes.
+World generator settings: mountainousness, river density, lake density, coast roughness, bays and peninsulas. Defaults are 1, 1, 1, 1, 6 and 3.
+What a 6-nation map holds:
+Plains 32%, hills 23%, urban 13%, forest 11%, mountains 7%, steppe 6%, marsh 5%, jungle 3%.
+About 14 rivers (5 edges each), 6 lakes, 45 passes.
+Results (300 games, 6 seats, compared with section 11):
+Balance: build 1.06, explore 1.02, trade 0.86, war 1.11, spy-heavy 0.94. Close games 54% (was 50%).
+Pace: first war round 10.2 (was 8.6); land at rounds 8 and 16 is 10.3 and 13.5 (was 11.1 and 14.3).
+Battles: 52% open, 21% hills, 10% forest, 6% steppe, 3% marsh, 2% mountain. There are 4 river assaults and about 7 hp of attrition per game.
+Full batch (1,000 games; win rate against a fair share):
+Plan
+ | 4 seats
+ | 6 seats
+ | 8 seats
+ | 
+Build
+ | 1.25
+ | 1.06
+ | 0.97
+ | 
+Explore
+ | 0.89
+ | 1.02
+ | 0.82
+ | 
+Trade
+ | 1.08
+ | 0.86
+ | 0.66
+ | 
+War
+ | 0.87
+ | 1.11
+ | 1.65
+ | 
+Spy-heavy
+ | 0.94
+ | 0.94
+ | 0.80
+ | 
+Close games
+ | 43%
+ | 54%
+ | 51%
+ | 
+First war (round)
+ | 13.1 (34% of games never)
+ | 10.2
+ | 8.7
+ | 
+6 seats is balanced. The spread at the ends has widened, because terrain amplifies crowding: on roomy 4-seat maps rough borders keep nations apart and war comes late, while on crowded 8-seat maps war dominates. Next tuning: scale the open-pass count and the deploy rule with map crowding, or give war a crowding-based tax (for example, war weariness from the number of neighbours).
+Still quiet (the fun to-do list):
+Zone of control almost never fires.
+The bots almost never play Road Building or Alpine Corps.
+Armies march little; they deploy at the border and attack.
+The next pass should give the CPU real campaigns: target choice by reachability, river lines held as defence, and passes garrisoned.
+## 13. CPU campaigns and balance by map crowding (v0.10b)
+CPU campaigns:
+Defence: a nation at war that isn’t the attacker moves its armies to its most threatened holdings. Threat counts:
+enemy armies next door
+the holding’s tier (and +4 for a capital)
+a bonus where the border with the enemy is a river or a pass, so defenders stand on natural lines
+Movement: armies walk the cheapest path by move points.
+Marching: armies march and then attack in the same turn when they still have legs.
+Cards: the CPU values Pontoon Bridge when its armies stand on a river, Alpine Corps when mountains are next door, and Drainage Act by its marsh holdings.
+Crowding:
+Mountainousness scales with the number of nations (× nations / 6). Roomy 4-seat maps get fewer mountain walls; crowded 8-seat maps get more chokepoints.
+The caps on VP from conquests held and from war goals scale with 6 / nations: 9 at 4 seats, 6 at 6, 4 at 8.
+Full batch (1,000 games; win rate against a fair share; before → after this section):
+Plan
+ | 4 seats
+ | 6 seats
+ | 8 seats
+ | 
+Build
+ | 1.25 → 1.11
+ | 1.06 → 1.18
+ | 0.97 → 1.32
+ | 
+Explore
+ | 0.89 → 0.94
+ | 1.02 → 0.99
+ | 0.82 → 0.98
+ | 
+Trade
+ | 1.08 → 1.19
+ | 0.86 → 0.79
+ | 0.66 → 0.76
+ | 
+War
+ | 0.87 → 0.94
+ | 1.11 → 1.06
+ | 1.65 → 0.99
+ | 
+Spy-heavy
+ | 0.94 → 0.87
+ | 0.94 → 0.96
+ | 0.80 → 0.91
+ | 
+Close games
+ | 43% → 39%
+ | 54% → 56%
+ | 51% → 56%
+ | 
+War at 8 seats is back to its fair share, and spies recover. Build is now a touch strong on crowded maps (1.32 at 8 seats). Trade is now the weak plan on 6- and 8-seat maps, where crowding cuts routes. That is the next lever: route slots or export capacity scaled by the number of neighbours.
+Fun signals per game (6 seats):
+3.7 defensive redeployments
+4.1 river assaults
+0.6 Pontoon Bridges played
+7 hp of attrition
+About half of all battles off open ground
+Zone of control still rarely fires (0.2 per game), because armies seldom walk past each other. That will change once human players manoeuvre.
+The Godot CPU is more warlike. Godot runs the same rules but with the Brain CPU (agendas and postures), not the simulator’s bots. In 40-game Godot batches, war wins 2.05× at 4 seats, 1.45× at 6 and 1.25× at 8. That is too much, though the batches are small (about ±0.35). Before this, the Godot parity check had only ever played the 5 exported worlds per seat count; the batch tool now generates a fresh world per game. The next Godot task is to tune the Brain’s war threshold and boldness against these batches.

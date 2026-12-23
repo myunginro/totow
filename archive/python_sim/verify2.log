@@ -1,0 +1,19 @@
+AVG {'Levy': 0.48, 'Conscripts': 0.47, 'Jager': 0.46, 'Grenadiers': 0.52, 'Cuirassiers': 0.56, 'Uhlans': 0.54, 'Artillery': 0.5, 'Landship': 0.43}
+RANGE 0.3 0.71
+Levy         0.50  0.50  0.45  0.54  0.41  0.48  0.49  0.50
+Conscripts   0.71  0.50  0.50  0.46  0.36  0.41  0.38  0.44
+Jager        0.50  0.43  0.50  0.43  0.52  0.42  0.38  0.53
+Grenadiers   0.59  0.60  0.48  0.50  0.39  0.43  0.53  0.63
+Cuirassiers  0.63  0.56  0.64  0.52  0.50  0.53  0.44  0.63
+Uhlans       0.61  0.53  0.61  0.52  0.46  0.50  0.53  0.53
+Artillery    0.49  0.55  0.54  0.47  0.47  0.49  0.50  0.49
+Landship     0.49  0.45  0.50  0.41  0.30  0.43  0.41  0.50
+MIX ({'Repulse': 0.47, 'Stalemate': 0.34, 'Rout': 0.17, 'Collapse': 0.02}, {'Collapse loser': 0.643, 'Collapse winner': 0.041, 'Repulse loser': 0.125, 'Repulse winner': 0.058, 'Rout loser': 0.238, 'Rout winner': 0.05, 'Stalemate both': 0.068})
+SIZE {1.0: {'bigger_wins': 0.35, 'mix': {'Rout': 0.12, 'Stalemate': 0.36, 'Repulse': 0.51, 'Collapse': 0.0}}, 1.25: {'bigger_wins': 0.71, 'mix': {'Repulse': 0.5, 'Stalemate': 0.35, 'Rout': 0.15, 'Collapse': 0.01}}, 1.5: {'bigger_wins': 0.87, 'mix': {'Repulse': 0.5, 'Stalemate': 0.3, 'Rout': 0.2, 'Collapse': 0.01}}, 2.0: {'bigger_wins': 0.97, 'mix': {'Rout': 0.37, 'Repulse': 0.42, 'Stalemate': 0.14, 'Collapse': 0.07}}, 3.0: {'bigger_wins': 1.0, 'mix': {'Rout': 0.49, 'Repulse': 0.23, 'Collapse': 0.24, 'Stalemate': 0.04}}}
+STANCE
+Assault          0.36 0.14 0.25 0.50 0.17
+Hold             0.52 0.23 0.17 0.20 0.40
+Envelop          0.55 0.48 0.40 0.31 0.56
+Skirmish         0.30 0.46 0.49 0.38 0.51
+Feigned Retreat  0.60 0.28 0.24 0.27 0.42
+done

@@ -1,0 +1,184 @@
+== v0.10 terrain + shapes, defaults in v10/game.py Q
+games 400 seats 4
+winner VP mean 34.8  all VP mean 27.5  close (<=3) 43%
+  build    n= 291 win  1.25x  vp 28.1
+  explore  n= 315 win  0.89x  vp 27.0
+  trade    n= 295 win  1.08x  vp 28.4
+  war      n= 299 win  0.87x  vp 26.7
+  subvert  n= 400 win  0.94x  vp 27.4
+  civs: Tarkhan 1.43, Pashar 1.32, Zanjar 1.31, Vantaro 1.27, Tavaru 1.23, Hanlin 1.20, Novgara 1.19, Ambara 1.04, Morwen 0.88, Kaisen 0.87, Albis 0.83, Kesselmark 0.83, Columbra 0.68, Qolla 0.65, Zaporova 0.64, Vellaine 0.55
+4th energy: 33% of nations, median round 16.0
+per nation-round: issues 0.22  covert 0.22  plays 2.87  energy wasted 0.02
+per game: wars_declared 1.48, peace 1.05, battles 12.42, conquests 12.00, defections 0.04, riots 1.06, settled 50.55, routes_opened 16.47, expeditions 8.90, wonders_built 2.64, enh_drafted 26.96, enh_t2 6.26, surge 0.65, free_plays 0.48, covert_exposed 0.42, cs_alliances 0.72, tree_t3 1.28, hungry 2.73, famine_unrest 0.59, admin_paid 131.63, admin_unpaid 0.94, colony_gold 110.81, colony_cut_off 19.25, spoils 22.91, spoiled 0.00, short_people 6.48, short_army 0.00, short_regions 16.09, short_colonies 0.00, want_restless 0.00, lean_strain 9.34, subs_used 0.59, petition_met 22.16, issue_cured 7.00, purged 1.28, renown_cure 3.50, units_raised 20.52, fieldworks 6.38
+content share 0.99  distinct wants per empire 0.0  wants unmet 0%  dormant enh-plays 3.5/game  deliveries 11.1/game
+magic: circles in world 18.3 (public 3.0), found by enhance 0.9 / develop 0.9 / search 1.0, allied 3.5 per game; users spent 13.2 per nation-game (enhancements 0.4, wizards 0.0, rites 12.4)
+warehousing: overflow 99.6 per nation-game, policies 1.17, temp 0.04, storage enh 0.39 per nation
+veil: turbulence added 77.3 per game, incidents 3.5, breaches 0.9 (mishap 0.7, world 0.2, banished 0.0), warded 0.7
+spies: gained 10.9, bought 7.8 per game; covert 0.22 per nation-round; city-state offers: deal 0.7, mercs 0.1, quest 0.2, quests done 0.2
+growth per game: expand 22.4 (overseas-side 1.2), organic 4.7, army claims 3.1, voyages launched 7.3 / landed 6.2 (+2nd 4.3, redirected 0.3, failed 0.9, lost 0.0, avg steps 2.9), annexed city-states 0.6 (1.0 regions), colony finds 0.3, conquests 12.0
+development points at end: mean 5.4, by plan build 11.7, explore 2.5, trade 3.5, war 6.1, subvert 3.9
+contact: nation first borders a rival round 7.9 (never 9%), first shares a sea 4.9; nations at a land border r6 52% r12 81% r18 90%
+first in game: land contact 5.3 (0% never), war 13.1 (34% never), covert vs rival 6.8 (5% never), route into rival land 5.2 (1% never), colonies touching 15.7 (57% never)
+pirates: lane wealth 11.1 per round, brigs at sea 2.4 per round (r4 1.0, r10 2.4, r16 3.6), skim 0.35 route-rounds lost per game
+holdings (cards from land) at end: mean 14.9; shared regions at end 0 per game; territories changed hands 152.3 per game
+terrain: plains 31%, steppe 6%, urban 13%, forest 11%, hills 23%, marsh 5%, jungle 3%, mountains 7%, lake 0%; rivers 8.4 (39.0 edges), passes 31.3 (6.6 opened for connectivity), lakes 4.1, bays 6.0 per game
+battles by terrain: open 52%, hills 22%, forest 11%, steppe 6%, fort 3%, marsh 3%, mountain 2%, city 1%; river assaults 2.2, zone-of-control stops 0.0, moves blocked 2.0, out of move points 0.5, march-then-attack 0.2, attrition 4.7 hp per game
+terrain play: move points spent 63, river crossings 1.6, expand rough surcharge 18.3 Industry, roads 0.0, pontoons 0.2, alpine 0.0 per game
+land per nation (region-equivalents): r4 7.4, r8 10.5, r12 12.5, r16 13.8
+regions at end: mean 14.4 (min 3, max 28), overseas 4.5; overseas upkeep 110.8 Gold/game, cut-off region-rounds 19.3, goods lost in shipping 91.0
+front: hungry 2.5, unpaid 7.0, no steel 0.7, no fuel 1.5, deserted 0.7, mutinied 2.4 per game; raids 0.0 (grain 0.0)
+navy: ships built 9.4, sea battles 2.9, sunk 4.6, taken 0.0, landings 0.0, pirates sunk 2.1/spawned 4.4; routes rerouted 1.5, blocked 3.4, blockaded nation-rounds 1.4 per game
+ships: Ship of the Line 2.50, Ironclad 2.32, Frigate 2.25, Steam Corvette 2.03, Dhow Raiders 0.13, Galleasses 0.11, Ironclads of the Line 0.09
+units mustered: Grenadiers 0.48, Condottieri 0.36, Steam Walkers 0.25, Synod Wardens 0.24, Musketeers of the Crown 0.21, Royal Marines 0.11, Mountain Gunners 0.11, Silver Guard 0.07, Frontier Rangers 0.07, Bannermen 0.07, Ushkuiniki 0.06, Onmyoji 0.06, Janissaries 0.05, Tattooed Warriors 0.05, Askari 0.04, Rocket Batteries 0.04, Kheshig Guard 0.04, Mountain Runners 0.02, Samurai Retainers 0.01, Horse Archers 0.01
+war measures: offers 0.7, taken 0.7, declined 0.0 per game; War Bonds 0.41, War Taxes 0.11, Martial Law 0.10, Patriotic Appeal 0.03, Forced Labour 0.01, Nationalize the Foundries 0.01, Total War 0.01, Conscription Act 0.00
+covert bands: great 29%, success 35%, nothing 24%, fail 9%, discovered 3%
+issues: Agitators 0.5, Bread Riots 1.9, Debt Due 0.3, Demonic Breach 0.9, Fey Debt 2.0, Hex 1.8, Magical Incident 3.5, Mobilization 2.5, Mutiny 1.2, Nationalist Surge 0.7, Scandal 0.5, Strike 0.0
+VP sources per nation: Petitions 7.3, Awards 5.5, Imports 2.3, Conquests held 2.0, Dominion 1.9, Enhancements 1.8, Wonders 1.3, Trade network 1.3, Development 1.1, Intelligence 0.8, War goals 0.6, Concessions 0.6, Landmarks 0.4, Capstones 0.3, Relics 0.3, City-state quests 0.0
+  build    regions 12.7 Petitions 6.8, Awards 5.5, Enhancements 3.6, Development 2.8, Imports 2.4, Wonders 2.0, Trade network 1.4, Dominion 1.4, Conquests held 1.1, Landmarks 0.4, Intelligence 0.4, Capstones 0.3, Concessions 0.0, Relics 0.0, War goals 0.0
+  explore  regions 15.7 Petitions 8.2, Awards 6.2, Imports 2.7, Dominion 2.6, Trade network 1.6, Conquests held 1.2, Relics 1.0, Wonders 0.9, Enhancements 0.9, Landmarks 0.5, Intelligence 0.4, Capstones 0.4, Development 0.3, City-state quests 0.1, Concessions 0.1, War goals 0.0
+  trade    regions 13.5 Petitions 7.7, Awards 5.0, Imports 2.9, Wonders 2.3, Concessions 2.3, Trade network 2.1, Dominion 1.9, Enhancements 1.2, Conquests held 1.1, Capstones 0.7, Development 0.6, Landmarks 0.4, Intelligence 0.3, War goals 0.1, Relics 0.0
+  war      regions 17.4 Petitions 6.7, Awards 5.5, Conquests held 5.0, War goals 2.4, Dominion 2.1, Enhancements 1.5, Imports 1.3, Development 1.3, Landmarks 0.3, Trade network 0.3, Intelligence 0.2, City-state quests 0.0, Relics 0.0, Capstones 0.0, Concessions 0.0
+  subvert  regions 13.0 Petitions 7.3, Awards 5.5, Imports 2.1, Intelligence 2.1, Conquests held 1.9, Enhancements 1.9, Wonders 1.4, Dominion 1.4, Trade network 1.1, Development 0.7, War goals 0.6, Concessions 0.5, Landmarks 0.5, Capstones 0.2, Relics 0.2, City-state quests 0.0
+modes: card 1.03, commission 0.13, covert 0.22, envoy 0.02, expand 0.31, expedition 0.09, invest 0.05, muster 0.03, order 0.31, route 0.10, sell 0.04, sig 0.43, voyage 0.10
+181.2s
+games 300 seats 6
+winner VP mean 35.5  all VP mean 26.7  close (<=3) 54%
+  build    n= 380 win  1.06x  vp 26.7
+  explore  n= 369 win  1.02x  vp 26.5
+  trade    n= 378 win  0.86x  vp 26.9
+  war      n= 373 win  1.11x  vp 27.1
+  subvert  n= 300 win  0.94x  vp 26.2
+  civs: Tavaru 1.46, Vantaro 1.42, Zanjar 1.36, Pashar 1.29, Ambara 1.10, Morwen 1.08, Novgara 1.03, Tarkhan 1.00, Zaporova 0.96, Kaisen 0.90, Qolla 0.81, Vellaine 0.81, Kesselmark 0.78, Columbra 0.74, Hanlin 0.69, Albis 0.55
+4th energy: 33% of nations, median round 16.0
+per nation-round: issues 0.21  covert 0.18  plays 2.86  energy wasted 0.02
+per game: wars_declared 2.57, peace 1.89, battles 19.93, conquests 19.34, defections 0.06, riots 1.66, settled 73.33, routes_opened 24.32, expeditions 13.27, wonders_built 3.39, enh_drafted 40.08, enh_t2 8.55, surge 0.95, free_plays 0.58, covert_exposed 0.54, cs_alliances 1.02, tree_t3 2.03, hungry 4.29, famine_unrest 0.83, admin_paid 191.01, admin_unpaid 1.66, colony_gold 153.81, colony_cut_off 31.52, spoils 37.66, spoiled 0.00, short_people 9.86, short_army 0.00, short_regions 26.07, short_colonies 0.00, want_restless 0.00, lean_strain 16.82, subs_used 1.01, petition_met 33.12, issue_cured 10.43, purged 1.84, renown_cure 4.57, units_raised 31.64, fieldworks 11.56
+content share 0.99  distinct wants per empire 0.0  wants unmet 0%  dormant enh-plays 5.4/game  deliveries 16.6/game
+magic: circles in world 26.2 (public 4.0), found by enhance 1.4 / develop 1.3 / search 1.1, allied 4.9 per game; users spent 11.0 per nation-game (enhancements 0.3, wizards 0.0, rites 10.4)
+warehousing: overflow 101.8 per nation-game, policies 1.18, temp 0.05, storage enh 0.39 per nation
+veil: turbulence added 91.9 per game, incidents 4.5, breaches 1.1 (mishap 0.9, world 0.2, banished 0.0), warded 0.6
+spies: gained 16.5, bought 8.3 per game; covert 0.18 per nation-round; city-state offers: deal 0.9, mercs 0.2, quest 0.5, quests done 0.4
+growth per game: expand 33.7 (overseas-side 1.6), organic 7.0, army claims 4.2, voyages launched 10.1 / landed 8.0 (+2nd 5.8, redirected 0.5, failed 1.8, lost 0.1, avg steps 3.4), annexed city-states 0.8 (1.6 regions), colony finds 0.4, conquests 19.3
+development points at end: mean 5.5, by plan build 11.8, explore 2.7, trade 2.8, war 5.9, subvert 3.7
+contact: nation first borders a rival round 6.8 (never 6%), first shares a sea 4.0; nations at a land border r6 62% r12 86% r18 94%
+first in game: land contact 3.5 (0% never), war 10.2 (13% never), covert vs rival 5.4 (1% never), route into rival land 3.4 (0% never), colonies touching 13.4 (34% never)
+pirates: lane wealth 15.6 per round, brigs at sea 2.7 per round (r4 1.0, r10 2.9, r16 3.8), skim 0.62 route-rounds lost per game
+holdings (cards from land) at end: mean 14.6; shared regions at end 1 per game; territories changed hands 224.8 per game
+terrain: plains 32%, steppe 6%, urban 13%, forest 11%, hills 23%, marsh 5%, jungle 3%, mountains 7%, lake 0%; rivers 13.8 (66.5 edges), passes 45.1 (8.9 opened for connectivity), lakes 6.0, bays 6.0 per game
+battles by terrain: open 52%, hills 21%, forest 10%, steppe 6%, fort 4%, marsh 3%, mountain 2%, city 1%, jungle 0%; river assaults 4.1, zone-of-control stops 0.0, moves blocked 3.6, out of move points 0.7, march-then-attack 0.4, attrition 6.9 hp per game
+terrain play: move points spent 90, river crossings 2.5, expand rough surcharge 27.6 Industry, roads 0.0, pontoons 0.5, alpine 0.1 per game
+land per nation (region-equivalents): r4 7.4, r8 10.3, r12 12.2, r16 13.5
+regions at end: mean 14.0 (min 0, max 28), overseas 4.2; overseas upkeep 153.8 Gold/game, cut-off region-rounds 31.5, goods lost in shipping 130.3
+front: hungry 3.5, unpaid 11.0, no steel 1.3, no fuel 2.2, deserted 0.9, mutinied 4.5 per game; raids 0.1 (grain 0.0)
+navy: ships built 13.9, sea battles 4.0, sunk 5.9, taken 0.0, landings 0.0, pirates sunk 2.9/spawned 5.6; routes rerouted 2.2, blocked 4.6, blockaded nation-rounds 1.8 per game
+ships: Ship of the Line 3.77, Frigate 3.40, Ironclad 3.20, Steam Corvette 2.96, Dhow Raiders 0.21, Galleasses 0.18, Ironclads of the Line 0.13
+units mustered: Grenadiers 0.69, Synod Wardens 0.54, Steam Walkers 0.48, Condottieri 0.32, Musketeers of the Crown 0.27, Royal Marines 0.20, Janissaries 0.17, Mountain Gunners 0.16, Frontier Rangers 0.13, Silver Guard 0.11, Ushkuiniki 0.10, Kheshig Guard 0.09, Bannermen 0.09, Tattooed Warriors 0.08, Rocket Batteries 0.08, Askari 0.06, Onmyoji 0.03, Samurai Retainers 0.02, Mountain Runners 0.01, Horse Archers 0.01
+war measures: offers 1.3, taken 1.3, declined 0.0 per game; War Bonds 0.74, War Taxes 0.27, Martial Law 0.17, Patriotic Appeal 0.06, Conscription Act 0.01, Forced Labour 0.01, Nationalize the Foundries 0.01, Total War 0.01, Seize Private Enterprise 0.00
+covert bands: great 26%, success 35%, nothing 25%, fail 10%, discovered 3%
+issues: Agitators 0.6, Bread Riots 2.9, Debt Due 0.6, Demonic Breach 1.1, Fey Debt 3.0, Hex 2.2, Magical Incident 4.5, Mobilization 4.2, Mutiny 2.1, Nationalist Surge 1.3, Scandal 0.6, Strike 0.0
+VP sources per nation: Petitions 7.3, Awards 5.1, Imports 2.3, Conquests held 2.1, Enhancements 1.8, Dominion 1.7, Trade network 1.3, Wonders 1.1, Development 1.1, War goals 0.7, Intelligence 0.7, Concessions 0.6, Capstones 0.3, Relics 0.3, Landmarks 0.2, City-state quests 0.1
+  build    regions 12.6 Petitions 6.9, Awards 4.9, Enhancements 3.6, Development 2.7, Imports 2.4, Dominion 1.3, Wonders 1.3, Trade network 1.3, Conquests held 1.1, Intelligence 0.4, Landmarks 0.3, Capstones 0.3, War goals 0.0, Concessions 0.0, Relics 0.0
+  explore  regions 14.9 Petitions 8.1, Awards 5.7, Imports 2.7, Dominion 2.3, Trade network 1.6, Conquests held 1.2, Relics 1.1, Enhancements 1.0, Wonders 0.8, Intelligence 0.5, Capstones 0.4, Development 0.4, Landmarks 0.2, City-state quests 0.2, Concessions 0.1, War goals 0.0
+  trade    regions 12.7 Petitions 7.7, Awards 4.1, Imports 2.9, Concessions 2.5, Wonders 2.3, Trade network 2.0, Dominion 1.7, Conquests held 1.1, Enhancements 1.0, Capstones 0.7, Development 0.4, Intelligence 0.3, Landmarks 0.2, War goals 0.1, Relics 0.0
+  war      regions 17.2 Petitions 6.7, Awards 5.7, Conquests held 5.1, War goals 3.0, Dominion 1.9, Enhancements 1.5, Development 1.3, Imports 1.2, Intelligence 0.3, Trade network 0.2, Landmarks 0.2, City-state quests 0.0, Relics 0.0, Concessions 0.0, Capstones 0.0
+  subvert  regions 12.5 Petitions 7.2, Awards 4.9, Intelligence 2.2, Imports 2.1, Conquests held 1.9, Enhancements 1.8, Dominion 1.2, Wonders 1.2, Trade network 1.1, Development 0.6, War goals 0.6, Concessions 0.5, Capstones 0.3, Landmarks 0.2, Relics 0.2, City-state quests 0.1
+modes: card 1.04, commission 0.13, covert 0.18, envoy 0.02, expand 0.31, expedition 0.09, invest 0.07, muster 0.03, order 0.32, route 0.10, sell 0.03, sig 0.43, voyage 0.09
+258.0s
+games 300 seats 8
+winner VP mean 36.6  all VP mean 26.4  close (<=3) 51%
+  build    n= 521 win  0.97x  vp 25.9
+  explore  n= 539 win  0.82x  vp 25.9
+  trade    n= 508 win  0.66x  vp 26.2
+  war      n= 532 win  1.65x  vp 28.2
+  subvert  n= 300 win  0.80x  vp 25.5
+  civs: Tavaru 1.78, Ambara 1.40, Tarkhan 1.40, Pashar 1.34, Zanjar 1.16, Morwen 1.11, Novgara 1.09, Kaisen 1.07, Zaporova 1.03, Albis 0.90, Kesselmark 0.71, Qolla 0.66, Vantaro 0.65, Hanlin 0.63, Columbra 0.53, Vellaine 0.52
+4th energy: 31% of nations, median round 16
+per nation-round: issues 0.22  covert 0.16  plays 2.86  energy wasted 0.02
+per game: wars_declared 3.62, peace 2.72, battles 27.30, conquests 26.54, defections 0.07, riots 2.15, settled 96.48, routes_opened 32.68, expeditions 19.50, wonders_built 4.18, enh_drafted 54.00, enh_t2 11.52, surge 1.32, free_plays 0.85, covert_exposed 0.60, cs_alliances 1.48, tree_t3 2.60, hungry 5.69, famine_unrest 1.26, admin_paid 253.94, admin_unpaid 1.92, colony_gold 169.40, colony_cut_off 36.44, spoils 52.26, spoiled 0.00, short_people 13.49, short_army 0.00, short_regions 36.84, short_colonies 0.00, want_restless 0.00, lean_strain 23.40, subs_used 1.43, petition_met 43.53, issue_cured 14.04, purged 2.67, renown_cure 6.04, units_raised 44.75, fieldworks 16.62
+content share 0.99  distinct wants per empire 0.0  wants unmet 0%  dormant enh-plays 7.7/game  deliveries 22.0/game
+magic: circles in world 34.8 (public 5.0), found by enhance 1.7 / develop 2.0 / search 1.7, allied 6.4 per game; users spent 9.6 per nation-game (enhancements 0.4, wizards 0.0, rites 9.1)
+warehousing: overflow 96.0 per nation-game, policies 1.19, temp 0.05, storage enh 0.41 per nation
+veil: turbulence added 105.5 per game, incidents 6.0, breaches 1.9 (mishap 1.3, world 0.5, banished 0.0), warded 0.5
+spies: gained 21.6, bought 8.4 per game; covert 0.16 per nation-round; city-state offers: deal 1.3, mercs 0.3, quest 0.6, quests done 0.5
+growth per game: expand 45.2 (overseas-side 1.3), organic 9.5, army claims 6.2, voyages launched 10.7 / landed 8.6 (+2nd 5.7, redirected 0.3, failed 1.9, lost 0.0, avg steps 3.5), annexed city-states 1.1 (2.1 regions), colony finds 0.5, conquests 26.5
+development points at end: mean 5.6, by plan build 11.1, explore 2.8, trade 3.2, war 6.2, subvert 3.9
+contact: nation first borders a rival round 7.0 (never 5%), first shares a sea 4.0; nations at a land border r6 59% r12 87% r18 94%
+first in game: land contact 3.2 (0% never), war 8.7 (3% never), covert vs rival 5.2 (1% never), route into rival land 2.9 (0% never), colonies touching 15.3 (52% never)
+pirates: lane wealth 17.1 per round, brigs at sea 3.2 per round (r4 1.9, r10 3.3, r16 4.0), skim 0.69 route-rounds lost per game
+holdings (cards from land) at end: mean 14.3; shared regions at end 1 per game; territories changed hands 293.4 per game
+terrain: plains 33%, steppe 5%, urban 13%, forest 11%, hills 23%, marsh 5%, jungle 2%, mountains 7%, lake 0%; rivers 17.8 (86.2 edges), passes 56.4 (10.0 opened for connectivity), lakes 8.0, bays 6.0 per game
+battles by terrain: open 54%, hills 21%, forest 10%, steppe 5%, fort 4%, marsh 3%, mountain 2%, city 1%, jungle 0%; river assaults 5.2, zone-of-control stops 0.0, moves blocked 5.2, out of move points 0.8, march-then-attack 0.5, attrition 9.7 hp per game
+terrain play: move points spent 122, river crossings 3.6, expand rough surcharge 36.4 Industry, roads 0.0, pontoons 0.5, alpine 0.0 per game
+land per nation (region-equivalents): r4 7.4, r8 10.3, r12 12.1, r16 13.3
+regions at end: mean 13.8 (min 2, max 30), overseas 3.3; overseas upkeep 169.4 Gold/game, cut-off region-rounds 36.4, goods lost in shipping 122.2
+front: hungry 4.4, unpaid 14.3, no steel 1.5, no fuel 3.2, deserted 1.2, mutinied 5.6 per game; raids 0.1 (grain 0.0)
+navy: ships built 18.8, sea battles 5.0, sunk 6.9, taken 0.0, landings 0.0, pirates sunk 3.5/spawned 6.4; routes rerouted 2.9, blocked 6.7, blockaded nation-rounds 2.6 per game
+ships: Ship of the Line 5.12, Frigate 4.75, Steam Corvette 4.16, Ironclad 4.14, Galleasses 0.27, Dhow Raiders 0.25, Ironclads of the Line 0.14
+units mustered: Grenadiers 1.12, Synod Wardens 0.62, Condottieri 0.61, Steam Walkers 0.51, Royal Marines 0.38, Musketeers of the Crown 0.33, Frontier Rangers 0.24, Mountain Gunners 0.21, Janissaries 0.16, Bannermen 0.13, Silver Guard 0.13, Askari 0.12, Kheshig Guard 0.12, Ushkuiniki 0.11, Rocket Batteries 0.11, Tattooed Warriors 0.08, Onmyoji 0.08, Samurai Retainers 0.05, Highland Spearmen 0.02, Horse Archers 0.01
+war measures: offers 1.9, taken 1.9, declined 0.0 per game; War Bonds 1.08, War Taxes 0.36, Martial Law 0.25, Patriotic Appeal 0.09, Nationalize the Foundries 0.02, Forced Labour 0.02, Total War 0.02, Conscription Act 0.02
+covert bands: great 27%, success 35%, nothing 26%, fail 9%, discovered 3%
+issues: Agitators 0.6, Bread Riots 4.2, Debt Due 0.8, Demonic Breach 1.9, Fey Debt 4.3, Hex 3.0, Magical Incident 6.0, Mobilization 5.9, Mutiny 2.6, Nationalist Surge 1.7, Scandal 0.7, Strike 0.0
+VP sources per nation: Petitions 7.3, Awards 5.1, Imports 2.3, Conquests held 2.2, Enhancements 1.8, Dominion 1.5, Trade network 1.2, Development 1.1, Wonders 1.0, War goals 0.8, Concessions 0.6, Intelligence 0.6, Capstones 0.3, Relics 0.3, Landmarks 0.2, City-state quests 0.1
+  build    regions 11.7 Petitions 6.8, Awards 4.9, Enhancements 3.6, Development 2.6, Imports 2.3, Wonders 1.4, Trade network 1.2, Conquests held 1.1, Dominion 0.9, Intelligence 0.5, Capstones 0.3, Landmarks 0.2, Concessions 0.0, War goals 0.0, Relics 0.0
+  explore  regions 14.9 Petitions 8.1, Awards 5.6, Imports 2.7, Dominion 2.2, Trade network 1.6, Conquests held 1.2, Relics 1.0, Enhancements 1.0, Wonders 0.6, Intelligence 0.5, Development 0.4, Capstones 0.4, Landmarks 0.3, City-state quests 0.2, Concessions 0.1, War goals 0.1
+  trade    regions 11.7 Petitions 7.6, Awards 3.9, Imports 2.9, Concessions 2.5, Wonders 2.2, Trade network 2.0, Dominion 1.2, Conquests held 1.1, Enhancements 1.1, Capstones 0.7, Development 0.5, Intelligence 0.3, Landmarks 0.1, War goals 0.1, Relics 0.0
+  war      regions 17.4 Petitions 6.8, Awards 6.2, Conquests held 5.2, War goals 3.2, Dominion 1.9, Enhancements 1.6, Development 1.4, Imports 1.2, Trade network 0.3, Intelligence 0.3, Landmarks 0.2, Relics 0.0, City-state quests 0.0, Capstones 0.0, Concessions 0.0
+  subvert  regions 12.3 Petitions 7.0, Awards 4.7, Intelligence 2.1, Imports 2.1, Conquests held 1.9, Enhancements 1.9, Dominion 1.2, Wonders 1.1, Trade network 1.1, Development 0.7, War goals 0.6, Concessions 0.5, Capstones 0.3, Landmarks 0.2, Relics 0.1, City-state quests 0.0
+modes: card 1.06, commission 0.13, covert 0.16, envoy 0.02, expand 0.32, expedition 0.10, invest 0.07, muster 0.04, order 0.33, route 0.10, sell 0.03, sig 0.43, voyage 0.07
+708.9s
+
+== tuning sweep (6 seats)
+-- base
+games 300 seats 6
+winner VP mean 35.1  all VP mean 25.9  close (<=3) 51%
+  build    n= 380 win  1.29x  vp 26.6
+  explore  n= 369 win  0.93x  vp 26.4
+  trade    n= 378 win  0.98x  vp 26.6
+  war      n= 373 win  0.88x  vp 24.7
+  subvert  n= 300 win  0.88x  vp 24.9
+  civs: Morwen 1.43, Zanjar 1.41, Tarkhan 1.37, Pashar 1.34, Vantaro 1.31, Kaisen 1.26, Qolla 1.07, Tavaru 1.07, Zaporova 1.02, Hanlin 0.98, Ambara 0.90, Novgara 0.82, Albis 0.60, Vellaine 0.59, Kesselmark 0.57, Columbra 0.23
+battles by terrain: open 52%, hills 21%, forest 10%, steppe 6%, fort 4%, marsh 3%, mountain 2%, city 1%; river assaults 0.0, zone-of-control stops 0.2, moves blocked 6.1, out of move points 0.9, march-then-attack 1.1, attrition 11.7 hp per game
+land per nation (region-equivalents): r4 7.0, r8 10.1, r12 12.0, r16 13.4
+-- mp4
+games 300 seats 6
+winner VP mean 35.3  all VP mean 26.0  close (<=3) 50%
+  build    n= 380 win  1.36x  vp 26.4
+  explore  n= 369 win  1.06x  vp 26.4
+  trade    n= 378 win  0.89x  vp 26.6
+  war      n= 373 win  0.71x  vp 25.1
+  subvert  n= 300 win  0.98x  vp 25.4
+  civs: Zanjar 1.61, Tavaru 1.40, Pashar 1.40, Vantaro 1.36, Kaisen 1.14, Morwen 1.13, Hanlin 1.10, Novgara 1.08, Tarkhan 1.00, Qolla 0.86, Ambara 0.85, Zaporova 0.84, Vellaine 0.81, Albis 0.69, Kesselmark 0.52, Columbra 0.17
+battles by terrain: open 52%, hills 20%, forest 11%, steppe 6%, fort 4%, marsh 3%, mountain 3%, city 1%; river assaults 0.0, zone-of-control stops 0.2, moves blocked 6.1, out of move points 0.7, march-then-attack 1.5, attrition 11.8 hp per game
+land per nation (region-equivalents): r4 7.0, r8 10.0, r12 12.0, r16 13.4
+-- afh
+games 300 seats 6
+winner VP mean 35.4  all VP mean 26.4  close (<=3) 47%
+  build    n= 380 win  1.06x  vp 26.1
+  explore  n= 369 win  0.85x  vp 26.0
+  trade    n= 378 win  1.00x  vp 27.0
+  war      n= 373 win  1.09x  vp 26.5
+  subvert  n= 300 win  1.00x  vp 26.4
+  civs: Zanjar 1.76, Morwen 1.28, Pashar 1.24, Novgara 1.18, Tavaru 1.18, Qolla 1.17, Tarkhan 1.11, Kaisen 1.08, Ambara 1.05, Vantaro 0.98, Vellaine 0.86, Zaporova 0.78, Hanlin 0.69, Kesselmark 0.67, Albis 0.60, Columbra 0.23
+battles by terrain: open 52%, hills 22%, forest 10%, steppe 6%, fort 4%, marsh 3%, mountain 2%, city 1%; river assaults 0.0, zone-of-control stops 0.0, moves blocked 3.6, out of move points 0.6, march-then-attack 0.4, attrition 7.6 hp per game
+land per nation (region-equivalents): r4 7.4, r8 10.3, r12 12.2, r16 13.4
+-- afh_mp4_exp
+games 300 seats 6
+winner VP mean 35.5  all VP mean 26.5  close (<=3) 46%
+  build    n= 380 win  1.25x  vp 26.5
+  explore  n= 369 win  0.83x  vp 26.2
+  trade    n= 378 win  0.94x  vp 27.2
+  war      n= 373 win  1.01x  vp 26.7
+  subvert  n= 300 win  0.96x  vp 25.5
+  civs: Zanjar 1.51, Novgara 1.44, Pashar 1.40, Morwen 1.33, Ambara 1.30, Tarkhan 1.21, Kaisen 1.02, Vantaro 0.98, Tavaru 0.90, Hanlin 0.87, Vellaine 0.86, Albis 0.74, Qolla 0.66, Kesselmark 0.62, Zaporova 0.60, Columbra 0.40
+battles by terrain: open 51%, hills 22%, forest 10%, steppe 6%, fort 4%, marsh 3%, mountain 2%, city 1%, jungle 0%; river assaults 0.0, zone-of-control stops 0.0, moves blocked 3.7, out of move points 0.4, march-then-attack 0.4, attrition 6.1 hp per game
+land per nation (region-equivalents): r4 7.5, r8 10.4, r12 12.2, r16 13.5
+-- rivers2_lowexp
+games 300 seats 6
+winner VP mean 35.5  all VP mean 26.5  close (<=3) 50%
+  build    n= 380 win  1.01x  vp 26.6
+  explore  n= 369 win  0.76x  vp 26.0
+  trade    n= 378 win  0.95x  vp 26.9
+  war      n= 373 win  1.30x  vp 27.2
+  subvert  n= 300 win  0.96x  vp 25.8
+  civs: Pashar 1.55, Tarkhan 1.53, Zanjar 1.51, Vantaro 1.42, Ambara 1.30, Kaisen 1.20, Tavaru 1.18, Novgara 1.08, Morwen 0.89, Qolla 0.86, Zaporova 0.84, Vellaine 0.76, Hanlin 0.63, Kesselmark 0.57, Albis 0.35, Columbra 0.29
+battles by terrain: open 51%, hills 22%, forest 10%, steppe 6%, fort 4%, marsh 3%, mountain 2%, city 1%, jungle 0%; river assaults 3.9, zone-of-control stops 0.0, moves blocked 3.5, out of move points 0.6, march-then-attack 0.4, attrition 6.4 hp per game
+land per nation (region-equivalents): r4 7.5, r8 10.4, r12 12.3, r16 13.6

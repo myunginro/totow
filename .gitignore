@@ -1,0 +1,6 @@
+# Godot cache and editor state
+godot/.godot/
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,131 @@
+# Project context
+
+This file is the hand-over for anyone (person or AI assistant) picking up *Twilight of the Old World*. It
+records what the game is, the decisions taken so far and why, how the code is laid out, and what is left.
+
+## The game in one paragraph
+
+A free-for-all strategy game for 4 to 8 players, about two hours. Each player leads a nation through the end
+of an age: a roguelike deckbuilder (your hand is your land and your court) crossed with a civ game (territory,
+armies, trade, diplomacy). Rounds are simultaneous: everyone plans in secret, then the round resolves in fixed
+steps. The first nation to a points target triggers a short countdown; most points then wins.
+
+## The setting
+
+- The Sorcerous Empire of Aio collapsed long ago. The "old kingdoms" are its declining successor states.
+- Magic is finite and fading. Every rite spends a shared Veil Reserve that never comes back. Most nations are
+  industrial and mundane; some ration magic, several refuse it. None is a full magic kingdom.
+- The world is in a harsh transition from the old world of magic and Veil-creatures to a new world of steel,
+  rail and mathematics.
+- The source for lore is `world_bible_expanded.pdf` (18 nations, pages 5 to 77). Its second half (pages 78
+  to 139, the player appendix) is inspiration for units and mechanics, not a source of truth.
+
+## Decisions log (in order)
+
+Design direction and rules, as decided by the designer:
+
+1. **No reaction cards and no timing mechanics.** Turns are simultaneous.
+2. **War is instant** (no declaration delay). Declaring is either announcing it or marching into a nation's land.
+3. **Land changes hands only by peace deal**, apart from conquest of a capital's last region.
+4. **Spy contests are fixed but hidden**: the values are known only to their owner.
+5. **The 4th Energy** comes only through development, via estate roads (one per estate).
+6. **No leader brake.**
+7. **Army size is public, composition is hidden.** A spy action reveals stats and units.
+8. **Commerce is counted live, blockades are never banned.** Coastal guns (Coastal Battery, an immobile unit)
+   and a fleet-sabotage spy action fight blockades.
+9. **Up to 8 players, hot-seat or online**, with Timed or Ready round modes; when everyone else is ready the
+   last player gets a clock.
+10. **Map: mini-hexes.** Territories are clumps of small hexes and regions are clumps of territories. Only
+    territory and region outlines are drawn. Lakes are their own hexes.
+11. **v3 rules:** territory types with more variety, storage expandable in several ways, 5 estates per nation,
+    one deck of land and court cards (court cards are spent), stochastic expansion (3 to 7 hexes), fog of war,
+    great powers and NPC kingdoms merged into "old kingdoms", alliance lock (no war on a defensive ally),
+    end-of-round 3-card draft (skip for gold, or pay to skip with a big deck), unit move stats in mini-hexes,
+    formations, contests show odds then roll, merged actions (work+harvest, settle+voyage), intrigue cards that
+    cost spies, organic blockades, in-round peace talks, a Summit triggered by global unrest with 2 random
+    measures, race to X points then Y more rounds.
+12. **Generals:** every army has one, chosen from three random options, with a specialty.
+13. **Nations:** 18 from the world bible. Each player is dealt 3 to choose from (2 at 7 to 8 players).
+14. **Units:** a broad common pool; each nation can raise only what fits its lore. National units are about
+    half of each nation's roster, land and sea.
+15. **Unique mechanics:** each nation gets one gameplay axis of its own. Proposed in
+    `docs/unique_nation_mechanics_proposal.md`; not built yet.
+16. **Roads come with world generation.** Rails are built in play. Roads can be built, and fighting destroys
+    them mini-hex by mini-hex.
+17. **Terrain:** each territory has one height, neighbours differ by at most one step, and the renderer blends
+    heights visually into ranges and valleys.
+18. **Look:** the field-manual watercolour style of `reference/` (resource bar with emblems, framed card faces,
+    army panel). Full-screen 3D map with everything floating above it; the hand fans in an arc.
+19. **Miniatures as 2D cut-outs on the map were rejected.** Units will probably need 3D models (not started).
+
+## Code layout (`godot/`)
+
+| Path | Role |
+| --- | --- |
+| `data/content.json` | All content and rule values. Nations and units are generated into it by `tools/build_nations.py`. |
+| `core/game_state.gd`, `player_state.gd` | The data. |
+| `core/rules.gd` | Setup, plays, orders, round resolution, scoring, Summit, draft, nation hooks. |
+| `core/match.gd` | Round flow: simultaneous planning on snapshots, human plans, round modes, the nation deal. |
+| `core/military.gd`, `battle.gd` | Armies, fleets, battles, odds, wars, peace talks. |
+| `core/society3.gd` | v3 society: Support, petitions, Ministers, 4th-Energy roads, Bazaar, alliances, disputes, double time, footprints. |
+| `core/terrain.gd` | Terrain, territory types, movement, roads and rails. |
+| `core/economy.gd`, `society.gd`, `magic.gd`, `intrigue.gd`, `territories.gd` | The other systems. |
+| `core/snapshot.gd` | Clones state for CPU planning. Add new state fields to its prop lists. |
+| `ai/cpu.gd`, `ai/brain.gd` | CPU players. |
+| `map3d/` | The 3D map: organic map, mini-hex layer (`minihex.gd`), terrain shader (style 7 = field manual), fog, roads. |
+| `ui/fm.gd`, `fm_card.gd`, `fm_hand.gd` | The field-manual UI kit: theme, frames, card faces, the fanned hand. |
+| `ui/game.gd` | The game screen. `ui/choose.gd` is the nation-choosing screen. |
+| `ui/art_map.gd` | Which placeholder painting goes where. |
+| `ui/fm/` | Generated UI art (by `tools/gen_fm_ui.py`) and the IM Fell English fonts (OFL). |
+| `art/fm/` | Placeholder paintings cut from the reference sheets by `tools/slice_art.py`. |
+| `tests/test_core.gd` | Core tests. |
+
+Rule flags in `Rules.q` (all default on): `minihex_rules`, `v3_actions`, `court_spent`, `draft`, `v3_world`,
+`race`, `veil_reserve`, `v3_peace`, `v3_voyages`, `v3_war`, `cpu_fog`, `simultaneous`, `v3_society`.
+
+## Tools
+
+Run from `godot/`:
+
+```sh
+godot --headless --path . --editor --quit                          # register classes after adding files
+godot --headless --path . -s res://tests/test_core.gd              # tests
+STATS_DUMP=/tmp/s.json godot --headless --path . -s res://tools/batch.gd -- 6 9600 10 normal x '{}'
+godot --headless --path . -s res://tools/hs_test.gd                # a 2-human hot-seat game
+python3 tools/build_nations.py                                     # rebuild nations and units in content.json
+python3 tools/gen_fm_ui.py                                         # regenerate the UI art in ui/fm
+python3 tools/slice_art.py <folder of sheets>                      # cut placeholder art sheets into art/fm
+```
+
+Screenshots need a display (on Linux, `xvfb-run -a -s "-screen 0 1920x1080x24"` in front):
+
+```sh
+SHOT_OUT=/tmp/ui.png SHOT_ROUNDS=9 godot --path . --rendering-driver opengl3 --resolution 1600x900 res://tools/ui_shot.tscn
+SCENE=res://ui/choose.tscn SHOT_OUT=/tmp/c.png godot --path . --rendering-driver opengl3 --resolution 1600x900 res://tools/shot_scene.tscn
+```
+
+`ui_shot` also takes `SHOT_TAB`, `SHOT_DRAFT`, `SHOT_SUMMIT`, `SHOT_HOTSEAT`, `SHOT_HOVER`, `SHOT_NOFOG`,
+`SHOT_ZOOM` and `SHOT_MOUNT`.
+
+## Status and next steps (Dec 22, 2026)
+
+Done: everything in the decisions log except items 15 and 19, plus a field-manual UI with placeholder art.
+
+Next:
+- Agree and build the unique nation mechanics (the proposal suggests Aurebor, Qolla, Amoridad and Kahedriya first).
+- National unit abilities (they are text only today), nation starting kits from the bible.
+- A balance pass. Known issues: nobody reaches the race target (mean final score about 29); alliances never
+  form (relations rarely reach 7); border disputes and road destruction almost never happen; trade
+  over-performs; CPUs rarely raise national units.
+- Real card paintings, crests and leaders for Delavresse and Vask, and 3D unit models.
+- Online simultaneous planning (hot-seat works; online peers still plan one after another).
+
+## Where the docs live
+
+The `docs/` folder holds markdown exports. The live, editable versions are Claude Docs:
+- Rulebook v3: https://claude.ai/artifact/To27BEq5WGEtCsR7MfrtDW
+- Rulebook v2: https://claude.ai/artifact/1FGd4ZTNwHqDPjuxuXpb5N
+- Holistic redesign v2.0: https://claude.ai/artifact/V9kKjVXss7fFTP73kbcxVR
+- Unique nation mechanics proposal: https://claude.ai/artifact/7naWfhJsgtyWhF6MxkHUAr
+
+`godot/docs/V3_STATUS.md` has the detailed list of what is in and what is not.

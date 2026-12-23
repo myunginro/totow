@@ -1,0 +1,239 @@
+{
+ "D_baseline": {
+  "games": 500,
+  "turns_mean": 10.98,
+  "turns_p10": 10,
+  "turns_p90": 13,
+  "timeout_rate": 0,
+  "winner_vp": 44.46,
+  "margin": 12.29,
+  "close_games": 0.21,
+  "pvp_wars": 4.46,
+  "pvp_captures": 16.39,
+  "first_war_turn_median": 4.0,
+  "games_without_pvp_war": 0.0,
+  "battles": 31.13,
+  "withdrawals": 0.0,
+  "scorings": 3.33,
+  "improvements_per_player": 5.63,
+  "regions_end_mean": 6.27,
+  "famine_unrest": 12.57,
+  "deck_size": 16.91,
+  "region_share": 0.35,
+  "civ_winrate": {
+   "Aldenburg": 0.31,
+   "Eisenmark": 0.2,
+   "Saltmere": 0.24,
+   "Vorland": 0.25
+  },
+  "seat_winrate": {
+   "NE": 0.26,
+   "NW": 0.24,
+   "SE": 0.29,
+   "SW": 0.21,
+   "pid0": 0.24,
+   "pid1": 0.26,
+   "pid2": 0.29,
+   "pid3": 0.21
+  },
+  "vp_sources": {
+   "Dominion": 0.22,
+   "Wealth": 0.21,
+   "Progress": 0.2,
+   "Accord": 0.14,
+   "Prestige": 0.14,
+   "Emperor": 0.08
+  },
+  "ambitions_declared": {
+   "Dominion": 0.26,
+   "Wealth": 0.24,
+   "Progress": 0.21,
+   "Accord": 0.15,
+   "Prestige": 0.14
+  },
+  "final_flip": 0.19,
+  "midgame_leader_wins": 0.55,
+  "weaker_side_win_rate": 0.08,
+  "battle_buckets": {
+   "attacker_weaker_3plus": [
+    0,
+    0.0
+   ],
+   "attacker_weaker_1_2": [
+    5,
+    0.4
+   ],
+   "even": [
+    12,
+    0.75
+   ],
+   "attacker_stronger_1_2": [
+    2848,
+    0.74
+   ],
+   "attacker_stronger_3plus": [
+    12700,
+    0.96
+   ]
+  },
+  "attacker_win_rate": 0.92
+ },
+ "D_bots_target_leader": {
+  "games": 500,
+  "turns_mean": 11.01,
+  "turns_p10": 10,
+  "turns_p90": 13,
+  "timeout_rate": 0,
+  "winner_vp": 44.31,
+  "margin": 12.13,
+  "close_games": 0.2,
+  "pvp_wars": 4.43,
+  "pvp_captures": 16.34,
+  "first_war_turn_median": 4.0,
+  "games_without_pvp_war": 0.0,
+  "battles": 31.05,
+  "withdrawals": 0.0,
+  "scorings": 3.34,
+  "improvements_per_player": 5.63,
+  "regions_end_mean": 6.27,
+  "famine_unrest": 12.65,
+  "deck_size": 16.92,
+  "region_share": 0.35,
+  "civ_winrate": {
+   "Aldenburg": 0.3,
+   "Eisenmark": 0.2,
+   "Saltmere": 0.24,
+   "Vorland": 0.25
+  },
+  "seat_winrate": {
+   "NE": 0.26,
+   "NW": 0.24,
+   "SE": 0.29,
+   "SW": 0.21,
+   "pid0": 0.24,
+   "pid1": 0.26,
+   "pid2": 0.29,
+   "pid3": 0.21
+  },
+  "vp_sources": {
+   "Dominion": 0.22,
+   "Wealth": 0.21,
+   "Progress": 0.2,
+   "Accord": 0.14,
+   "Prestige": 0.14,
+   "Emperor": 0.08
+  },
+  "ambitions_declared": {
+   "Dominion": 0.26,
+   "Wealth": 0.24,
+   "Progress": 0.21,
+   "Accord": 0.15,
+   "Prestige": 0.14
+  },
+  "final_flip": 0.19,
+  "midgame_leader_wins": 0.53,
+  "weaker_side_win_rate": 0.08,
+  "battle_buckets": {
+   "attacker_weaker_3plus": [
+    0,
+    0.0
+   ],
+   "attacker_weaker_1_2": [
+    5,
+    0.4
+   ],
+   "even": [
+    13,
+    0.69
+   ],
+   "attacker_stronger_1_2": [
+    2857,
+    0.74
+   ],
+   "attacker_stronger_3plus": [
+    12652,
+    0.96
+   ]
+  },
+  "attacker_win_rate": 0.92
+ },
+ "D_target_leader_plus_coalition_rule": {
+  "games": 500,
+  "turns_mean": 11.09,
+  "turns_p10": 10,
+  "turns_p90": 13,
+  "timeout_rate": 0,
+  "winner_vp": 44.08,
+  "margin": 12.16,
+  "close_games": 0.2,
+  "pvp_wars": 5.19,
+  "pvp_captures": 18.17,
+  "first_war_turn_median": 4.0,
+  "games_without_pvp_war": 0.0,
+  "battles": 32.83,
+  "withdrawals": 0.0,
+  "scorings": 3.36,
+  "improvements_per_player": 5.67,
+  "regions_end_mean": 6.25,
+  "famine_unrest": 12.9,
+  "deck_size": 16.98,
+  "region_share": 0.35,
+  "civ_winrate": {
+   "Aldenburg": 0.25,
+   "Eisenmark": 0.26,
+   "Saltmere": 0.24,
+   "Vorland": 0.25
+  },
+  "seat_winrate": {
+   "NE": 0.25,
+   "NW": 0.26,
+   "SE": 0.28,
+   "SW": 0.21,
+   "pid0": 0.26,
+   "pid1": 0.25,
+   "pid2": 0.28,
+   "pid3": 0.21
+  },
+  "vp_sources": {
+   "Dominion": 0.22,
+   "Wealth": 0.22,
+   "Progress": 0.2,
+   "Accord": 0.14,
+   "Prestige": 0.14,
+   "Emperor": 0.08
+  },
+  "ambitions_declared": {
+   "Dominion": 0.26,
+   "Wealth": 0.25,
+   "Progress": 0.2,
+   "Accord": 0.16,
+   "Prestige": 0.13
+  },
+  "final_flip": 0.16,
+  "midgame_leader_wins": 0.5,
+  "weaker_side_win_rate": 0.08,
+  "battle_buckets": {
+   "attacker_weaker_3plus": [
+    0,
+    0.0
+   ],
+   "attacker_weaker_1_2": [
+    3,
+    0.33
+   ],
+   "even": [
+    9,
+    0.67
+   ],
+   "attacker_stronger_1_2": [
+    2942,
+    0.73
+   ],
+   "attacker_stronger_3plus": [
+    13461,
+    0.96
+   ]
+  },
+  "attacker_win_rate": 0.92
+ }
+}

@@ -1,0 +1,285 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Arcane.dc.html": {
+      "h": 900,
+      "title": "5 · Arcane instrument panel — brass and glow",
+      "w": 1600,
+      "x": 0,
+      "y": 2040
+    },
+    "Cartographer.dc.html": {
+      "h": 900,
+      "title": "3 · Cartographer's desk — parchment, brass, ink",
+      "w": 1600,
+      "x": 0,
+      "y": 1020
+    },
+    "DeskArcane.dc.html": {
+      "h": 900,
+      "title": "Desk layout · Arcane instrument",
+      "w": 1600,
+      "x": 8680,
+      "y": 1020
+    },
+    "DeskDeco.dc.html": {
+      "h": 900,
+      "title": "Desk layout · Art Deco",
+      "w": 1600,
+      "x": 7000,
+      "y": 1020
+    },
+    "DeskInk.dc.html": {
+      "h": 900,
+      "title": "Desk layout · Ink & paper",
+      "w": 1600,
+      "x": 7000,
+      "y": 2040
+    },
+    "DeskMetro.dc.html": {
+      "h": 1569,
+      "title": "Desk layout · Metro",
+      "w": 1437,
+      "x": 7000,
+      "y": 0
+    },
+    "DeskNouveau.dc.html": {
+      "h": 900,
+      "title": "Desk layout · Belle Époque",
+      "w": 1600,
+      "x": 8680,
+      "y": 2040
+    },
+    "DeskRTS.dc.html": {
+      "h": 900,
+      "title": "Desk layout · Neo-classic RTS",
+      "w": 1600,
+      "x": 8680,
+      "y": 0
+    },
+    "Ink.dc.html": {
+      "h": 900,
+      "title": "6 · Ink & paper — cel-shaded storybook",
+      "w": 1600,
+      "x": 1680,
+      "y": 2040
+    },
+    "Main.dc.html": {
+      "h": 900,
+      "title": "1 · Metro — flat tiles, glass, one accent",
+      "w": 1600,
+      "x": 0,
+      "y": 0
+    },
+    "MapAtlas.dc.html": {
+      "h": 900,
+      "title": "B · Antique atlas",
+      "w": 1600,
+      "x": 5180,
+      "y": 0
+    },
+    "MapBoard.dc.html": {
+      "h": 900,
+      "title": "D · Board game",
+      "w": 1600,
+      "x": 5180,
+      "y": 1020
+    },
+    "MapCel.dc.html": {
+      "h": 900,
+      "title": "A · Cel-shaded (current)",
+      "w": 1600,
+      "x": 3500,
+      "y": 0
+    },
+    "MapNight.dc.html": {
+      "h": 900,
+      "title": "F · Night / arcane",
+      "w": 1600,
+      "x": 5180,
+      "y": 2040
+    },
+    "MapRelief.dc.html": {
+      "h": 900,
+      "title": "E · Relief with ribbons",
+      "w": 1600,
+      "x": 3500,
+      "y": 2040
+    },
+    "MapWater.dc.html": {
+      "h": 900,
+      "title": "C · Watercolour",
+      "w": 1600,
+      "x": 3500,
+      "y": 1020
+    },
+    "Nouveau.dc.html": {
+      "h": 900,
+      "title": "4 · Belle Époque — gilt arches",
+      "w": 1600,
+      "x": 1680,
+      "y": 1020
+    },
+    "RTS.dc.html": {
+      "h": 900,
+      "title": "2 · Neo-classic RTS — command console",
+      "w": 1600,
+      "x": 1680,
+      "y": 0
+    },
+    "LookAnno.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Anno · Victorian green and brass",
+      "w": 1600,
+      "x": 12180,
+      "y": 2040
+    },
+    "LookBadNorth.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Minimal · Bad North-style",
+      "w": 1600,
+      "x": 10500,
+      "y": 4080
+    },
+    "LookBlock.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Block print · two inks",
+      "w": 1600,
+      "x": 10500,
+      "y": 2040
+    },
+    "LookEuro.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Euro · wood and cardboard",
+      "w": 1600,
+      "x": 10500,
+      "y": 0
+    },
+    "LookFrost.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Frostpunk · iron and frost",
+      "w": 1600,
+      "x": 10500,
+      "y": 3060
+    },
+    "LookLitho.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Lithograph · period poster",
+      "w": 1600,
+      "x": 12180,
+      "y": 0
+    },
+    "LookMid.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Mid-century modern",
+      "w": 1600,
+      "x": 10500,
+      "y": 1020
+    },
+    "LookOldWorld.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Old World · court and chronicle",
+      "w": 1600,
+      "x": 12180,
+      "y": 4080
+    },
+    "LookPainted.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Hand-painted · storybook dieselpunk",
+      "w": 1600,
+      "x": 12180,
+      "y": 1020
+    },
+    "LookStar.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "StarCraft-style command console",
+      "w": 1600,
+      "x": 12180,
+      "y": 3060
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-19T01:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 3280,
+      "text": "Six UI directions: the map is the whole screen, the interface floats at the edges",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 3280,
+      "text": "Six map looks, rendered in the game engine (same game, round 10)",
+      "w": 240,
+      "x": 3500,
+      "y": -300
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 3280,
+      "text": "Cartographer's desk layout in six other looks",
+      "w": 240,
+      "x": 7000,
+      "y": -300
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 3280,
+      "text": "Ten full looks, map and interface, with a Slay the Spire hand (hover, click, target, end turn)",
+      "x": 10500,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "RTS.dc.html",
+    "Cartographer.dc.html",
+    "Nouveau.dc.html",
+    "Arcane.dc.html",
+    "Ink.dc.html",
+    "MapCel.dc.html",
+    "MapAtlas.dc.html",
+    "MapWater.dc.html",
+    "MapBoard.dc.html",
+    "MapRelief.dc.html",
+    "MapNight.dc.html",
+    "DeskMetro.dc.html",
+    "DeskRTS.dc.html",
+    "DeskDeco.dc.html",
+    "DeskArcane.dc.html",
+    "DeskInk.dc.html",
+    "DeskNouveau.dc.html",
+    "LookAnno.dc.html",
+    "LookBadNorth.dc.html",
+    "LookBlock.dc.html",
+    "LookEuro.dc.html",
+    "LookFrost.dc.html",
+    "LookLitho.dc.html",
+    "LookMid.dc.html",
+    "LookOldWorld.dc.html",
+    "LookPainted.dc.html",
+    "LookStar.dc.html"
+  ],
+  "pages": [],
+  "title": "Twilight of the Old World — UI theme explorations"
+}

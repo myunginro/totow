@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Field manual · watercolour</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+
+body{margin:0}
+.root{width:1600px;height:900px;position:relative;overflow:hidden;overflow:clip;background-size:cover;background-position:center}
+.hand{position:absolute;left:0;right:0;bottom:0;height:0}
+.card{position:absolute;left:calc(50% - 85px + var(--x));bottom:var(--b);width:170px;height:240px;transform:rotate(var(--r));transform-origin:50% 100%;
+ transition:transform .14s ease-out,translate .14s ease-out,bottom .14s ease-out,filter .14s;cursor:pointer;padding:0;box-sizing:border-box;text-align:left;display:flex;flex-direction:column;overflow:visible}
+.hand .card:hover{transform:rotate(0deg) scale(1.32);bottom:14px;z-index:40}
+.hand .card:hover ~ .card{translate:58px 0}
+.hand .card:has(~ .card:hover){translate:-58px 0}
+.card.dim{filter:saturate(.35) brightness(.8)}
+.card .cost{position:absolute;left:-12px;top:-12px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2}
+.card.dim .cost{color:#ff6a5a !important}
+.card .art{height:92px;margin:0 10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card .art svg{width:58px;height:58px}
+.card .ic{display:none}
+.card.is-rail .ic-rail{display:block}
+.card.is-march .ic-march{display:block}
+.card.is-seize .ic-seize{display:block}
+.card.is-bridge .ic-bridge{display:block}
+.card.is-charter .ic-charter{display:block}
+.card.is-agent .ic-agent{display:block}
+.card.is-order .ic-order{display:block}
+.held,.aim,.backdrop{display:none}.held.on{display:flex}.aim.on,.backdrop.on{display:block}
+.card .cname{padding:12px 12px 6px 34px;min-height:24px}
+.card .ctype{align-self:center;margin-top:-10px;padding:2px 10px;position:relative;z-index:1}
+.card .ctext{padding:8px 12px;flex:1}
+.held{position:absolute;left:calc(50% - 85px);bottom:250px;transform:scale(1.15);z-index:60;pointer-events:none}
+.backdrop{position:absolute;inset:0;background:transparent;border:0;cursor:default;z-index:30}
+.hot{position:absolute;left:487px;top:240px;width:60px;height:60px;border-radius:50%;z-index:70;cursor:crosshair;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(.85)}to{transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.hot{animation:none}.card{transition:none}}
+.arrow{position:absolute;inset:0;z-index:65;pointer-events:none}
+.orb{position:absolute;left:44px;bottom:118px;width:112px;height:112px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20}
+.pile{position:absolute;bottom:22px;width:78px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;box-sizing:border-box;z-index:20}
+.pile .n{position:absolute;right:-10px;bottom:-8px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.draw{left:30px}.disc{right:30px}
+.endbtn{position:absolute;right:40px;bottom:140px;width:176px;height:64px;cursor:pointer;z-index:20}
+.toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:8px 18px;z-index:50;white-space:nowrap}
+.mm{position:absolute;right:24px;top:24px;width:150px;height:150px;overflow:hidden;background-size:cover;background-position:center}
+.stand{position:absolute;right:190px;top:24px;width:220px;padding:12px 14px;box-sizing:border-box}
+.region{position:absolute;right:24px;top:196px;width:330px;padding:16px;box-sizing:border-box}
+.wires{position:absolute;left:24px;top:180px;width:290px;display:flex;flex-direction:column;gap:10px}
+.wire{padding:10px 12px}
+.ledger{position:absolute;left:24px;top:24px;width:430px;padding:12px 16px;box-sizing:border-box}
+.resgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px}
+.res{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.res .k{display:flex;align-items:center;gap:6px}
+.ri{width:12px;height:12px;display:inline-block;flex:none}
+.row{display:flex;gap:8px;align-items:center;padding:3px 0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;height:44px;cursor:pointer}
+
+
+.root{--accent:#8e3b2e;font-family:'IM Fell English',serif;color:#2b2620;background-image:url(/_blob/05137d5f179d96ef2f69723af1bf73be)}
+.mm{display:none}
+.pnl{background:#f2e9d6;border:1.5px solid #2b2620;box-shadow:inset 0 0 0 4px #f2e9d6,inset 0 0 0 5px #2b2620,3px 4px 0 rgba(40,30,20,.25);border-radius:2px}
+.ph{font-family:'IM Fell English SC',serif;color:#2b2620;letter-spacing:.02em}
+.sub{font-style:italic;font-size:15px;color:#5a5044}
+.rule{height:1px;background:#2b2620;margin:7px 0;box-shadow:0 3px 0 #f2e9d6,0 4px 0 #2b2620}
+.wire{font-size:15px;line-height:1.3;transform:rotate(-.6deg)}.wire:nth-child(2){transform:rotate(.7deg)}
+.wh{font:13px 'IM Fell English SC';color:#8e3b2e;margin-bottom:3px;letter-spacing:.05em}
+.wires{top:200px;width:280px}
+.ca{display:none;width:100%;height:100%;object-fit:cover;}
+.card.is-bombard .ca-bombard{display:block}
+.card.is-mobilise .ca-mobilise{display:block}
+.card.is-bonds .ca-bonds{display:block}
+.card.is-march .ca-march{display:block}
+.card.is-balloon .ca-balloon{display:block}
+.card.is-landship .ca-landship{display:block}
+
+.card{background:#f2e9d6;border:1.5px solid #2b2620;border-radius:3px;box-shadow:inset 0 0 0 4px #f2e9d6,inset 0 0 0 5px #2b2620,4px 6px 10px rgba(30,20,10,.35);color:#2b2620;font-family:'IM Fell English',serif}
+.card .cost{left:-10px;top:-10px;width:36px;height:36px;background:#f2e9d6;border:1.5px solid #2b2620;box-shadow:inset 0 0 0 3px #f2e9d6,inset 0 0 0 4px #2b2620;font:20px 'IM Fell English SC';color:#8e3b2e}
+.card .cname{font:13px/1.05 'IM Fell English SC';padding:11px 6px 5px 24px;text-align:center;white-space:normal;overflow:visible;text-overflow:clip}
+.card .art{height:92px;margin:0 9px;border:1px solid #2b2620;background:#e8dfcb;padding:0}
+.card .ctype{margin-top:4px;font:italic 12px 'IM Fell English';color:#5a5044;background:none}
+.card .ctext{font:italic 13px/1.25 'IM Fell English';text-align:center;padding:4px 10px 10px}
+.orb{background:radial-gradient(circle at 40% 35%,#b5513f,#7a2a1f 70%);color:#f2e9d6;border-radius:50%;box-shadow:0 0 0 3px #f2e9d6,0 0 0 4.5px #2b2620,2px 4px 6px rgba(0,0,0,.35);
+  clip-path:polygon(50% 0,58% 5%,67% 2%,72% 9%,82% 8%,84% 17%,93% 20%,91% 30%,99% 36%,94% 45%,100% 52%,94% 60%,98% 68%,90% 73%,91% 83%,82% 85%,79% 94%,69% 93%,62% 100%,53% 95%,45% 100%,38% 94%,29% 97%,25% 88%,15% 87%,15% 77%,6% 72%,9% 63%,1% 57%,6% 48%,0 40%,8% 34%,5% 25%,14% 21%,15% 11%,25% 10%,29% 2%,38% 6%,45% 0)}
+.on{font:32px 'IM Fell English SC'}.ol{font:italic 12px 'IM Fell English'}
+.pile{color:#2b2620}.pl{font:italic 11px 'IM Fell English';white-space:nowrap}.pile .n{background:#f2e9d6;border:1.5px solid #2b2620;color:#2b2620;font:14px 'IM Fell English SC'}
+.endbtn{background:#f2e9d6;border:1.5px solid #2b2620;box-shadow:inset 0 0 0 3px #f2e9d6,inset 0 0 0 4px #2b2620,3px 4px 0 rgba(40,30,20,.3);font:18px 'IM Fell English SC';color:#8e3b2e;letter-spacing:.04em}
+.toast{background:#f2e9d6;border:1px solid #2b2620;font:italic 15px 'IM Fell English';box-shadow:2px 3px 0 rgba(40,30,20,.25)}
+.hot{border:2px dashed #8e3b2e;background:radial-gradient(circle,rgba(142,59,46,.25),transparent 70%)}
+.res{display:flex;align-items:center;gap:6px;font:16px 'IM Fell English'}.res b{font-weight:400;font-family:'IM Fell English SC'}
+.res svg{width:22px;height:22px}
+.utab{width:100%;border-collapse:collapse;font-size:14px}.utab th{font:12px 'IM Fell English SC';text-align:left;border-bottom:1px solid #2b2620;padding:2px 4px}
+.utab td{padding:2px 4px;border-bottom:1px dotted #8a7c66;font-style:italic}.utab img{height:30px;width:34px;object-fit:contain;vertical-align:middle;}
+.post{display:flex;gap:6px;margin-top:8px}.post button{flex:1;height:32px;background:#f2e9d6;border:1px solid #2b2620;font:14px 'IM Fell English SC';color:#2b2620;cursor:pointer}
+.post button.sel{background:#33475f;color:#f2e9d6}
+.lbar{display:flex;align-items:center;gap:6px;font-size:13px;margin:3px 0}.lbar span{width:72px;font-style:italic}
+.lbar i{display:inline-block;height:9px;border:1px solid #2b2620;background:repeating-linear-gradient(45deg,#2b2620 0 1px,transparent 1px 4px)}
+.lbar i.me{background:#33475f}
+
+</style>
+</helmet>
+<div class="root">
+<div class="pnl" style="position: absolute; left: 24px; top: 20px; width: 400px; padding: 12px 16px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 12px"><img src="/_blob/40dffe0bbda253c6b169054b94a4dc16" alt="" style="height: 64px; width: 38px; object-fit: cover"><div><div class="ph" style="font-size: 30px; line-height: 1">Kesselmark</div><div class="sub">Round X of XVIII &middot; the Iron era</div></div></div>
+<div class="rule"></div>
+<div style="display: flex; justify-content: space-between"><div class="res" title="Gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="12" cy="17" rx="7" ry="2.5"/><path d="M5 17v-3c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v3M5 14v-3c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v3"/><ellipse cx="12" cy="11" rx="7" ry="2.5"/></svg><b>23</b></div><div class="res" title="Grain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 22V6M12 9c-3-1-4-3-4-5 2 0 4 2 4 5zm0 0c3-1 4-3 4-5-2 0-4 2-4 5zm0 5c-3-1-4-3-4-5 2 0 4 2 4 5zm0 0c3-1 4-3 4-5-2 0-4 2-4 5z"/></svg><b>40</b></div><div class="res" title="Materiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 17l3-6h12l3 6zM6 11l2-4h8l2 4"/></svg><b>12</b></div><div class="res" title="Luxuries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3h4M11 3v5l-5 9a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-5-9V3"/><path d="M8 15h8"/></svg><b>4</b></div><div class="res" title="Works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><b>7</b></div></div>
+</div>
+<img src="/_blob/42e0cce4c6f464464b34fe1b4db55811" alt="" style="position: absolute; left: 50%; top: 0; width: 260px; transform: translateX(-50%); mix-blend-mode: multiply; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 72%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 72%)">
+<div class="pnl" style="position: absolute; right: 24px; top: 20px; width: 360px; padding: 12px 16px; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><div class="ph" style="font-size: 18px">The Standings</div><div class="sub" style="font-size: 13px">projected</div></div>
+<div class="rule"></div>
+<div style="display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 14px"><div><div class="row"><span class="dot" style="background: #9b5a4a"></span><span style="flex: 1">Novgara</span><b style="font-family: IM Fell English SC; font-weight: 400">24</b></div><div class="row"><span class="dot" style="background: #4f6788"></span><span style="flex: 1">Kesselmark</span><b style="font-family: IM Fell English SC; font-weight: 400">21</b></div><div class="row"><span class="dot" style="background: #8a6a8e"></span><span style="flex: 1">Hanlin</span><b style="font-family: IM Fell English SC; font-weight: 400">19</b></div><div class="row"><span class="dot" style="background: #6f8a55"></span><span style="flex: 1">Tavaru</span><b style="font-family: IM Fell English SC; font-weight: 400">15</b></div></div><div><div class="lbar"><span>Conquest</span><i class="" style="width: 14px" title="Novgara"></i><i class="me" style="width: 28px" title="Kesselmark"></i><i class="" style="width: 7px" title="Hanlin"></i><i class="" style="width: 7px" title="Tavaru"></i></div><div class="lbar"><span>Commerce</span><i class="" style="width: 42px" title="Novgara"></i><i class="me" style="width: 14px" title="Kesselmark"></i><i class="" style="width: 21px" title="Hanlin"></i><i class="" style="width: 35px" title="Tavaru"></i></div><div class="lbar"><span>Works</span><i class="" style="width: 21px" title="Novgara"></i><i class="me" style="width: 49px" title="Kesselmark"></i><i class="" style="width: 28px" title="Hanlin"></i><i class="" style="width: 14px" title="Tavaru"></i></div><div class="lbar"><span>Discovery</span><i class="" style="width: 14px" title="Novgara"></i><i class="me" style="width: 7px" title="Kesselmark"></i><i class="" style="width: 35px" title="Hanlin"></i><i class="" style="width: 42px" title="Tavaru"></i></div></div></div>
+</div>
+<div class="pnl" style="position: absolute; right: 24px; top: 236px; width: 360px; padding: 12px 16px; box-sizing: border-box">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><div class="ph" style="font-size: 22px">I. Corps</div><div class="sub" style="font-size: 13px">at Bellinstad &middot; 2 moves left</div></div>
+<div class="rule"></div>
+<table class="utab"><thead><tr><th>Unit</th><th>Pow</th><th>Mor</th><th>Size</th></tr></thead><tbody><tr><td><img src="/_blob/1801cae0706a930a9cf09a6aff27893c" alt=""> Line Infantry</td><td>3</td><td>6</td><td>x4</td></tr><tr><td><img src="/_blob/114296fef02448c2de1e2524ba63b623" alt=""> Light Infantry</td><td>3</td><td>6</td><td>x2</td></tr><tr><td><img src="/_blob/9b124c11c9892abadc71381a4c1905f5" alt=""> Guards</td><td>5</td><td>9</td><td>x2</td></tr><tr><td><img src="/_blob/06293056e1bfd5a69b1967b5d3d740d0" alt=""> Field Artillery</td><td>4</td><td>5</td><td>x1</td></tr><tr><td><img src="/_blob/f2c830ffdcc55611bc8b70157ba90062" alt=""> Landship</td><td>9</td><td>10</td><td>x1</td></tr></tbody></table>
+<div class="sub" style="font-size: 13px; margin-top: 8px">Posture (hidden from rivals)</div>
+<div class="post"><button class="sel">Hold</button><button>Counter</button><button>Withdraw</button><button>Support</button></div>
+</div>
+<div class="wires"><div class="wire pnl"><div class="wh">Telegram · Frontier</div>Hanlin masses troops on our border. Advise.</div><div class="wire pnl"><div class="wh">Telegram · Workers</div>The guilds ask two Materiel by the Diet of round XII.</div><div class="wire pnl"><div class="wh">Telegram · Engineers</div>A pontoon can carry the Corps over the Ulwen this round.</div></div>
+<img src="/_blob/05021acf0b8cd7ebbf914d5c90a43641" alt="" style="position: absolute; right: 420px; top: 520px; width: 84px;  mix-blend-mode: multiply; opacity: .9; pointer-events: none; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 70%); mask-image: radial-gradient(circle, #000 52%, transparent 70%)">
+<div class="toast">{{msg}}</div>
+<button class="backdrop {{heldOn}}" aria-label="Put the card back" onClick="{{cancel}}"></button>
+<div class="orb"><div class="on">{{energy}}/4</div><div class="ol">Energy</div></div>
+<div class="pile draw pnl"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="14" y="10" width="30" height="42" rx="2"/><rect x="20" y="14" width="30" height="42" rx="2"/></svg><div class="pl">Court</div><div class="n">{{draw}}</div></div>
+<div class="pile disc pnl"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="14" y="12" width="30" height="42" rx="2" transform="rotate(-12 29 33)"/><rect x="22" y="10" width="30" height="42" rx="2" transform="rotate(10 37 31)"/></svg><div class="pl">Discard</div><div class="n">{{discard}}</div></div>
+<button class="endbtn" onClick="{{endTurn}}">Seal the orders</button>
+<div class="hand">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+<button class="card {{c.cls}}" style="--x: {{c.x}}; --b: {{c.b}}; --r: {{c.r}}" onClick="{{c.pick}}"><span class="cost">{{ c.cost }}</span><span class="cname">{{ c.name }}</span><span class="art"><img class="ca ca-bombard" src="/_blob/5327608324c933d4746423cc9fafeeab" alt=""><img class="ca ca-mobilise" src="/_blob/49ba55a7e7869da4c75433b5c15e1572" alt=""><img class="ca ca-bonds" src="/_blob/db2e12e0d2ce3cabf6ac3af1be93f973" alt=""><img class="ca ca-march" src="/_blob/88c4d23ad68660ec369b5ff5df5a2198" alt=""><img class="ca ca-balloon" src="/_blob/fd41ca12129037032185980b160fd812" alt=""><img class="ca ca-landship" src="/_blob/f2c830ffdcc55611bc8b70157ba90062" alt=""></span><span class="ctype">{{ c.type }}</span><span class="ctext">{{ c.text }}</span></button>
+</sc-for>
+</div>
+<div class="card held {{held.cls}} {{heldOn}}"><span class="cost">{{ held.cost }}</span><span class="cname">{{ held.name }}</span><span class="art"><img class="ca ca-bombard" src="/_blob/5327608324c933d4746423cc9fafeeab" alt=""><img class="ca ca-mobilise" src="/_blob/49ba55a7e7869da4c75433b5c15e1572" alt=""><img class="ca ca-bonds" src="/_blob/db2e12e0d2ce3cabf6ac3af1be93f973" alt=""><img class="ca ca-march" src="/_blob/88c4d23ad68660ec369b5ff5df5a2198" alt=""><img class="ca ca-balloon" src="/_blob/fd41ca12129037032185980b160fd812" alt=""><img class="ca ca-landship" src="/_blob/f2c830ffdcc55611bc8b70157ba90062" alt=""></span><span class="ctype">{{ held.type }}</span><span class="ctext">{{ held.text }}</span></div>
+<div class="aim {{aimOn}}">
+<svg class="arrow" viewBox="0 0 1600 900" aria-hidden="true"><path d="M800 372 Q690 170 552 256" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/><path d="M536 267 L565 266 L552 242 Z" fill="var(--accent)"/></svg>
+<button class="hot" aria-label="Target Velkaga" onClick="{{hit}}"></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { hand: ['bombard','mobilise','bonds','march','balloon','landship'], next: 6, sel: null, energy: 4, draw: 14, discard: 3, round: 10, msg: '' };
+  }
+  deck() { return [{"id": "bombard", "name": "Bombardment", "cost": 2, "type": "Army", "kind": "army", "text": "Break the walls of a target fort: +2 siege progress.", "target": true}, {"id": "mobilise", "name": "Mobilise", "cost": 1, "type": "Army", "kind": "army", "text": "Reinforce a friendly army this turn: +1 Line.", "target": false}, {"id": "bonds", "name": "Rail Bonds", "cost": 1, "type": "Works", "kind": "act", "text": "+3 Works into the pool; lay a rail.", "target": false}, {"id": "march", "name": "Forced March", "cost": 1, "type": "Army", "kind": "army", "text": "An army moves one more region.", "target": true}, {"id": "balloon", "name": "Balloon", "cost": 0, "type": "Scout", "kind": "spy", "text": "See the posture of one army this round.", "target": true}, {"id": "landship", "name": "Landship", "cost": 2, "type": "Industry", "kind": "act", "text": "Muster a Landship at an Industrial region, -2 Works.", "target": false}]; }
+  card(id) { return this.deck().find((c) => c.id === id); }
+  play(id, onto) {
+    const c = this.card(id); const s = this.state;
+    this.setState({ hand: s.hand.filter((h) => h !== id), sel: null, energy: s.energy - c.cost, discard: s.discard + 1,
+      msg: onto ? (c.name + ' played on ' + onto) : (c.name + ' played') });
+  }
+  pick(id) {
+    const c = this.card(id); const s = this.state;
+    if (s.sel === id) { if (!c.target) this.play(id); return; }
+    if (c.cost > s.energy) { this.setState({ msg: 'Not enough energy for ' + c.name }); return; }
+    this.setState({ sel: id, msg: c.target ? 'Choose a target on the map' : 'Click the card again to play it' });
+  }
+  endTurn() {
+    const s = this.state; const d = this.deck(); const hand = []; let n = s.next;
+    for (let i = 0; i < 5; i++) { hand.push(d[n % d.length].id); n++; }
+    let draw = s.draw - 5, discard = s.discard + s.hand.length;
+    if (draw < 0) { draw += discard; discard = 0; }
+    this.setState({ hand, next: n, sel: null, energy: 4, draw, discard, round: s.round + 1, msg: 'Round ' + (s.round + 1) + ' begins' });
+  }
+  renderVals() {
+    const s = this.state; const vis = s.hand.filter((h) => h !== s.sel); const n = vis.length; const mid = (n - 1) / 2;
+    const cards = vis.map((id, i) => { const c = this.card(id); const o = i - mid;
+      return { ...c, cls: 'k-' + c.kind + ' is-' + c.id + (c.cost > s.energy ? ' dim' : ''), x: (o * 112) + 'px', b: (-78 - o * o * 7) + 'px', r: (o * 5) + 'deg',
+        ['is_' + c.id]: true, pick: () => this.pick(id) }; });
+    const held = s.sel ? { ...this.card(s.sel), cls: 'k-' + this.card(s.sel).kind + ' is-' + s.sel, ['is_' + s.sel]: true } : { cls: '', name: '', cost: '', type: '', text: '' };
+    return { cards, held, heldOn: s.sel ? 'on' : '', aimOn: (s.sel && this.card(s.sel).target) ? 'on' : '', energy: s.energy, draw: s.draw, discard: s.discard,
+      round: s.round, msg: s.msg || 'Planning: 2:14 remain. Hover a card to read it; click to pick it up.',
+      cancel: () => this.setState({ sel: null, msg: '' }), hit: () => this.play(s.sel, 'Velkaga'), endTurn: () => this.endTurn() };
+  }
+}
+
+</script>
+</body>
+</html>

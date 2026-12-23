@@ -1,0 +1,108 @@
+{
+ "params": {
+  "settle_cost": [
+   3,
+   1
+  ],
+  "trade_focus_mult": 2.5,
+  "gold_cap": 25,
+  "vp_target": 50
+ },
+ "results": {
+  "games": 150,
+  "turns_mean": 19.9,
+  "turns_p10": 19,
+  "turns_p90": 22,
+  "timeout": 0,
+  "margin": 12.83,
+  "close_games": 0.13,
+  "final_flip": 0.16,
+  "midgame_leader_wins": 0.47,
+  "win_by_focus": {
+   "build": 0.43,
+   "explore": 0.23,
+   "trade": 0.05,
+   "war": 0.29
+  },
+  "win_by_civ": {
+   "Aldenburg": 0.28,
+   "Eisenmark": 0.23,
+   "Saltmere": 0.29,
+   "Vorland": 0.2
+  },
+  "win_by_seat": {
+   "P0": 0.21,
+   "P1": 0.2,
+   "P2": 0.3,
+   "P3": 0.29
+  },
+  "vp_sources": {
+   "Dominion": 0.26,
+   "Progress": 0.22,
+   "Wealth": 0.2,
+   "Prestige": 0.12,
+   "Discovery": 0.09,
+   "Accord": 0.08,
+   "Emperor": 0.03
+  },
+  "works_share": {
+   "wealth": 0.37,
+   "growth": 0.29,
+   "military": 0.16,
+   "explore": 0.12,
+   "society": 0.06
+  },
+  "military_share_by_focus": {
+   "trade": 0.13,
+   "build": 0.18,
+   "explore": 0.13,
+   "war": 0.2
+  },
+  "at_war_frac": 0.36,
+  "battle_outcomes": {
+   "Collapse": 0.59,
+   "Rout": 0.17,
+   "Repulse": 0.16,
+   "Stalemate": 0.08
+  },
+  "units_raised": {
+   "Levy": 44.0,
+   "Conscripts": 13.8,
+   "Grenadiers": 4.3,
+   "Jager": 1.8,
+   "Artillery": 1.5,
+   "Uhlans": 1.4,
+   "Cuirassiers": 1.1,
+   "Landship": 0.0
+  },
+  "regions_end": 9.57,
+  "deck": 27.95,
+  "army_units": 17.0,
+  "armies": 2.14,
+  "agreements": 13.19,
+  "agreements_broken": 2.89,
+  "purchases": 14.52,
+  "mercenaries": 4.55,
+  "pick_cards": 57.51,
+  "battles": 61.53,
+  "pvp_battles": 36.39,
+  "pvp_captures": 33.87,
+  "disputes": 5.53,
+  "full_wars": 2.38,
+  "disputes_settled": 5.51,
+  "disputes_expired": 0.03,
+  "full_peace": 0.45,
+  "gp_attacks": 16.13,
+  "gp_took_player": 1.9,
+  "take_conquest": 47.85,
+  "take_annex": 5.08,
+  "take_settle": 6.25,
+  "levelups": 42.17,
+  "missions": 28.11,
+  "generals": 5.13,
+  "desertions": 16.75,
+  "revolts": 3.65,
+  "expeditions": 7.83,
+  "imp_Rare": 1.98
+ }
+}

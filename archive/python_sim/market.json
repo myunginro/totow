@@ -1,0 +1,178 @@
+{
+ "v0.2 baseline": {
+  "games": 500,
+  "turns_mean": 11.11,
+  "turns_p10": 10,
+  "turns_p90": 13,
+  "timeout_rate": 0,
+  "winner_vp": 43.06,
+  "margin": 10.36,
+  "close_games": 0.25,
+  "pvp_wars": 5.13,
+  "pvp_captures": 17.63,
+  "first_war_turn_median": 4.0,
+  "games_without_pvp_war": 0.0,
+  "battles": 32.22,
+  "withdrawals": 0,
+  "scorings": 3.37,
+  "improvements_per_player": 5.69,
+  "regions_end_mean": 6.23,
+  "famine_unrest": 13.02,
+  "deck_size": 16.95,
+  "region_share": 0.35,
+  "civ_winrate": {
+   "Aldenburg": 0.27,
+   "Eisenmark": 0.21,
+   "Saltmere": 0.25,
+   "Vorland": 0.26
+  },
+  "seat_winrate": {
+   "NE": 0.27,
+   "NW": 0.21,
+   "SE": 0.27,
+   "SW": 0.25,
+   "pid0": 0.21,
+   "pid1": 0.27,
+   "pid2": 0.27,
+   "pid3": 0.25
+  },
+  "vp_sources": {
+   "Dominion": 0.22,
+   "Wealth": 0.21,
+   "Progress": 0.2,
+   "Accord": 0.15,
+   "Prestige": 0.14,
+   "Emperor": 0.08
+  },
+  "ambitions_declared": {
+   "Dominion": 0.25,
+   "Wealth": 0.24,
+   "Progress": 0.21,
+   "Accord": 0.16,
+   "Prestige": 0.14
+  },
+  "final_flip": 0.21,
+  "capitals_lost": 2.4,
+  "contracts": 0,
+  "contract_uses": 0,
+  "export_gold": 0,
+  "surplus_gold": 0,
+  "wars_on_partners": 0,
+  "bread_riots": 0,
+  "price_moves": 0,
+  "avg_price": 0.0,
+  "midgame_leader_wins": 0.48,
+  "weaker_side_win_rate": 0.08,
+  "battle_buckets": {
+   "attacker_weaker_3plus": [
+    0,
+    0.0
+   ],
+   "attacker_weaker_1_2": [
+    13,
+    0.77
+   ],
+   "even": [
+    11,
+    0.82
+   ],
+   "attacker_stronger_1_2": [
+    3201,
+    0.76
+   ],
+   "attacker_stronger_3plus": [
+    12886,
+    0.96
+   ]
+  },
+  "attacker_win_rate": 0.92
+ },
+ "markets + contracts": {
+  "games": 500,
+  "turns_mean": 10.54,
+  "turns_p10": 10,
+  "turns_p90": 13,
+  "timeout_rate": 0,
+  "winner_vp": 43.8,
+  "margin": 11.65,
+  "close_games": 0.2,
+  "pvp_wars": 5.42,
+  "pvp_captures": 17.71,
+  "first_war_turn_median": 4.0,
+  "games_without_pvp_war": 0.0,
+  "battles": 31.51,
+  "withdrawals": 0.0,
+  "scorings": 3.18,
+  "improvements_per_player": 5.69,
+  "regions_end_mean": 6.13,
+  "famine_unrest": 8.84,
+  "deck_size": 19.05,
+  "region_share": 0.44,
+  "civ_winrate": {
+   "Aldenburg": 0.33,
+   "Eisenmark": 0.15,
+   "Saltmere": 0.24,
+   "Vorland": 0.28
+  },
+  "seat_winrate": {
+   "NE": 0.3,
+   "NW": 0.24,
+   "SE": 0.24,
+   "SW": 0.22,
+   "pid0": 0.24,
+   "pid1": 0.3,
+   "pid2": 0.24,
+   "pid3": 0.22
+  },
+  "vp_sources": {
+   "Dominion": 0.22,
+   "Wealth": 0.21,
+   "Progress": 0.2,
+   "Prestige": 0.14,
+   "Accord": 0.14,
+   "Emperor": 0.08
+  },
+  "ambitions_declared": {
+   "Dominion": 0.25,
+   "Wealth": 0.22,
+   "Progress": 0.22,
+   "Accord": 0.16,
+   "Prestige": 0.14
+  },
+  "final_flip": 0.16,
+  "capitals_lost": 2.35,
+  "contracts": 9.68,
+  "contract_uses": 12.68,
+  "export_gold": 11.33,
+  "surplus_gold": 3.95,
+  "wars_on_partners": 3.95,
+  "bread_riots": 0,
+  "price_moves": 11.49,
+  "avg_price": 1.73,
+  "midgame_leader_wins": 0.53,
+  "weaker_side_win_rate": 0.08,
+  "battle_buckets": {
+   "attacker_weaker_3plus": [
+    0,
+    0.0
+   ],
+   "attacker_weaker_1_2": [
+    9,
+    0.78
+   ],
+   "even": [
+    11,
+    0.91
+   ],
+   "attacker_stronger_1_2": [
+    2939,
+    0.75
+   ],
+   "attacker_stronger_3plus": [
+    12797,
+    0.96
+   ]
+  },
+  "attacker_win_rate": 0.92
+ }
+}

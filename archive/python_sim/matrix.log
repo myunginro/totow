@@ -1,0 +1,11 @@
+MATRIX (row specialty vs column, half-conscript armies, equal cost)
+              Levy Conscr  Jager Grenad Cuiras Uhlans Artill Landsh
+Levy          0.50   0.05   0.12   0.00   0.05   0.19   0.39   0.01
+Conscripts    0.97   0.50   0.83   0.18   0.73   0.85   0.91   0.13
+Jager         0.85   0.20   0.50   0.02   0.44   0.60   0.70   0.05
+Grenadiers    0.99   0.86   0.95   0.50   0.87   0.99   0.99   0.43
+Cuirassiers   0.94   0.20   0.67   0.10   0.50   0.72   0.73   0.02
+Uhlans        0.87   0.17   0.35   0.02   0.37   0.50   0.58   0.04
+Artillery     0.76   0.10   0.22   0.01   0.23   0.46   0.50   0.02
+Landship      0.99   0.80   0.95   0.61   0.92   0.98   0.96   0.50
+AVG {'Levy': 0.12, 'Conscripts': 0.66, 'Jager': 0.41, 'Grenadiers': 0.87, 'Cuirassiers': 0.48, 'Uhlans': 0.34, 'Artillery': 0.26, 'Landship': 0.89}

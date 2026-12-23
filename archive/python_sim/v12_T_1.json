@@ -1,0 +1,185 @@
+{
+ "params": {
+  "settle_cost": [
+   3,
+   1
+  ],
+  "trade_focus_mult": 2.5,
+  "gold_cap": 25,
+  "vp_target": 50,
+  "agreements": false,
+  "mil_share": {
+   "war": 0.45,
+   "trade": 0.25,
+   "build": 0.25,
+   "explore": 0.25
+  },
+  "war_need_cut": 0.25,
+  "dispute_aggr": {
+   "war": 1.1,
+   "trade": 1.3,
+   "build": 1.3,
+   "explore": 1.3
+  },
+  "full_war_chance": 0.25,
+  "tokens": true,
+  "tok_income": 4,
+  "order_aware": 0.12,
+  "tok_alloc": {
+   "war": [
+    0.65,
+    0.2,
+    0.15
+   ],
+   "trade": [
+    0.7,
+    0.15,
+    0.15
+   ],
+   "build": [
+    0.7,
+    0.15,
+    0.15
+   ],
+   "explore": [
+    0.7,
+    0.15,
+    0.15
+   ]
+  },
+  "alden_every": 3
+ },
+ "results": {
+  "games": 300,
+  "turns_mean": 19.25,
+  "turns_p10": 16,
+  "turns_p90": 22,
+  "timeout": 0,
+  "margin": 10.91,
+  "close_games": 0.23,
+  "final_flip": 0.15,
+  "midgame_leader_wins": 0.45,
+  "win_by_focus": {
+   "build": 0.18,
+   "explore": 0.22,
+   "trade": 0.42,
+   "war": 0.18
+  },
+  "win_by_civ": {
+   "Aldenburg": 0.23,
+   "Altstadt": 0.32,
+   "Bergmark": 0.25,
+   "Eisenmark": 0.21,
+   "Hessenau": 0.31,
+   "Hohenberg": 0.25,
+   "Kronberg": 0.19,
+   "Rheinpfalz": 0.24,
+   "Saltmere": 0.32,
+   "Seeland": 0.28,
+   "Vorland": 0.16,
+   "Wendland": 0.23
+  },
+  "civ_games": {
+   "Aldenburg": 92,
+   "Altstadt": 93,
+   "Bergmark": 105,
+   "Eisenmark": 110,
+   "Hessenau": 101,
+   "Hohenberg": 95,
+   "Kronberg": 96,
+   "Rheinpfalz": 89,
+   "Saltmere": 116,
+   "Seeland": 102,
+   "Vorland": 97,
+   "Wendland": 104
+  },
+  "win_by_seat": {
+   "P0": 0.29,
+   "P1": 0.19,
+   "P2": 0.23,
+   "P3": 0.29
+  },
+  "vp_sources": {
+   "Dominion": 0.25,
+   "Progress": 0.21,
+   "Wealth": 0.2,
+   "Prestige": 0.13,
+   "Accord": 0.1,
+   "Discovery": 0.08,
+   "Emperor": 0.03
+  },
+  "works_share": {
+   "military": 0.35,
+   "growth": 0.28,
+   "wealth": 0.23,
+   "explore": 0.09,
+   "society": 0.05
+  },
+  "military_share_by_focus": {
+   "trade": 0.29,
+   "build": 0.3,
+   "explore": 0.32,
+   "war": 0.49
+  },
+  "at_war_frac": 0.28,
+  "battle_outcomes": {
+   "Collapse": 0.38,
+   "Repulse": 0.27,
+   "Rout": 0.21,
+   "Stalemate": 0.14
+  },
+  "units_raised": {
+   "Levy": 14.5,
+   "Artillery": 11.4,
+   "Jager": 8.8,
+   "Grenadiers": 8.0,
+   "Conscripts": 7.3,
+   "Uhlans": 6.0,
+   "Cuirassiers": 1.0,
+   "Landship": 0.0
+  },
+  "regions_end": 10.15,
+  "deck": 28.4,
+  "army_units": 12.74,
+  "armies": 2.24,
+  "contracts": 17.09,
+  "contract_plays": 22.53,
+  "export_gold": 8.28,
+  "contracts_broken": 4.15,
+  "agreements": 0,
+  "agreements_broken": 0,
+  "purchases": 10.59,
+  "mercenaries": 3.99,
+  "pick_cards": 47.42,
+  "battles": 47.79,
+  "pvp_battles": 25.31,
+  "pvp_captures": 20.59,
+  "disputes": 3.83,
+  "full_wars": 1.95,
+  "disputes_settled": 3.78,
+  "disputes_expired": 0.03,
+  "full_peace": 0.29,
+  "gp_attacks": 17.31,
+  "gp_took_player": 3.19,
+  "take_conquest": 33.09,
+  "take_annex": 10.02,
+  "take_settle": 6.7,
+  "levelups": 38.31,
+  "missions": 32.37,
+  "generals": 5.25,
+  "desertions": 21.94,
+  "revolts": 0,
+  "expeditions": 3.84,
+  "imp_Rare": 2.1,
+  "council_used": 198.85,
+  "gs_used": 55.0,
+  "ch_used": 42.39,
+  "tok_banked": 0,
+  "commits": 53.79,
+  "orders": 33.4,
+  "shows": 17.01,
+  "show_fit": 24.57,
+  "recalls": 15.01,
+  "annex_tok": 10.02
+ }
+}

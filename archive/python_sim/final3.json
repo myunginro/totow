@@ -1,0 +1,127 @@
+{
+ "params": {
+  "aggr": 1.0,
+  "map": "big",
+  "exhaust_dev": true,
+  "smart_sell": true,
+  "diet_every": 3,
+  "one_amb_per_cycle": true,
+  "vp_target": 25,
+  "imperial": true,
+  "target_leader": true,
+  "coalition": true,
+  "capital_garrison": 3,
+  "vorland_bonus": 0,
+  "market": true,
+  "gen_vp_target": 50,
+  "emperor_vp": 2,
+  "eisen_buff": true,
+  "salt_import_w": 1
+ },
+ "results": {
+  "games": 1000,
+  "turns_mean": 21.39,
+  "turns_p10": 19,
+  "turns_p90": 25,
+  "timeout_rate": 0,
+  "margin": 14.86,
+  "close_games": 0.13,
+  "final_flip": 0.11,
+  "midgame_leader_wins": 0.54,
+  "win_by_focus": {
+   "build": 0.28,
+   "explore": 0.24,
+   "trade": 0.24,
+   "war": 0.25
+  },
+  "win_by_civ": {
+   "Aldenburg": 0.26,
+   "Eisenmark": 0.25,
+   "Saltmere": 0.21,
+   "Vorland": 0.28
+  },
+  "win_by_seat": {
+   "P0": 0.25,
+   "P1": 0.26,
+   "P2": 0.24,
+   "P3": 0.25
+  },
+  "vp_sources": {
+   "Dominion": 0.21,
+   "Wealth": 0.2,
+   "Progress": 0.18,
+   "Prestige": 0.12,
+   "Accord": 0.12,
+   "Discovery": 0.11,
+   "Emperor": 0.06
+  },
+  "vp_by_focus": {
+   "war": {
+    "Dominion": 11.8,
+    "Wealth": 10.1,
+    "Progress": 9.0,
+    "Prestige": 6.9,
+    "Accord": 5.8,
+    "Discovery": 4.0,
+    "Emperor": 3.0
+   },
+   "trade": {
+    "Dominion": 11.6,
+    "Wealth": 10.3,
+    "Progress": 9.0,
+    "Accord": 5.9,
+    "Prestige": 5.7,
+    "Discovery": 4.0,
+    "Emperor": 2.9
+   },
+   "explore": {
+    "Discovery": 11.7,
+    "Wealth": 9.4,
+    "Dominion": 8.4,
+    "Progress": 7.4,
+    "Accord": 6.1,
+    "Prestige": 5.7,
+    "Emperor": 2.7
+   },
+   "build": {
+    "Progress": 11.3,
+    "Dominion": 11.0,
+    "Wealth": 9.8,
+    "Prestige": 6.2,
+    "Accord": 6.1,
+    "Discovery": 3.3,
+    "Emperor": 2.8
+   }
+  },
+  "land_regions": 76.69,
+  "regions_end": 7.51,
+  "deck": 39.82,
+  "region_share": 0.33,
+  "known_frac": 0.67,
+  "minor_regions_left": 8.64,
+  "missions": 2.89,
+  "pvp_wars": 3.06,
+  "pvp_captures": 14.28,
+  "capitals_lost": 1.09,
+  "battles": 32.88,
+  "contracts": 16.72,
+  "contract_uses": 28.41,
+  "export_gold": 24.7,
+  "revealed": 142.06,
+  "ruins": 7.01,
+  "colonies": 7.48,
+  "island_colonies": 1.16,
+  "fleets": 6.95,
+  "charted": 40.85,
+  "gp_attacks": 19.61,
+  "gp_attacks_on_players": 2.28,
+  "gp_took_player_region": 2.28,
+  "gp_took_minor_region": 1.64,
+  "attacks_on_gp": 3.34,
+  "attacks_on_minors": 7.1,
+  "take_annex": 6.15,
+  "take_conquest": 28.96,
+  "take_colonize": 7.48,
+  "famine": 32.06
+ }
+}

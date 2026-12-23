@@ -1,0 +1,188 @@
+{
+ "works": {
+  "Levy": 0.5,
+  "Conscripts": 4,
+  "Jager": 2.5,
+  "Grenadiers": 6,
+  "Cuirassiers": 4,
+  "Uhlans": 1.5,
+  "Artillery": 2.5,
+  "Landship": 15
+ },
+ "avg": {
+  "Levy": 0.48,
+  "Conscripts": 0.47,
+  "Jager": 0.46,
+  "Grenadiers": 0.52,
+  "Cuirassiers": 0.56,
+  "Uhlans": 0.54,
+  "Artillery": 0.5,
+  "Landship": 0.43
+ },
+ "matrix": {
+  "Levy|Conscripts": 0.5,
+  "Levy|Jager": 0.45,
+  "Levy|Grenadiers": 0.54,
+  "Levy|Cuirassiers": 0.41,
+  "Levy|Uhlans": 0.48,
+  "Levy|Artillery": 0.49,
+  "Levy|Landship": 0.5,
+  "Conscripts|Levy": 0.71,
+  "Conscripts|Jager": 0.5,
+  "Conscripts|Grenadiers": 0.46,
+  "Conscripts|Cuirassiers": 0.36,
+  "Conscripts|Uhlans": 0.41,
+  "Conscripts|Artillery": 0.38,
+  "Conscripts|Landship": 0.44,
+  "Jager|Levy": 0.5,
+  "Jager|Conscripts": 0.43,
+  "Jager|Grenadiers": 0.43,
+  "Jager|Cuirassiers": 0.52,
+  "Jager|Uhlans": 0.42,
+  "Jager|Artillery": 0.38,
+  "Jager|Landship": 0.53,
+  "Grenadiers|Levy": 0.59,
+  "Grenadiers|Conscripts": 0.6,
+  "Grenadiers|Jager": 0.48,
+  "Grenadiers|Cuirassiers": 0.39,
+  "Grenadiers|Uhlans": 0.43,
+  "Grenadiers|Artillery": 0.53,
+  "Grenadiers|Landship": 0.63,
+  "Cuirassiers|Levy": 0.63,
+  "Cuirassiers|Conscripts": 0.56,
+  "Cuirassiers|Jager": 0.64,
+  "Cuirassiers|Grenadiers": 0.52,
+  "Cuirassiers|Uhlans": 0.53,
+  "Cuirassiers|Artillery": 0.44,
+  "Cuirassiers|Landship": 0.63,
+  "Uhlans|Levy": 0.61,
+  "Uhlans|Conscripts": 0.53,
+  "Uhlans|Jager": 0.61,
+  "Uhlans|Grenadiers": 0.52,
+  "Uhlans|Cuirassiers": 0.46,
+  "Uhlans|Artillery": 0.53,
+  "Uhlans|Landship": 0.53,
+  "Artillery|Levy": 0.49,
+  "Artillery|Conscripts": 0.55,
+  "Artillery|Jager": 0.54,
+  "Artillery|Grenadiers": 0.47,
+  "Artillery|Cuirassiers": 0.47,
+  "Artillery|Uhlans": 0.49,
+  "Artillery|Landship": 0.49,
+  "Landship|Levy": 0.49,
+  "Landship|Conscripts": 0.45,
+  "Landship|Jager": 0.5,
+  "Landship|Grenadiers": 0.41,
+  "Landship|Cuirassiers": 0.3,
+  "Landship|Uhlans": 0.43,
+  "Landship|Artillery": 0.41
+ },
+ "mix": [
+  {
+   "Repulse": 0.47,
+   "Stalemate": 0.34,
+   "Rout": 0.17,
+   "Collapse": 0.02
+  },
+  {
+   "Collapse loser": 0.643,
+   "Collapse winner": 0.041,
+   "Repulse loser": 0.125,
+   "Repulse winner": 0.058,
+   "Rout loser": 0.238,
+   "Rout winner": 0.05,
+   "Stalemate both": 0.068
+  }
+ ],
+ "size": {
+  "1.0": {
+   "bigger_wins": 0.35,
+   "mix": {
+    "Rout": 0.12,
+    "Stalemate": 0.36,
+    "Repulse": 0.51,
+    "Collapse": 0.0
+   }
+  },
+  "1.25": {
+   "bigger_wins": 0.71,
+   "mix": {
+    "Repulse": 0.5,
+    "Stalemate": 0.35,
+    "Rout": 0.15,
+    "Collapse": 0.01
+   }
+  },
+  "1.5": {
+   "bigger_wins": 0.87,
+   "mix": {
+    "Repulse": 0.5,
+    "Stalemate": 0.3,
+    "Rout": 0.2,
+    "Collapse": 0.01
+   }
+  },
+  "2.0": {
+   "bigger_wins": 0.97,
+   "mix": {
+    "Rout": 0.37,
+    "Repulse": 0.42,
+    "Stalemate": 0.14,
+    "Collapse": 0.07
+   }
+  },
+  "3.0": {
+   "bigger_wins": 1.0,
+   "mix": {
+    "Rout": 0.49,
+    "Repulse": 0.23,
+    "Collapse": 0.24,
+    "Stalemate": 0.04
+   }
+  }
+ },
+ "stance": {
+  "Assault|Assault": 0.36,
+  "Assault|Hold": 0.14,
+  "Assault|Envelop": 0.25,
+  "Assault|Skirmish": 0.5,
+  "Assault|Feigned Retreat": 0.17,
+  "Hold|Assault": 0.52,
+  "Hold|Hold": 0.23,
+  "Hold|Envelop": 0.17,
+  "Hold|Skirmish": 0.2,
+  "Hold|Feigned Retreat": 0.4,
+  "Envelop|Assault": 0.55,
+  "Envelop|Hold": 0.48,
+  "Envelop|Envelop": 0.4,
+  "Envelop|Skirmish": 0.31,
+  "Envelop|Feigned Retreat": 0.56,
+  "Skirmish|Assault": 0.3,
+  "Skirmish|Hold": 0.46,
+  "Skirmish|Envelop": 0.49,
+  "Skirmish|Skirmish": 0.38,
+  "Skirmish|Feigned Retreat": 0.51,
+  "Feigned Retreat|Assault": 0.6,
+  "Feigned Retreat|Hold": 0.28,
+  "Feigned Retreat|Envelop": 0.24,
+  "Feigned Retreat|Skirmish": 0.27,
+  "Feigned Retreat|Feigned Retreat": 0.42
+ },
+ "K": {
+  "kF": 0.35,
+  "kM": 0.45,
+  "noise": 0.32,
+  "stalemate": 1.2,
+  "repulse": 1.75,
+  "rout": 2.8,
+  "frontage": 6,
+  "frontage_exp": 0.35,
+  "repulse_extra": 0.05,
+  "rout_extra": 0.15,
+  "collapse_loss": 0.6,
+  "mo_base": 0.7,
+  "mo_slope": 0.06,
+  "stance_big": 1.2,
+  "stance_small": 0.9
+ }
+}

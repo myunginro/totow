@@ -1,0 +1,72 @@
+games 400 seats 4
+winner VP mean 32.6  all VP mean 24.5  close (<=3) 36%
+  build    n= 291 win  1.07x  vp 24.3
+  explore  n= 315 win  1.30x  vp 26.6
+  trade    n= 295 win  1.10x  vp 24.5
+  war      n= 299 win  0.79x  vp 24.5
+  subvert  n= 400 win  0.80x  vp 22.9
+  civs: Tavaru 1.65, Zanjar 1.38, Novgara 1.33, Vantaro 1.31, Pashar 1.14, Morwen 1.12, Columbra 1.12, Hanlin 1.11, Ambara 0.94, Qolla 0.91, Tarkhan 0.91, Vellaine 0.86, Albis 0.75, Zaporova 0.60, Kesselmark 0.50, Kaisen 0.28
+4th energy: 49% of nations, median round 15.0
+per nation-round: issues 0.47  covert 0.49  plays 3.12  energy wasted 0.04
+per game: wars_declared 1.58, peace 1.34, battles 8.69, conquests 8.56, defections 0.19, riots 3.70, settled 26.50, routes_opened 11.56, expeditions 14.10, wonders_built 3.42, enh_drafted 38.32, enh_t2 11.74, surge 1.80, free_plays 1.07, covert_exposed 0.47, cs_alliances 1.79, tree_t3 2.06, hungry 15.62, famine_unrest 3.55, admin_paid 108.73, admin_unpaid 2.26, colony_gold 24.25, colony_cut_off 0.76, spoils 19.98, spoiled 0.00, short_people 38.12, short_army 26.16, short_regions 88.68, short_colonies 0.00, want_restless 0.00, lean_strain 11.70, subs_used 0.55, petition_met 16.14, issue_cured 18.39, purged 1.89, renown_cure 4.89, units_raised 32.88, fieldworks 8.29
+content share 0.95  distinct wants per empire 0.0  wants unmet 0%  dormant enh-plays 13.3/game  deliveries 6.4/game
+magic: circles in world 19.0 (public 3.0), found by enhance 1.6 / develop 1.0 / search 0.6, allied 3.5 per game; users spent 19.0 per nation-game (enhancements 0.9, wizards 0.3, rites 17.8)
+warehousing: overflow 30.3 per nation-game, policies 0.65, temp 0.15, storage enh 0.42 per nation
+covert bands: great 20%, success 34%, nothing 29%, fail 16%, discovered 1%
+issues: Agitators 1.2, Bread Riots 11.3, Debt Due 0.1, Fey Debt 2.9, Hex 1.3, Miscast 4.9, Mobilization 3.9, Mutiny 0.1, Nationalist Surge 0.5, Scandal 0.9, Strike 0.0, War Weariness 6.3
+VP sources per nation: Awards 5.4, Petitions 5.3, Imports 2.2, Conquests held 1.9, Enhancements 1.8, Wonders 1.7, Intelligence 1.6, Trade network 1.2, Tier-3 towns 1.1, Concessions 0.7, Capstones 0.5, War goals 0.5, Relics 0.4, Landmarks 0.2
+  build    regions 9.1 Petitions 5.0, Awards 5.0, Tier-3 towns 2.8, Enhancements 2.8, Wonders 2.4, Imports 1.9, Intelligence 1.7, Trade network 1.3, Capstones 0.5, Conquests held 0.3, Landmarks 0.2, Concessions 0.1, Relics 0.1, War goals 0.0
+  explore  regions 11.8 Petitions 6.4, Awards 6.3, Imports 2.8, Intelligence 1.9, Wonders 1.8, Trade network 1.6, Relics 1.5, Enhancements 1.5, Conquests held 0.9, Capstones 0.8, Tier-3 towns 0.6, Concessions 0.3, Landmarks 0.2, War goals 0.0
+  trade    regions 10.2 Petitions 5.2, Awards 4.9, Wonders 2.9, Imports 2.8, Concessions 2.5, Trade network 1.5, Intelligence 1.4, Enhancements 1.2, Conquests held 0.8, Capstones 0.7, Landmarks 0.3, Tier-3 towns 0.2, Relics 0.0, War goals 0.0
+  war      regions 15.0 Conquests held 5.9, Awards 5.9, Petitions 4.8, War goals 1.9, Enhancements 1.6, Tier-3 towns 1.2, Imports 1.2, Trade network 0.7, Intelligence 0.6, Landmarks 0.2, Capstones 0.2, Relics 0.1, Concessions 0.1
+  subvert  regions 10.8 Petitions 5.1, Awards 4.9, Intelligence 2.2, Imports 2.1, Enhancements 1.8, Wonders 1.5, Conquests held 1.4, Trade network 1.0, Tier-3 towns 1.0, Concessions 0.7, Capstones 0.4, War goals 0.3, Relics 0.3, Landmarks 0.2
+modes: campaign 0.12, card 1.30, covert 0.49, envoy 0.07, expedition 0.15, invest 0.06, order 0.43, route 0.10, sell 0.04, sig 0.36
+20.9s
+games 300 seats 6
+winner VP mean 33.4  all VP mean 23.6  close (<=3) 45%
+  build    n= 380 win  1.25x  vp 23.1
+  explore  n= 369 win  1.14x  vp 25.5
+  trade    n= 378 win  1.00x  vp 23.0
+  war      n= 373 win  0.90x  vp 24.0
+  subvert  n= 300 win  0.64x  vp 22.2
+  civs: Zanjar 1.51, Novgara 1.44, Pashar 1.40, Columbra 1.37, Morwen 1.28, Vantaro 1.25, Vellaine 1.08, Kesselmark 0.98, Tavaru 0.95, Tarkhan 0.84, Hanlin 0.81, Albis 0.74, Qolla 0.66, Kaisen 0.66, Zaporova 0.48, Ambara 0.45
+4th energy: 47% of nations, median round 15.0
+per nation-round: issues 0.46  covert 0.44  plays 3.12  energy wasted 0.04
+per game: wars_declared 2.72, peace 2.34, battles 13.26, conquests 13.05, defections 0.31, riots 5.31, settled 39.54, routes_opened 16.60, expeditions 20.16, wonders_built 3.98, enh_drafted 56.15, enh_t2 16.53, surge 2.41, free_plays 1.46, covert_exposed 0.56, cs_alliances 2.76, tree_t3 3.06, hungry 23.58, famine_unrest 5.29, admin_paid 159.45, admin_unpaid 3.29, colony_gold 40.53, colony_cut_off 0.94, spoils 31.19, spoiled 0.00, short_people 56.96, short_army 39.68, short_regions 136.85, short_colonies 0.00, want_restless 0.00, lean_strain 19.69, subs_used 0.76, petition_met 23.82, issue_cured 27.69, purged 2.71, renown_cure 6.53, units_raised 49.84, fieldworks 14.30
+content share 0.95  distinct wants per empire 0.0  wants unmet 0%  dormant enh-plays 20.0/game  deliveries 9.5/game
+magic: circles in world 26.3 (public 4.0), found by enhance 2.3 / develop 1.5 / search 0.5, allied 4.7 per game; users spent 16.5 per nation-game (enhancements 0.9, wizards 0.3, rites 15.4)
+warehousing: overflow 29.4 per nation-game, policies 0.62, temp 0.12, storage enh 0.38 per nation
+covert bands: great 18%, success 35%, nothing 30%, fail 16%, discovered 1%
+issues: Agitators 1.4, Bread Riots 17.1, Debt Due 0.3, Fey Debt 4.2, Hex 2.0, Miscast 5.5, Mobilization 6.5, Mutiny 0.2, Nationalist Surge 1.0, Scandal 1.3, Strike 0.1, War Weariness 10.5
+VP sources per nation: Petitions 5.3, Awards 5.1, Imports 2.1, Conquests held 1.9, Enhancements 1.7, Intelligence 1.5, Wonders 1.3, Trade network 1.1, Tier-3 towns 1.1, Concessions 0.8, War goals 0.5, Capstones 0.5, Relics 0.4, Landmarks 0.1
+  build    regions 9.0 Awards 4.8, Petitions 4.8, Enhancements 2.8, Tier-3 towns 2.7, Imports 2.0, Wonders 1.9, Intelligence 1.6, Trade network 1.2, Capstones 0.5, Conquests held 0.4, Landmarks 0.1, Relics 0.1, Concessions 0.1, War goals 0.0
+  explore  regions 11.6 Petitions 6.4, Awards 6.2, Imports 2.8, Intelligence 2.0, Trade network 1.5, Relics 1.4, Enhancements 1.4, Wonders 1.0, Conquests held 0.9, Capstones 0.7, Tier-3 towns 0.6, Concessions 0.3, Landmarks 0.2, War goals 0.0
+  trade    regions 10.3 Petitions 5.3, Awards 4.1, Imports 2.8, Concessions 2.6, Wonders 2.5, Trade network 1.4, Intelligence 1.3, Enhancements 1.1, Conquests held 0.8, Capstones 0.7, Tier-3 towns 0.2, Landmarks 0.1, War goals 0.0, Relics 0.0
+  war      regions 14.4 Conquests held 5.8, Awards 5.7, Petitions 4.6, War goals 2.3, Enhancements 1.5, Tier-3 towns 1.2, Imports 1.1, Intelligence 0.7, Trade network 0.5, Capstones 0.2, Landmarks 0.1, Relics 0.1, Concessions 0.1
+  subvert  regions 10.6 Petitions 5.2, Awards 4.7, Intelligence 2.2, Imports 2.0, Enhancements 1.7, Conquests held 1.3, Wonders 1.2, Trade network 1.0, Tier-3 towns 1.0, Concessions 0.7, Capstones 0.4, Relics 0.3, War goals 0.3, Landmarks 0.2
+modes: campaign 0.12, card 1.32, covert 0.44, envoy 0.08, expedition 0.15, invest 0.07, order 0.43, route 0.10, sell 0.05, sig 0.36
+27.6s
+games 300 seats 8
+winner VP mean 33.9  all VP mean 23.5  close (<=3) 51%
+  build    n= 521 win  1.07x  vp 22.7
+  explore  n= 539 win  1.17x  vp 24.7
+  trade    n= 508 win  0.90x  vp 22.5
+  war      n= 532 win  1.02x  vp 24.2
+  subvert  n= 300 win  0.69x  vp 22.8
+  civs: Tavaru 1.83, Columbra 1.55, Tarkhan 1.23, Vantaro 1.21, Pashar 1.18, Vellaine 1.14, Zaporova 1.08, Morwen 1.00, Zanjar 0.94, Novgara 0.94, Hanlin 0.80, Albis 0.68, Kesselmark 0.66, Qolla 0.60, Ambara 0.57, Kaisen 0.56
+4th energy: 47% of nations, median round 15
+per nation-round: issues 0.46  covert 0.43  plays 3.12  energy wasted 0.04
+per game: wars_declared 3.69, peace 3.16, battles 18.25, conquests 17.96, defections 0.31, riots 6.87, settled 56.67, routes_opened 22.70, expeditions 29.19, wonders_built 4.40, enh_drafted 76.24, enh_t2 22.60, surge 3.27, free_plays 2.09, covert_exposed 0.55, cs_alliances 3.47, tree_t3 4.08, hungry 31.16, famine_unrest 7.34, admin_paid 231.35, admin_unpaid 4.57, colony_gold 56.91, colony_cut_off 1.66, spoils 42.20, spoiled 0.00, short_people 75.42, short_army 55.64, short_regions 179.93, short_colonies 0.00, want_restless 0.00, lean_strain 26.00, subs_used 1.09, petition_met 31.68, issue_cured 37.57, purged 3.73, renown_cure 8.17, units_raised 69.46, fieldworks 19.67
+content share 0.95  distinct wants per empire 0.0  wants unmet 0%  dormant enh-plays 26.8/game  deliveries 12.1/game
+magic: circles in world 35.4 (public 5.0), found by enhance 3.4 / develop 2.1 / search 0.8, allied 6.6 per game; users spent 17.5 per nation-game (enhancements 0.8, wizards 0.3, rites 16.4)
+warehousing: overflow 28.7 per nation-game, policies 0.61, temp 0.13, storage enh 0.38 per nation
+covert bands: great 18%, success 35%, nothing 30%, fail 16%, discovered 1%
+issues: Agitators 1.9, Bread Riots 22.1, Debt Due 0.4, Fey Debt 6.3, Hex 2.4, Miscast 7.5, Mobilization 8.7, Mutiny 0.1, Nationalist Surge 1.3, Scandal 1.5, Strike 0.1, War Weariness 14.4
+VP sources per nation: Petitions 5.2, Awards 5.2, Imports 2.2, Conquests held 1.9, Enhancements 1.8, Intelligence 1.5, Trade network 1.2, Tier-3 towns 1.2, Wonders 1.1, Concessions 0.8, War goals 0.5, Capstones 0.5, Relics 0.3, Landmarks 0.1
+  build    regions 9.8 Awards 5.0, Petitions 4.7, Enhancements 2.8, Tier-3 towns 2.7, Imports 1.9, Intelligence 1.6, Wonders 1.5, Trade network 1.2, Capstones 0.5, Conquests held 0.4, Concessions 0.1, Landmarks 0.1, Relics 0.1, War goals 0.0
+  explore  regions 11.9 Petitions 6.1, Awards 5.9, Imports 2.8, Intelligence 2.1, Trade network 1.6, Enhancements 1.5, Relics 1.2, Conquests held 1.0, Wonders 0.9, Capstones 0.7, Tier-3 towns 0.6, Concessions 0.3, Landmarks 0.1, War goals 0.0
+  trade    regions 10.8 Petitions 5.4, Awards 3.8, Imports 2.8, Concessions 2.7, Wonders 2.1, Trade network 1.4, Intelligence 1.4, Enhancements 1.1, Conquests held 0.8, Capstones 0.7, Tier-3 towns 0.2, Landmarks 0.1, Relics 0.0, War goals 0.0
+  war      regions 14.8 Awards 6.1, Conquests held 5.9, Petitions 4.5, War goals 2.2, Enhancements 1.5, Imports 1.2, Tier-3 towns 1.2, Intelligence 0.7, Trade network 0.6, Capstones 0.2, Landmarks 0.1, Relics 0.1, Concessions 0.1
+  subvert  regions 11.2 Petitions 5.3, Awards 4.8, Intelligence 2.3, Imports 2.2, Enhancements 1.8, Conquests held 1.4, Wonders 1.1, Tier-3 towns 1.1, Trade network 1.1, Concessions 0.7, Capstones 0.5, War goals 0.3, Relics 0.3, Landmarks 0.1
+modes: campaign 0.12, card 1.30, covert 0.43, envoy 0.07, expedition 0.16, invest 0.07, order 0.44, route 0.10, sell 0.05, sig 0.37
+41.8s

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ink and paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.map{background:url(/_blob/6d38fa021269280df52a7e5d74bf9946) center/cover}
+.ink{background:#fff8e8;border:3px solid #17120d;box-shadow:5px 5px 0 #17120d}
+a{color:#c2361f}a:hover{color:#8f2212}
+</style>
+</helmet>
+<div class="map" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: 'Bricolage Grotesque', sans-serif; color: #17120d">
+<!-- top-left: nation badge -->
+<div class="ink" style="position: absolute; left: 22px; top: 22px; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 40px">
+<div style="width: 56px; height: 56px; border-radius: 50%; background: #2a62c9; border: 3px solid #17120d; display: flex; align-items: center; justify-content: center; color: #fff8e8; font: 800 26px/1 'Bricolage Grotesque'">K</div>
+<div>
+<div style="font: 800 22px/1 'Bricolage Grotesque'">Kesselmark</div>
+<div style="font: 500 14px/1.3 'Bricolage Grotesque'">Round 10 of 18 · 21 VP · 2nd</div>
+</div>
+</div>
+<!-- top: resource chips -->
+<div style="position: absolute; left: 320px; top: 30px; display: flex; gap: 10px">
+<sc-for list="{{res}}" as="r" hint-placeholder-count="7">
+<div class="ink" style="padding: 6px 12px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font: 700 17px/1 'Bricolage Grotesque'">
+<div style="width: 16px; height: 16px; border-radius: 50%; background: {{r.c}}; border: 2px solid #17120d"></div>{{r.v}}<span style="font-weight: 500; font-size: 13px">{{r.k}}</span>
+</div>
+</sc-for>
+</div>
+<!-- top-right: race as a stacked bar -->
+<div class="ink" style="position: absolute; right: 22px; top: 22px; width: 250px; padding: 12px; box-sizing: border-box; border-radius: 14px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{race}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 8px; font: 700 14px/1 'Bricolage Grotesque'">
+<div style="width: {{p.w}}; height: 18px; background: {{p.c}}; border: 2px solid #17120d; border-radius: 9px"></div>
+<div style="flex: 1">{{p.n}}</div>
+<div>{{p.vp}}</div>
+</div>
+</sc-for>
+</div>
+<!-- left: speech-bubble events -->
+<div style="position: absolute; left: 22px; top: 120px; width: 300px; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{talk}}" as="t" hint-placeholder-count="3">
+<div class="ink" style="padding: 10px 14px; border-radius: 16px 16px 16px 4px; font: 500 15px/1.3 'Bricolage Grotesque'; background: {{t.bg}}"><b>{{t.who}}:</b> {{t.t}}</div>
+</sc-for>
+</div>
+<!-- right: region card, slightly tilted like a sticker -->
+<div class="ink" style="position: absolute; right: 30px; top: 210px; width: 320px; padding: 16px; box-sizing: border-box; border-radius: 18px; transform: rotate(1.5deg)">
+<div style="display: inline-block; background: #ffd23f; border: 2px solid #17120d; border-radius: 12px; padding: 3px 10px; font: 700 12px/1.2 'Bricolage Grotesque'">COAL · TIER 2</div>
+<div style="font: 800 36px/1.05 'Bricolage Grotesque'; margin: 8px 0">Bellinstad</div>
+<div style="display: flex; gap: 6px; margin-bottom: 10px">
+<div style="flex: 1; height: 30px; border-radius: 8px; background: #a39566; border: 2px solid #17120d"></div>
+<div style="flex: 1; height: 30px; border-radius: 8px; background: #b8b46a; border: 2px solid #17120d"></div>
+<div style="flex: 1; height: 30px; border-radius: 8px; background: #b8b46a; border: 2px solid #17120d"></div>
+<div style="flex: 1; height: 30px; border-radius: 8px; background: repeating-linear-gradient(45deg, #5f8a4c 0 6px, #4a6e3a 6px 12px); border: 2px dashed #17120d"></div>
+</div>
+<div style="font: 500 15px/1.35 'Bricolage Grotesque'">3 of 4 bits are yours. Grab the forest from Velkaga to reach tier 3.</div>
+<div style="display: flex; gap: 8px; margin-top: 12px">
+<button class="ink" style="flex: 1; height: 46px; border-radius: 12px; background: #ffd23f; font: 800 16px 'Bricolage Grotesque'; cursor: pointer">Build · 6</button>
+<button class="ink" style="flex: 1; height: 46px; border-radius: 12px; background: #fff8e8; font: 800 16px 'Bricolage Grotesque'; cursor: pointer">Army · 2 MP</button>
+</div>
+</div>
+<!-- bottom: chunky cards -->
+<div style="position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; gap: 14px; align-items: flex-end">
+<sc-for list="{{hand}}" as="c" hint-placeholder-count="5">
+<button class="ink" style="width: 148px; height: {{c.h}}; border-radius: 16px; padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; color: #17120d">
+<div style="height: 64px; width: 100%; background: {{c.c}}; border-bottom: 3px solid #17120d; position: relative">
+<div style="position: absolute; left: 8px; top: 8px; width: 34px; height: 34px; border-radius: 50%; background: #fff8e8; border: 3px solid #17120d; font: 800 18px/34px 'Bricolage Grotesque'; text-align: center">{{c.cost}}</div>
+</div>
+<div style="padding: 8px 10px; display: flex; flex-direction: column; gap: 4px">
+<div style="font: 800 17px/1.1 'Bricolage Grotesque'">{{c.n}}</div>
+<div style="font: 500 13px/1.3 'Bricolage Grotesque'">{{c.e}}</div>
+</div>
+</button>
+</sc-for>
+</div>
+<!-- bottom-right: big end-turn button -->
+<button class="ink" style="position: absolute; right: 28px; bottom: 28px; width: 160px; height: 160px; border-radius: 50%; background: #c2361f; color: #fff8e8; font: 800 24px/1.05 'Bricolage Grotesque'; cursor: pointer">End<br>turn!</button>
+<!-- bottom-left: minimap in a thick frame -->
+<div class="ink" style="position: absolute; left: 22px; bottom: 28px; width: 220px; height: 150px; border-radius: 16px; overflow: hidden; padding: 0">
+<div class="map" style="width: 100%; height: 100%"></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      res: [{k:'gold',v:'23',c:'#ffd23f'},{k:'energy',v:'3',c:'#5fb0ff'},{k:'industry',v:'7',c:'#a8a29a'},{k:'grain',v:'40',c:'#e8c95c'},{k:'steel',v:'12',c:'#7b8794'},{k:'fuel',v:'6',c:'#3a3a3a'},{k:'veil',v:'18',c:'#3fd1c4'}],
+      race: [{n:'Novgara',vp:24,c:'#d8572a',w:'96px'},{n:'Kesselmark',vp:21,c:'#2a62c9',w:'84px'},{n:'Hanlin',vp:19,c:'#8e4bb8',w:'76px'},{n:'Tavaru',vp:15,c:'#3e9a4a',w:'60px'}],
+      talk: [{who:'Hanlin',t:'Those border hills look lonely.',bg:'#ffe1da'},{who:'Workers',t:'Two Steel by round 12, please!',bg:'#fff3c4'},{who:'Engineers',t:'We can bridge the Ulwen today.',bg:'#dcecff'}],
+      hand: [
+        {cost:'2',n:'Rail Bonds',e:'Lay a railway, +2 Industry',c:'#5fb0ff',h:'176px'},
+        {cost:'1',n:'Forced March',e:'One more campaign',c:'#ff7a5c',h:'196px'},
+        {cost:'1',n:'Bellinstad',e:'Order: +3 Industry',c:'#7fc95a',h:'176px'},
+        {cost:'0',n:'Pontoon Bridge',e:'Every river bridged',c:'#ff7a5c',h:'176px'},
+        {cost:'1',n:'Hanseatic Charter',e:'Route, sell at +1',c:'#ffd23f',h:'176px'}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

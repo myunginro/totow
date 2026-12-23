@@ -1,0 +1,211 @@
+{
+ "v0.2 baseline": {
+  "params": {
+   "aggr": 1.0,
+   "map": "big",
+   "exhaust_dev": true,
+   "smart_sell": true,
+   "diet_every": 3,
+   "one_amb_per_cycle": true,
+   "vp_target": 25,
+   "imperial": true,
+   "target_leader": true,
+   "coalition": true,
+   "capital_garrison": 3,
+   "vorland_bonus": 1
+  },
+  "results": {
+   "games": 2000,
+   "turns_mean": 11.18,
+   "turns_p10": 10,
+   "turns_p90": 13,
+   "timeout_rate": 0,
+   "winner_vp": 43.3,
+   "margin": 11.11,
+   "close_games": 0.21,
+   "pvp_wars": 5.11,
+   "pvp_captures": 17.83,
+   "first_war_turn_median": 4.0,
+   "games_without_pvp_war": 0.01,
+   "battles": 32.55,
+   "withdrawals": 0.0,
+   "scorings": 3.39,
+   "improvements_per_player": 5.69,
+   "regions_end_mean": 6.24,
+   "famine_unrest": 13.01,
+   "deck_size": 16.89,
+   "region_share": 0.35,
+   "civ_winrate": {
+    "Aldenburg": 0.27,
+    "Eisenmark": 0.23,
+    "Saltmere": 0.22,
+    "Vorland": 0.27
+   },
+   "seat_winrate": {
+    "NE": 0.28,
+    "NW": 0.21,
+    "SE": 0.28,
+    "SW": 0.23,
+    "pid0": 0.21,
+    "pid1": 0.28,
+    "pid2": 0.28,
+    "pid3": 0.23
+   },
+   "vp_sources": {
+    "Dominion": 0.22,
+    "Wealth": 0.21,
+    "Progress": 0.2,
+    "Accord": 0.14,
+    "Prestige": 0.14,
+    "Emperor": 0.08
+   },
+   "ambitions_declared": {
+    "Dominion": 0.26,
+    "Wealth": 0.24,
+    "Progress": 0.21,
+    "Accord": 0.16,
+    "Prestige": 0.14
+   },
+   "final_flip": 0.18,
+   "capitals_lost": 2.44,
+   "contracts": 0,
+   "contract_uses": 0,
+   "export_gold": 0,
+   "surplus_gold": 0,
+   "wars_on_partners": 0,
+   "bread_riots": 0,
+   "price_moves": 0,
+   "avg_price": 0.0,
+   "midgame_leader_wins": 0.48,
+   "weaker_side_win_rate": 0.08,
+   "battle_buckets": {
+    "attacker_weaker_3plus": [
+     6,
+     0.17
+    ],
+    "attacker_weaker_1_2": [
+     38,
+     0.76
+    ],
+    "even": [
+     60,
+     0.82
+    ],
+    "attacker_stronger_1_2": [
+     12917,
+     0.75
+    ],
+    "attacker_stronger_3plus": [
+     52082,
+     0.96
+    ]
+   },
+   "attacker_win_rate": 0.92
+  }
+ },
+ "v0.3 markets + contracts": {
+  "params": {
+   "aggr": 1.0,
+   "map": "big",
+   "exhaust_dev": true,
+   "smart_sell": true,
+   "diet_every": 3,
+   "one_amb_per_cycle": true,
+   "vp_target": 25,
+   "imperial": true,
+   "target_leader": true,
+   "coalition": true,
+   "capital_garrison": 3,
+   "vorland_bonus": 1,
+   "market": true
+  },
+  "results": {
+   "games": 2000,
+   "turns_mean": 10.59,
+   "turns_p10": 10,
+   "turns_p90": 13,
+   "timeout_rate": 0,
+   "winner_vp": 44.06,
+   "margin": 11.81,
+   "close_games": 0.19,
+   "pvp_wars": 5.42,
+   "pvp_captures": 17.69,
+   "first_war_turn_median": 4.0,
+   "games_without_pvp_war": 0.0,
+   "battles": 31.56,
+   "withdrawals": 0,
+   "scorings": 3.2,
+   "improvements_per_player": 5.75,
+   "regions_end_mean": 6.12,
+   "famine_unrest": 8.76,
+   "deck_size": 19.02,
+   "region_share": 0.44,
+   "civ_winrate": {
+    "Aldenburg": 0.32,
+    "Eisenmark": 0.14,
+    "Saltmere": 0.23,
+    "Vorland": 0.3
+   },
+   "seat_winrate": {
+    "NE": 0.27,
+    "NW": 0.22,
+    "SE": 0.27,
+    "SW": 0.24,
+    "pid0": 0.22,
+    "pid1": 0.27,
+    "pid2": 0.27,
+    "pid3": 0.24
+   },
+   "vp_sources": {
+    "Dominion": 0.22,
+    "Wealth": 0.22,
+    "Progress": 0.2,
+    "Prestige": 0.14,
+    "Accord": 0.14,
+    "Emperor": 0.08
+   },
+   "ambitions_declared": {
+    "Dominion": 0.25,
+    "Wealth": 0.23,
+    "Progress": 0.22,
+    "Accord": 0.16,
+    "Prestige": 0.14
+   },
+   "final_flip": 0.16,
+   "capitals_lost": 2.35,
+   "contracts": 9.89,
+   "contract_uses": 12.97,
+   "export_gold": 11.83,
+   "surplus_gold": 4.03,
+   "wars_on_partners": 4.09,
+   "bread_riots": 0,
+   "price_moves": 11.47,
+   "avg_price": 1.74,
+   "midgame_leader_wins": 0.57,
+   "weaker_side_win_rate": 0.08,
+   "battle_buckets": {
+    "attacker_weaker_3plus": [
+     3,
+     0.0
+    ],
+    "attacker_weaker_1_2": [
+     20,
+     0.9
+    ],
+    "even": [
+     48,
+     0.81
+    ],
+    "attacker_stronger_1_2": [
+     11965,
+     0.74
+    ],
+    "attacker_stronger_3plus": [
+     51077,
+     0.96
+    ]
+   },
+   "attacker_win_rate": 0.92
+  }
+ }
+}

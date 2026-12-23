@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Metro HUD</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.map{background:url(/_blob/6d38fa021269280df52a7e5d74bf9946) center/cover}
+a{color:#ffb547}a:hover{color:#ffd08a}
+</style>
+</helmet>
+<div class="map" style="width: 1600px; height: 900px; position: relative; overflow: hidden; font-family: Barlow, sans-serif; color: #f2f4f7">
+<!-- top-left: nation tile + resource tiles -->
+<div style="position: absolute; left: 20px; top: 20px; display: flex; gap: 6px; align-items: stretch">
+<div style="width: 148px; height: 76px; background: #2a62c9; padding: 10px 14px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<div style="font: 600 12px/1 'Barlow Condensed'; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85">Kesselmark</div>
+<div style="font: 700 30px/1 'Barlow Condensed'">21 <span style="font-size: 14px; font-weight: 500">VP · 2nd</span></div>
+</div>
+<sc-for list="{{res}}" as="r" hint-placeholder-count="7">
+<div style="width: 76px; height: 76px; background: rgba(16,20,28,0.82); backdrop-filter: blur(8px); padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<div style="font: 600 11px/1 'Barlow Condensed'; letter-spacing: 0.1em; text-transform: uppercase; color: #a9b2c1">{{r.k}}</div>
+<div style="font: 700 26px/1 'Barlow Condensed'">{{r.v}}</div>
+</div>
+</sc-for>
+</div>
+<!-- top-right: round, race, menu -->
+<div style="position: absolute; right: 20px; top: 20px; display: flex; gap: 6px">
+<div style="background: rgba(16,20,28,0.82); backdrop-filter: blur(8px); padding: 10px 16px; display: flex; flex-direction: column; gap: 6px; width: 260px; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; font: 600 12px/1 'Barlow Condensed'; letter-spacing: 0.12em; text-transform: uppercase; color: #a9b2c1"><span>Round 10 of 18</span><span style="color: #ffb547">Your turn</span></div>
+<sc-for list="{{race}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px">
+<div style="width: 10px; height: 10px; background: {{p.c}}"></div>
+<div style="flex: 1">{{p.n}}</div>
+<div style="height: 4px; width: {{p.w}}; background: {{p.c}}"></div>
+<div style="width: 22px; text-align: right; font-weight: 700">{{p.vp}}</div>
+</div>
+</sc-for>
+</div>
+<button aria-label="Menu" style="width: 76px; height: 76px; background: rgba(16,20,28,0.82); border: 0; color: #f2f4f7; cursor: pointer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<!-- left: notification toasts -->
+<div style="position: absolute; left: 20px; top: 128px; width: 300px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{toasts}}" as="t" hint-placeholder-count="3">
+<div style="background: rgba(16,20,28,0.82); backdrop-filter: blur(8px); display: flex">
+<div style="width: 4px; background: {{t.c}}"></div>
+<div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
+<div style="font: 600 11px/1 'Barlow Condensed'; letter-spacing: 0.12em; text-transform: uppercase; color: {{t.c}}">{{t.k}}</div>
+<div style="font-size: 14px; line-height: 1.3">{{t.t}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+<!-- right: context tile for the selection -->
+<div style="position: absolute; right: 20px; top: 210px; width: 336px; background: rgba(16,20,28,0.86); backdrop-filter: blur(10px)">
+<div style="height: 120px; background: linear-gradient(0deg, rgba(16,20,28,0.9), rgba(16,20,28,0) 70%), #3c6b48; position: relative">
+<div style="position: absolute; left: 16px; bottom: 12px">
+<div style="font: 600 11px/1 'Barlow Condensed'; letter-spacing: 0.12em; text-transform: uppercase; color: #a9b2c1">Region · Coal · Tier 2</div>
+<div style="font: 700 34px/1.1 'Barlow Condensed'">Bellinstad</div>
+</div>
+</div>
+<div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<div style="height: 34px; background: #2a62c9; font: 600 11px/34px 'Barlow Condensed'; text-align: center">HILLS</div>
+<div style="height: 34px; background: #2a62c9; font: 600 11px/34px 'Barlow Condensed'; text-align: center">PLAINS</div>
+<div style="height: 34px; background: #2a62c9; font: 600 11px/34px 'Barlow Condensed'; text-align: center">PLAINS</div>
+<div style="height: 34px; background: #3a414d; color: #c3cad6; font: 600 11px/34px 'Barlow Condensed'; text-align: center">FOREST · P4</div>
+</div>
+<div style="font-size: 14px; line-height: 1.45; color: #c3cad6">You hold 3 of 4 territories: tier 2 is your cap until Velkaga's forest is yours. The Ulwen runs along the east border: +½ Grain.</div>
+<div style="display: flex; gap: 4px">
+<button style="flex: 1; height: 44px; background: #ffb547; color: #1a1306; border: 0; font: 700 15px 'Barlow Condensed'; letter-spacing: 0.06em; cursor: pointer">BUILD TIER 3 · 6</button>
+<button style="flex: 1; height: 44px; background: #3a414d; color: #f2f4f7; border: 0; font: 700 15px 'Barlow Condensed'; letter-spacing: 0.06em; cursor: pointer">ARMY · 8 · MP 2/3</button>
+</div>
+</div>
+</div>
+<!-- bottom-left: minimap -->
+<div style="position: absolute; left: 20px; bottom: 20px; width: 220px; height: 150px; background: rgba(16,20,28,0.82); padding: 6px; box-sizing: border-box">
+<div class="map" style="width: 100%; height: 100%; filter: saturate(0.8) brightness(0.9); outline: 2px solid #ffb547; outline-offset: -40px"></div>
+</div>
+<!-- bottom: hand of cards as tiles -->
+<div style="position: absolute; left: 260px; right: 220px; bottom: 20px; display: flex; gap: 6px; justify-content: center; align-items: flex-end">
+<sc-for list="{{hand}}" as="c" hint-placeholder-count="5">
+<button style="width: 150px; height: {{c.h}}; background: {{c.bg}}; border: 0; color: #f2f4f7; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer">
+<div style="display: flex; justify-content: space-between; width: 100%; font: 600 11px/1 'Barlow Condensed'; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85"><span>{{c.k}}</span><span>{{c.cost}}</span></div>
+<div style="font: 700 20px/1.1 'Barlow Condensed'">{{c.n}}</div>
+<div style="font-size: 12px; line-height: 1.3; opacity: 0.85">{{c.e}}</div>
+</button>
+</sc-for>
+</div>
+<!-- bottom-right: end turn -->
+<button style="position: absolute; right: 20px; bottom: 20px; width: 180px; height: 150px; background: #ffb547; color: #1a1306; border: 0; text-align: left; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer">
+<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+<div style="font: 700 28px/1 'Barlow Condensed'">END TURN</div>
+<div style="font: 500 13px/1.2 Barlow">3 Energy unspent</div>
+</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      res: [{k:'Gold',v:'23'},{k:'Energy',v:'3/4'},{k:'Industry',v:'7'},{k:'Grain',v:'40'},{k:'Steel',v:'12'},{k:'Fuel',v:'6'},{k:'Veil',v:'18'}],
+      race: [{n:'Novgara',vp:24,c:'#d8572a',w:'96px'},{n:'Kesselmark',vp:21,c:'#2a62c9',w:'84px'},{n:'Hanlin',vp:19,c:'#8e4bb8',w:'76px'},{n:'Tavaru',vp:15,c:'#3e9a4a',w:'60px'}],
+      toasts: [{k:'Diplomacy',t:'Hanlin masses troops toward Kesselmark',c:'#ff6b5a'},{k:'Petition',t:'Workers ask for 2 Steel by round 12 (2 VP)',c:'#ffb547'},{k:'Rivers',t:'A Pontoon Bridge would cross the Ulwen this turn',c:'#5fb0ff'}],
+      hand: [
+        {k:'Action',cost:'2',n:'Rail Bonds',e:'Lay a railway, +2 Industry',bg:'#2a62c9',h:'150px'},
+        {k:'Army',cost:'1',n:'Forced March',e:'One more campaign this turn',bg:'#b8432f',h:'170px'},
+        {k:'Region',cost:'1',n:'Bellinstad',e:'Order: +3 Industry',bg:'#3c6b48',h:'150px'},
+        {k:'Army',cost:'0',n:'Pontoon Bridge',e:'Rivers are bridged this turn',bg:'#b8432f',h:'150px'},
+        {k:'Signature',cost:'1',n:'Hanseatic Charter',e:'Open a route, sell at +1',bg:'#7a5a1e',h:'150px'}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

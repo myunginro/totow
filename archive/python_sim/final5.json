@@ -1,0 +1,140 @@
+{
+ "params": {
+  "aggr": 1.0,
+  "map": "big",
+  "exhaust_dev": true,
+  "smart_sell": true,
+  "diet_every": 3,
+  "one_amb_per_cycle": true,
+  "vp_target": 25,
+  "imperial": true,
+  "target_leader": true,
+  "coalition": true,
+  "capital_garrison": 3,
+  "vorland_bonus": 0,
+  "market": true,
+  "gen_vp_target": 50,
+  "emperor_vp": 2,
+  "eisen_buff": true,
+  "salt_import_w": 1,
+  "envy": 2,
+  "amb_second": 3,
+  "amb_third": 1,
+  "overseas_fix": true,
+  "deck_target": 30
+ },
+ "results": {
+  "games": 1000,
+  "turns_mean": 20.84,
+  "turns_p10": 19,
+  "turns_p90": 22,
+  "timeout_rate": 0,
+  "margin": 9.74,
+  "close_games": 0.22,
+  "final_flip": 0.19,
+  "midgame_leader_wins": 0.41,
+  "win_by_focus": {
+   "build": 0.27,
+   "explore": 0.23,
+   "trade": 0.23,
+   "war": 0.27
+  },
+  "win_by_civ": {
+   "Aldenburg": 0.25,
+   "Eisenmark": 0.26,
+   "Saltmere": 0.26,
+   "Vorland": 0.23
+  },
+  "win_by_seat": {
+   "P0": 0.27,
+   "P1": 0.23,
+   "P2": 0.24,
+   "P3": 0.26
+  },
+  "vp_sources": {
+   "Dominion": 0.21,
+   "Wealth": 0.2,
+   "Progress": 0.18,
+   "Prestige": 0.12,
+   "Accord": 0.12,
+   "Discovery": 0.11,
+   "Emperor": 0.05
+  },
+  "vp_by_focus": {
+   "war": {
+    "Dominion": 13.1,
+    "Wealth": 12.0,
+    "Progress": 10.2,
+    "Prestige": 7.5,
+    "Accord": 6.6,
+    "Discovery": 5.2,
+    "Emperor": 2.9
+   },
+   "build": {
+    "Dominion": 12.9,
+    "Progress": 12.4,
+    "Wealth": 11.7,
+    "Prestige": 7.0,
+    "Accord": 7.0,
+    "Discovery": 4.4,
+    "Emperor": 2.9
+   },
+   "explore": {
+    "Wealth": 11.6,
+    "Discovery": 11.1,
+    "Dominion": 10.5,
+    "Progress": 9.0,
+    "Accord": 7.0,
+    "Prestige": 6.7,
+    "Emperor": 2.6
+   },
+   "trade": {
+    "Dominion": 12.8,
+    "Wealth": 12.0,
+    "Progress": 10.4,
+    "Prestige": 7.3,
+    "Accord": 7.3,
+    "Discovery": 5.0,
+    "Emperor": 2.8
+   }
+  },
+  "land_regions": 76.74,
+  "regions_end": 6.34,
+  "deck": 27.07,
+  "region_share": 0.34,
+  "known_frac": 0.57,
+  "unrest_in_deck": 5.67,
+  "deck_range": [
+   19,
+   34
+  ],
+  "minor_regions_left": 8.24,
+  "fleets_disbanded": 6.82,
+  "colonies_revolted": 8.54,
+  "districts": 0,
+  "missions": 2.0,
+  "pvp_wars": 3.23,
+  "pvp_captures": 14.16,
+  "capitals_lost": 1.52,
+  "battles": 35.12,
+  "contracts": 12.0,
+  "contract_uses": 22.94,
+  "export_gold": 16.58,
+  "revealed": 107.8,
+  "ruins": 6.62,
+  "colonies": 8.44,
+  "island_colonies": 0.68,
+  "fleets": 8.23,
+  "charted": 25.68,
+  "gp_attacks": 19.5,
+  "gp_attacks_on_players": 1.72,
+  "gp_took_player_region": 1.72,
+  "gp_took_minor_region": 0.95,
+  "attacks_on_gp": 4.71,
+  "attacks_on_minors": 8.13,
+  "take_annex": 6.36,
+  "take_conquest": 31.0,
+  "take_colonize": 8.44,
+  "famine": 29.56
+ }
+}

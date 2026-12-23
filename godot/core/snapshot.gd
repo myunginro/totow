@@ -1,0 +1,48 @@
+## Deep copies of the game state, for CPU lookahead and for save files.
+class_name Snapshot
+extends RefCounted
+
+const STATE_PROPS := ["world_seed", "seats", "W", "H", "turn", "rounds", "region_names", "voyages", "armies", "fleets", "wars", "truces",
+	"rel", "disp", "minors", "minor_info", "cs_allied", "turb", "turb_log", "price", "clearing", "wdeck", "wrow", "wprog", "award_set",
+	"pentagramaticon_taken", "epoch", "stats", "firsts", "over", "regions", "T", "TTYPE", "explored", "hown", "veil", "bazaar", "alliances", "hclaim", "summit_call", "road", "rail"]
+# terrain never changes after setup: shared, not copied
+const STATIC_PROPS := ["mhex", "gsize", "orig_size", "TT", "elev", "blocked", "passes", "rivers", "river_banks", "river_list", "lakes", "lake_banks"]
+
+
+static func _deep(v):
+	if v is Array or v is Dictionary:
+		return v.duplicate(true)
+	return v
+
+
+static func clone_state(s: GameState) -> GameState:
+	var c := GameState.new()
+	for prop in STATE_PROPS:
+		c.set(prop, _deep(s.get(prop)))
+	c.seas = s.seas
+	for prop in STATIC_PROPS:
+		c.set(prop, s.get(prop))
+	c.rng.seed = s.rng.seed
+	c.rng.state = s.rng.state
+	for p in s.players:
+		c.players.append(clone_player(p))
+	return c
+
+
+static func clone_player(p: PlayerState) -> PlayerState:
+	var c := PlayerState.new(p.pid, p.civ, p.focus)
+	for prop in p.get_property_list():
+		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var n: String = prop["name"]
+			if n == "memory":
+				c.memory = p.memory
+			else:
+				c.set(n, _deep(p.get(n)))
+	return c
+
+
+static func clone_rules(rules: Rules) -> Rules:
+	var r := Rules.new(clone_state(rules.s))
+	r.cpu_decider = rules.cpu_decider
+	r.mil._next_id = rules.mil._next_id
+	return r
