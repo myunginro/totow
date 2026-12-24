@@ -41,9 +41,9 @@ The world is generated fresh each game from small hexes called **mini-hexes**. Y
 
 ### Territory types
 
-Every territory has a type that decides what it produces when its region is Produced. Tiers 2 and 3 add +1 of the main output each.
+Every territory has a type and a **base output**, paid to its owner at every Upkeep whether or not its region card is played. This is your steady income, shown in the resource ledger. Developments raise or lower it.
 
-| Type | Produces | Also |
+| Type | Base output (each Upkeep) | Also |
 | --- | --- | --- |
 | Farmland | 2 Grain | Grain surplus makes expansion bigger |
 | Pasture | 1 Grain | Cavalry cost 1 Works less |
@@ -55,12 +55,12 @@ Every territory has a type that decides what it produces when its region is Prod
 | Market Town | 1 Gold | +1 trade treaty slot |
 | Harbour | 1 Gold | Builds ships, sends voyages |
 | Garrison Town | none | Walls 1, infantry cost 1 Works less |
-| University Town | 1 Works | +1 card in your draft |
+| University Town | 1 Works | +1 card in your Dispatch |
 | Cathedral Town | 1 Gold | Resolving an Issue here costs 1 less |
 | Capital | 2 Works, 1 Gold | Walls 3 |
 | Wilds | none | Develop into any type its ground allows |
 
-A tier-3 town can become a **City**.
+A Market Town, Harbour, Garrison Town or University Town can become a **City**, one per region. Some territories start with a **pre-built development**, such as a university or a port; it belongs to the territory and uses no slot.
 
 ### Roads and rail
 
@@ -96,7 +96,7 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 | --- | --- |
 | **Gold** | Expansion, mercenaries, intrigue, the Bazaar, upkeep |
 | **Grain** | Feeding armies; a surplus makes expansion bigger |
-| **Materiel** | Guns, engines, tiers, forts, rail |
+| **Materiel** | Guns, engines, developments, forts, rail |
 | **Luxuries** | Cities, wonders, many estate objectives |
 | **Works** | This round’s labour. Leftovers become Gold at 3 to 1 |
 | **Energy** | How many cards you play each round: 3, or 4 once an estate grants it |
@@ -118,10 +118,12 @@ Each estate has a **favour track** from 0 to 5 that works like a small tech tree
 | --- | --- |
 | Resources now | 4 Works; 3 Gold and 2 Grain |
 | A card | An estate’s own card into your deck, such as the Army’s Drill Sergeant |
-| Enhance a card | One of your cards draws a card when played, costs 1 Energy less, or becomes its upgraded (+) version |
+| Upgrade a card | One of your cards draws a card when played, costs 1 Energy less, or becomes its upgraded (+) version |
 | Thin your deck | Remove a card from your deck |
 | Points | 1 point, kept for good (favour 3 and up) |
 | 4th Energy | Your 4th Energy for the rest of the game (favour 3 and up, once per game) |
+
+**Unlocks.** As an estate’s favour rises, it adds its own **developments** to the pool your Develop offers draw from. Your nation’s own estate unlocks your national buildings. Some estate rewards are a free Develop.
 
 **Anger.** Each estate names two things it hates: the Clergy an unjust war, the Merchants a broken treaty, the Workers a famine. Each time you do one, that estate’s favour drops 1 and you lose your progress on its current objective. At favour 0, every further offence adds that estate’s **Grievance** Issue to your deck instead.
 
@@ -133,8 +135,8 @@ Each estate has a **favour track** from 0 to 5 that works like a small tech tree
 | --- | --- | --- |
 | 1 to 2 | Own 2 Mines or Foundries | 4 Works · Foundry Overtime card · remove a card |
 | 2 to 3 | Build 2 rail | 3 Materiel · Engine Works card · a region card costs 1 Energy less |
-| 3 to 4 | Raise a Foundry to tier 3 | 1 point · 4th Energy · a region card draws a card when Produced |
-| 4 to 5 | 4 territories at tier 2+ making Works or Materiel | 1 point · Grand Difference Engine card · upgrade two cards |
+| 3 to 4 | Develop 2 Mines or Foundries | 1 point · 4th Energy · a free Develop |
+| 4 to 5 | Own 4 developed territories making Works or Materiel | 1 point · Grand Difference Engine card · upgrade two cards |
 
 ## Setup
 
@@ -155,23 +157,23 @@ Every round has the same five phases. Inside each resolve step everything happen
 2\. Reveal · All plans flip · at once\
 3\. Resolve, step by step · Home · Expansion · Intrigue · Diplomacy and peace · Movement and battles · Bazaar\
 4\. Upkeep · Income, upkeep, Issues · Scores checked\
-5\. Draft · Take 1 of 3 cards\
+5\. Dispatch · Take 1 of 3 cards\
 Summit · Only when Unrest is full\
 next round
 
 1. **Plan.** Draw up to 5 cards. Play cards, give each army a destination and the mini-hexes it will cover, give each fleet a mission, make offers to other nations and set Bazaar orders. You plan against the board as it stood at the start of the round, as far as your sight reaches.
 2. **Reveal.** All plans flip at once, as far as fog lets you see them.
 3. **Resolve**, in six steps:
-   1. **Home:** Produce, building, mustering, laws. Can’t fail.
+   1. **Home:** Levy, Develop, building, mustering, laws. Can’t fail.
    2. **Expansion:** settlers and voyages land.
    3. **Intrigue:** spying and sabotage.
    4. **Diplomacy and peace:** offers are answered; peace signed here cancels this round’s battles between those nations.
    5. **Movement and battles.**
    6. **Bazaar:** all buying and selling.
 4. **Upkeep.** Income, Grain and Gold upkeep, Issue penalties, leftover Works become Gold, and scores are checked against the target.
-5. **Draft.** Take one of 3 offered cards into your deck, or skip for 1 Gold.
+5. **Dispatch.** News from your nation: take one of 3 offered cards, each born of an event, or skip for 1 Gold.
 
-A **Summit** follows the draft only in rounds when Global Unrest is full.
+A **Summit** follows the Dispatch only in rounds when Global Unrest is full.
 
 **Ending Plan.** The host picks a mode: **Ready** (the round resolves when the last player is ready, with an optional last-player clock) or **Timed** (2 or 4 minutes). An order that becomes impossible fails: its costs are refunded, the Energy is spent and the card returns next round.
 
@@ -184,7 +186,7 @@ There are four kinds of card.
 | Kind | How you get it | After playing |
 | --- | --- | --- |
 | **Region** | Hold land in a new region | Back to your discard; lost only with the region |
-| **Court** | The draft, the Bazaar, finds, peace terms | Spent (removed), unless it says Keep |
+| **Court** | The Dispatch, the Bazaar, finds, peace terms | Spent (removed), unless it says Keep |
 | **Treaty** | Signing a treaty with another nation | Back to your discard; removed if the treaty ends |
 | **Issue** | Trouble: debt, war, hunger, unrest, angry estates | Removed (or flipped) when you resolve it |
 
@@ -194,14 +196,16 @@ A region card is played for one of four actions, at 1 Energy (2 if any of its te
 
 | Action | Effect |
 | --- | --- |
-| **Produce** | Every territory you own in the region yields its output |
+| **Levy** | Collect the region’s base output once more, this round |
 | **Muster** | Raise a unit, or build a ship at a Harbour, in this region |
-| **Trade** | Propose a trade treaty from this region, or sell up to 3 extra goods to the Bazaar this round |
 | **Expand** | Push settlers into neighbouring land, or send a voyage from a Harbour |
+| **Develop** | Build a development in one of the region’s territories (section on Developing regions) |
 
-### Enhanced cards
+Your land pays you at Upkeep whether or not you play its card. Playing a region card is what your government does *with* that region this round.
 
-Estate rewards can enhance a card you already own. Each card holds one enhancement, shown on it: **Draw** (draw a card when played), **Cheaper** (costs 1 Energy less) or **Upgraded (+)** (its stronger version).
+### Upgraded cards
+
+Estate rewards and some Dispatch cards **upgrade** a card you already own. Each card holds one upgrade, shown on it: **Draw** (draw a card when played), **Cheaper** (costs 1 Energy less) or **(+)** (its stronger version). On a region card, (+) adds one development slot. Buildings on your land are **developments**, never upgrades.
 
 ### Court cards
 
@@ -209,7 +213,7 @@ Decrees and measures (one-off effects), **laws** (stay on the table once played)
 
 ### Issues
 
-Issues are the only form of disorder in the game. They come from debt, war, hunger, unrest, rivals’ intrigue and angry estates, never from the draft. Every Issue prints two things:
+Issues are the only form of disorder in the game. They come from debt, war, hunger, unrest, rivals’ intrigue and angry estates, never from the Dispatch. Every Issue prints two things:
 
 - **A penalty.** If an Issue is in your hand at the end of Plan and you haven’t resolved it, its penalty applies, and it stays in your hand.
 - **A cost to resolve.** Play it and pay the cost to remove it from your deck.
@@ -224,9 +228,13 @@ Issues are the only form of disorder in the game. They come from debt, war, hung
 
 **Restless** territories produce nothing and make their region card cost 1 more Energy. A territory that rebels breaks away to an old kingdom or becomes a free province. Resolving its Unrest Issue makes it Loyal again.
 
-### The draft
+### The Dispatch
 
-At the end of each round you are offered **3 court cards** (+1 per University Town). Take one into your deck or skip for 1 Gold. The offer leans toward your situation: war measures when you are at war, naval cards when you have harbours.
+At the end of each round, news reaches your court. You are offered **3 cards** (+1 per University Town), each printed with a line of what happened in your nation; the card is how your government answers it. Take one into your deck, or skip for 1 Gold. This is the only pick between rounds.
+
+> *A monsoon drives refugees out of the southern provinces; migrants gather at our border.* **Settlement Act** — court card: settle the newcomers. Your next Expand claims +2 mini-hexes and costs no Grain.
+
+Events are flavour and context, not separate choices: what happened is read, and the choice is which card to take. The offer leans toward your situation, such as war measures when you are at war, famine relief when Grain is short, and naval cards when you have harbours. Some Dispatch cards are rare: a free development, an Aio relic, an upgrade.
 
 ## Economy and trade
 
@@ -234,19 +242,19 @@ Every round you decide where your Works, goods and Gold go. There are five ways 
 
 | Spend on | Pays back as |
 | --- | --- |
-| **Developing regions**: tiers, Cities and improvements | Stronger region cards: more output, extra draws, double actions |
+| **Developing regions**: developments and Cities | Stronger region cards: more output, extra draws, double actions |
 | **Trade**: treaties and the Bazaar | Gold and goods from partners, points while treaties hold |
 | **Military and exploration**: units, ships, voyages | Conquest, wonders, protection, new coasts |
-| **Expansion**: settling new land | Taxes, new region cards, points for size |
+| **Expansion**: settling new land | More base output, new region cards, points for size |
 | **Politics and intrigue**: envoys, operations, estate objectives | Estate rewards, old-kingdom favour, rivals weakened |
 
-**Taxes.** At Upkeep each nation collects **1 Gold per 3 territories** it owns. It is the only income that doesn’t come from playing a card, so wider borders pay without being worked.
+**The ledger.** Your resource bar shows each stock and its expected change at the next Upkeep. Hover for every source and drain: base output, upkeep, Issue penalties, treaty income and goods that will overflow. Sure income is shown apart from what depends on cards you might play. Warnings appear before Famine, Debt and overflow. Rivals’ ledgers are hidden, except through a Dossier or an agent.
 
-**Upkeep.** Armies eat 1 Grain per 2 units. Each owned territory beyond 12 costs 1 Gold (each City cancels 1). If you can’t pay, you take a Debt Due or Famine Issue instead.
+**Upkeep.** Armies eat 1 Grain per 2 units. Each owned territory beyond 10 costs 1 Gold (each City cancels 1). If you can’t pay, you take a Debt Due or Famine Issue instead.
 
 ### The Bazaar
 
-The Bazaar is the world market, and it needs nobody’s consent. In Plan you set how many of each good to buy or sell (up to 3 in total, more with a Trade play).
+The Bazaar is the world market, and it needs nobody’s consent. In Plan you set how many of each good to buy or sell (up to 4 in total, +1 per Market Town).
 
 | Good | Base price | Range |
 | --- | --- | --- |
@@ -260,7 +268,7 @@ The Bazaar also shows **four court cards** anyone can buy in Plan for 2 to 5 Gol
 
 ### Trade treaties
 
-A trade route between two nations is a **treaty both must sign**. Propose it with a region card’s Trade action; the partner accepts or refuses at Reveal with one tap.
+A trade route between two nations is a **treaty both must sign**. Propose it on the offer screen; the partner accepts or refuses at Reveal with one tap.
 
 - Once signed, **both nations get a Trade Agreement card**. Playing your copy (1 Energy) pays you **2 Gold plus 1 of your partner’s best good**. Both sides earn the same.
 - Each active treaty scores **1 point** for each side while it lasts.
@@ -298,9 +306,7 @@ Building happens in Home, paid with Works and goods.
 
 | Build | Works | Goods |
 | --- | --- | --- |
-| Raise a territory to tier 2 | 4 | 1 Grain |
-| Raise to tier 3 | 7 | 2 Materiel |
-| City (on a tier-3 town) | 8 | 2 Luxuries, 2 Materiel |
+| City (one per region, on a Market Town, Harbour, Garrison Town or University Town) | 8 | 2 Luxuries, 2 Materiel |
 | Develop Wilds into a type | 3 | none |
 | Rail (one territory) | 3 | 1 Materiel |
 | Fort (Walls 2) | 3 | 1 Materiel |
@@ -308,24 +314,53 @@ Building happens in Home, paid with Works and goods.
 
 ### Developing regions
 
-A region card is your economy in miniature, and you improve it like a card in a deckbuilder. Tiers raise what its territories produce. **Improvements** change what the card itself does.
+Your land improves through **developments**: buildings on individual territories, shown on the map and printed on the region card. A region card is your economy in miniature, and developing it is the civ half of the game’s deckbuilding.
 
-- A region card has **1 improvement slot per territory you own in that region**, +1 for a City.
-- Build an improvement in Home, in one of the region’s territories. It shows on the card and as a building on the map.
-- An improvement works only while you hold its territory. If the territory is occupied it does nothing; if it is ceded, the improvement goes with it. **Sabotage** and pillage can wreck one.
+### Develop
 
-| Improvement | Cost | Effect on the region card |
+**Develop** is a region card action: 1 Energy plus the cost below. Pick one of the **3 developments offered** on that card and build it in one of the region’s territories. It works from next round, and the offer then refills.
+
+| Development on this card | Cost |
+| --- | --- |
+| First | 3 Works |
+| Second | 3 Works, 2 Materiel |
+| Third | 4 Works, 4 Materiel |
+| Each further | 6 Works, 6 Materiel |
+
+- **The offer** is always on the card, so you choose while planning: **1 anchor** set by the region’s territory types (your national building, once unlocked, where it fits) plus **2 drawn** from the pool at about 70% common, 25% uncommon and 5% rare. Rivals with sight of the region can see its offer.
+- **The pool.** Most developments are common, some uncommon, a few rare. Some fit only certain territory types. Estate favour adds national and estate developments to the pool.
+- **Rares** change what a card does rather than adding raw output, and stay public on the map.
+
+### Slots
+
+- **One development per territory** you own in the region.
+- **A charter slot** on the card itself once you own the whole region. Only Riders (below) go in it.
+- Pre-built developments, such as a university or a port, use no slot.
+
+### Two families
+
+| Family | What it changes | Examples |
 | --- | --- | --- |
-| **Workshops** | 3 Works, 1 Materiel | Produce yields +1 of the region’s main output |
-| **Telegraph Office** | 3 Works, 1 Materiel | Draw a card when this card is played |
-| **Rail Junction** (needs rail in the region) | 4 Works, 2 Materiel | This card may take two different actions when played |
-| **Barracks** | 3 Works | Muster here costs 1 Works less and may raise 2 units |
-| **Exchange** | 2 Works, 1 Luxuries | Its Trade action also gives 2 Gold; treaties opened here pay +1 Gold |
-| **Colonial Office** | 3 Works, 1 Grain | Expand from here claims +1 mini-hex; voyages from here may choose between two landings |
-| **Prefecture** | 3 Works, 1 Luxuries | Unrest Issues can’t make this region’s territories Restless |
-| **Chancery House** | 2 Works, 2 Gold | When you play this card, one intrigue card this round gets +1 strength |
+| **Yields** | A territory’s base output, sometimes with a trade-off | Steam Mill: +2 Works, −1 Grain · Granary: +1 Grain, no Famine here |
+| **Riders** | What the region card does when played | Telegraph Office: draw a card · Barracks: Muster costs 1 Works less · Rail Junction (charter, rare): take two different actions |
 
-Each improvement can be built once per region. Estate rewards that enhance a card work on region cards too; on a region card, **Upgraded (+)** adds one improvement slot.
+### Other ways to develop
+
+- **Engineers’ Survey**, a court card, develops any region you own without its card.
+- **Census**, in rounds 4, 8 and 12: every nation builds one development for free, in a region of its choice.
+- Some estate rewards and Dispatch cards grant a free development.
+
+### Capture and razing
+
+Developments belong to the land, not the player.
+
+- **Capture.** A territory ceded in peace, or taken from an old kingdom, keeps its developments for its new owner. When two nations share a region, each holds its own copy of the region card, showing only the developments on its own territories.
+- **Slots limit building, never holding.** A conqueror keeps everything it captures, even over its slots.
+- **National developments go dormant** for anyone but the nation that built them.
+- **Occupied** territories’ developments do nothing, and give the occupier +1 war score a round.
+- **Razing.** An army occupying a territory may spend its round razing one development: it loots half its cost and gains +1 war score. You can never raze your own.
+- **Ruins.** A razed development can be rebuilt at half price.
+- **Treaties.** “Cede with developments” is the default peace term; “Spare developments” is an offer-screen term by which an occupier promises not to raze.
 
 ## War
 
@@ -402,7 +437,7 @@ Every contest in the game works the same way: the game adds up each side’s str
 | Walls and entrenchment | As their level |
 | Cards and rites | As printed |
 
-The loser retreats one mini-hex; an army with nowhere to go surrenders. A territory with no army defends with its garrison: 1 Militia per tier, +1 Line with a Fort, Garrison Town or capital.
+The loser retreats one mini-hex; an army with nowhere to go surrenders. A territory with no army defends with its garrison: 1 Militia, +1 per development, +1 Line with a Fort, Garrison Town or capital.
 
 **Sieges.** Walls: Fort 2, Garrison Town 1, City 2, capital 3. Each round of siege adds 1 progress, +1 per Artillery or Sapper (max +3). When progress equals the walls they fall. You may storm sooner at the odds shown, with the remaining walls as the defender’s edge.
 
@@ -553,7 +588,7 @@ Whoever **owns** a wonder’s territory holds the wonder.
 | The Geometric Sealed Door | Restoring it opens it: draw a free relic |
 | The Hole into the Dark | Once per round, draw 1 extra card; restored, draw 2 but add 1 strain |
 | The Drowned Observatory | Sight 4 around it; your voyages choose between two landings |
-| The Imperial Mint | +2 Gold whenever you Produce its region |
+| The Imperial Mint | +2 Gold whenever you Levy its region |
 | The Bridge of Olt | Armies cross the river here at no cost; it counts as a road for everyone |
 
 The list above is a starting set to be filled out from the bible.
@@ -622,7 +657,7 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 ## Open questions for playtesting
 
 - [ ] **Targets and length.** Do 20 and 18 points, a 2-round countdown and a round-14 backstop give a 2-hour game, with every plan between 0.8× and 1.25× its fair share of wins?
-- [ ] **Trade income.** Is 2 Gold plus a good for 1 Energy, and 1 point per treaty, the right size against Produce?
+- [ ] **Trade income.** Is 2 Gold plus a good for 1 Energy, and 1 point per treaty, the right size against Levy?
 - [ ] **Estate pacing.** Are five live objectives fun to chase or too much to track, and how fast should favour climb?
 - [ ] **Issue penalties.** Do the penalties bite hard enough that players resolve Issues instead of carrying them?
 - [ ] **Veil Reserve size.** Does 40 + 6 per player run low in a 14-round game?
@@ -630,4 +665,4 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 - [ ] **Wonder count and value.** Is one per two players, at 2 or 3 points, enough to pull armies across the map?
 - [ ] **Summits.** Do they earn their place, or should Global Unrest be cut?
 - [ ] **A leader alternative.** If games still run away, is there a fix that doesn’t brake the leader directly?
-- [ ] **Taxes and improvements.** Is 1 Gold per 3 territories enough to make expansion pay? Are improvement costs and slots priced so developing competes with trade, war and intrigue?
+- [ ] **Income and developments.** Is base output set near v3’s average Produce yield, not its peak? Does Levy keep region cards exciting? What size cost keeps wide and tall equally strong? Should capture destroy a development?
