@@ -128,7 +128,7 @@ Your whole nation eats from one pool. At Upkeep, people eat **1 Grain per 4** (r
 
 **Garrisons.** An undefended territory fights with 1 Militia per 3 people.
 
-**War.** Battles cost no people. Each round of siege costs a walled territory 1 person; an occupier who burns the land (razing) takes 2. People transfer with ceded or conquered land.
+**War.** Battles cost no people. Each round of siege costs a walled territory 1 person, and a besieged territory lives only on its own output (section on War); an occupier who burns the land (razing) takes 2. People transfer with ceded or conquered land.
 
 **Migration** appears as Dispatch cards, such as refugees fleeing a dying old kingdom to settle in your border territories.
 
@@ -515,6 +515,8 @@ Every contest in the game works the same way: the game adds up each side’s str
 The loser retreats one mini-hex; an army with nowhere to go surrenders. A territory with no army defends with its garrison: 1 Militia per 3 people (at least 1), +1 Line with a Fort, Garrison Town or capital.
 
 **Sieges.** Walls: Fort 2, Garrison Town 1, capital 3. Each round of siege adds 1 progress, +1 per Artillery or Sapper (max +3). When progress equals the walls they fall. You may storm sooner at the odds shown, with the remaining walls as the defender’s edge.
+
+**A siege cuts the territory off.** While besieged, a territory can use only what it produces itself. Its people eat only its own Grain, and projects there use only its own Materiel, Fuel and Works; nothing comes in from your national stock. Its output stays inside the walls as a local store, and goes to your stock when the siege lifts. If its own Grain can’t feed its people, they shrink as in a shortage, on top of the 1 person each siege round costs.
 
 ### Navy
 
