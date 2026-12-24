@@ -186,7 +186,7 @@ There are four kinds of card.
 | Kind | How you get it | After playing |
 | --- | --- | --- |
 | **Region** | Hold land in a new region | Back to your discard; lost only with the region |
-| **Court** | The Dispatch, the Bazaar, finds, peace terms | Spent (removed), unless it says Keep |
+| **Court** | The Dispatch and its Markets, finds, peace terms | Spent (removed), unless it says Keep |
 | **Treaty** | Signing a treaty with another nation | Back to your discard; removed if the treaty ends |
 | **Issue** | Trouble: debt, war, hunger, unrest, angry estates | Removed (or flipped) when you resolve it |
 
@@ -236,6 +236,22 @@ At the end of each round, news reaches your court. You are offered **3 cards** (
 
 Events are flavour and context, not separate choices: what happened is read, and the choice is which card to take. The offer leans toward your situation, such as war measures when you are at war, famine relief when Grain is short, and naval cards when you have harbours. Some Dispatch cards are rare: a free development, an Aio relic, an upgrade.
 
+### The Market
+
+Sometimes one of the three Dispatch offers is a **Market**: a merchant caravan, a foreign fair, a black-market broker. Take it instead of a card and you may spend Gold on any of its wares at once.
+
+A Market shows **5 random wares** plus a card removal, which is always on offer.
+
+| Ware | Price |
+| --- | --- |
+| A court card | 3 Gold common, 5 uncommon, 7 rare |
+| Remove a card from your deck (once per Market) | 4 Gold |
+| Upgrade a card: Draw, Cheaper or (+) | 5 Gold |
+| A development in any region you own, paid in Gold instead of Works | 6 Gold |
+| A mercenary company, arriving at your capital | 4 Gold per unit |
+
+Rivals see that you took a Market, but not what you bought. National and estate developments are never sold.
+
 ## Economy and trade
 
 Every round you decide where your Works, goods and Gold go. There are five ways to spend them, each paying back differently, and you can never afford all five.
@@ -263,8 +279,6 @@ The Bazaar is the world market, and it needs nobody’s consent. In Plan you set
 | Luxuries | 4 | 2 to 9 |
 
 All orders are added together. If the table sold at least as many as there are players, the price drops 1 before anyone trades (2 at twice that); buying raises it the same way; otherwise it drifts 1 toward base. Sellers get the price; buyers pay it +1.
-
-The Bazaar also shows **four court cards** anyone can buy in Plan for 2 to 5 Gold.
 
 ### Trade treaties
 
@@ -347,7 +361,7 @@ Your land improves through **developments**: buildings on individual territories
 ### Other ways to develop
 
 - **Engineers’ Survey**, a court card, develops any region you own without its card.
-- **Census**, in rounds 4, 8 and 12: every nation builds one development for free, in a region of its choice.
+- A **Market**, when one comes up in the Dispatch, sells a development for Gold.
 - Some estate rewards and Dispatch cards grant a free development.
 
 ### Capture and razing
@@ -368,7 +382,7 @@ Developments belong to the land, not the player.
 
 There is one **common pool** of about 20 land and 9 sea unit types, from Militia and Line Infantry to Armoured Trains and Ironclads. Each nation can raise only the common units that make sense for it, plus its **own national units**, about half of its types on land and sea. Every unit card shows its cost, power and move.
 
-Rivals who can see an army see how many units it has, but not which. **Mercenaries** cost Gold instead of Works, fight the round they are hired, and desert if unpaid.
+Rivals who can see an army see how many units it has, but not which. **Mercenaries** cost Gold instead of Works, fight the round they are hired, and desert if unpaid. A Market sells them cheaply.
 
 ### Generals
 
