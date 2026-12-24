@@ -52,7 +52,7 @@ Every territory has a type and a **base output**, paid to its owner at every Upk
 | Mill Town | 2 Works |  |
 | Foundry | 1 Works, 1 Materiel | Artillery cost 1 Works less |
 | Plantation | 1 Luxuries |  |
-| Market Town | 1 Gold | +1 trade treaty slot |
+| Market Town | 1 Gold | Sends Caravans; +1 route slot |
 | Harbour | 1 Gold | Builds ships, sends voyages |
 | Garrison Town | none | Walls 1, infantry cost 1 Works less |
 | University Town | 1 Works | +1 card in your Dispatch |
@@ -268,18 +268,26 @@ Every round you decide where your Works, goods and Gold go. There are five ways 
 
 **Upkeep.** Armies eat 1 Grain per 2 units. Each owned territory beyond 10 costs 1 Gold (each City cancels 1). If you can’t pay, you take a Debt Due or Famine Issue instead.
 
-### Trade treaties
+### Trade routes
 
-A trade route between two nations is a **treaty both must sign**. Propose it on the offer screen; the partner accepts or refuses at Reveal with one tap.
+Trade works like caravans in Civilization: you send a merchant out, and the game shows you where it could go and what each destination is worth.
 
-- Once signed, **both nations get a Trade Agreement card**. Playing your copy (1 Energy) pays you **2 Gold plus 1 of your partner’s best good**. Both sides earn the same.
-- Each active treaty scores **1 point** for each side while it lasts.
-- **Slots:** 2 treaties, +1 per Harbour and Market Town, max 5.
-- **Cut, not broken.** If an enemy army stands on the route’s path, an enemy warship sits next to either harbour, or the two sides are at war, the card pays nothing and the treaty scores nothing until the way is clear.
-- **Breaking it.** Either side may tear up a treaty in Plan. The breaker loses 2 Renown and the partner gains a Grievance against them (a just cause for war).
-- **Old kingdoms** sign with any nation at relations 4 or more. A kingdom has 1 berth per 2 of its regions; if more nations ask than it has berths, the highest relations win.
+**Sending a merchant.** Muster a **Caravan** in a region with a Market Town, or a **Merchantman** at a Harbour. The game then offers **3 to 4 destinations**, each a city of another nation or an old kingdom, showing:
 
-Routes also reveal the map along their path and the partner’s border.
+| Shown | Example |
+| --- | --- |
+| Your income each Upkeep | 2 Gold, 1 Luxuries |
+| What the destination gains | 1 Gold, 1 Grain |
+| Distance | 2 rounds to arrive |
+| Risk on the way | Pirates on one sea; crosses Qolla’s border |
+| Other effects | Reveals the map along the path; +1 relations |
+
+- **Unexplored destinations.** Some options are rumours: “a market beyond the eastern sea”, with an estimated income and a route into the fog. Choosing one sends the merchant exploring as it travels.
+- **Arrival.** The merchant travels along its path. When it arrives, the route opens and pays both ends at every Upkeep for **8 rounds**, then the merchant comes home and can be sent again.
+- **No consent needed.** A destination always gains something. A nation that wants no foreign merchants can declare **Closed Ports** (a law); it loses all route income of its own while it stands.
+- **Raiding.** An enemy army or warship that ends on a route’s path cuts it until it leaves, and plunders the next Upkeep’s income. A merchant caught at war is captured.
+- **Slots:** 2 routes, +1 per Market Town and Harbour, max 5.
+- Each active route scores **1 point** for its sender (max 4).
 
 ## Expansion and building
 
@@ -467,7 +475,7 @@ Every agreement between nations uses the same screen: you build an offer from an
 | Gold or goods, now or each round for a set number of rounds | One-off |
 | Cede a territory | One-off |
 | Settle a border dispute | One-off |
-| Trade Agreement | Treaty: a card in both decks |
+| Trade Pact (routes between you pay +1 Gold at each end) | Treaty: a card in both decks |
 | Defensive Alliance | Treaty: a card in both decks |
 | Non-Aggression Pact (for a number of rounds) | Treaty: a card in both decks |
 | Peace | Ends a war |
@@ -603,7 +611,7 @@ Every point is counted **live**: your score is always what you would score if th
 | --- | --- | --- |
 | **Realm** | 1 per 4 territories you own | Held |
 | **Development** | 1 per City | Held |
-| **Commerce** | 1 per active trade treaty (max 4) | Held |
+| **Commerce** | 1 per active trade route you sent (max 4) | Held |
 | **Conquest** | 2 per territory ceded to you in a peace | Held |
 | **Honours** | 2 per Honours peace term (max 2 per game) | Kept |
 | **Wonders** | 2 per wonder held, 3 if restored | Held |
