@@ -122,7 +122,13 @@ Your whole nation eats from one pool. At Upkeep, people eat **1 Grain per 4** (r
 
 ### What people do
 
-**People are each territory’s effectiveness.** A territory at full capacity gets the full effect of its Yield developments; below it, they work in proportion, rounded down. A Steam Mill (+4 Works) in a territory at 3 of 6 people gives +2. Base output, and Riders such as a Telegraph Office drawing a card, don’t depend on people.
+**People staff the territory, base first.** A territory’s base output never depends on people. People first fill its **base capacity**; anyone beyond that staffs its developments, **in the order they were built**. Each Yield development has its own housing (its printed capacity, usually 1 or 2): fully staffed, it gives its full bonus; half staffed, half (rounded up); unstaffed, nothing.
+
+- **Building never lowers output.** A new development adds its housing at the end of the queue, so everything already staffed stays staffed. Each new development also brings **1 person** with it, if your nation has spare Grain, so it starts at least partly working.
+- **When people are lost,** the most recently built development loses its staff first.
+- **Riders** (such as a Telegraph Office drawing a card) work regardless of people.
+
+*Example:* a town with base capacity 5 has 7 people and a Steam Mill (housing 2, +3 Works): the Mill is fully staffed. A Foundry (housing 2, +2 Materiel) is built; its new arrival makes 8 people, so the Foundry is half staffed for +1 Materiel, and the Mill stays at +3. When the town reaches 9, the Foundry gives its full +2.
 
 **Recruitment.** A Muster may raise up to **1 unit per 3 people** in that region, and each unit still costs its Works, Grain, Materiel and Fuel. A crowded region could raise 4 infantry; you may pay for only 2. Expensive units such as artillery or armoured trains use the same 1 place each; what limits them is their cost. Mercenaries need no people.
 
@@ -775,5 +781,5 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 - [ ] **Renown and treaties.** Do Renown’s end-game points and the Pariah rule make keeping your word worth it? Are Surety bonds used?
 - [ ] **A leader alternative.** If games still run away, is there a fix that doesn’t brake the leader directly?
 - [ ] **Income and developments.** Is base output set near v3’s average Produce yield, not its peak? Does Levy keep region cards exciting? What size cost keeps wide and tall equally strong? Should capture destroy a development?
-- [ ] **Population numbers.** Does 1 Grain per 4 people give famine-free starts and visible growth? Is growth of 1 per 3 territories slow enough? Does scaling Yields by people make filling territories worth chasing?
+- [ ] **Population numbers.** Does 1 Grain per 4 people give famine-free starts and visible growth? Is growth of 1 per 3 territories slow enough? Does staffing developments in build order make filling territories worth chasing?
 - [ ] **Fuel.** Is 1 Fuel per 2 rail, steam unit and industrial development enough to make coal worth fighting for, without starving nations that have none?
