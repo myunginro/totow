@@ -94,7 +94,7 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 
 | Resource | Used for |
 | --- | --- |
-| **Gold** | Expansion, mercenaries, intrigue, the Bazaar, upkeep |
+| **Gold** | Expansion, mercenaries, intrigue, deals, upkeep |
 | **Grain** | Feeding armies; a surplus makes expansion bigger |
 | **Materiel** | Guns, engines, developments, forts, rail |
 | **Luxuries** | Cities, wonders, many estate objectives |
@@ -102,7 +102,7 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 | **Energy** | How many cards you play each round: 3, or 4 once an estate grants it |
 | **Renown** | Public reputation, max 10. Summit votes, ties. Breaking your word costs it |
 
-**One storage rule:** you can hold up to 8 of each good, +2 per City. Anything over is sold to the Bazaar at half price at Upkeep.
+**No storage limit and no world market.** A surplus is yours to spend, to trade away in a deal, or to hoard.
 
 ### Your estates
 
@@ -155,13 +155,13 @@ Every round has the same five phases. Inside each resolve step everything happen
 
 1\. Plan · Draw 5 cards · Plan in secret\
 2\. Reveal · All plans flip · at once\
-3\. Resolve, step by step · Home · Expansion · Intrigue · Diplomacy and peace · Movement and battles · Bazaar\
+3\. Resolve, step by step · Home · Expansion · Intrigue · Diplomacy and peace · Movement and battles · Deliveries\
 4\. Upkeep · Income, upkeep, Issues · Scores checked\
 5\. Dispatch · Take 1 of 3 cards\
 Summit · Only when Unrest is full\
 next round
 
-1. **Plan.** Draw up to 5 cards. Play cards, give each army a destination and the mini-hexes it will cover, give each fleet a mission, make offers to other nations and set Bazaar orders. You plan against the board as it stood at the start of the round, as far as your sight reaches.
+1. **Plan.** Draw up to 5 cards. Play cards, give each army a destination and the mini-hexes it will cover, give each fleet a mission, and make offers to other nations. You plan against the board as it stood at the start of the round, as far as your sight reaches.
 2. **Reveal.** All plans flip at once, as far as fog lets you see them.
 3. **Resolve**, in six steps:
    1. **Home:** Levy, Develop, building, mustering, laws. Can’t fail.
@@ -169,7 +169,7 @@ next round
    3. **Intrigue:** spying and sabotage.
    4. **Diplomacy and peace:** offers are answered; peace signed here cancels this round’s battles between those nations.
    5. **Movement and battles.**
-   6. **Bazaar:** all buying and selling.
+   6. **Deliveries:** goods and Gold promised in signed deals change hands.
 4. **Upkeep.** Income, Grain and Gold upkeep, Issue penalties, leftover Works become Gold, and scores are checked against the target.
 5. **Dispatch.** News from your nation: take one of 3 offered cards, each born of an event, or skip for 1 Gold.
 
@@ -259,26 +259,14 @@ Every round you decide where your Works, goods and Gold go. There are five ways 
 | Spend on | Pays back as |
 | --- | --- |
 | **Developing regions**: developments and Cities | Stronger region cards: more output, extra draws, double actions |
-| **Trade**: treaties and the Bazaar | Gold and goods from partners, points while treaties hold |
+| **Trade**: treaties and deals | Gold and goods from partners, points while treaties hold |
 | **Military and exploration**: units, ships, voyages | Conquest, wonders, protection, new coasts |
 | **Expansion**: settling new land | More base output, new region cards, points for size |
 | **Politics and intrigue**: envoys, operations, estate objectives | Estate rewards, old-kingdom favour, rivals weakened |
 
-**The ledger.** Your resource bar shows each stock and its expected change at the next Upkeep. Hover for every source and drain: base output, upkeep, Issue penalties, treaty income and goods that will overflow. Sure income is shown apart from what depends on cards you might play. Warnings appear before Famine, Debt and overflow. Rivals’ ledgers are hidden, except through a Dossier or an agent.
+**The ledger.** Your resource bar shows each stock and its expected change at the next Upkeep. Hover for every source and drain: base output, upkeep, Issue penalties, treaty income and goods owed in deals. Sure income is shown apart from what depends on cards you might play. Warnings appear before Famine and Debt. Rivals’ ledgers are hidden, except through a Dossier or an agent.
 
 **Upkeep.** Armies eat 1 Grain per 2 units. Each owned territory beyond 10 costs 1 Gold (each City cancels 1). If you can’t pay, you take a Debt Due or Famine Issue instead.
-
-### The Bazaar
-
-The Bazaar is the world market, and it needs nobody’s consent. In Plan you set how many of each good to buy or sell (up to 4 in total, +1 per Market Town).
-
-| Good | Base price | Range |
-| --- | --- | --- |
-| Grain | 2 | 1 to 5 |
-| Materiel | 3 | 1 to 7 |
-| Luxuries | 4 | 2 to 9 |
-
-All orders are added together. If the table sold at least as many as there are players, the price drops 1 before anyone trades (2 at twice that); buying raises it the same way; otherwise it drifts 1 toward base. Sellers get the price; buyers pay it +1.
 
 ### Trade treaties
 
@@ -476,7 +464,7 @@ Every agreement between nations uses the same screen: you build an offer from an
 
 | Term | Kind |
 | --- | --- |
-| Gold or goods now | One-off |
+| Gold or goods, now or each round for a set number of rounds | One-off |
 | Cede a territory | One-off |
 | Settle a border dispute | One-off |
 | Trade Agreement | Treaty: a card in both decks |
@@ -502,7 +490,7 @@ Peace signed this way cancels that round’s battles between the two. **War scor
 | Term | War score |
 | --- | --- |
 | Cede an occupied territory | 3 (capital 8) |
-| Reparations: 6 Gold over 3 rounds | 3 |
+| Reparations: 6 Gold, or goods, over 3 rounds | 3 |
 | Honours: 2 points (max 2 per game) | 4 |
 | Settle a dispute your way | 2 |
 
