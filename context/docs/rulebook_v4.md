@@ -41,7 +41,7 @@ The world is generated fresh each game from small hexes called **mini-hexes**. Y
 
 ### Territory types
 
-Every territory has a type and a **base output**, paid to its owner at every Upkeep whether or not its region card is played. This is your steady income, shown in the resource ledger. Developments raise or lower it. Works in the table are **labour**, added to your capacity each round rather than stored.
+Every territory has a type and a **base output**, paid to its owner at every Upkeep whether or not its region card is played. This is your steady income, shown in the resource ledger. Developments raise or lower it. Every territory also has \*\*base Works\*\* (land 1, towns 2, the Capital 3), the small trades and workshops of any settled place, on top of any Works in the table. Factories, ports and other developments add more. Works are **labour**, added to your capacity each round rather than stored.
 
 | Type | Base output (each Upkeep) | Also |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Every territory has a type and a **base output**, paid to its owner at every Upk
 | Capital | 2 Works, 1 Gold, 1 Fuel | Walls 3 |
 | Wilds | none | Develop into any type its ground allows |
 
-Any territory that grows to **8 people** is a **City** (section on Population). Some territories start with a **pre-built development**, such as a university or a port; it belongs to the territory and uses no slot.
+There are no formal Cities: a territory’s settlement grows denser on the map as its people grow (section on Population). Some territories start with a **pre-built development**, such as a university or a port; it belongs to the territory and uses no slot.
 
 ### Roads and rail
 
@@ -97,8 +97,8 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 | **Gold** | Expansion, mercenaries, intrigue, deals, upkeep |
 | **Grain** | Feeding armies; a surplus makes expansion bigger |
 | **Materiel** | Building: developments, rail, forts, guns, engines |
-| **Luxuries** | Cities, wonders, many estate objectives |
-| **Works** | Labour capacity, not stored: 1 per 3 people, plus printed Works. Unused labour is lost |
+| **Luxuries** | Wonders, many estate objectives, Dispatch and Market buys |
+| **Works** | Labour capacity, not stored: each territory’s base Works plus its developments. Unused labour is lost |
 | **Energy** | How many cards you play each round: 3, or 4 once an estate grants it |
 | **Renown** | Public reputation, max 10. Starts at 3. Scores at game end and breaks ties. Breaking your word costs it |
 
@@ -108,25 +108,31 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 
 ### Population
 
-Every territory has **people**, shown on the map as buildings that grow with it. People are never spent; they rise and fall with food and war.
+Every territory has **people** and a **capacity**: how many it can house and employ. Its bar on the map shows people against capacity. People are never spent; they grow into empty capacity when your nation has food to spare, and shrink when it doesn’t.
 
-- **Food.** Each territory feeds its first 2 people free. Beyond that, people eat 1 Grain per 4 at Upkeep, after armies eat.
-- **Growth.** At Upkeep, if you have spare Grain left, every territory with room grows by 1 person. Growth reads the surplus; it doesn’t spend it, so Grain can still be saved.
-- **Room** by type: Wilds and Marsh 2; Farmland, Pasture, Forest, Mine and Plantation 4; towns 6; the Capital 10. Some developments add room.
-- **Hunger.** If you can’t feed everyone, lose up to 2 people that Upkeep, from the largest territories first, and take a Disorder Issue.
+**Capacity.** Each territory type has a base capacity: Wilds and Marsh 1, other land 3, towns 5, the Capital 8. Every development raises it by its printed amount, usually +1 or +2, because new work and housing draw new people.
 
-| People do | How |
-| --- | --- |
-| **Labour** | 1 Works per 3 people, plus the Works printed on territories |
-| **Manpower** | You can’t muster beyond 2 + 1 unit per 3 people. Mercenaries ignore it |
-| **Garrisons** | An undefended territory fights with 1 Militia per 3 people |
-| **Trade** | A trade route’s income grows with the people at its destination |
+### Food
 
-**Cities.** A territory with **8 people** is a City: a second development slot, +1 Walls, and 1 point while you hold it. It stays a City until it falls below 6. A City needs 1 Luxuries at each Upkeep; unpaid, it loses its benefits that round and doesn’t grow.
+Your whole nation eats from one pool. At Upkeep, people eat **1 Grain per 4** (rounded up), after armies eat 1 Grain per 2 units.
 
-**War and people.** Battles cost no people. Each round of siege costs a walled territory 1 person, and an occupier who burns the land (razing) takes 2. People transfer with ceded or conquered land.
+- **Growth.** If Grain is left over, people arrive: 1 new person per 2 spare Grain, up to **1 per 3 territories** you own (at least 1) each round. Growth reads the surplus; it doesn’t spend it, so Grain can still be saved.
+- **Where they settle.** Each new person goes to a territory below capacity, drawn at random but weighted toward the biggest gaps, territories on a road or rail line, and territories with a development finished this round. Restless and occupied territories get none. You may mark **one region** as your settlement priority, which doubles its weight.
+- **Shortage.** If you can’t feed everyone, people leave or die until demand meets supply, at most 1 per 3 territories each round, starting with territories off the road network and those furthest over half their capacity. The worst-hit territory takes a Disorder Issue.
 
-**Migration** appears only as Dispatch cards, such as refugees fleeing a dying old kingdom to settle in your border territories.
+### What people do
+
+**People are each territory’s effectiveness.** A territory at full capacity gets the full effect of its Yield developments; below it, they work in proportion, rounded down. A Steam Mill (+4 Works) in a territory at 3 of 6 people gives +2. Base output, and Riders such as a Telegraph Office drawing a card, don’t depend on people.
+
+**Recruitment.** A Muster may raise up to **1 unit per 3 people** in that region, and each unit still costs its Works, Grain, Materiel and Fuel. A crowded region could raise 4 infantry; you may pay for only 2. Expensive units such as artillery or armoured trains use the same 1 place each; what limits them is their cost. Mercenaries need no people.
+
+**Garrisons.** An undefended territory fights with 1 Militia per 3 people.
+
+**War.** Battles cost no people. Each round of siege costs a walled territory 1 person; an occupier who burns the land (razing) takes 2. People transfer with ceded or conquered land.
+
+**Migration** appears as Dispatch cards, such as refugees fleeing a dying old kingdom to settle in your border territories.
+
+**On the map.** There are no formal Cities. Each territory’s central settlement is drawn with denser and taller buildings as its people grow, so a crowded territory looks like a city without being one by rule.
 
 ### Your estates
 
@@ -310,7 +316,7 @@ Every round you decide where your labour, goods and Gold go. There are five ways
 
 | Spend on | Pays back as |
 | --- | --- |
-| **Developing regions**: developments and Cities | Stronger region cards: more output, extra draws, double actions |
+| **Developing regions**: developments, and the people to work them | Stronger region cards: more output, extra draws, double actions |
 | **Trade**: treaties and deals | Gold and goods from partners, points while treaties hold |
 | **Military and exploration**: units, ships, voyages | Conquest, wonders, protection, new coasts |
 | **Expansion**: settling new land | More base output, new region cards, points for size |
@@ -318,7 +324,7 @@ Every round you decide where your labour, goods and Gold go. There are five ways
 
 **The ledger.** Your resource bar shows each stock and its expected change at the next Upkeep. Labour shows as a meter: available, committed to projects, and wasted. Each territory’s tooltip forecasts its growth. Hover for every source and drain: base output, upkeep, Issue penalties, treaty income and goods owed in deals. Sure income is shown apart from what depends on cards you might play. Warnings appear before hunger, Fuel shortages and Debt. Rivals’ ledgers are hidden, except through a Dossier or an agent.
 
-**Upkeep.** Armies eat 1 Grain per 2 units; people eat as described under Population. Each owned territory beyond 10 costs 1 Gold (each City cancels 1). If you can’t pay Gold, you take a Debt Due Issue.
+**Upkeep.** Armies eat 1 Grain per 2 units; people eat as described under Population. Each owned territory beyond 10 costs 1 Gold. If you can’t pay Gold, you take a Debt Due Issue.
 
 **Fuel.** At Upkeep, every 2 rail you own burn 1 Fuel, and so does each steam unit and each industrial development. Anything you can’t fuel is idle next round: its development produces nothing, its steam unit can’t move or fight at full strength, and armies on unfuelled rail march at road speed.
 
@@ -379,7 +385,7 @@ Building happens in Home, paid with Works and goods.
 | Fort (Walls 2) | 3 | 1 Materiel |
 | Road (one territory) | 1 | none |
 
-Cities are not built; they grow (section on Population).
+Settlements are not built; they grow with their people (section on Population).
 
 ### Developing regions
 
@@ -402,7 +408,7 @@ Your land improves through **developments**: buildings on individual territories
 
 ### Slots
 
-- **One development per territory** you own in the region.
+- **Slots per territory:** land 1, towns 2, the Capital 3.
 - **A charter slot** on the card itself once you own the whole region. Only Riders (below) go in it.
 - Pre-built developments, such as a university or a port, use no slot.
 
@@ -508,7 +514,7 @@ Every contest in the game works the same way: the game adds up each side’s str
 
 The loser retreats one mini-hex; an army with nowhere to go surrenders. A territory with no army defends with its garrison: 1 Militia per 3 people (at least 1), +1 Line with a Fort, Garrison Town or capital.
 
-**Sieges.** Walls: Fort 2, Garrison Town 1, City 2, capital 3. Each round of siege adds 1 progress, +1 per Artillery or Sapper (max +3). When progress equals the walls they fall. You may storm sooner at the odds shown, with the remaining walls as the defender’s edge.
+**Sieges.** Walls: Fort 2, Garrison Town 1, capital 3. Each round of siege adds 1 progress, +1 per Artillery or Sapper (max +3). When progress equals the walls they fall. You may storm sooner at the odds shown, with the remaining walls as the defender’s edge.
 
 ### Navy
 
@@ -597,7 +603,7 @@ Every nation starts with a **Spymaster** card (Keep, 1 Energy): place an agent i
 
 **Agents.** Up to 3 in each rival nation. The target knows how many agents it hosts, but not whose. Each agent adds +1 strength to operations in that nation; a trade route of yours into it adds +1 more.
 
-**Operations show their odds.** Before you commit, the game shows the chance of success, quiet failure and exposure, worked out from public numbers. Security is 2 at court and 1 in a territory, +1 with an army there, +1 at a City or capital. A **Watch** law adds +2 hidden Security that the odds don’t show.
+**Operations show their odds.** Before you commit, the game shows the chance of success, quiet failure and exposure, worked out from public numbers. Security is 2 at court and 1 in a territory, +1 with an army there, +1 at the capital or a territory of 6+ people. A **Watch** law adds +2 hidden Security that the odds don’t show.
 
 | Operation | On success |
 | --- | --- |
@@ -702,7 +708,7 @@ Every point is counted **live**: your score is always what you would score if th
 | Source | Points | Type |
 | --- | --- | --- |
 | **Realm** | 1 per 4 territories you own | Held |
-| **Development** | 1 per City | Held |
+| **Development** | 1 per 10 people (Prosperity) | Held |
 | **Commerce** | 1 per active trade route you sent (max 4) | Held |
 | **Conquest** | 2 per territory ceded to you in a peace | Held |
 | **Honours** | 2 per Honours peace term (max 2 per game) | Kept |
@@ -767,5 +773,5 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 - [ ] **Renown and treaties.** Do Renown’s end-game points and the Pariah rule make keeping your word worth it? Are Surety bonds used?
 - [ ] **A leader alternative.** If games still run away, is there a fix that doesn’t brake the leader directly?
 - [ ] **Income and developments.** Is base output set near v3’s average Produce yield, not its peak? Does Levy keep region cards exciting? What size cost keeps wide and tall equally strong? Should capture destroy a development?
-- [ ] **Population numbers.** Do 2 free people per territory, 1 Grain per 4, and 1 Works per 3 give famine-free starts, visible growth and real projects by mid-game? Is a City at 8 people reached by about round 6 to 8?
+- [ ] **Population numbers.** Does 1 Grain per 4 people give famine-free starts and visible growth? Is growth of 1 per 3 territories slow enough? Does scaling Yields by people make filling territories worth chasing?
 - [ ] **Fuel.** Is 1 Fuel per 2 rail, steam unit and industrial development enough to make coal worth fighting for, without starving nations that have none?
