@@ -17,7 +17,7 @@ You lead one of eighteen rising nations in the twilight of a sorcerous empire, r
 - **The map is unknown.** Fog hides what you have not explored, including the ancient wonders.
 - **Points are on the map.** Almost every point can be seen, and almost every point can be taken away by a rival.
 - **Contests show the odds, then roll.** Setting up an advantage before the fight is the real decision.
-- **No leader brake.** No rule punishes the leader for leading. Stopping them is the other players’ job.
+- **No leader brake.** No rule punishes the leader for leading. The cost of leading is organic: rivals attack you, embargo you and cut your routes.
 
 ## Setting
 
@@ -100,7 +100,7 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 | **Luxuries** | Cities, wonders, many estate objectives |
 | **Works** | This round’s labour. Leftovers become Gold at 3 to 1 |
 | **Energy** | How many cards you play each round: 3, or 4 once an estate grants it |
-| **Renown** | Public reputation, max 10. Summit votes, ties. Breaking your word costs it |
+| **Renown** | Public reputation, max 10. Starts at 3. Scores at game end and breaks ties. Breaking your word costs it |
 
 **No storage limit and no world market.** A surplus is yours to spend, to trade away in a deal, or to hoard.
 
@@ -108,42 +108,74 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 
 There are ten common estates: Crown, Nobility, Clergy, Army, Admiralty, Merchants, Industrialists, Workers, Academy and Chancery. **Each nation has four of them plus one estate of its own** (for example Aurebor’s Great Houses or Qolla’s Calculating Foundries).
 
-Each estate has a **favour track** from 0 to 5 that works like a small tech tree. You start at favour 1 with all five.
+Your estates are the powers inside your nation. Keep them content and they leave you alone; neglect or offend them and they fill your deck with trouble; please them and they reward you. Their wishes often pull against each other and against your plans.
 
-**Objectives.** Each estate always shows its next objective, a small quest: build something, do something, spend resources or reach a goal. For example “own 3 Mines”, “acquire a coastal region”, “have four different kinds of town”, “pay 4 Gold to the guilds” or “win a battle”. You can work on all five at once.
+**Favour** runs from 0 to 5 for each estate, shown on its track. Every estate starts at 2.
 
-**Rewards.** Completing an objective raises that estate’s favour by 1 and offers **3 rewards**; take one. Your choice also decides which branch the estate’s next objective comes from. The higher the favour, the better the rewards on offer.
+### What moves favour
+
+- **Likes and hates.** Each estate has one public like and one public hate. A like raises its favour by 1 (once a round); a hate lowers it by 1. Some hates can be triggered by rivals.
+- **Objectives.** Each estate always shows its next objective, a small quest such as “own 3 Mines”, “acquire a coastal region” or “pay 4 Gold to the guilds”. Completing one raises its favour by 1 and earns a reward (below).
+- **Neglect.** In rounds 3, 6, 9 and 12, every estate whose favour hasn’t risen since the last check loses 1. You can’t keep all five happy by standing still.
+
+| Estate | Likes | Hates |
+| --- | --- | --- |
+| Crown | Signing a treaty or a peace | Breaking your word |
+| Nobility | Gaining a territory | Ceding or losing a territory |
+| Clergy | Closing a Rift, or resolving an Issue | A rite cast in your land |
+| Army | Winning a battle | Four rounds in a row at peace |
+| Admiralty | Building a warship, or winning at sea | One of your harbours blockaded |
+| Merchants | Opening a trade route | One of your routes cut, or war with a nation you trade with |
+| Industrialists | Building a development on a Mine, Foundry or Mill Town | One of those territories occupied |
+| Workers | Ending Upkeep with spare Grain | Famine, or a territory turning Restless |
+| Academy | Building a Rider development | A development razed |
+| Chancery | A successful intrigue operation | One of your agents exposed |
+
+The Army wants war; the Merchants and the Crown want peace. The Clergy resent the rites your casters need. Every nation has four of these plus its own estate, whose like and hate are printed with the nation.
+
+### What favour does
+
+| Favour | Mood | Effect |
+| --- | --- | --- |
+| 0 | **Rebellious** | In rounds 3, 6, 9 and 12, another copy of its Grievance Issue enters your deck, and its penalty applies (Workers strike: Mill Towns produce nothing; Army mutinies: Muster costs double) |
+| 1 | **Restive** | Its Grievance Issue enters your deck when it falls here |
+| 2–3 | **Content** | Nothing |
+| 4 | **Loyal** | Its objective rewards are better: one uncommon option in every offer |
+| 5 | **Devoted** | Its patronage, a standing power, for as long as it stays at 5 (Merchants: +1 route slot; Army: Muster costs 1 Works less). Rewards include a rare option |
+
+Resolving a Grievance Issue removes it, but doesn’t raise favour; only likes and objectives do.
+
+### Rewards
+
+Completing an objective offers **3 rewards**; take one. Your choice also decides which branch the estate’s next objective comes from.
 
 | Reward | Examples |
 | --- | --- |
 | Resources now | 4 Works; 3 Gold and 2 Grain |
-| A card | An estate’s own card into your deck, such as the Army’s Drill Sergeant |
-| Upgrade a card | One of your cards draws a card when played, costs 1 Energy less, or becomes its upgraded (+) version |
-| Thin your deck | Remove a card from your deck |
-| Points | 1 point, kept for good (favour 3 and up) |
-| 4th Energy | Your 4th Energy for the rest of the game (favour 3 and up, once per game) |
+| A card | The estate’s own card, such as the Army’s Drill Sergeant |
+| Upgrade a card | Draw, Cheaper or (+) |
+| Thin your deck | Remove a card |
+| A free Develop | In any region |
+| Unlock developments | Add the estate’s own developments to your Develop offers |
+| 4th Energy | Once per game, from favour 3 up |
 
-**Unlocks.** As an estate’s favour rises, it adds its own **developments** to the pool your Develop offers draw from. Your nation’s own estate unlocks your national buildings. Some estate rewards are a free Develop.
-
-**Anger.** Each estate names two things it hates: the Clergy an unjust war, the Merchants a broken treaty, the Workers a famine. Each time you do one, that estate’s favour drops 1 and you lose your progress on its current objective. At favour 0, every further offence adds that estate’s **Grievance** Issue to your deck instead.
-
-**Your own estate** has a tree unique to your nation. It is where your nation’s unique mechanic lives.
+Estates rarely give points. The one exception is **your own estate**: its tree is unique to your nation and holds its unique mechanic, and the first time it reaches favour 5 you score 2 points.
 
 **Example: the Industrialists (one branch)**
 
-| Favour | Objective | Reward choices |
-| --- | --- | --- |
-| 1 to 2 | Own 2 Mines or Foundries | 4 Works · Foundry Overtime card · remove a card |
-| 2 to 3 | Build 2 rail | 3 Materiel · Engine Works card · a region card costs 1 Energy less |
-| 3 to 4 | Develop 2 Mines or Foundries | 1 point · 4th Energy · a free Develop |
-| 4 to 5 | Own 4 developed territories making Works or Materiel | 1 point · Grand Difference Engine card · upgrade two cards |
+| Objective | Reward choices |
+| --- | --- |
+| Own 2 Mines or Foundries | 4 Works · Foundry Overtime card · remove a card |
+| Build 2 rail | 3 Materiel · Engine Works card · a region card costs 1 Energy less |
+| Develop 2 Mines or Foundries | 4th Energy · a free Develop · unlock the Steam Hammer development |
+| Own 4 developed territories making Works or Materiel | Grand Difference Engine card · upgrade two cards · 6 Materiel |
 
 ## Setup
 
 1. **The map.** The world is generated and seats are placed. Most of it starts under fog.
 2. **The deal.** Each player is dealt **3 nations** (2 at 7 or 8 players) and **2 plans** (War, Explore, Build or Trade). Everyone secretly keeps one of each, and all choices are revealed together.
 3. **Your start.** Your capital region and one neighbouring region, a starting army, 4 Gold and 2 of each good.
-4. **Your deck** of about 8 cards: your region cards, four basic court cards and two national cards. Every estate starts at favour 1. Shuffle it and draw 5.
+4. **Your deck** of about 8 cards: your region cards, four basic court cards and two national cards. Every estate starts at favour 2. Shuffle it and draw 5.
 
 Your **plan** is your nation’s ambition. It earns bonus points from one source (section on Scoring) but never stops you scoring from the others.
 
@@ -158,7 +190,6 @@ Every round has the same five phases. Inside each resolve step everything happen
 3\. Resolve, step by step · Home · Expansion · Intrigue · Diplomacy and peace · Movement and battles · Deliveries\
 4\. Upkeep · Income, upkeep, Issues · Scores checked\
 5\. Dispatch · Take 1 of 3 cards\
-Summit · Only when Unrest is full\
 next round
 
 1. **Plan.** Draw up to 5 cards. Play cards, give each army a destination and the mini-hexes it will cover, give each fleet a mission, and make offers to other nations. You plan against the board as it stood at the start of the round, as far as your sight reaches.
@@ -172,8 +203,6 @@ next round
    6. **Deliveries:** goods and Gold promised in signed deals change hands.
 4. **Upkeep.** Income, Grain and Gold upkeep, Issue penalties, leftover Works become Gold, and scores are checked against the target.
 5. **Dispatch.** News from your nation: take one of 3 offered cards, each born of an event, or skip for 1 Gold.
-
-A **Summit** follows the Dispatch only in rounds when Global Unrest is full.
 
 **Ending Plan.** The host picks a mode: **Ready** (the round resolves when the last player is ready, with an optional last-player clock) or **Timed** (2 or 4 minutes). An order that becomes impossible fails: its costs are refunded, the Energy is spent and the card returns next round.
 
@@ -223,10 +252,10 @@ Issues are the only form of disorder in the game. They come from debt, war, hung
 | Debt Due | Upkeep you can’t pay (one per 3 Gold short) | −1 Gold; −1 point at game end | 3 Gold |
 | War Weariness | Each lost battle; every 3rd round at war | −2 Works | 1 Energy and 2 Gold, or free at peace |
 | Famine | Grain upkeep you can’t pay | One territory turns Restless | 1 Energy and 3 Grain |
-| Unrest (names a territory) | Rival intrigue, occupation, a ceded territory arriving | That territory turns Restless; if already Restless, it rebels | 1 Energy and 2 Gold, or an army standing there |
-| Estate Grievance | Offending an estate already at favour 0 | Printed on the estate | Printed on the estate |
+| Disorder (names a territory) | Rival intrigue, occupation, a ceded territory arriving | That territory turns Restless; if already Restless, it rebels | 1 Energy and 2 Gold, or an army standing there |
+| Estate Grievance | An estate falling to Restive, or staying Rebellious | Printed on the estate | Printed on the estate |
 
-**Restless** territories produce nothing and make their region card cost 1 more Energy. A territory that rebels breaks away to an old kingdom or becomes a free province. Resolving its Unrest Issue makes it Loyal again.
+**Restless** territories produce nothing and make their region card cost 1 more Energy. A territory that rebels breaks away to an old kingdom or becomes a free province. Resolving its Disorder Issue makes it Loyal again.
 
 ### The Dispatch
 
@@ -262,7 +291,7 @@ Every round you decide where your Works, goods and Gold go. There are five ways 
 | **Trade**: treaties and deals | Gold and goods from partners, points while treaties hold |
 | **Military and exploration**: units, ships, voyages | Conquest, wonders, protection, new coasts |
 | **Expansion**: settling new land | More base output, new region cards, points for size |
-| **Politics and intrigue**: envoys, operations, estate objectives | Estate rewards, old-kingdom favour, rivals weakened |
+| **Politics and intrigue**: arrears, operations, estate objectives | Estate rewards, old-kingdom favour, rivals weakened |
 
 **The ledger.** Your resource bar shows each stock and its expected change at the next Upkeep. Hover for every source and drain: base output, upkeep, Issue penalties, treaty income and goods owed in deals. Sure income is shown apart from what depends on cards you might play. Warnings appear before Famine and Debt. Rivals’ ledgers are hidden, except through a Dossier or an agent.
 
@@ -270,24 +299,26 @@ Every round you decide where your Works, goods and Gold go. There are five ways 
 
 ### Trade routes
 
-Trade works like caravans in Civilization: you send a merchant out, and the game shows you where it could go and what each destination is worth.
+Trade works like caravans in Civilization. The first trip is a journey; after that the route is a standing line on the map that pays at every Upkeep.
 
-**Sending a merchant.** Muster a **Caravan** in a region with a Market Town, or a **Merchantman** at a Harbour. The game then offers **3 to 4 destinations**, each a city of another nation or an old kingdom, showing:
+**Opening a route.** Muster a **Caravan** in a region with a Market Town (3 Works, 2 Gold) or a **Merchantman** at a Harbour (4 Works, 2 Gold). During Plan, choose from **3 to 4 destinations**: cities of other nations and of old kingdoms, some of them rumours in the fog. Each option shows:
 
-| Shown | Example |
+| Shown | How it is set |
 | --- | --- |
-| Your income each Upkeep | 2 Gold, 1 Luxuries |
-| What the destination gains | 1 Gold, 1 Grain |
-| Distance | 2 rounds to arrive |
-| Risk on the way | Pirates on one sea; crosses Qolla’s border |
-| Other effects | Reveals the map along the path; +1 relations |
+| **Your income each Upkeep** | The destination’s wealth: 1 Gold, +1 per development and +2 for a City in that territory, +1 if its nation owns 10 or more territories |
+| **What the destination gains** | Half your income, rounded down |
+| **Journey** | The first trip takes 1 round per 10 mini-hexes of path |
+| **Risk** | Foreign armies and pirates near the path |
+| **Effects** | Reveals the map along the path |
 
-- **Unexplored destinations.** Some options are rumours: “a market beyond the eastern sea”, with an estimated income and a route into the fog. Choosing one sends the merchant exploring as it travels.
-- **Arrival.** The merchant travels along its path. When it arrives, the route opens and pays both ends at every Upkeep for **8 rounds**, then the merchant comes home and can be sent again.
-- **No consent needed.** A destination always gains something. A nation that wants no foreign merchants can declare **Closed Ports** (a law); it loses all route income of its own while it stands.
-- **Raiding.** An enemy army or warship that ends on a route’s path cuts it until it leaves, and plunders the next Upkeep’s income. A merchant caught at war is captured.
+- **The first trip.** The merchant travels as a unit. If war breaks out with a nation it is crossing, it is captured, and can be returned through the offer screen.
+- **Standing route.** Once it arrives, the route pays both ends at every Upkeep for **8 rounds**, then ends and can be opened again.
+- **Rerouting.** A route always keeps at least 2 mini-hexes away from foreign armies (other than allies) and pirates. When one comes closer, the route reroutes automatically to the fastest clear path, and pays nothing that Upkeep. If no clear path exists, it pays nothing until one opens. The 8-round clock keeps running.
+- **Transit.** A route crossing a third nation’s land pays that nation 1 Gold at each Upkeep, out of your income.
+- **Embargo** (a law): name one nation; no routes may run between you. It can also be a treaty or a peace term.
+- **No consent needed.** A destination always gains something.
 - **Slots:** 2 routes, +1 per Market Town and Harbour, max 5.
-- Each active route scores **1 point** for its sender (max 4).
+- **Points:** each active route to another nation scores 1 point (max 4). Routes to old kingdoms pay but don’t score.
 
 ## Expansion and building
 
@@ -453,13 +484,13 @@ The loser retreats one mini-hex; an army with nowhere to go surrenders. A territ
 
 ### Navy
 
-Ships fight guns against hull, shown as odds, then rolled. Each fleet has a standing mission: **Patrol** (guards coasts and trade), **Escort** (travels with voyages and transports) or **Raid** (hunts enemy shipping). An enemy warship that ends next to your harbour **blockades** it: no ships built there and every treaty through it is cut. Transports carry armies to a coast; landing troops fight at −1 edge that round, except Marines.
+Ships fight guns against hull, shown as odds, then rolled. Each fleet has a standing mission: **Patrol** (guards coasts and trade), **Escort** (travels with voyages and transports) or **Raid** (hunts enemy shipping). An enemy warship that ends next to your harbour **blockades** it: no ships built there and every trade route through it is blocked. Transports carry armies to a coast; landing troops fight at −1 edge that round, except Marines.
 
 ### Declaring war and occupation
 
 Declare war from the diplomacy panel in Plan, or by marching into another nation’s land. War starts at once.
 
-- A **Grievance** gives you a just cause. Without one: −2 Renown, the target holds a Grievance against you for the rest of the game, and Global Unrest +2.
+- A **Grievance** gives you a just cause. Without one: −2 Renown, the target holds a Grievance against you for the rest of the game.
 - A territory you take from a nation is **occupied**, not yours. It produces for nobody. It stays occupied while you have an army in it or next to it. **Land changes hands only through a peace treaty.**
 - Territory taken from an old kingdom is yours at once.
 - **Last Bastion:** a nation down to 4 territories gets +2 walls at its capital, and no peace can leave it with fewer than 3.
@@ -468,63 +499,96 @@ Declare war from the diplomacy panel in Plan, or by marching into another nation
 
 ### One offer screen
 
-Every agreement between nations uses the same screen: you build an offer from any mix of terms, send it in Plan, and the other side accepts, refuses or counters at Reveal. Anything not on the list can still be promised out loud; only what is on the screen is enforced.
+Every agreement between nations uses the same screen. Build an offer from any mix of terms and send it during Plan. The other side may accept or refuse at any time during the same Plan. **An accepted offer binds at once:** Gold and goods change hands immediately, and payments spread over several rounds are held by the game and paid at each Upkeep. Anything not on the screen can still be promised out loud; only what is on the screen is enforced.
 
 | Term | Kind |
 | --- | --- |
-| Gold or goods, now or each round for a set number of rounds | One-off |
+| Gold or goods, now or each round for a set number of rounds | One-off, or held by the game |
 | Cede a territory | One-off |
 | Settle a border dispute | One-off |
-| Trade Pact (routes between you pay +1 Gold at each end) | Treaty: a card in both decks |
-| Defensive Alliance | Treaty: a card in both decks |
-| Non-Aggression Pact (for a number of rounds) | Treaty: a card in both decks |
+| Return a captured merchant | One-off |
+| Share a Dossier | One-off |
+| Trade Pact: routes between you pay +1 Gold at each end | Treaty |
+| Defensive Alliance | Treaty |
+| Non-Aggression Pact, for a number of rounds | Treaty |
+| Embargo a named nation together | Treaty |
+| **Surety:** a bond of Gold, goods or a territory, paid to the other side if you break the treaty | Added to any treaty |
 | Peace | Ends a war |
 
-**Treaties are cards.** A signed treaty puts its card in both decks. The **Defensive Alliance** card, when played, sends your ally 1 unit’s worth of Works or calls them to a war you are fighting; allies share sight and may enter each other’s land. Alliances need relations 5 and cost nothing to keep.
+**Treaties are cards.** A signed treaty puts its card in both decks, and playing it gives its effect: a Trade Pact pays 2 Gold; a Defensive Alliance sends your ally 3 Works or calls them to your war; a Non-Aggression Pact draws a card.
 
-**Breaking your word.** Tearing up a treaty, or attacking someone you have a pact with, costs **2 Renown**, gives the victim a Grievance against you, and adds 1 to Global Unrest.
+**Public or secret.** The signers choose. A public treaty is shown on the table for everyone; a secret one is known only to the two signers until a Dossier or a broken seal reveals it.
 
-### Peace talks
+**Defensive Alliances** need a Trade Pact or a trade route between the two nations. Allies share sight and may enter each other’s land.
 
-Peace is made in the same round, before battles.
+### Your word and your Renown
 
-1. Either side proposes terms in Plan.
-2. At Reveal the other side accepts, refuses or makes **one counter-offer**.
-3. The first side accepts, refuses or makes **its own one counter**.
-4. The other side accepts or refuses. That’s all.
+**Breaking your word** (tearing up a treaty, or attacking a nation you have a pact with) costs **3 Renown**, gives the victim a Grievance against you, puts a **Broken Seal** Issue in your deck, and pays any Surety to the victim.
 
-Peace signed this way cancels that round’s battles between the two. **War score** limits what the side ahead may ask: a battle won +2, each occupied territory +1 per round, each blockaded harbour +1 per round.
+**Renown** is your public reputation. It starts at 3, max 10.
+
+| Earn | Lose |
+| --- | --- |
+| Win a battle against a nation: +1 (once a round) | Break your word: −3 |
+| Keep a treaty to the end of its term: +1 | Declare war without a Grievance: −2 |
+| Close a Rift: +2 | An agent of yours exposed: −2 |
+| Pay an old kingdom’s arrears: +1 | Lose your capital: −3 |
+
+- **Pariah.** At Renown 2 or less, every nation holds a Grievance against you, and nobody may sign a treaty with you except peace.
+- **At game end**, Renown 6+ scores 1 point and 9+ scores 2. Renown also breaks ties.
+
+**Grievances** are just causes for war against one nation. You gain one when that nation attacks you, breaks its word to you, has an agent exposed in your land, or wins a border dispute by expansion. A war declared without one costs 2 Renown and gives the target a Grievance against you.
+
+### The cost of leading
+
+There is no rule against the leader. The cost of leading is organic: rivals can attack you, embargo you, cut and plunder your routes, sabotage your developments and refuse your treaties.
+
+### Peace
+
+Peace is made inside Plan. Either side offers terms; the other accepts, refuses, or makes **one counter-offer**, which the first side accepts or refuses. Peace signed in Plan cancels that round’s battles between the two.
+
+**War score** limits what the side ahead may ask: a battle won +2, each occupied territory +1 a round, each blockaded harbour +1 a round.
 
 | Term | War score |
 | --- | --- |
 | Cede an occupied territory | 3 (capital 8) |
 | Reparations: 6 Gold, or goods, over 3 rounds | 3 |
-| Honours: 2 points (max 2 per game) | 4 |
+| Honours: 2 points | 4 |
 | Settle a dispute your way | 2 |
+| The loser embargoes a nation of your choice for 6 rounds | 2 |
 
-**Cession scores at signing.** A ceded territory is worth 2 points to its new owner from the moment the peace is signed, and the points go with it if it is lost again. It arrives with an Unrest Issue in its new owner’s deck. Honours and cession can only be won in a war where at least one battle was fought.
+- **Only occupied land can be ceded.** Conquest and Honours need at least **two battles** fought in that war, and each nation can grant Honours only once per game.
+- **Cession scores at signing**: 2 points to the new owner, lost if the land is lost again. The territory arrives with a Disorder Issue.
+- **Forced annexation.** At war score 6 or more, the side ahead may annex one territory it occupies each round, without the loser’s consent.
+- **Land handed over outside war** scores nothing for its new owner for 3 rounds.
+- A Grievance from an exposed agent allows war, but that war’s peace can’t include cession or Honours.
 
 ### Intrigue
 
-Intrigue cards cost Energy and sometimes Gold, like any other card.
+Every nation starts with a **Spymaster** card (Keep, 1 Energy): place an agent in a rival nation, or run an operation. Other intrigue cards come from the Dispatch and the Market.
 
-- **Infiltrate** places an agent in a rival nation (up to 3). Agents show you that nation’s land and armies and strengthen your operations against it.
-- **Operations** (Dossier, Steal, Sabotage, Incite) succeed if your agents plus the card’s strength beat the target’s hidden security. You never know the result in advance. **Incite** puts an Unrest Issue into the target’s deck.
-- A badly failed operation is **exposed**: you lose the agent and 1 Renown, and the target gains a Grievance.
+**Agents.** Up to 3 in each rival nation. The target knows how many agents it hosts, but not whose. Each agent adds +1 strength to operations in that nation; a trade route of yours into it adds +1 more.
+
+**Operations show their odds.** Before you commit, the game shows the chance of success, quiet failure and exposure, worked out from public numbers. Security is 2 at court and 1 in a territory, +1 with an army there, +1 at a City or capital. A **Watch** law adds +2 hidden Security that the odds don’t show.
+
+| Operation | On success |
+| --- | --- |
+| **Dossier** | See the target’s hand, ledger, secret treaties, and which nations it sent offers to this round |
+| **Steal** | Take 3 Gold, or 3 of one good |
+| **Sabotage** | Wreck one development, looting half its cost |
+| **Incite** | Put a Disorder Issue in the target’s deck; if that territory rebels, you may annex it first for 3 Gold |
+
+**Defence.** **Watch** (a law): +2 hidden Security at court or in one region. **Sweep** (a card): expel every agent in your nation and learn whose they were.
+
+**Exposed.** The agent is lost, its owner loses 2 Renown, the exposure is public, and the target gains a Grievance.
 
 ### Old kingdoms
 
 The old kingdoms are run by the game and built to decline: restless land, thin garrisons and decks full of court rot. As they weaken, their outer provinces break away and open new frontiers.
 
-- **Relations** rise with envoys and trade and fall when you attack them or their friends.
+- **Relations** rise when you pay a kingdom’s **arrears** (3 Gold: +2 relations, +1 Renown) or run a trade route to it, and fall when you attack it or its friends.
 - The nation with the highest relations (6+) is the kingdom’s **Patron**. A Patron at 8+ for 3 rounds may annex a small kingdom of up to 3 territories for 3 Gold each.
 - Attacking a kingdom is war like any other, and costs relations with its friends.
-
-### Global Unrest and the Summit
-
-Global Unrest is one shared meter that fills with the world’s disorder: each war in progress (+1 a round), a war without a just cause (+2), a broken treaty (+1), a rebellion (+1), an open Rift (+2 a round). When it reaches **8 + the number of players**, a **Summit** meets after the draft.
-
-Each nation secretly chooses to **attend** (vote, be bound, +1 Renown if a measure you voted for passes) or **boycott** (no vote, −1 Renown, not bound). Two measures are drawn and voted on, 1 vote each plus up to 3 Renown spent. Examples: Ceasefire, Trade Pact (every treaty pays +1 Gold), Veil Accord, Recognition (elect a nation: 2 points).
 
 ## Magic and the Veil
 
@@ -615,11 +679,10 @@ Every point is counted **live**: your score is always what you would score if th
 | **Conquest** | 2 per territory ceded to you in a peace | Held |
 | **Honours** | 2 per Honours peace term (max 2 per game) | Kept |
 | **Wonders** | 2 per wonder held, 3 if restored | Held |
-| **Estates** | Points taken as estate rewards | Kept |
+| **Estates** | 2 when your own estate first reaches favour 5 | Kept |
 | **Discovery** | 1 per first landing on a coast (max 3); 1 per relic held | Kept / held |
 | **Rifts** | 1 per Rift closed outside your land | Kept |
 | **Awards** | 2 each, to the single leader in Grand Army (most units), Grand Fleet (most warships) and Grand Railway (most rail) | Held |
-| **Summit** | Recognition: 2 | Kept |
 | **Plan bonus** | +1 per 2 points from your plan’s source, max +3. War: Conquest and Honours. Explore: Discovery and Wonders. Build: Development and Realm. Trade: Commerce | Follows its source |
 | **Debt** | −1 per Debt Due Issue in your deck at the end |  |
 
@@ -673,6 +736,6 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 - [ ] **Veil Reserve size.** Does 40 + 6 per player run low in a 14-round game?
 - [ ] **Industry and the Veil.** Should Producing a Foundry or Mill Town spend 1 Veil, as a visible cost of industry?
 - [ ] **Wonder count and value.** Is one per two players, at 2 or 3 points, enough to pull armies across the map?
-- [ ] **Summits.** Do they earn their place, or should Global Unrest be cut?
+- [ ] **Renown and treaties.** Do Renown’s end-game points and the Pariah rule make keeping your word worth it? Are Surety bonds used?
 - [ ] **A leader alternative.** If games still run away, is there a fix that doesn’t brake the leader directly?
 - [ ] **Income and developments.** Is base output set near v3’s average Produce yield, not its peak? Does Levy keep region cards exciting? What size cost keeps wide and tall equally strong? Should capture destroy a development?
