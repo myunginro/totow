@@ -230,7 +230,17 @@ At the end of each round you are offered **3 court cards** (+1 per University To
 
 ## Economy and trade
 
-Income comes from playing cards. Nothing pays you each round just for existing, so every Gold traces back to a card you chose to play.
+Every round you decide where your Works, goods and Gold go. There are five ways to spend them, each paying back differently, and you can never afford all five.
+
+| Spend on | Pays back as |
+| --- | --- |
+| **Developing regions**: tiers, Cities and improvements | Stronger region cards: more output, extra draws, double actions |
+| **Trade**: treaties and the Bazaar | Gold and goods from partners, points while treaties hold |
+| **Military and exploration**: units, ships, voyages | Conquest, wonders, protection, new coasts |
+| **Expansion**: settling new land | Taxes, new region cards, points for size |
+| **Politics and intrigue**: envoys, operations, estate objectives | Estate rewards, old-kingdom favour, rivals weakened |
+
+**Taxes.** At Upkeep each nation collects **1 Gold per 3 territories** it owns. It is the only income that doesn’t come from playing a card, so wider borders pay without being worked.
 
 **Upkeep.** Armies eat 1 Grain per 2 units. Each owned territory beyond 12 costs 1 Gold (each City cancels 1). If you can’t pay, you take a Debt Due or Famine Issue instead.
 
@@ -295,6 +305,27 @@ Building happens in Home, paid with Works and goods.
 | Rail (one territory) | 3 | 1 Materiel |
 | Fort (Walls 2) | 3 | 1 Materiel |
 | Road (one territory) | 1 | none |
+
+### Developing regions
+
+A region card is your economy in miniature, and you improve it like a card in a deckbuilder. Tiers raise what its territories produce. **Improvements** change what the card itself does.
+
+- A region card has **1 improvement slot per territory you own in that region**, +1 for a City.
+- Build an improvement in Home, in one of the region’s territories. It shows on the card and as a building on the map.
+- An improvement works only while you hold its territory. If the territory is occupied it does nothing; if it is ceded, the improvement goes with it. **Sabotage** and pillage can wreck one.
+
+| Improvement | Cost | Effect on the region card |
+| --- | --- | --- |
+| **Workshops** | 3 Works, 1 Materiel | Produce yields +1 of the region’s main output |
+| **Telegraph Office** | 3 Works, 1 Materiel | Draw a card when this card is played |
+| **Rail Junction** (needs rail in the region) | 4 Works, 2 Materiel | This card may take two different actions when played |
+| **Barracks** | 3 Works | Muster here costs 1 Works less and may raise 2 units |
+| **Exchange** | 2 Works, 1 Luxuries | Its Trade action also gives 2 Gold; treaties opened here pay +1 Gold |
+| **Colonial Office** | 3 Works, 1 Grain | Expand from here claims +1 mini-hex; voyages from here may choose between two landings |
+| **Prefecture** | 3 Works, 1 Luxuries | Unrest Issues can’t make this region’s territories Restless |
+| **Chancery House** | 2 Works, 2 Gold | When you play this card, one intrigue card this round gets +1 strength |
+
+Each improvement can be built once per region. Estate rewards that enhance a card work on region cards too; on a region card, **Upgraded (+)** adds one improvement slot.
 
 ## War
 
@@ -599,3 +630,4 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 - [ ] **Wonder count and value.** Is one per two players, at 2 or 3 points, enough to pull armies across the map?
 - [ ] **Summits.** Do they earn their place, or should Global Unrest be cut?
 - [ ] **A leader alternative.** If games still run away, is there a fix that doesn’t brake the leader directly?
+- [ ] **Taxes and improvements.** Is 1 Gold per 3 territories enough to make expansion pay? Are improvement costs and slots priced so developing competes with trade, war and intrigue?
