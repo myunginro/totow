@@ -123,9 +123,21 @@ Next:
 ## Where the docs live
 
 The `docs/` folder holds markdown exports. The live, editable versions are Claude Docs:
+- Rulebook v4 (current design, not yet implemented): https://claude.ai/artifact/AUzretbdrKYJer9Basfgbt
+- Rules review synthesis: https://claude.ai/artifact/FEAV8sY5W4xEv25qaTErci
 - Rulebook v3: https://claude.ai/artifact/To27BEq5WGEtCsR7MfrtDW
 - Rulebook v2: https://claude.ai/artifact/1FGd4ZTNwHqDPjuxuXpb5N
 - Holistic redesign v2.0: https://claude.ai/artifact/V9kKjVXss7fFTP73kbcxVR
 - Unique nation mechanics proposal: https://claude.ai/artifact/7naWfhJsgtyWhF6MxkHUAr
 
 `godot/docs/V3_STATUS.md` has the detailed list of what is in and what is not.
+
+## Rulebook v4 decisions (Dec 23, 2026)
+
+- Direction A, "the deck is the state", plus wonders as contested map points. Model: Twilight Imperium (simple mechanics, emergent clash).
+- No leader brake. The fading Veil is setting and a resource, never a game end. Target length 2 hours. The bible is canon.
+- Estates are favour tracks (0–5) that work as mini tech trees: objectives, 1-of-3 branching rewards (resources, cards, card enhancements, deck thinning, points, 4th Energy); offences lower favour, and at 0 add Grievance Issues.
+- Issues carry a penalty and a resolve cost. Trade routes are consensual treaties (a card in both decks); the Bazaar needs no consent.
+- Army frontage: paint 1–5 contiguous mini-hexes (at least 1 unit each) within one round's move; simultaneous stepwise movement; columns on roads, 2-wide blocks off road, deploy on the last step; engaged-only combat, flanks, envelopment, breakthrough.
+- Live scoring; provisional targets 20 (4–5 players) / 18 (6–8), 2-round countdown, backstop round 14.
+- The code still implements v3; v4 is design only so far.

@@ -13,7 +13,7 @@ nations compete through it (see `context/world_bible_expanded.pdf`).
 | --- | --- |
 | `godot/` | The game. `data/content.json` is the source of truth for rules values and content. |
 | `context/` | Everything needed to pick the work up: design history, rulebooks, the world bible, reference art. Start with `context/CONTEXT.md`. |
-| `context/docs/` | Rulebook v2 and v3, the v2.0 holistic redesign, the unique nation mechanics proposal, the art prompt pack. |
+| `context/docs/` | Rulebook v4 (current, written from the review synthesis; not yet in code), v3 and v2, the v2.0 holistic redesign, the unique nation mechanics proposal, the art prompt pack. |
 | `context/reference/` | Reference sheets: field-manual design sheet, nation sheet, placeholder art sheets. |
 | `screenshots/` | Renders from each stage of development, oldest first. |
 | `design/` | Earlier UI and map mockups and the design-canvas sources. |
