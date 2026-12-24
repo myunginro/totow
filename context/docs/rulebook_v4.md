@@ -41,7 +41,7 @@ The world is generated fresh each game from small hexes called **mini-hexes**. Y
 
 ### Territory types
 
-Every territory has a type and a **base output**, paid to its owner at every Upkeep whether or not its region card is played. This is your steady income, shown in the resource ledger. Developments raise or lower it. Every territory also has \*\*base Works\*\* (land 1, towns 2, the Capital 3), the small trades and workshops of any settled place, on top of any Works in the table. Factories, ports and other developments add more. Works are **labour**, added to your capacity each round rather than stored.
+Every territory has a type and a **base output**, paid to its owner at every Upkeep whether or not its region card is played. This is your steady income, shown in the resource ledger. Developments raise or lower it. Towns and the Capital also have **1 base Works**, the small trades and workshops of any settled place, on top of any Works in the table; factories, ports and other developments add more. Works are **labour**, added to your capacity each round rather than stored.
 
 | Type | Base output (each Upkeep) | Also |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Every territory has a type and a **base output**, paid to its owner at every Upk
 | Garrison Town | none | Walls 1, infantry cost 1 Works less |
 | University Town | 1 Works | +1 card in your Dispatch |
 | Cathedral Town | 1 Gold | Resolving an Issue here costs 1 less |
-| Capital | 2 Works, 1 Gold, 1 Fuel | Walls 3 |
+| Capital | 1 Grain, 2 Works, 1 Gold, 1 Fuel | Walls 3 |
 | Wilds | none | Develop into any type its ground allows |
 
 There are no formal Cities: a territory’s settlement grows denser on the map as its people grow (section on Population). Some territories start with a **pre-built development**, such as a university or a port; it belongs to the territory and uses no slot.
@@ -114,11 +114,13 @@ Every territory has **people** and a **capacity**: how many it can house and emp
 
 ### Food
 
-Your whole nation eats from one pool. At Upkeep, people eat **1 Grain per 4** (rounded up), after armies eat 1 Grain per 2 units.
+Your whole nation eats from one Grain pool at Upkeep. **People eat first,** 1 Grain per 5 (rounded up); then armies eat 1 Grain per 2 units.
 
-- **Growth.** If Grain is left over, people arrive: 1 new person per 2 spare Grain, up to **1 per 3 territories** you own (at least 1) each round. Growth reads the surplus; it doesn’t spend it, so Grain can still be saved.
-- **Where they settle.** Each new person goes to a territory below capacity, drawn at random but weighted toward the biggest gaps, territories on a road or rail line, and territories with a development finished this round. Restless and occupied territories get none. You may mark **one region** as your settlement priority, which doubles its weight.
-- **Shortage.** If you can’t feed everyone, people leave or die until demand meets supply, at most 1 per 3 territories each round, starting with territories off the road network and those furthest over half their capacity. The worst-hit territory takes a Disorder Issue.
+- **Growth.** Spare Grain means this round’s surplus after eating, not your stockpile. Each spare Grain brings 1 new person, up to **1 per 3 territories** you own (at least 1) each round. Growth reads the surplus; it doesn’t spend it.
+- **Where they settle.** The first new person each round goes to your **priority region**, if you have marked one and it has room. The rest go to territories below capacity, drawn at random but weighted toward the biggest gaps, territories on a road or rail line, and territories with a development finished this round. Restless and occupied territories get none. The map shows next round’s likely arrivals as faint pips.
+- **People short of food.** If Grain can’t feed your people, they leave or die until demand meets supply, at most 1 per 3 territories each round, in reverse of the settling order. If it happens two rounds in a row, the worst-hit territory takes a Disorder Issue.
+- **Armies short of food.** An army that isn’t fed loses morale, faster each round it goes hungry: −1 the first round, −2 the second, −3 the third. Each point of morale lost is −1 edge in battle (within the usual cap). At 0 morale, one unit deserts each round until the army is fed. A fed army regains 1 morale a round, up to its full 3.
+- **New land** starts with 1 person in each newly owned territory.
 
 ### What people do
 
@@ -130,15 +132,15 @@ Your whole nation eats from one pool. At Upkeep, people eat **1 Grain per 4** (r
 
 *Example:* a town with base capacity 5 has 7 people and a Steam Mill (housing 2, +3 Works): the Mill is fully staffed. A Foundry (housing 2, +2 Materiel) is built; its new arrival makes 8 people, so the Foundry is half staffed for +1 Materiel, and the Mill stays at +3. When the town reaches 9, the Foundry gives its full +2.
 
-**Recruitment.** A Muster may raise up to **1 unit per 3 people** in that region, and each unit still costs its Works, Grain, Materiel and Fuel. A crowded region could raise 4 infantry; you may pay for only 2. Expensive units such as artillery or armoured trains use the same 1 place each; what limits them is their cost. Mercenaries need no people.
+**Recruitment.** A Muster always raises at least 1 unit, and may raise up to **1 unit per 3 people** in that region, and each unit still costs its Works, Grain, Materiel and Fuel. A crowded region could raise 4 infantry; you may pay for only 2. Expensive units such as artillery or armoured trains use the same 1 place each; what limits them is their cost. Ships count against the same limit. Mercenaries need no people.
 
 **Garrisons.** An undefended territory fights with 1 Militia per 3 people.
 
-**War.** Battles cost no people. Each round of siege costs a walled territory 1 person, and a besieged territory lives only on its own output (section on War); an occupier who burns the land (razing) takes 2. People transfer with ceded or conquered land.
+**War.** Battles cost no people. Each round of siege costs a walled territory 1 person, and a besieged territory lives only on its own output (section on War). An occupying army may **burn the land** instead of moving: the territory loses 2 people, the army loots 2 Grain and gains +1 war score. Razing a development is a separate action. People in an occupied territory don’t eat, grow, count for Muster or score Prosperity for anyone. People above a territory’s capacity leave 1 a round. People transfer with ceded or conquered land.
 
 **Migration** appears as Dispatch cards, such as refugees fleeing a dying old kingdom to settle in your border territories.
 
-**On the map.** There are no formal Cities. Each territory’s central settlement is drawn with denser and taller buildings as its people grow, so a crowded territory looks like a city without being one by rule.
+**On the map.** There are no formal Cities. Each territory’s central settlement is drawn with denser and taller buildings as its people grow, and from 6 people it begins to look like a city, without being one by rule.
 
 ### Your estates
 
@@ -522,7 +524,7 @@ The loser retreats one mini-hex; an army with nowhere to go surrenders. A territ
 
 **Sieges.** Walls: Fort 2, Garrison Town 1, capital 3. Each round of siege adds 1 progress, +1 per Artillery or Sapper (max +3). When progress equals the walls they fall. You may storm sooner at the odds shown, with the remaining walls as the defender’s edge.
 
-**A siege cuts the territory off.** While besieged, a territory can use only what it produces itself. Its people eat only its own Grain, and projects there use only its own Materiel, Fuel and Works; nothing comes in from your national stock. Its output stays inside the walls as a local store, and goes to your stock when the siege lifts. If its own Grain can’t feed its people, they shrink as in a shortage, on top of the 1 person each siege round costs.
+**A siege cuts the territory off.** While besieged, a territory lives only on what it produces itself. Its people eat only its own Grain and leave your national demand. Every cost paid there, for a Muster, a Develop, a project or Fuel, uses only its own output and labour; no goods, Gold or mercenaries from outside enter. What it produces beyond its own needs is lost. If its own Grain can’t feed its people, it loses 1 person a round (with no Disorder Issue), on top of the 1 person each siege round costs.
 
 ### Navy
 
@@ -716,7 +718,7 @@ Every point is counted **live**: your score is always what you would score if th
 | Source | Points | Type |
 | --- | --- | --- |
 | **Realm** | 1 per 4 territories you own | Held |
-| **Development** | 1 per 10 people (Prosperity) | Held |
+| **Development** | 1 per 8 people (Prosperity) | Held |
 | **Commerce** | 1 per active trade route you sent (max 4) | Held |
 | **Conquest** | 2 per territory ceded to you in a peace | Held |
 | **Honours** | 2 per Honours peace term (max 2 per game) | Kept |
@@ -783,3 +785,4 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 - [ ] **Income and developments.** Is base output set near v3’s average Produce yield, not its peak? Does Levy keep region cards exciting? What size cost keeps wide and tall equally strong? Should capture destroy a development?
 - [ ] **Population numbers.** Does 1 Grain per 4 people give famine-free starts and visible growth? Is growth of 1 per 3 territories slow enough? Does staffing developments in build order make filling territories worth chasing?
 - [ ] **Fuel.** Is 1 Fuel per 2 rail, steam unit and industrial development enough to make coal worth fighting for, without starving nations that have none?
+- [ ] **Develop cost.** Does the rising cost per card still matter now that staffing and slots also limit building one region up, or should it flatten?
