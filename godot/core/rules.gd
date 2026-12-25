@@ -387,7 +387,7 @@ func rebel(tid: String) -> void:
 			iss.drop(p, card)
 	tm.release(tid, npc)
 	event("territory_lost", old, {"tid": tid, "how": "rebel"})
-	s.emit("rebel", {"pid": old, "text": "%s rebels against %s" % [Names.place(s.T[tid]["h"]), p.civ]})
+	s.emit("rebel", {"pid": old, "text": "%s rebels against %s" % [Names.territory(s, tid), p.civ]})
 
 
 # ================================================================== deck
@@ -640,6 +640,11 @@ func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictiona
 			out["why"] = "Your nation can't raise that now."
 			return
 		if i == 0:
+			for u in units:
+				var lacks: String = war.why_not_raise(p, r, u)
+				if lacks != "":
+					out["why"] = lacks
+					return
 			sites = war.muster_sites(p, r, units, arg.get("tid", ""), into)
 			if sites["why"] != "":
 				out["why"] = sites["why"]
@@ -1073,7 +1078,12 @@ func order(p: PlayerState, kind: String, args: Dictionary = {}) -> bool:
 	var entry := {"kind": kind, "pid": p.pid, "args": args.duplicate(true)}
 	_drawn = []
 	var first: int = s.next_id
+	var works_before: float = p.works
 	var ok := _do(p, kind, args.duplicate(true))
+	if p.works != works_before:        # for the Works gauge: what this order took from the round's labour, or added
+		var log: Array = p.ledger.get("works", [])
+		log.append({"kind": kind, "args": args.duplicate(true), "n": int(p.works - works_before)})
+		p.ledger["works"] = log
 	if moves:
 		war.seen.clear()          # the order itself may have looked before it changed something
 	if planning and ok:

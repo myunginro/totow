@@ -59,7 +59,7 @@ New `PlayerState` fields: `priority` (region name or ""), `harvest` (Grain broug
 `unlocked` [development ids], `kept` {source: points}, `relics` [names], `agents` {rival pid: n}, `relations` stays in
 `s.rel`. `renown` starts at 3, max 10. `works`, `gold`, `stock`, `energy`, `hand`, `deck`, `discard`, `policies` (laws) stay.
 
-A holding (`s.regions[n]`) gains `offer` [3 development ids], `charter` (id or ""), and keeps `terr`, `owner`, `imps`
+A holding (`s.regions[n]`) gains `offer` [4 development ids], `charter` (id or ""), and keeps `terr`, `owner`, `imps`
 (City, Fort), `rail`. `level`, `enh`, `unrest`, `content`, `lean` are no longer read.
 
 **Cards** are strings: `R:<holding>`, `C:<court card>`, `I:<issue>@<where>`, `T:<treaty id>`. An upgrade applies to every copy of
@@ -95,6 +95,8 @@ Not a module on `rules`: `core/v4/foresight.gd` (static, read-only) predicts wha
 **Helpers on `rules`:** `gain(p, key, n)` for every resource change (`gold`, `works`, `energy`, `renown`, or a good; never below 0,
 no upper limit but Renown 10), `can_pay(p, {key: n})`, `pay(p, {key: n})`, `event(kind, pid, data)`, `at_war(a, b)`,
 `owner_of(tid) -> int`, `holder_name(tid)`, `territories_of(pid) -> Array` of tids.
+
+**Military buildings** (`"family": "military"`, `"effect": {"trains": [roles]}` in `developments.json`): `war.why_not_raise(p, r, t)` and `war.trainer(t)` in `core/v4/war.gd` (roles raised anywhere: `FREE_ROLES`), enforced in `war._may_raise_at` and `rules._check_muster`. Hired mercenaries (card or Market) need none. `dev.refill()` keeps `dev_offer` (core.json, 4; the Dispatch keeps `offer_size`) on offer, one of them military when it fits; `dev.estate_family()` shows the estates a Rider. Computers: `Cpu.arms_value()`, weights `arms*` in `ai.json`. The muster list is `ui/game.gd` `_muster_view` / `_muster_locked`.
 
 ## 5. Events
 
@@ -176,7 +178,8 @@ a ghost frontage. A new order replaces the old one; no order means Hold.
 
 ## 9. Bases and outlines on the map
 
-- An army has one base, `map3d/pieces/army_base.gd`, cut to the shape of all the hexes it covers. Unit bodies are men, horses and guns only,
+- An army has no base: `map3d/pieces/army_mass.gd` fills each hex it covers with small men (or a stack of counters), and one outline
+  (`army_ring.gdshader`) runs round them all. Unit bodies are men, horses and guns only,
   with their feet at `BASE_H`: never a base of their own. Only the lead piece has the banner and the count.
 - A building in `Structures.PLOTS` (and every wonder and landmark) gets a level paved plot with a pen line round it, made from its own footprint.
   Add a new important building to that list; don't model a plinth.

@@ -223,7 +223,7 @@ func _get_tooltip(at: Vector2) -> String:
 			for tid in _geo[rn]["loops"]:
 				for loop in _geo[rn]["loops"][tid]:
 					if not loop["hole"] and Geometry2D.is_point_in_polygon(p, loop["pts"]):
-						return "%s of %s" % [g.m.state.TTYPE.get(tid, "Land"), Names.place(rn)]
+						return Names.territory(g.m.state, tid)
 	return ""
 
 

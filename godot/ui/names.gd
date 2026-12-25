@@ -11,6 +11,7 @@ static var civs: Array = []:
 		_lock.unlock()
 static var titles: Dictionary = {}     # region id -> the name players see
 static var _ids: RegEx = null
+static var _land := {}                 # {"key", "at": {tid: middle}, "by": {region id: [tids]}}: from the map only
 
 
 ## Take the region titles of the game about to be shown.
@@ -23,8 +24,73 @@ static func use(state: GameState) -> void:
 	_lock.lock()
 	if t != titles:
 		titles = t
+	_fill(state)
 	_lock.unlock()
 	_ids = null
+
+
+static func _land_key(state: GameState) -> Array:
+	return [state.world_seed, state.T.size()]
+
+
+## Where every territory lies and which region it belongs to. Called with the lock held.
+static func _fill(state: GameState) -> void:
+	var at := {}
+	var by := {}
+	var mh = state.mhex
+	for tid in state.T:
+		var base := String(state.T[tid]["h"]).get_slice("~", 0)
+		if not by.has(base):
+			by[base] = []
+		by[base].append(tid)
+		var sum := Vector2.ZERO
+		var list: Array = mh.hexes_of.get(tid, []) if mh != null else []
+		for i in list:
+			var k: Vector2i = mh.keys[i]
+			sum += Vector2(1.7320508 * (k.x + 0.5 * (k.y & 1)), 1.5 * k.y)
+		at[tid] = sum / maxi(1, list.size())
+	_land = {"key": _land_key(state), "at": at, "by": by}
+
+
+## A territory's name: its region and its type, with a compass word where the region has two or more of a type.
+static func territory(state: GameState, tid: String) -> String:
+	if not state.T.has(tid):
+		return place(tid)
+	var base := String(state.T[tid]["h"]).get_slice("~", 0)
+	var type := String(state.TTYPE.get(tid, ""))
+	_lock.lock()
+	if _land.get("key", []) != _land_key(state):
+		_fill(state)
+	var same: Array = _land["by"].get(base, []).filter(func(t): return state.TTYPE.get(t, "") == type)
+	var word := _compass(same, _land["at"], tid) if same.size() > 1 and same.has(tid) else ""
+	var region := _place(base).trim_suffix(" Capital")
+	_lock.unlock()
+	if type == "":
+		type = "Land"
+	if word != "":
+		return "%s %s %s" % [region, word, type]
+	return region if region.ends_with(" " + type) else "%s %s" % [region, type]
+
+
+static func _compass(same: Array, at: Dictionary, tid: String) -> String:
+	var box := Rect2(at[same[0]], Vector2.ZERO)
+	for t in same:
+		box = box.expand(at[t])
+	var tall := box.size.y >= box.size.x
+	same.sort_custom(func(a, b):
+		var x: float = at[a].y if tall else at[a].x
+		var y: float = at[b].y if tall else at[b].x
+		return a < b if is_equal_approx(x, y) else x < y)
+	var first := "North" if tall else "West"
+	var last := "South" if tall else "East"
+	var words: Array = [first, last]
+	match same.size():
+		3: words = [first, "Middle", last]
+		4: words = ["Far " + first, first, last, "Far " + last]
+		5: words = ["Far " + first, first, "Middle", last, "Far " + last]
+		6: words = ["Far " + first, first, "Upper Middle", "Lower Middle", last, "Far " + last]
+	var i := same.find(tid)
+	return words[i] if i < words.size() else str(i + 1)
 
 
 ## "Dorguko (pious)": a kingdom shown under its seat's title.

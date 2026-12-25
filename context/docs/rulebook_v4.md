@@ -135,6 +135,8 @@ Your whole nation eats from one Grain pool at Upkeep. **People eat first,** 1 Gr
 
 **Recruitment.** A Muster always raises at least 1 unit, and may raise up to **1 unit per 3 people** in that region, and each unit still costs its Works, Grain, Materiel and Fuel. A crowded region could raise 4 infantry; you may pay for only 2. Expensive units such as artillery or armoured trains use the same 1 place each; what limits them is their cost. Ships count against the same limit. Mercenaries need no people.
 
+**Arms need buildings.** Militia, line and light infantry and mages can be raised by any region, and ships by any Harbour. The rest need a military building working in the region of the card you Muster with (standing, not in ruins, its land not occupied; it works from the round after it is built): cavalry a Remount Depot, guns an Artillery Park, guards, marines, engineers and specialists a Military Academy, war engines Engine Works (section on Developing regions). Units given by cards, events, estates, laws, rites and setup, and hired mercenaries, need no building.
+
 **Which army.** When you raise land units in a region, you choose where they go: they form a **new army** (which needs open ground and gets its own general) or join **one of your armies standing in that region**, if it has room. All units of one Muster go to the same army. An army elsewhere can’t take them in, and a siege lets nobody through.
 
 **Garrisons.** An undefended territory fights with 1 Militia per 3 people.
@@ -267,7 +269,7 @@ A region card is played for one of four actions, at 1 Energy (2 if any of its te
 | Action | Effect |
 | --- | --- |
 | **Levy** | Collect the region’s base output once more, this round |
-| **Muster** | Raise a unit, or build a ship at a Harbour, in this region |
+| **Muster** | Raise a unit (some arms need a military building here), or build a ship at a Harbour, in this region |
 | **Expand** | Push settlers into neighbouring land, or send a voyage from a Harbour |
 | **Develop** | Build a development in one of the region’s territories (section on Developing regions) |
 
@@ -406,7 +408,7 @@ Your land improves through **developments**: buildings on individual territories
 
 ### Develop
 
-**Develop** is a region card action: 1 Energy plus the cost below. Pick one of the **3 developments offered** on that card and build it in one of the region’s territories. It works from next round, and the offer then refills.
+**Develop** is a region card action: 1 Energy plus the cost below. Pick one of the **4 developments offered** on that card and build it in one of the region’s territories. It works from next round, and the offer then refills.
 
 | Development on this card | Cost |
 | --- | --- |
@@ -415,7 +417,7 @@ Your land improves through **developments**: buildings on individual territories
 | Third | 4 Works, 4 Materiel |
 | Each further | 6 Works, 6 Materiel |
 
-- **The offer** is always on the card, so you choose while planning: **1 anchor** set by the region’s territory types (your national building, once unlocked, where it fits) plus **2 drawn** from the pool at about 70% common, 25% uncommon and 5% rare. Rivals with sight of the region can see its offer.
+- **The offer** is always on the card, so you choose while planning: **1 anchor** set by the region’s territory types (your national building, once unlocked, where it fits) at least **1 military** building while one fits a territory here that has a free slot and doesn’t already have it, and the rest **drawn** from the pool at about 70% common, 25% uncommon and 5% rare. The choice between arms and economy is always open. Rivals with sight of the region can see its offer.
 - **The pool.** Most developments are common, some uncommon, a few rare. Some fit only certain territory types. Estate favour adds national and estate developments to the pool.
 - **Rares** change what a card does rather than adding raw output, and stay public on the map.
 
@@ -425,12 +427,22 @@ Your land improves through **developments**: buildings on individual territories
 - **A charter slot** on the card itself once you own the whole region. Only Riders (below) go in it.
 - Pre-built developments, such as a university or a port, use no slot.
 
-### Two families
+### Three families
 
 | Family | What it changes | Examples |
 | --- | --- | --- |
 | **Yields** | A territory’s base output, sometimes with a trade-off | Steam Mill: +3 Works, burns 1 Fuel · Tenements: +2 room |
 | **Riders** | What the region card does when played | Telegraph Office: draw a card · Barracks: Muster costs 1 Works less · Rail Junction (charter, rare): take two different actions |
+| **Military** | Which units the region can raise; no output. To the estates it counts as a Rider, but it can’t go in a card slot | The four below |
+
+| Military building | Rarity | Fits | Lets the region raise |
+| --- | --- | --- | --- |
+| **Remount Depot** | Common | Pasture, Farmland, Garrison Town, Capital | Cavalry (scouts and horse) |
+| **Artillery Park** | Common | Foundry, Mill Town, Garrison Town, Capital | Guns |
+| **Military Academy** | Common | Garrison Town, University Town, Harbour, Capital | Guards, marines, engineers, specialists |
+| **Engine Works** | Uncommon | Foundry, Mill Town | War engines |
+
+Each has housing 1 and takes a slot and the usual price. The buildings that only make units cheaper (Stud Farm, Barracks, Proving Ground, Arsenal) raise nothing on their own. With a Grand Terminus the unit is still raised with that card, so that card’s region needs the building.
 
 ### Other ways to develop
 

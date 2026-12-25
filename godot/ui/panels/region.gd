@@ -1,6 +1,6 @@
-## The region in the side panel: a header, the region drawn in its own shape, one small card for each territory (linked
-## to its patch by numeral, tone and an ink line), the chosen territory in full, and the armies there. Everything a word
-## was taken from is in a tooltip.
+## The region in the side panel, on one screen: a header, the region drawn in its own shape and one small card for each
+## territory (linked to its patch by numeral, tone and an ink line). The rest of a territory is in its popup
+## (ui/panels/territory_pop.gd). Everything a word was taken from is in a tooltip.
 extends RefCounted
 
 const RegionMap := preload("res://ui/region_map.gd")
@@ -9,14 +9,14 @@ const Box := preload("res://ui/choice_box.gd")
 const PeopleView := preload("res://ui/people_view.gd")
 const Words := preload("res://ui/panels/words.gd")
 const Names := preload("res://ui/names.gd")
-const Portrait := preload("res://ui/general_portrait.gd")
 const ModelPic := preload("res://ui/model_pic.gd")
 const BUILD_NAMES := {"fort": "Fort", "rail": "Railway", "road": "Road"}
 const BUILD_ICONS := {"fort": "walls", "rail": "railway", "road": "route"}
 const CLAIM_GOLD := 3
+const MAP_LOW := 52.0       # the region's map is never lower than this
 
 
-## `headed` false: under a picked region card, which has its own heading; short until a territory is chosen.
+## `headed` false: under a picked region card, which has its own heading.
 static func view(g, box: Control, rn: String, headed := true) -> void:
 	var s: GameState = g.m.state
 	var p: PlayerState = s.players[g.me]
@@ -26,17 +26,9 @@ static func view(g, box: Control, rn: String, headed := true) -> void:
 	if headed and not tids.has(g.sel_territory):
 		var on_map: Array = tids.filter(func(t): return s.mhex != null and s.mhex.hexes_of.has(t))
 		g.sel_territory = (on_map + tids)[0] if not tids.is_empty() else ""
-	_header(g, box, p, rn, headed)
-	var forecast: Dictionary = g.m.rules.ppl.forecast(p)
+	var header := _header(g, box, p, rn, headed)
 	if s.mhex != null:
-		_linked(g, box, p, rn, tids, forecast)
-	var picked: bool = tids.has(g.sel_territory)
-	if picked:
-		_territory(g, box, p, g.sel_territory)
-	if r["owner"] == g.me and not r.get("offer", []).is_empty() and (headed or picked):
-		g.choices.offer_list(box, p, r)
-	if headed or picked:
-		_armies(g, box, rn)
+		_linked(g, box, p, rn, tids, g.m.rules.ppl.forecast(p), header)
 
 
 ## The territories that rose at your agents' word and may be taken first.
@@ -49,7 +41,7 @@ static func claims(g, box: Control, p: PlayerState) -> void:
 		box.add_child(Bits.tile(FM.row([pic, name, _claim_act(g, p, tid)], 8)))
 
 
-static func _header(g, box: Control, p: PlayerState, rn: String, headed: bool) -> void:
+static func _header(g, box: Control, p: PlayerState, rn: String, headed: bool) -> Control:
 	var s: GameState = g.m.state
 	var r: Dictionary = s.regions[rn]
 	var o: int = r["owner"]
@@ -75,8 +67,11 @@ static func _header(g, box: Control, p: PlayerState, rn: String, headed: bool) -
 		row.add_child(Bits.count("nations", str(rel), "%s: relations with you %d" % [Names.kingdom(r["npc"]), rel], FM.INK, 24))
 	if o == g.me:
 		row.add_child(_priority(g, p, rn))
+	if headed:
+		row.add_child(g._close_btn())
 	if row.get_child_count() > 1 or headed:
 		box.add_child(row)
+	return row
 
 
 ## Where the first new person of each round goes.
@@ -95,11 +90,18 @@ static func _priority(g, p: PlayerState, rn: String) -> Button:
 
 
 # ------------------------------------------------------------------ the map and its cards
-static func _linked(g, box: Control, p: PlayerState, rn: String, tids: Array, forecast: Dictionary) -> void:
+static func _linked(g, box: Control, p: PlayerState, rn: String, tids: Array, forecast: Dictionary, header: Control) -> void:
 	var s: GameState = g.m.state
 	var o: int = s.regions[rn]["owner"]
 	var linked := Linked.new()
 	linked.g = g
+	linked.header = header
+	# how tall the panel is inside; cards are packed tighter when the usual ones would not fit
+	var style: StyleBox = g.ctx_panel.get_theme_stylebox("panel")
+	linked.room = g.ctx_panel.size.y - style.get_margin(SIDE_TOP) - style.get_margin(SIDE_BOTTOM)
+	var dense := int(160.0 + ceili(tids.size() / 2.0) * 112.0 > linked.room)
+	if dense == 1 and tids.size() > 4 and linked.room < 420.0:
+		dense = 2        # three rows on a low screen
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	linked.add_child(v)
@@ -110,6 +112,7 @@ static func _linked(g, box: Control, p: PlayerState, rn: String, tids: Array, fo
 	if g.map3d != null and g.map3d.ink:
 		flow = g.map3d.flow
 	map.setup(s, rn, s.players[o].color.lightened(0.35) if o >= 0 else Color("#d9cfae"), flow)
+	map.custom_minimum_size.y = MAP_LOW if dense > 0 else 160.0
 	linked.map = map
 
 	# the cards stand under their patches: west to the left, north to the top, so that the lines don't cross
@@ -133,20 +136,18 @@ static func _linked(g, box: Control, p: PlayerState, rn: String, tids: Array, fo
 	var grid := GridContainer.new()
 	grid.columns = 2 if reading.size() > 1 else 1
 	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.add_theme_constant_override("v_separation", 4 if dense == 2 else 8)
 	v.add_child(grid)
 	linked.grid = grid
 	for i in reading.size():
 		var tid: String = reading[i]
-		var card := _card(g, p, tid, forecast, map.numerals.get(tid, ""), map.tone(tid))
+		var card := _card(g, p, tid, forecast, map.numerals.get(tid, ""), map.tone(tid), dense)
 		grid.add_child(card)
 		linked.cards[tid] = card
 		linked.column[tid] = i % grid.columns
 		card.mouse_entered.connect(linked.point.bind(tid))
 		card.mouse_exited.connect(linked.unpoint.bind(tid))
-		card.gui_input.connect(func(ev):
-			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
-				_choose(g, tid))
+		_clicks(g, card, tid, "land")
 	map.chosen = g.sel_territory
 	map.pointed.connect(func(tid): linked.point(tid) if tid != "" else linked.unpoint(linked.lit))
 	map.chosen_patch.connect(func(tid): _choose(g, tid))
@@ -157,12 +158,47 @@ static func _linked(g, box: Control, p: PlayerState, rn: String, tids: Array, fo
 	linked.over = over
 	linked.sort_children.connect(func(): over.queue_redraw.call_deferred())
 	grid.sort_children.connect(func(): over.queue_redraw.call_deferred())
+	grid.minimum_size_changed.connect(func(): linked.fit.call_deferred())
+	linked.ready.connect(func(): linked.fit.call_deferred())
+	linked.tree_exiting.connect(linked.let_go)
 	box.add_child(linked)
 
 
 static func _choose(g, tid: String) -> void:
+	if g.sel_territory == tid:
+		return
 	g.sel_territory = tid
 	g.refresh.call_deferred()
+
+
+static func _open(g, tid: String, kind: String) -> void:
+	g.sel_territory = tid
+	g.terr_pop.open(kind, tid)
+	g.refresh.call_deferred()
+
+
+## A click on `c` selects the territory, a double click opens its popup `kind`. `once`: one click opens it.
+static func _clicks(g, c: Control, tid: String, kind: String, once := false) -> void:
+	c.gui_input.connect(func(ev):
+		if not ev is InputEventMouseButton or ev.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if ev.pressed:
+			c.set_meta("twice", ev.double_click)
+			return
+		if once or c.get_meta("twice", false):
+			c.set_meta("twice", false)
+			_open(g, tid, kind)
+		else:
+			_choose(g, tid))
+
+
+## A picture on a card that takes its own clicks.
+static func _live(g, c: Control, tid: String, kind: String, once := false) -> void:
+	for x in c.find_children("*", "Control", true, false):
+		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.mouse_filter = Control.MOUSE_FILTER_STOP
+	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_clicks(g, c, tid, kind, once)
 
 
 class Linked extends MarginContainer:
@@ -173,6 +209,25 @@ class Linked extends MarginContainer:
 	var cards := {}          # tid -> card
 	var column := {}         # tid -> 0 or 1
 	var lit := ""
+	var header: Control
+	var room := 0.0         # the panel's inside height
+
+	## The map gets what the header and the cards leave.
+	func fit() -> void:
+		if not is_inside_tree() or not is_instance_valid(map):
+			return
+		var left: float = room - header.get_combined_minimum_size().y - grid.get_combined_minimum_size().y - 16.0
+		var tall := clampf(floorf(left), MAP_LOW, 190.0)
+		if map.custom_minimum_size.y != tall:
+			map.custom_minimum_size.y = tall
+
+	func let_go() -> void:
+		if lit != "":
+			_on_map("")
+
+	func _on_map(tid: String) -> void:
+		if g.map3d != null and g.picking.is_empty() and g.map3d.has_method("show_territory"):
+			g.map3d.show_territory(tid)
 
 	func point(tid: String) -> void:
 		var was := lit
@@ -181,8 +236,7 @@ class Linked extends MarginContainer:
 		_show(tid)
 		map.light(tid)
 		over.queue_redraw()
-		if g.map3d != null and g.picking.is_empty():
-			g.map3d.show_sites([tid])
+		_on_map(tid)
 
 	func unpoint(tid: String) -> void:
 		if lit != tid or tid == "":
@@ -191,8 +245,7 @@ class Linked extends MarginContainer:
 		_show(tid)
 		map.light("")
 		over.queue_redraw()
-		if g.map3d != null and g.picking.is_empty():
-			g._show_sites()
+		_on_map("")
 
 	func _show(tid: String) -> void:
 		if cards.has(tid):
@@ -325,88 +378,141 @@ static func _states(g, p: PlayerState, tid: String, seen: bool, forecast: Dictio
 	return out
 
 
-static func _card(g, p: PlayerState, tid: String, forecast: Dictionary, numeral: String, tone: Color) -> PanelContainer:
+static func _card(g, p: PlayerState, tid: String, forecast: Dictionary, numeral: String, tone: Color, dense := 0) -> PanelContainer:
 	var s: GameState = g.m.state
 	var rules = g.m.rules
 	var seen := PeopleView.in_sight(g, tid)
 	var type: String = s.TTYPE.get(tid, "Land")
 	var chosen: bool = tid == g.sel_territory
 	var ground: String = s.TT.get(tid, "plains")
-	var tip: Array = ["%s%s%s" % [numeral + ". " if numeral != "" else "", type, " on " + ground if type.to_lower() != ground else ""]]
+	var tip: Array = [("%s. " % numeral if numeral != "" else "") + g._tname(tid)]
+	if type.to_lower() != ground:
+		tip.append("%s on %s." % [type, ground])
 	if numeral == "":
 		tip.append("It has no ground of its own on the map.")
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
+	v.add_theme_constant_override("separation", 1 if dense == 2 else 3)
 
-	var pic := _pic(FM.place(type), 40)
+	var px: int = [28, 22, 18][dense]
+	var pic := _pic(FM.place(type), [40, 28, 24][dense])
 	for state in _states(g, p, tid, seen, forecast):
-		Bits.marked(pic, state[0], "", 14)
+		Bits.marked(pic, state[0], "", [14, 12, 10][dense])
 		tip.append(state[1])
 	var name := FM.label(type, 14, FM.INK, "strong")
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var head := FM.row([pic, name], 6)
+	var under: Control = v        # where the people go: in a packed card, beside the picture
+	if dense == 1:
+		var words := VBoxContainer.new()
+		words.add_theme_constant_override("separation", 0)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.remove_child(name)
+		words.add_child(name)
+		head.add_child(words)
+		under = words
 	if numeral != "":
 		head.add_child(_key(numeral, tone))
 	v.add_child(head)
 
 	var made: Array = []        # what stands here, as small pictures
+	var live: Array = []        # [picture, popup, opens at once]
 	if seen:
 		var ppl = rules.ppl
 		var people := People.make(ppl.count(tid), ppl.capacity(tid), forecast.get("arrive", []).count(tid), forecast.get("leave", []).count(tid))
 		var said := "%d/%d" % [people.people, people.room]
-		people.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_child(FM.row([people, FM.label(said, 13, FM.RED if people.people > people.room else FM.INK, "strong")], 4))
+		var full := FM.RED if people.people > people.room else FM.INK
 		tip.append(people.said())
+		if dense == 2:        # a number in place of the figures, in one flow with the rest
+			made.append(Bits.count("people", said, "", full, 17))
+			people.free()
+		else:
+			people.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			under.add_child(FM.row([people, FM.label(said, 13, full, "strong")], 4))
 		var out: Dictionary = rules.dev.territory_output(tid)
 		if not out.is_empty():
-			var gives := Bits.goods(out, true, 17)
+			var gives := Bits.goods(out, true, 15 if dense == 2 else 17)
 			gives.add_theme_constant_override("h_separation", 5)
-			v.add_child(gives)
+			if dense > 0:       # in one flow with the buildings
+				for x in gives.get_children():
+					gives.remove_child(x)
+					made.append(x)
+				gives.free()
+			else:
+				v.add_child(gives)
 			tip.append("Gives " + Words.goods(out))
 		for d in PeopleView.standing(s, tid):
-			var one := _building(g, d["id"], 28)
+			var one := _building(g, d["id"], px)
 			var mark := _idle_mark(g, tid, d)
 			if not mark.is_empty():
 				one.self_modulate = Color(1, 1, 1, 0.45)
 				Bits.marked(one, mark[0], "", 12)
 			made.append(one)
+			live.append([one, "land", true])
 			tip.append("%s: %s" % [d["id"], PeopleView.state_of(rules, tid, d)["text"]])
 		if rules.owner_of(tid) == g.me:
 			for pr in s.projects:
 				if pr["tid"] == tid and pr["pid"] == g.me:
-					made.append(Bits.marked(_project_pic(g, pr, 28), "building", "", 12))
+					var rising := VBoxContainer.new()
+					rising.add_theme_constant_override("separation", 1)
+					rising.add_child(Bits.marked(_project_pic(g, pr, px), "building", "", 12))
+					var bar := Progress.new()
+					var total := maxi(1, int(pr["cost"]["works"]))
+					bar.share = 1.0 - float(pr["left"]) / total
+					bar.custom_minimum_size = Vector2(px, 5)
+					rising.add_child(bar)
+					made.append(rising)
+					live.append([rising, "land", true])
 					tip.append("Building: %s" % PeopleView.project_name(s, pr))
 		var slots := _slots(g, tid)
 		for i in slots[1] - slots[0]:
 			var frame := Slot.new()
-			frame.custom_minimum_size = Vector2(28, 28)
+			frame.name = "Slot %d" % i
+			frame.custom_minimum_size = Vector2(px, px)
 			made.append(frame)
+			var own: bool = rules.owner_of(tid) == g.me
+			live.append([frame, "build" if own and g._my_turn() else "land", false])
 		tip.append("%d of %d building slot%s used" % [slots[0], slots[1], "" if slots[1] == 1 else "s"])
 	var circle: Dictionary = s.T[tid].get("circle", {})
 	if circle.get("found", false):
-		made.append(_pic(FM.place("Circle"), 28))
+		made.append(_pic(FM.place("Circle"), px))
+		live.append([made.back(), "land", true])
 		tip.append(String(circle["name"]))
 	if s.wonders.has(tid) and s.wonders[tid]["found"]:
-		made.append(_wonder_pic(s.wonders[tid]["name"], 28))
+		made.append(_wonder_pic(s.wonders[tid]["name"], px))
+		live.append([made.back(), "land", true])
 		tip.append(String(s.wonders[tid]["name"]))
 	if not made.is_empty():
 		v.add_child(Bits.flow(made, 3))
 
 	var card := Bits.tile(v, chosen)
 	var paper: StyleBox = card.get_theme_stylebox("panel")
-	paper.set_content_margin_all(7)
+	paper.set_content_margin_all([7, 5, 3][dense])
 	card.name = "Card " + tid.replace(" ", "_")
 	card.set_meta("tid", tid)
 	card.size_flags_vertical = Control.SIZE_FILL
 	card.set_meta("plain", card.get_theme_stylebox("panel"))
-	card.set_meta("lit", FM.box("panel_single", 10, 7, FM.SKY.lightened(0.62)))
+	card.set_meta("lit", FM.box("panel_single", 10, [7, 5, 3][dense], FM.SKY.lightened(0.62)))
 	Bits.still(v)
+	for x in live:
+		_live(g, x[0], tid, x[1], x[2])
+		if x[0] is Slot:
+			x[0].tooltip_text = "Empty slot\nDouble click to build here."
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	card.tooltip_text = Box.wrapped("\n".join(tip))
 	return card
+
+
+## How far a project has come, under its picture.
+class Progress extends Control:
+	var share := 0.0
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), FM.PAPER)
+		draw_rect(Rect2(0, 0, size.x * clampf(share, 0.0, 1.0), size.y), FM.GOLD)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(FM.INK, 0.8), false, 1.0)
 
 
 ## An empty building slot.
@@ -466,26 +572,11 @@ class People extends Control:
 			draw_texture_rect(FM.icon(kind), at, false, FM.RED if i < people and i >= room else Color.WHITE)
 
 
-# ------------------------------------------------------------------ the chosen territory
-static func _territory(g, box: Control, p: PlayerState, tid: String) -> void:
+# ------------------------------------------------------------------ all of one territory, for its popup
+static func detail(g, box: Control, p: PlayerState, tid: String) -> void:
 	var s: GameState = g.m.state
 	var rules = g.m.rules
-	box.add_child(FM.rule())
-	var type: String = s.TTYPE.get(tid, "Land")
-	var about: String = Content.table("TYPES").get(type, {}).get("text", "")
-	var name := FM.title(type, 19)
-	var ground := FM.label("on %s" % s.TT.get(tid, "plains"), 13, FM.INK_SOFT, "italic")
-	ground.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ground.size_flags_vertical = Control.SIZE_SHRINK_END
-	var head := FM.row([_pic(FM.place(type), 30), name, ground], 8)
-	if type == "Mine":
-		var good := FM.icon_rect("fuel" if s.coal.has(tid) else "steel", 26)
-		good.tooltip_text = "A coal mine: it gives Fuel." if s.coal.has(tid) else "An ore mine: it gives Materiel."
-		head.add_child(good)
-	Bits.still(head, Box.wrapped(about)) if type != "Mine" else null
-	box.add_child(head)
-	var seen := PeopleView.in_sight(g, tid)
-	if seen:
+	if PeopleView.in_sight(g, tid):
 		_developments(g, box, tid)
 		if rules.owner_of(tid) == g.me:
 			for row in PeopleView.labour(rules, s.players[g.me])["rows"]:
@@ -743,67 +834,23 @@ static func _build_acts(g, p: PlayerState, tid: String) -> Array:
 
 
 # ------------------------------------------------------------------ armies
-## Armies standing in the region, if you can see them: a row each.
-static func _armies(g, box: Control, rn: String) -> void:
-	var s: GameState = g.m.state
-	var mh: MiniHex = s.mhex
-	var sight := PackedByteArray()
-	if g.fog_on and mh != null and not s.over:
-		sight = mh.fog(s, g.me)
-	var first := true
-	for a in s.armies:
-		if a["reg"] != rn or a["units"].is_empty():
-			continue
-		var own: bool = a["owner"] == g.me
-		if not own and not sight.is_empty() and not mh.footprint(a).any(func(k): return sight[mh.index[k]] == 2):
-			continue
-		if first:
-			box.add_child(FM.rule())
-			first = false
-		box.add_child(_army(g, a, own))
-
-
-static func _army(g, a: Dictionary, own: bool) -> Control:
+## What is told of an army: all of your own, a rival's only as far as scouts see. The first line is its name.
+static func army_tip(g, a: Dictionary, own: bool) -> String:
 	var s: GameState = g.m.state
 	var rules = g.m.rules
-	var who: PlayerState = s.players[a["owner"]]
 	var units: Array = a["units"]
 	var spec: String = a.get("general", {}).get("spec", "")
-	var title: String = g._army_name(a) if own else "Army of " + Names.short(who.civ)
-	var row := FM.row([], 9)
-	if own:      # a rival's general is not known
-		row.add_child(Portrait.make(spec, int(a["id"]), who.color, Vector2(34, 40)))
-	row.add_child(FM.figure(g._emblem(who.civ), Vector2(26, 28)))
-	var name := FM.label(title, 14, FM.INK, "strong")
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name.clip_text = true
-	row.add_child(name)
-	var tip := title
+	var tip: String = g._army_name(a) if own else "Army of " + Names.short(s.players[a["owner"]].civ)
 	var frontage: int = s.mhex.footprint(a).size() if s.mhex != null else 0
 	if own:
 		var cap: int = rules.war.army_cap(a)
 		var strength: float = rules.war.strength(units)
 		var power: String = str(roundi(strength)) if is_equal_approx(strength, roundf(strength)) else "%.1f" % strength
-		row.add_child(Bits.count("men", "%d/%d" % [units.size(), cap]))
-		row.add_child(Bits.count("strength", power))
 		tip += "\n%d of %d units, strength %s%s.\nClick to select the army." % [units.size(), cap, power, ", general: " + spec if spec != "" else ""]
 	else:
-		row.add_child(Bits.count("men", str(units.size())))
 		tip += "\n%d unit%s, on %d hexes, dug in %d. What they are, your scouts can't tell." % [units.size(), "" if units.size() == 1 else "s", frontage, int(a.get("dug", 0))]
 	if a.has("siege"):
-		row.add_child(FM.icon_rect("siege", 22))
 		tip += "\nBesieging."
 	if int(a.get("dug", 0)) > 0:
-		row.add_child(Bits.count("dig", str(int(a["dug"]))))
 		tip += "\nDug in %d." % int(a["dug"])
-	var tile := Bits.tile(row)
-	tile.name = "Army %d" % int(a["id"])
-	Bits.still(row)
-	tile.tooltip_text = Box.wrapped(tip)
-	tile.mouse_filter = Control.MOUSE_FILTER_STOP if own else Control.MOUSE_FILTER_PASS
-	if own:
-		tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		tile.gui_input.connect(func(ev):
-			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
-				g._go_to_army.call_deferred(a))
-	return tile
+	return tip

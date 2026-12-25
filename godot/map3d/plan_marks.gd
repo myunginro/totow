@@ -127,8 +127,11 @@ func _ground(c: Vector2) -> Vector3:
 	return Vector3(c.x, map.height_at(c), c.y)
 
 
+var written: Array = []            # where the nations' arms and names stand, for yield_marks.gd to keep clear of
+
 func _draw() -> void:
 	var taken: Array = []              # rectangles already written on
+	written = taken
 	if _far > 0.0:
 		_find_spots()
 	for sp in _spots if _far > 0.0 else []:

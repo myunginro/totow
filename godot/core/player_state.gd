@@ -58,7 +58,7 @@ var networks: Dictionary = {}      # read by the fog
 var wonders: Array = []            # read by the map's buildings
 
 var pending: Array = []            # choices waiting for a human: {kind, options, ctx}
-var ledger: Dictionary = {}        # notes a planner keeps
+var ledger: Dictionary = {}        # notes on this round: "works" lists what each order took or added
 
 
 func _init(p_pid: int, p_civ: String, p_focus: String) -> void:

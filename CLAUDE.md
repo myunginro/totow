@@ -50,7 +50,9 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `map3d/ink/`: the default map look (`Map3D.ink`, set before `setup()`; false = the old stepped tiles).
   `flow_terrain.gd` turns hexes into flowing ground, `ink_look.gd` holds the ink-and-watercolour materials and outlines.
 - `map3d/plan_marks.gd`: the zoomed-out map (`Map3D.plan01()`, camera distance 17 to 25): crests, names, army and fleet flags; the ground shader's `plan` turns the country into washes and borders. `Map3D.set_bird()`: the view from straight above.
-- `map3d/round_play.gd`: acts out `state.playback` on the map after a round. `map3d/pieces/`: unit and ship models.
+- `map3d/yield_marks.gd`: the layer of goods and troubles over each territory, from further off over each region (Y in the game; `game.gd _land_gives()` fills it).
+- `map3d/round_play.gd`: acts out `state.playback` on the map after a round. `map3d/pieces/`: unit and ship models; `army_mass.gd`
+  is an army on the map (ranks of men or counters, setting `army_style`), held together by the outline of `army_ring.gdshader`, which stays off whatever writes 7 in the stencil.
 - `map3d/minihex.gd`: MiniHex grid: territory per small hex, height levels, fog.
 - `map3d/relief.gd`: smooth-elevation prototype, visual only.
 - `map3d/tiles/`: modular tile parts (`terrain_tiles.gd`), road/river ribbons (`road_ribbons.gd`).
@@ -64,10 +66,14 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `ui/lobby.gd`, `ui/online_bar.gd`: the online table, and who has sealed; `ui/world_options.gd`: world settings, shared with `ui/setup.gd`.
 - `ui/estates_bar.gd`: the estates across the top and their speech notes. `core/v4/foresight.gd` works out what an order would mean to them; their lines are in `data/v4/estate_lines.json`, looked up by `core/v4/estate_voice.gd`, slots kept in step by `tools/sync_estate_lines.gd`.
 - `ui/alerts.gd`: what needs the player's attention each turn (`alert_slips.gd` draws it).
+- `ui/card_shape.gd`: the picture window of each kind of card, on one common sheet (`fm_card.gd` draws them).
+- `Map3D.show_territory()` / `choose_territory()`: light a territory in its true shape; hex tiles (`show_sites()`) are only for placing a building.
+- `ui/card_tips.gd`: keyword boxes at a card's edge (`data/v4/keywords.json`); cards have no other tooltip. `ui/land_tip.gd`: the tip over a territory. `ui/works_gauge.gd`: Works.
+- `ui/panels/territory_pop.gd`: the build and territory popups of the side panel; `ui/army_tabs.gd`: army flags on its left edge. Name a territory with `Names.territory(s, tid)`.
 - `ui/unit_card.gd`: unit, army and fleet cards. `ui/panels/`: the menu popups; `region.gd` (with `ui/region_map.gd`, the true shapes) and `supply.gd` (with `supply_map.gd`).
 - `ui/names.gd`: display names for internal ids. Region ids ("P0 Capital") never change; players see `Names.place(id)`,
   and log lines go through `Names.prose()`.
-- `ui/app.gd`: `App` autoload; the UI submits actions through `App.submit()`.
+- `ui/app.gd`: `App` autoload; the UI submits actions through `App.submit()`. `_open()` goes to a game: the match and `Map3D.prepare()` run on a thread behind `ui/loading.gd`, so neither may touch the scene tree or emit signals.
 
 ## Gotchas
 - Simultaneous turns: CPU and human actions go through `Rules.order(p, kind, ...)`. While planning on a clone

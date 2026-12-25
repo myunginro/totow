@@ -115,7 +115,7 @@ static func _develop(out: Array, rules, p: PlayerState, r: Dictionary, id: Strin
 
 
 static func _built(out: Array, rules, id: String, tid: String, later: bool) -> void:
-	_add(out, "built", {"id": id, "tid": tid, "family": rules.dev.data(id).get("family", ""),
+	_add(out, "built", {"id": id, "tid": tid, "family": rules.dev.estate_family(id),
 		"type": rules.s.TTYPE.get(tid, "")}, true, later)
 
 

@@ -8,6 +8,7 @@ extends Control
 signal region_clicked(name: String)
 signal sea_clicked(name: String)
 
+const Shapes := preload("res://ui/region_map.gd")
 const Tiles := preload("res://map3d/tiles/terrain_tiles.gd")
 const UnitBodies := preload("res://map3d/pieces/unit_bodies.gd")
 const ShipBodies := preload("res://map3d/pieces/ship_bodies.gd")
@@ -23,6 +24,7 @@ const FlowTerrain := preload("res://map3d/ink/flow_terrain.gd")
 const Names := preload("res://ui/names.gd")
 const Icons := preload("res://ui/icons.gd")
 const PlanMarks := preload("res://map3d/plan_marks.gd")
+const YieldMarks := preload("res://map3d/yield_marks.gd")
 const Feedback := preload("res://map3d/fx/feedback.gd")
 const RoundPlay := preload("res://map3d/round_play.gd")
 const HexRes := preload("res://core/hex_resources.gd")
@@ -67,6 +69,7 @@ var pitch_bias := 0.0             # Alt-drag tilt, added to the arc
 var bird := false                 # straight down at any zoom, instead of the slanting view
 var _bird01 := 0.0                # how far the camera has swung over
 var marks: PlanMarks
+var yields: YieldMarks           # what each territory and region gives, when switched on
 var _plan := -1.0                 # plan01() as last given to the materials
 var zoom_goal := 0.0              # wheel target distance; 0 when not zooming
 var _zoom_anchor := Vector3.ZERO  # ground point the zoom closes in on
@@ -160,7 +163,34 @@ func apply_graphics() -> void:
 		_sun.shadow_enabled = InkLook.shadows
 
 
+## The slow part of setup(): the land worked out and its meshes made. Touches no scene tree, so App can run it on a
+## thread of its own while a loading screen shows; setup() does it if nobody has.
+var _prepared: GameState = null
+func prepare(s: GameState) -> void:
+	state = s
+	ink = ink and minihex > 0.0
+	ArmyModel.figures = "ww1" if ink else "line"
+	om.minihex = minihex
+	om.build(s, s.world_seed)
+	if minihex > 0.0:
+		mh = MiniHex.new()
+		mh.build(om, s, minihex)
+		if ink:
+			_build_flow()
+		print("minihex: ", mh.keys.size(), " hexes; per territory ", mh.territory_sizes())
+	centroid = om.centroids()
+	tcent = om.slot_centroids()
+	sample_ter.resize(om.nx * om.nz)
+	for j in om.nx * om.nz:
+		var sl := om.slots[j]
+		var tid: String = om.slot_tid[sl] if sl < om.slot_tid.size() else ""
+		sample_ter[j] = ("lake" if _is_lake(tid) else state.TT.get(tid, "")) if tid != "" else ""
+	_prepared = s
+
+
 func setup(s: GameState) -> void:
+	if _prepared != s:
+		prepare(s)
 	state = s
 	Names.civs = s.players.map(func(q): return q.civ)
 	vp = SubViewport.new()
@@ -184,8 +214,6 @@ func setup(s: GameState) -> void:
 	sun.light_energy = 1.1
 	world.add_child(sun)
 	_sun = sun
-	ink = ink and minihex > 0.0
-	ArmyModel.figures = "ww1" if ink else "line"
 	if ink:
 		InkLook.apply(world, env.environment, sun)
 	else:
@@ -194,21 +222,8 @@ func setup(s: GameState) -> void:
 	cam.fov = 40
 	cam.near = 0.1
 	world.add_child(cam)
-	om.minihex = minihex
-	om.build(s, s.world_seed)
-	if minihex > 0.0:
-		mh = MiniHex.new()
-		mh.build(om, s, minihex)
-		if ink:
-			_build_flow()
-		print("minihex: ", mh.keys.size(), " hexes; per territory ", mh.territory_sizes())
-	centroid = om.centroids()
-	tcent = om.slot_centroids()
-	sample_ter.resize(om.nx * om.nz)
-	for j in om.nx * om.nz:
-		var sl := om.slots[j]
-		var tid: String = om.slot_tid[sl] if sl < om.slot_tid.size() else ""
-		sample_ter[j] = ("lake" if _is_lake(tid) else state.TT.get(tid, "")) if tid != "" else ""
+	if flow != null:
+		world.add_child(flow.root)
 	if mh == null:
 		_build_ground()
 		_build_props()
@@ -217,6 +232,9 @@ func setup(s: GameState) -> void:
 		marks = PlanMarks.new()
 		marks.map = self
 		add_child(marks)
+		yields = YieldMarks.new()
+		yields.map = self
+		add_child(yields)
 	else:
 		_build_sheet()
 	houses = MultiMeshInstance3D.new()
@@ -491,6 +509,7 @@ func _apply_fog_props() -> void:
 		for i in mini(xs.size(), mm.instance_count):
 			var t: Transform3D = xs[i]
 			mm.set_instance_transform(i, t if fog_at(Vector2(t.origin.x, t.origin.z)) > 0 else Transform3D(Basis().scaled(Vector3.ZERO), t.origin))
+	_draw_grid()
 	for l in labels.get_children():
 		l.set_meta("known", fog_at(Vector2(l.position.x, l.position.z - 0.28)) > 0)
 	_name_visibility()
@@ -872,7 +891,6 @@ func _build_flow() -> void:
 			if not level_hexes.has(it["hex_index"]):
 				level_hexes.append(it["hex_index"])
 	flow.setup(mh, state, heights, Rect2(om.origin, Vector2(om.nx, om.nz) * om.step), level_hexes)
-	world.add_child(flow.root)
 	print("flow terrain: ", flow.tallies)
 	_raw_centre = mh.centre.duplicate()
 	for i in mh.keys.size():
@@ -1133,16 +1151,86 @@ func set_resources_shown(on: bool) -> void:
 	_build_resources()
 
 
-## The faint hex grid of the ink map: on request, and while the resource layer is up.
+## The grid of small hexes, on request: pen lines floating over the known land, like the tiles of a march, so that trees
+## don't hide them.
+const GRID_TO := Vector2(17.0, 25.0)     # camera distances over which it fades out: beyond, the hexes are too small
 var hex_grid := false
+var _grid_mi: MeshInstance3D
+var _grid_sig := 0
 func set_hex_grid(on: bool) -> void:
 	hex_grid = on
 	_show_grid()
+	_draw_grid()
+
+
+func _fade_grid() -> void:
+	if _grid_mi != null:
+		_grid_mi.visible = hex_grid and dist < GRID_TO.y
+		_grid_mi.transparency = smoothstep(GRID_TO.x, GRID_TO.y, dist)
+
+
+func _draw_grid() -> void:
+	_fade_grid()
+	if not hex_grid or mh == null or flow == null:
+		return
+	var sig := hash([fog_vals.is_empty(), explored_count(), _terrain_sig])
+	if _grid_mi != null and sig == _grid_sig:
+		return
+	_grid_sig = sig
+	if _grid_mi == null:
+		_grid_mi = _pen_mesh(true, 1)
+	var corner := {}                         # corner -> its place over the ground, shared by the hexes round it
+	var done := {}
+	var verts := [PackedVector3Array(), PackedVector3Array()]
+	for i in mh.keys.size():
+		if mh.water[i] == 1 or (not fog_vals.is_empty() and fog_vals[i] == 0):
+			continue
+		var c := _grid_spot(mh.keys[i])
+		for e in 6:
+			var ends: Array = []
+			var ids: Array = []
+			for k in [e, (e + 1) % 6]:
+				var raw := c + Vector2.from_angle(deg_to_rad(-90.0 + 60.0 * k)) * mh.r
+				var id := Vector2i((raw / (mh.r * 0.25)).round())
+				if not corner.has(id):
+					var p := _plan_spot(raw)
+					corner[id] = Vector3(p.x, height_at(p) + FLOAT, p.y)
+				ids.append(id)
+				ends.append(corner[id])
+			var key := [ids[0], ids[1]] if ids[0] < ids[1] else [ids[1], ids[0]]
+			if done.has(key):
+				continue
+			done[key] = true
+			var side: Vector3 = (ends[1] - ends[0]).cross(Vector3.UP).normalized()
+			for n in 2:
+				var w: Vector3 = side * [0.012, 0.005][n]
+				verts[n].append_array(PackedVector3Array([ends[0] - w, ends[1] - w, ends[1] + w, ends[0] - w, ends[1] + w, ends[0] + w]))
+	var am := ArrayMesh.new()
+	for n in 2:                              # a pale edge under a dark pen
+		if verts[n].is_empty():
+			continue
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = verts[n]
+		var cols := PackedColorArray()
+		cols.resize(verts[n].size())
+		cols.fill([Color(0.97, 0.95, 0.90, 0.55), Color(0.16, 0.22, 0.32, 0.85)][n])
+		arr[Mesh.ARRAY_COLOR] = cols
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_grid_mi.mesh = am
+	_fade_grid()
+
+
+func explored_count() -> int:
+	var n := 0
+	for v in fog_vals:
+		n += 1 if v > 0 else 0
+	return n
 
 
 func _show_grid() -> void:
 	if flow != null:
-		flow.ground_mat.set_shader_parameter("hex_lines", 1.0 if hex_grid or show_resources else 0.0)
+		flow.ground_mat.set_shader_parameter("hex_lines", 1.0 if show_resources else 0.0)
 
 
 func _build_resources() -> void:
@@ -1393,13 +1481,14 @@ func _piece(a: Dictionary, at: Vector3) -> Node3D:
 		made.position = at
 		made.set_meta("goal", at)
 		_army_nodes[id] = made
-	_army_nodes[id].set_kind(_figures(a, 1)[0])
+	var lead: Array = _shares(a, mh.footprint(a).size())[0]
+	_army_nodes[id].set_kind(lead[0], lead[1])
 	return _army_nodes[id]
 
 
-## Which figures stand on each of the first n hexes of an army: its kinds of unit, the commonest first.
+## What stands on each of an army's n hexes: [kind of figure, units]. The units are dealt out in order, the commonest kind first.
 ## Rivals can count an army's units but not tell them apart, so theirs are all plain infantry.
-func _figures(a: Dictionary, n: int) -> Array:
+func _shares(a: Dictionary, n: int) -> Array:
 	var count := {}
 	if viewer < 0 or a["owner"] == viewer:
 		for u in a["units"]:
@@ -1410,7 +1499,11 @@ func _figures(a: Dictionary, n: int) -> Array:
 	kinds.sort_custom(func(x, y): return count[x] > count[y] or (count[x] == count[y] and x < y))
 	if kinds.is_empty():
 		kinds = ["line"]
-	return range(n).map(func(i): return kinds[i % kinds.size()])
+	var out: Array = []
+	var each := float(a["units"].size()) / n
+	for i in n:
+		out.append([kinds[i % kinds.size()], maxi(1, int(each * (i + 1) + 0.01) - int(each * i + 0.01))])
+	return out
 
 
 # ------------------------------------------------------------------ acting out a round
@@ -1574,7 +1667,7 @@ func _sync_squads(a: Dictionary, c: Vector2, from := Vector3.INF, lead: Node3D =
 		goals.append(mh.centre[mh.index[k]])
 	var have: Array = _squads.get(a["id"], [])
 	var next: Array = []
-	var kinds := _figures(a, goals.size() + 1)
+	var kinds := _shares(a, goals.size() + 1)
 	for g in goals:
 		var to := Vector3(g.x, _stand(g), g.y)
 		var sq: Node3D = null
@@ -1583,7 +1676,8 @@ func _sync_squads(a: Dictionary, c: Vector2, from := Vector3.INF, lead: Node3D =
 				sq = x
 		have.erase(sq)
 		if sq == null:
-			sq = ArmyModel.create(state.players[a["owner"]].color, null, true, 1 + (next.size() + int(a["id"])) % 2, kinds[next.size() + 1])
+			sq = ArmyModel.create(state.players[a["owner"]].color, null, true)
+			sq.ground = height_at
 			markers.add_child(sq)
 			var start := from if from != Vector3.INF else (Vector3(c.x, _stand(c), c.y) if _army_nodes[a["id"]].has_meta("squads") else to)
 			sq.position = start
@@ -1602,7 +1696,7 @@ func _sync_squads(a: Dictionary, c: Vector2, from := Vector3.INF, lead: Node3D =
 			else:
 				way = PackedVector3Array([sq.position, to])
 			sq.march(way, lead.walk_time() if lead != null else 0.6)
-		sq.set_kind(kinds[next.size() + 1])
+		sq.set_kind(kinds[next.size() + 1][0], kinds[next.size() + 1][1])
 		sq.visible = a["owner"] == viewer or fog_at(g) >= 2
 		next.append(sq)
 	for x in have:
@@ -1851,7 +1945,13 @@ func _draw_signs() -> void:
 ## People against room in the nation's own land: a row of pips over each settlement, seen from near by.
 ## who: {territory: [people, capacity, likely arrivals]}.
 func show_people(who: Dictionary) -> void:
-	var sig := hash(who)
+	var held := {}                 # where an army is shown: its flag flies there, so the pips go underneath
+	for id in _army_nodes:
+		if _army_nodes[id].visible:
+			for x in [_army_nodes[id]] + _squads.get(id, []):
+				var goal: Vector3 = x.get_meta("goal")
+				held[Vector2(goal.x, goal.z)] = true
+	var sig := hash([who, held.keys()])
 	if sig == _people_sig or mh == null:
 		return
 	_people_sig = sig
@@ -1875,6 +1975,8 @@ func show_people(who: Dictionary) -> void:
 		sp.no_depth_test = true
 		sp.render_priority = 3
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		if held.keys().any(func(q): return q.distance_to(c) < 0.6):
+			sp.offset.y = -0.46 / sp.pixel_size
 		_people_root.add_child(sp)
 
 
@@ -2114,6 +2216,7 @@ func set_bird(on: bool, at_once := false) -> void:
 
 
 func _place_camera() -> void:
+	_rule_lit()
 	_declutter()
 	_show_plan()
 	if auto_pitch:
@@ -2130,6 +2233,7 @@ func _place_camera() -> void:
 		Lighting.update(zoom01())
 	if labels:
 		labels.visible = plan01() < 0.5 if ink else dist < 30.0
+	_fade_grid()
 	if _people_root:
 		_people_root.visible = dist < PIPS_FROM
 
@@ -2465,6 +2569,63 @@ func show_sites(tids: Array, dev := "", lit := "") -> void:
 	_site_mi.mesh = st.commit()
 
 
+var _under := ""                  # the territory lit up under the pointer
+var _chosen := ""
+
+## Light up a territory in its true shape, as the pointer is on it here or in a panel; "" for none.
+func show_territory(tid: String) -> void:
+	_under = tid
+	_light()
+
+
+## The territory the player has chosen stays lit.
+func choose_territory(tid: String) -> void:
+	_chosen = tid
+	_light()
+
+
+func _light() -> void:
+	if flow != null:
+		flow.light(_under, _chosen)
+	_rule_lit()
+
+
+var _rim_mi: MeshInstance3D
+var _rim_sig := []
+
+## The outline of the lit territories, drawn over whatever stands on them, as wide on the screen at any distance.
+func _rule_lit() -> void:
+	if mh == null or state == null:
+		return
+	var wide := snappedf(log(dist) / log(2.0), 0.25)
+	var sig := [_under, _chosen, wide]
+	if sig == _rim_sig:
+		return
+	_rim_sig = sig
+	if _rim_mi == null:
+		_rim_mi = _pen_mesh(true, 3)
+	_rim_mi.mesh = null
+	var w := pow(2.0, wide) * 0.0035
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any := false
+	for tid in ([_chosen] if _chosen == _under else [_chosen, _under]):
+		if not state.T.has(tid):
+			continue
+		for loop in Shapes.shapes(state, [state.T[tid]["h"]], flow)["polys"].get(tid, []):
+			for pass_ in [[w * 2.1, Color(0.97, 0.95, 0.89, 0.85)], [w, Color("#a3281c")]]:
+				for i in loop.size():
+					var a: Vector2 = loop[i]
+					var b: Vector2 = loop[(i + 1) % loop.size()]
+					if a.distance_squared_to(b) < 1e-8 or fog_at(a) == 0 or fog_at(b) == 0:
+						continue
+					var more := (b - a).normalized() * w * 0.3      # so that the bends close
+					_path_quad(st, a - more, b + more, pass_[0], pass_[1], 0.02)
+					any = true
+	if any:
+		_rim_mi.mesh = st.commit()
+
+
 ## Are any of these territories in the middle part of the screen?
 func in_view(tids: Array) -> bool:
 	var inner := Rect2(Vector2.ZERO, size).grow_individual(-size.x * 0.1, -size.y * 0.16, -size.x * 0.27, -size.y * 0.24)
@@ -2772,3 +2933,13 @@ func focus(name: String) -> void:
 		var c: Vector2 = centroid[id]
 		target = Vector3(c.x, 0, c.y)
 		_place_camera()
+
+
+## The mini-hex drawn under a screen point (NO_HEX off the land), leaving the click's own point as it was.
+func peek_hex(screen: Vector2) -> Vector2i:
+	var was := _last_hit
+	var k := NO_HEX
+	if pick(marks.aim(screen) if marks != null else screen) >= 0:
+		k = hex_at(_last_hit)
+	_last_hit = was
+	return k

@@ -1,4 +1,5 @@
-## A card face as on the design sheet: crowned frame, watercolour picture, title plaque, italic text, cost seal.
+## A card face: watercolour picture, title plaque, text and cost seal on a sheet with a double rule. What kind it is shows
+## in the shape of the picture window (ui/card_shape.gd) and the colour of the border.
 class_name FMCard
 extends Control
 
@@ -7,8 +8,8 @@ signal drag_started
 
 const Feel := preload("res://ui/feel.gd")
 const BASE := Vector2(320, 460)      # card size; it draws at `scale_k`
-const WIN := Rect2(22, 22, 276, 194)
 const Ink := preload("res://ui/ink.gd")
+const Shape := preload("res://ui/card_shape.gd")
 ## frame name -> [kind shown on the card, wash colour]
 const KINDS := {"card_land": ["Land", "6e7d45"], "card_court": ["Court", "3f5f86"], "card_sig": ["Treaty", "c8972f"],
 	"card_intrigue": ["Intrigue", "72589a"], "card_issue": ["Issue", "b4453a"], "card_law": ["Law", "8a6a3c"],
@@ -106,19 +107,17 @@ func build() -> void:
 	face.size = custom_minimum_size
 	add_child(face)
 	var k := scale_k
+	var lay := Shape.layout(frame)
 	var paper := Control.new()
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.size = BASE * k
 	paper.draw.connect(_draw_paper.bind(paper))
 	face.add_child(paper)
-	var p := TextureRect.new()
-	p.texture = pic
-	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	p.clip_contents = true
-	p.position = WIN.position * k
-	p.size = WIN.size * k
+	var p := Control.new()
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.size = BASE * k
+	p.draw.connect(_draw_picture.bind(p))
 	face.add_child(p)
 	var lines := Control.new()
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -126,25 +125,30 @@ func build() -> void:
 	lines.draw.connect(_draw_lines.bind(lines))
 	face.add_child(lines)
 	_lines = lines
+	var name_w: float = lay["name_w"]
 	var px := int(27 * k)
-	while px > 9 and FM.font("title" if px >= 15 else "strong").get_string_size(title_text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 270.0 * k:
+	while px > 9 and FM.font("title" if px >= 15 else "strong").get_string_size(title_text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > name_w * k:
 		px -= 1
 	var tl := FM.label(title_text.to_upper(), px, FM.INK, "title" if px >= 15 else "strong")
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tl.clip_text = true      # before the size, or a long name stretches the label past the card
 	tl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	tl.position = Vector2(18, 222) * k
-	tl.size = Vector2(284, 44) * k
+	tl.position = Vector2(160.0 - name_w * 0.5 - 4.0, float(lay["title"])) * k
+	tl.size = Vector2(name_w + 8.0, 44) * k
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.add_child(tl)
-	var bl := FM.label(body_text, maxi(int(25 * k), 9), FM.INK)
+	var box: Rect2 = lay["body"]
+	var body_px := maxi(int(25 * k), 9)
+	while body_px > maxi(int(20 * k), 9) and not _body_fits(body_px, box.size * k):
+		body_px -= 1
+	var bl := FM.label(body_text, body_px, FM.INK)
 	bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bl.add_theme_constant_override("line_spacing", -3)
-	bl.position = Vector2(20, 275) * k
-	bl.size = Vector2(280, 156) * k
+	bl.position = box.position * k
+	bl.size = box.size * k
 	bl.clip_text = true
 	bl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bl.max_lines_visible = 5
@@ -163,40 +167,81 @@ func build() -> void:
 	_restyle()
 
 
+## Whether the body text, wrapped at this size, stays within five lines and its box.
+func _body_fits(px: int, box: Vector2) -> bool:
+	var f := FM.font("body")
+	var h := f.get_multiline_string_size(body_text, HORIZONTAL_ALIGNMENT_CENTER, box.x, px).y
+	var lines := roundi(h / f.get_height(px))
+	return lines <= 5 and h - 3.0 * (lines - 1) <= box.y
+
+
+func _colour() -> Color:
+	var kind: Array = KINDS.get(frame, KINDS["card_court"])
+	return Color(String(kind[1]))
+
+
+## The sheet, the coloured border between its two rules, the mat round the window and the wash under the name.
 func _draw_paper(c: Control) -> void:
 	var k := scale_k
-	var kind: Array = KINDS.get(frame, KINDS["card_court"])
-	c.draw_rect(Rect2(Vector2.ZERO, c.size), FM.LIGHT)
-	Ink.wash(c.get_canvas_item(), Rect2(Vector2(22, 220) * k, Vector2(276, 48) * k), Color(Color(String(kind[1])), 0.34), title_text.hash())
+	var ci := c.get_canvas_item()
+	var g := Shape.of(frame, k)
+	var col := _colour()
+	Ink.fill(ci, g["outer"], col.lerp(FM.LIGHT, 0.0 if frame == "card_issue" else 0.42))
+	Ink.fill(ci, g["inner"], FM.LIGHT.lerp(col, 0.07) if frame == "card_issue" else FM.LIGHT)
+	if frame != "card_land":
+		c.draw_rect(Rect2(Shape.MAT.position * k, Shape.MAT.size * k), FM.LIGHT.lerp(col, 0.36))
+	Ink.wash(ci, Rect2(Vector2(22, 220) * k, Vector2(276, 48) * k), Color(col, 0.36), title_text.hash())
+
+
+## The painting, cropped to cover and cut to the shape of the window.
+func _draw_picture(c: Control) -> void:
+	if pic == null:
+		return
+	var g := Shape.of(frame, scale_k)
+	var pts: PackedVector2Array = g["window"]
+	var r: Rect2 = g["window_uv"]
+	var ts := pic.get_size()
+	var zoom := maxf(r.size.x / ts.x, r.size.y / ts.y)
+	var from := r.get_center() - ts * zoom * 0.5
+	var uvs := PackedVector2Array()
+	for p in pts:
+		uvs.append((p - from) / (ts * zoom))
+	c.draw_colored_polygon(pts, Color.WHITE, uvs, pic)
 
 
 func _draw_lines(c: Control) -> void:
 	var k := scale_k
 	var ci := c.get_canvas_item()
+	var g := Shape.of(frame, k)
 	var kind: Array = KINDS.get(frame, KINDS["card_court"])
-	var outer := Rect2(Vector2.ONE * 1.5, c.size - Vector2(3, 3))
-	for set_ in [[outer, 1.5, 0], [outer.grow(-9.0 * k), 0.8, 8], [Rect2(WIN.position * k, WIN.size * k), 1.0, 20]]:
-		var r: Rect2 = set_[0]
-		var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-		for i in 4:
-			Ink.line(ci, pts[i], pts[(i + 1) % 4], FM.INK, set_[1], int(set_[2]) + i)
-	Ink.corners(ci, outer, 22.0 * k)
-	if frame == "card_issue":      # an Issue is edged in red
-		c.draw_rect(outer.grow(-5.0 * k), Color(FM.RED, 0.85), false, maxf(2.0, 7.0 * k))
-	for y in [270.0, 434.0]:
-		Ink.line(ci, Vector2(52, y) * k, Vector2(268, y) * k, Color(FM.INK, 0.6), 1.0, int(y))
-		Ink.diamond(ci, Vector2(46, y) * k, 5.0 * k)
-		Ink.diamond(ci, Vector2(274, y) * k, 5.0 * k)
+	var col := _colour()
+	Ink.poly(ci, g["outer_pen"], FM.INK, 1.6)
+	Ink.poly(ci, g["inner_pen"], Color(FM.INK, 0.8), 0.9)
+	if frame != "card_land":
+		c.draw_rect(Rect2(Shape.MAT.position * k, Shape.MAT.size * k), Color(FM.INK, 0.55), false, 0.8, true)
+	Ink.poly(ci, g["window_pen"], FM.INK, 1.2)
+	Ink.corners(ci, Rect2(Vector2(2, 2) * k, Vector2(316, 456) * k), 22.0 * k)
+	var lay := Shape.layout(frame)
+	var rule: float = lay["rule"]
+	var tag_y: float = lay["tag"]
+	Ink.line(ci, Vector2(52, rule) * k, Vector2(268, rule) * k, Color(FM.INK, 0.6), 1.0, int(rule))
+	Ink.diamond(ci, Vector2(46, rule) * k, 5.0 * k)
+	Ink.diamond(ci, Vector2(274, rule) * k, 5.0 * k)
 	var f := FM.font("italic")
 	var tag := int(maxf(8.0, 20.0 * k))
 	var w := f.get_string_size(String(kind[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, tag).x
-	c.draw_rect(Rect2((c.size.x - w) * 0.5 - 4.0, 434.0 * k - 4.0, w + 8.0, 8.0), FM.LIGHT)
-	c.draw_string(f, Vector2((c.size.x - w) * 0.5, 434.0 * k + tag * 0.34), String(kind[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, tag, FM.INK_SOFT)
+	for side in [-1.0, 1.0]:
+		var near: float = c.size.x * 0.5 + side * (w * 0.5 + 6.0)
+		var far: float = near + side * 34.0 * k
+		Ink.line(ci, Vector2(near, tag_y * k), Vector2(far, tag_y * k), Color(FM.INK, 0.55), 1.0, int(side) + 7)
+		Ink.diamond(ci, Vector2(far + side * 5.0 * k, tag_y * k), 4.0 * k, col)
+	c.draw_string(f, Vector2((c.size.x - w) * 0.5, tag_y * k + tag * 0.34), String(kind[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, tag, FM.INK_SOFT)
 	if cost >= 0:      # the wax cost seal
 		var at := Vector2(42, 42) * k
 		var poor := why != "" and not disabled
 		var wax := 40.0 * k
 		c.draw_texture_rect(ArtMap.tex("ui", "seal_dear" if poor else "seal"), Rect2(at - Vector2(wax, wax), Vector2(wax, wax) * 2.0), false)
+
 
 func _restyle() -> void:
 	if face == null:
@@ -252,7 +297,7 @@ func _refused(reason: String) -> void:
 func _gui_input(ev: InputEvent) -> void:
 	if disabled:
 		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
-			_refused("Your orders are sealed.")
+			_refused("You have ended your turn.")
 		return
 	# a press released in place is a click; FMHand turns a press that moves away into a drag
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -269,17 +314,27 @@ func _gui_input(ev: InputEvent) -> void:
 		accept_event()
 
 
-## The shadow under a lifted card; the chosen card gets a blue wash and a heavier line around it.
+## The shadow under a lifted card; the chosen card gets a blue wash and a heavier line around it. Both follow the
+## card's outline, stretched about its middle so that nothing is built anew while the card moves.
 func _draw() -> void:
 	if face == null:
 		return
+	var g := Shape.of(frame, scale_k)
+	var sheet := BASE * scale_k
+	var ci := get_canvas_item()
 	if lift > 0.01:
 		var drop := Vector2(4.0 + 6.0 * lift, 6.0 + 30.0 * lift) * scale_k * 1.4
 		for i in 4:
 			var spread := (float(i) - 1.0) * (2.0 + 9.0 * lift) * scale_k
-			draw_rect(Rect2(drop, BASE * scale_k).grow(spread), Color(FM.INK, 0.11 * minf(1.0, lift * 2.0) * (1.0 - lift * 0.35)))
-	if not selected or not face.visible:
-		return
-	var r := Rect2(face.position, BASE * scale_k).grow(5.0)
-	draw_rect(r, Color(FM.SKY, 0.85))
-	draw_rect(r, FM.SLATE, false, 2.5)
+			_stretch(spread, drop, sheet)
+			Ink.fill(ci, g["outer"], Color(FM.INK, 0.11 * minf(1.0, lift * 2.0) * (1.0 - lift * 0.35)))
+	if selected and face.visible:
+		_stretch(5.0, face.position, sheet)
+		Ink.fill(ci, g["outer"], Color(FM.SKY, 0.85))
+		Ink.poly(ci, g["outer_pen"], FM.SLATE, 2.5)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _stretch(by: float, moved: Vector2, sheet: Vector2) -> void:
+	var s := Vector2.ONE + Vector2.ONE * (by * 2.0) / sheet
+	draw_set_transform(moved + sheet * 0.5 * (Vector2.ONE - s), 0.0, s)

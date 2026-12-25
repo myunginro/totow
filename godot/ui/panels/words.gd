@@ -18,9 +18,9 @@ static func goods(what: Dictionary) -> String:
 	return ", ".join(parts)
 
 
-## A territory by its type and its region, which is what the map shows.
+## A territory's name, as everywhere.
 static func land(s: GameState, tid: String) -> String:
-	return "%s of %s" % [s.TTYPE.get(tid, "land"), Names.place(s.T[tid]["h"])]
+	return Names.territory(s, tid)
 
 
 static func card(s: GameState, rules, c: String) -> String:

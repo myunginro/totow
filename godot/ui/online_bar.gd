@@ -124,7 +124,7 @@ func _state_of(i: int) -> String:
 		return "computer"
 	if c.missing.has(i):
 		return "missing"
-	return "sealed" if c.sealed.has(i) else "planning"
+	return "ready" if c.sealed.has(i) else "planning"
 
 
 func _refresh() -> void:
@@ -161,7 +161,7 @@ func _crest(i: int) -> Control:
 	box.name = "Seat%d" % i
 	box.custom_minimum_size = Vector2(30, 34)
 	box.set_meta("state", state)
-	var words: String = {"computer": "the computer plays", "missing": "not here", "sealed": "has sealed", "planning": "planning"}[state]
+	var words: String = {"computer": "the computer plays", "missing": "not here", "ready": "is ready", "planning": "planning"}[state]
 	box.tooltip_text = "%s\n%s%s: %s" % [civ, seat_name(i), " (you)" if i == c.seat else "", words]
 	var tex: Texture2D = ArtMap.crest(civ)
 	box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -177,7 +177,7 @@ func _crest(i: int) -> Control:
 		else:
 			box.draw_circle(Vector2(15, 15), 12.0, Color(col, tint.a))
 		var at := Vector2(23, 25)
-		if state == "sealed":            # a drop of wax
+		if state == "ready":             # a drop of wax
 			var blob := PackedVector2Array()
 			for n in 14:
 				blob.append(at + Vector2.from_angle(TAU * n / 14.0) * (7.0 + FM.Ink.jit(n, i) * 1.6))
@@ -205,12 +205,12 @@ func after_refresh() -> void:
 	elif c.computer.has(c.seat):
 		words = "The computer plays for you"
 	elif c.sealed.has(c.seat):
-		words = "Sealed: waiting"
-		g.hint.text = "Orders are sealed. You may unseal until the last nation has sealed."
+		words = "Ready: waiting"
+		g.hint.text = "You are ready. You may change your mind until every nation is."
 	if words != "":
 		g.phase_lbl.text = words
 	if c.phase == "resolving" or c.sealed.has(c.seat):
-		g.seal_btn.text = "Resolving…" if c.phase == "resolving" else "Unseal"
+		g.seal_btn.text = "Resolving…" if c.phase == "resolving" else "Not ready"
 		g.seal_btn.disabled = c.phase != "planning" or c.cut
 
 
@@ -231,7 +231,7 @@ func clock() -> void:
 			left = c.last_left
 			last = true
 		if left >= 0.0:
-			text = ("Last seal " if last else "") + clock_words(left)
+			text = ("Last player " if last else "") + clock_words(left)
 			red = left <= WARN
 			var key := "%d|%s" % [c.state.turn, last]
 			if red and not c.paused and not _warned.has(key) and not c.sealed.has(c.seat) and c.can_order():

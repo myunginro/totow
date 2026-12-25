@@ -12,11 +12,12 @@ static func build(page: String, box: VBoxContainer, changed := Callable(), opts 
 	match page:
 		"gameplay":
 			_switch(box, w, "autosave", "Autosave every round")
-			_switch(box, w, "confirm_alerts", "Ask before sealing if urgent", "Ask before sealing while something urgent is open")
-			_switch(box, w, "confirm_choices", "Confirm big choices", "Choices, sealing and spending that can't be taken back ask for a second click")
+			_switch(box, w, "confirm_alerts", "Ask before ending a turn", "Ask before ending the turn while something urgent is open")
+			_switch(box, w, "confirm_choices", "Confirm big choices", "Choices, ending a turn and spending that can't be taken back ask for a second click")
 			_slider(box, w, "anim_speed", "Animation speed", 0.25, 3.0, 0.25, func(x): return "%s×" % String.num(x, 2))
 			_switch(box, w, "reduced_motion", "Reduced motion", "No springs, swings or shakes")
 			_switch(box, w, "bird_eye", "Look straight down", "The map seen from straight above (V in the game)")
+			_choice(box, w, "army_style", "Armies on the map", [["Soldiers", "men"], ["Counters", "counters"]])
 		"graphics":
 			_switch(box, w, "fullscreen", "Fullscreen")
 			_slider(box, w, "ui_scale", "Interface scale", 0.75, 1.5, 0.05, func(x): return "%d%%" % roundi(x * 100.0))
@@ -50,7 +51,7 @@ static func _put(w: Dictionary, key: String, value: Variant) -> void:
 	match key:
 		"fullscreen":
 			App.apply_window()
-		"shadows", "aa", "vsync", "max_fps":
+		"shadows", "aa", "vsync", "max_fps", "army_style":
 			App.apply_graphics()
 		"master", "music", "sfx":
 			App.apply_audio()

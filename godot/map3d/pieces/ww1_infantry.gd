@@ -26,8 +26,7 @@ const MUD := Color("#6a5535")
 static var _cache := {}
 
 
-## layout 0-2: where the three men stand, so that squads side by side don't look stamped. The base itself is
-## army_base.gd, one for the whole army.
+## layout 0-2: where the three men stand; 3: side by side.
 static func body_mesh(color: Color, helmet := "adrian", layout := 0) -> ArrayMesh:
 	var key := "squad|%s|%s|%d" % [color.to_html(), helmet, layout]
 	if _cache.has(key):
@@ -46,7 +45,11 @@ static func body_mesh(color: Color, helmet := "adrian", layout := 0) -> ArrayMes
 		["guard", Vector3(-0.075, BASE_H, -0.030), -14.0, 0.28, 0],
 		["aim", Vector3(0.020, BASE_H, 0.066), 4.0, 0.61, 2],
 		["advance", Vector3(0.080, BASE_H, -0.038), 9.0, 0.94, 1],
-	]][layout % 3]
+	], [        # 3: a rank, for army_mass.gd
+		["advance", Vector3(-0.1, BASE_H, 0.0), -3.0, 0.1, 0],
+		["guard", Vector3(0.0, BASE_H, 0.0), 2.0, 0.45, 2],
+		["advance", Vector3(0.1, BASE_H, 0.0), 4.0, 0.8, 1],
+	]][layout % 4]
 	for s in squad:
 		var man := _soldier(color, s[0], helmet, s[4])
 		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(s[2])).scaled(Vector3.ONE * SCALE), s[1])

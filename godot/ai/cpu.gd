@@ -202,7 +202,9 @@ static func develop_value(c: Dictionary, r: Dictionary, id: String, tid: String,
 		burnt += Needs.rate(c, k) * upkeep[k]
 		starved = starved or Needs.coming(c, k) + Needs.stored(c, k) < Needs.due(c, k) + upkeep[k]
 	var v: float
-	if d.get("family", "") != "yield":
+	if d.get("family", "") == "military":
+		v = arms_value(c, r, e["trains"]) * minf(1.0, rounds / 3.0)
+	elif d.get("family", "") != "yield":
 		v = float(w["development"]) + (float(w["room"]) * 0.3 if full else 0.0)
 		v -= burnt * float(w["output"]) * rounds
 		if starved:
@@ -227,8 +229,43 @@ static func develop_value(c: Dictionary, r: Dictionary, id: String, tid: String,
 		v = float(w["development"]) * 0.5 + earns * float(w["output"]) * rounds
 		if e.has("no_hunger") and c["food"]["short"] > 0:
 			v += float(w["hunger"])
-	v += newcomer + estates_value(c, [["built", {"id": id, "tid": tid, "type": type, "family": d.get("family", "")}]])
+	v += newcomer + estates_value(c, [["built", {"id": id, "tid": tid, "type": type, "family": rules.dev.estate_family(id)}]])
 	return v * Needs.in_time(c, wait)
+
+
+## Worth of letting this region raise these roles: how much stronger than what it can raise, more at war or for a
+## kind the nation has none of, little with such a building next door. Nothing if it opens no unit.
+static func arms_value(c: Dictionary, r: Dictionary, roles: Array) -> float:
+	var w: Dictionary = c["w"]
+	var rules = c["rules"]
+	var p: PlayerState = c["p"]
+	var s: GameState = c["s"]
+	var had: Array = rules.dev.effects(r, "trains")
+	for x in s.projects:
+		if x["kind"] == "develop" and x["region"] == r["name"]:
+			had.append(rules.dev.data(x["what"]).get("effect", {}).get("trains", []))
+	var now := 0.0
+	var new := 0.0
+	for t in rules.war.roster(p, false):
+		var d: Dictionary = rules.war.unit(t)
+		if rules.war.why_not_raise(p, r, t) == "":
+			now = maxf(now, float(d.get("power", 1)))
+		elif d["role"] in roles and not had.any(func(x): return d["role"] in x):
+			new = maxf(new, float(d.get("power", 1)))
+	if new == 0.0:
+		return 0.0
+	var v := float(w["arms"]) + float(w["arms_power"]) * maxf(0.0, new - now)
+	if not s.armies.any(func(a): return a["owner"] == p.pid and a["units"].any(func(u): return rules.war.unit(u["t"]).get("role", "") in roles)):
+		v += float(w["arms_first"])
+	if not c["wars"].is_empty() or not c["threat"].is_empty():
+		v *= float(w["arms_war"])
+	for tid in r["terr"]:
+		for u in s.T[tid]["adj"]:
+			var home: String = s.T[u]["h"]
+			if home != r["name"] and rules.owner_of(u) == p.pid \
+					and rules.dev.effects(s.regions[home], "trains").any(func(x): return x.any(func(role): return role in roles)):
+				return v * float(w["arms_near"])
+	return v
 
 
 ## How much of a new Yield would be worked, now and a little later: 0 to 1.
@@ -605,7 +642,7 @@ static func musters(c: Dictionary, card: String, r: Dictionary) -> Array:
 	held.sort()
 	var out: Array = []
 	for sea in [false, true]:
-		for t in _picks(c, rules.war.roster(p, sea)):
+		for t in _picks(c, rules.war.roster(p, sea).filter(func(u): return rules.war.why_not_raise(p, r, u) == "")):
 			var most: int = mini(cap, 2 if sea else mouths)
 			most = mini(most, Needs.supplied(c, t))
 			var sizes := {}

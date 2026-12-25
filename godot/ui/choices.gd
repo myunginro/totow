@@ -1,5 +1,5 @@
 ## The popups that offer a choice: generals, an estate's rewards and their second picks, the Market, and a region
-## card's three developments. Each option is a ui/choice_box.gd; the choice is sent as before (game._choose).
+## card's developments. Each option is a ui/choice_box.gd; the choice is sent as before (game._choose).
 extends RefCounted
 
 const Box := preload("res://ui/choice_box.gd")
@@ -14,7 +14,6 @@ const LOW_PIC_H := 112.0               # pictures in a popup of two rows, so tha
 var g                                 # ui/game.gd
 var sheet: Control                    # the developments popup
 var _sheet_sig := ""
-var _from_region := false             # the developments were opened from the region's details, not from the card
 var _of := ""                         # the pending choice the two below belong to
 var _card := ""                       # upgrading: the card picked, its upgrades are shown
 var _dev := ""                        # a building with sites that the map can't show: its sites are shown
@@ -215,7 +214,7 @@ func _dispatch(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 		if o.has("card"):
 			var card := "C:" + String(o["card"])
 			boxes.append(_box({"pic": _still(g.make_card(card, 0.5)), "bare": true, "width": 210.0, "note": news,
-				"badge": Box.rarity_badge(o.get("rarity", "")), "tip": "%s\n%s" % [news, g._card_tooltip(p, card)]}, i, "Take"))
+				"badge": Box.rarity_badge(o.get("rarity", ""))}, i, "Take"))
 		else:
 			boxes.append(_box({"pic": FM.icon_rect("goods", 130), "pic_h": CARD_PIC_H, "width": 210.0, "title": "A Market", "note": news,
 				"tip": "Buy what you like."}, i, "Visit"))
@@ -296,8 +295,7 @@ func _reward(p: PlayerState, o: Dictionary) -> Dictionary:
 			return {"title": one if keys.size() == 1 else "Goods", "pic": Box.big_goods(o["res"]), "tip": tip}
 		"card":
 			var card := "C:" + String(o["card"])
-			return {"title": "New card", "pic": _still(g.make_card(card, 0.5)), "note": "Into your discard pile.",
-				"tip": g._card_tooltip(p, card)}
+			return {"title": "New card", "pic": _still(g.make_card(card, 0.5)), "note": "Into your discard pile."}
 		"upgrade":
 			var n := int(o.get("n", 1))
 			return {"title": "Improve a card" if n == 1 else "Improve %d cards" % n, "pic": _figure("actions", "academy"),
@@ -333,7 +331,7 @@ func _cards(v: VBoxContainer, p: PlayerState, ch: Dictionary, title: String) -> 
 			continue
 		var card: String = o["card"]
 		seen.append(card)
-		var d := {"pic": _still(g.make_card(card, 0.45)), "bare": true, "width": 168.0, "height": 230.0, "tip": g._card_tooltip(p, card)}
+		var d := {"pic": _still(g.make_card(card, 0.45)), "bare": true, "width": 168.0, "height": 230.0}
 		if upgrade:
 			var b := Box.make(d)
 			b.pressed.connect(_turn.bind(card, ""))
@@ -493,7 +491,7 @@ func _market(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 		if o["ware"] == "card":
 			var card := "C:" + String(o["card"])
 			items.append(_box({"pic": _still(g.make_card(card, 0.48 if low else 0.55)), "bare": true, "why": why, "width": 196.0,
-				"badge": Box.price_badge({"gold": price}), "tip": "%s for %d Gold.\n%s" % [label, price, g._card_tooltip(p, card)]}, i, verb))
+				"badge": Box.price_badge({"gold": price})}, i, verb))
 			continue
 		var d := {"pic_h": LOW_PIC_H if low else Box.PIC_H, "height": 200.0 if low else Box.H, "why": why, "badge": Box.price_badge({"gold": price}), "tip": "%s for %d Gold." % [label, price]}
 		match o["ware"]:
@@ -521,19 +519,8 @@ func _market(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ a region card's developments
-## Opened from the region's details: closing goes back to them.
-func open_from_region(card: String) -> void:
-	g.picked = card
-	g.picked_i = g._held_cards(g.m.state.players[g.me]).find(card)
-	g.card_group = "develop"
-	_from_region = true
-	g.refresh()
-
-
 ## The popup is up while the picked region card's "develop" group is open; it steps aside for the map and for choices.
 func refresh_sheet(p: PlayerState) -> void:
-	if g.card_group != "develop":
-		_from_region = false
 	var c: String = g.picked
 	var r: Dictionary = g.m.state.regions.get(c.substr(2), {}) if c.begins_with("R:") else {}
 	if g.card_group != "develop" or r.is_empty() or not g._held_cards(p).has(c) or not g.picking.is_empty() or g.overlay != null \
@@ -614,49 +601,8 @@ func close_sheet() -> void:
 	for k in _kept.keys():
 		if String(k).begins_with("sheet"):
 			_kept.erase(k)
-	if _from_region:
-		g.picked = ""
-		g.picked_i = -1
 	g.card_group = ""
 	g.refresh()
-
-
-## The developments of a region in its details: each one's picture, name and numbers, and the way into the popup.
-func offer_list(box: Control, p: PlayerState, r: Dictionary) -> void:
-	g._h(box, "Developments", 18)
-	var cost: Dictionary = g.m.rules.dev.cost(r)
-	var head := FM.row([FM.icon_rect("develop", 26), Box.price(cost, 20, 15)], 8)
-	box.add_child(Bits.still(head, "What the next development in this region costs."))
-	for key in ["charter", "extra"]:
-		if r.get(key, "") != "":
-			var on := FM.row([_building(r[key], 36), FM.label(r[key], 15, FM.INK, "strong"), FM.icon_rect("card", 20)], 8)
-			box.add_child(Bits.still(on, "On the region card: %s" % r[key]))
-	for id in r["offer"]:
-		var data: Dictionary = Content.table("DEVELOPMENTS")[id]
-		var c := Box.chips_of(data)
-		var words := VBoxContainer.new()
-		words.add_theme_constant_override("separation", 0)
-		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words.add_child(FM.label(id, 15, FM.INK, "strong"))
-		var line := Box.chip_row(c["chips"], 0)
-		line.alignment = FlowContainer.ALIGNMENT_BEGIN
-		words.add_child(line)
-		if c["note"] != "":
-			g._line(words, c["note"], 13, FM.INK_SOFT, "italic")
-		var one := FM.row([_building(id, 52), words], 8)
-		box.add_child(Bits.still(one, Box.wrapped("%s: %s" % [id, data.get("text", "")])))
-	var card: String = "R:" + String(r["name"])
-	var why := ""
-	var energy := -1
-	if not g._held_cards(p).has(card) or not g._my_turn():
-		why = "Play this region's card to build one."
-	else:
-		var entries: Array = r["offer"].map(func(id): return g._develop_entry(p, card, "develop", r, id))
-		if not entries.is_empty():
-			energy = entries[0]["cost"]
-			if not entries.any(func(o): return o["act"].is_valid()):
-				why = entries[0]["why"]
-	box.add_child(Bits.act("develop", "Develop", open_from_region.bind(card), {"why": why, "cost": energy, "tip": "Choose one to build."}))
 
 
 # ------------------------------------------------------------------ keys

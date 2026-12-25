@@ -1,0 +1,36 @@
+JOB 52: cards-trade-issues-treaties
+Save as: context/art_out/cards-trade-issues-treaties.png
+Size: landscape 1536×1024, or the largest offered in that shape
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/fd0a0f36-image.png
+  Image 3: context/reference/9829ddae-image.png
+
+----- PROMPT -----
+Asset: trade, issue and treaty card pictures.
+Input images: Image 1 (Calden plate) sets line, wash and colour, above all its city view. Images 2 and 3 are older action and event pictures: subjects and mood only, with less hatching and cleaner outlines. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: paintings in the window of a playing card, 150 to 500 pixels wide.
+Layout: one wide picture holding exactly 4 columns and 4 rows of equal cells, each 3 wide to 2 tall, separated by straight, plain white gutters about 12 pixels wide. Each used cell is one complete small painting that fills its cell to the edges. No frames, no labels. Cells are listed left to right, top to bottom.
+Rules for each painting: one clear subject, large and in the middle, because the card windows cut off the corners; simple background in pale washes; two or three main colours; its meaning readable at 150 pixels. No two paintings alike in shape. Faces and clothes varied: men and women, many peoples, no real nation's uniform.
+Cells:
+1. Trade Fair: a crowded glass exhibition hall with stalls and banners.
+2. Smuggled Cargo: a rowing boat unloading covered crates in a moonlit cove.
+3. Grain Merchants: grain pouring from a chute into sacks beside a barge.
+4. Arms Dealers: a well-dressed seller showing a rifle from an open case.
+5. Coal Contract: a coal barge under a loading tower, black heaps, two people shaking hands.
+6. Debt Due: a creditor's hand holding out a long unpaid bill beside an empty purse.
+7. War Weariness: a tired soldier sitting on a trunk at a railway station.
+8. Disorder: overturned carts and smoke in a town square, a crowd with torches.
+9. Estate Grievance: a delegation in fine clothes standing angrily before an empty throne.
+10. Broken Seal: a large wax seal snapped in two on a torn treaty.
+11. Trade Pact: two merchants exchanging ledgers across a table of goods.
+12. Defensive Alliance: two soldiers of different uniforms back to back on a wall.
+13. Non-Aggression Pact: two swords laid down crossed on a border stone.
+14. Embargo treaty: a map table where several diplomats turn away from one empty chair.
+15. Peace: soldiers from two sides meeting between empty trenches, a dove-white cloth on a pole.
+Cells 16 to 16: leave completely white and empty.
+Background: gutters and empty cells flat pure white #ffffff.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

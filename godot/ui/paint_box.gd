@@ -12,7 +12,6 @@ var most := 0.62
 var fill := Color(0, 0, 0, 0)    # laid under the picture, `inset` in from the edge
 var inset := 4.0
 var tint := Color.WHITE
-var disc := Vector2.ZERO         # a round patch of paper on top: how far in, and its radius
 var over := 0.0                  # how far the picture reaches out over the box
 
 
@@ -61,5 +60,3 @@ func _draw(canvas: RID, rect: Rect2) -> void:
 				continue
 			RenderingServer.canvas_item_add_texture_rect_region(canvas, Rect2(r.position + Vector2(xs[i][0], ys[j][0]), Vector2(xs[i][1], ys[j][1])),
 				tex.get_rid(), Rect2(cols[i][0], rows[j][0], cols[i][1] - cols[i][0], rows[j][1] - rows[j][0]), tint, false, true)
-	if disc.y > 0.0:
-		RenderingServer.canvas_item_add_circle(canvas, Vector2(rect.position.x + disc.x, rect.get_center().y), disc.y, Color("#f7f6f2"), true)

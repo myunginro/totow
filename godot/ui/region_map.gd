@@ -1,12 +1,17 @@
 ## A region seen from straight above, in its true drawn shape: each territory a watercolour patch with its place picture
-## and its numeral, an ink line round the region, dashes between territories and water-lines along the sea.
+## and its numeral, an ink line round the region, dashes between territories and water-lines along the sea, and round it
+## a scrap of parchment map that fades into the panel.
 ## The outlines are the sides of the territory's small hexes, smoothed and (with the ink map) taken through the same bent
 ## lens as the ground, so they match what the big map shows. Neighbours share the very same points.
 extends Control
 
+const Names := preload("res://ui/names.gd")
 const SHADES := [1.0, 0.84, 1.14, 0.92, 0.76, 1.2]
 const PIC := 34.0
-const PAD := 7.0
+const PAD := 17.0
+const BLEED := 12.0        # how far the parchment may run above and below the control
+const CELL := 3.0          # the grain of the parchment's picture, in interface units
+const GROUND := preload("res://ui/region_ground.gdshader")
 const INK := Color("#1c1a19")
 const WATER := Color("#a9bcbd")
 
@@ -14,14 +19,17 @@ signal pointed(tid: String)        # the pointer is over a patch, or ""
 signal chosen_patch(tid: String)
 
 static var _kept := {}             # region and grid -> its outlines, in map coordinates
+static var _grounds := {}          # region, grid and size -> the parchment's picture (UI thread only)
 
 var geo := {}
+var _state
 var base := Color("#d9cfae")
 var types := {}                    # tid -> type name
 var numerals := {}                 # tid -> "I"
 var lit := ""
 var chosen := ""
 var _fit := Transform2D.IDENTITY
+var _ground: Control
 
 
 ## `flow`: map3d's flowing ground, or null (the flat map: the hexes are only smoothed).
@@ -29,11 +37,116 @@ func setup(state, rn: String, colour: Color, flow) -> void:
 	base = colour
 	geo = outlines(state, rn, flow)
 	types = state.TTYPE
+	_state = state
 	custom_minimum_size = Vector2(0, 190)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	mouse_exited.connect(func(): _point(""))
 	resized.connect(queue_redraw)
+	if state.mhex != null and not geo.get("loops", {}).is_empty():
+		_ground = Control.new()
+		_ground.name = "Ground"
+		_ground.show_behind_parent = true
+		_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var paint := ShaderMaterial.new()
+		paint.shader = GROUND
+		_ground.material = paint
+		_ground.draw.connect(_draw_ground.bind(state, rn, flow))
+		add_child(_ground)
+		resized.connect(_ground.queue_redraw)
+
+
+func _draw_ground(state, rn: String, flow) -> void:
+	if size.x <= 2.0 * PAD or size.y <= 2.0 * PAD:
+		return
+	_layout()
+	var rect := Rect2(0, -BLEED, size.x, size.y + 2.0 * BLEED)
+	var sig := "%d %s %s %d %s" % [state.world_seed, rn, flow != null, hash(geo["tids"].map(func(t): return state.mhex.hexes_of.get(t, []))), Vector2i(rect.size)]
+	if not _grounds.has(sig):
+		if _grounds.size() > 40:
+			_grounds.clear()
+		_grounds[sig] = _paint_ground(state.mhex, rect, flow)
+	(_ground.material as ShaderMaterial).set_shader_parameter("px", rect.size)
+	_ground.draw_texture_rect(_grounds[sig], rect, false)
+
+
+## Which small hex lies under each point of `rect`, as three channels: distance from the region, sea, other borders.
+func _paint_ground(mh, rect: Rect2, flow) -> Texture2D:
+	var w := ceili(rect.size.x / CELL)
+	var h := ceili(rect.size.y / CELL)
+	var r: float = mh.r
+	var back := _fit.affine_inverse()
+	var mine := {}
+	for tid in geo["tids"]:
+		mine[tid] = true
+	var numbers := {}
+	var label := PackedInt32Array()      # -1 sea, 0 the region, else another territory
+	label.resize(w * h)
+	var dist := PackedFloat32Array()
+	dist.resize(w * h)
+	for y in h:
+		for x in w:
+			var at: Vector2 = back * (rect.position + Vector2(x + 0.5, y + 0.5) * rect.size / Vector2(w, h))
+			if flow != null:
+				at = flow.warp(at)
+			# the nearest centre among the two rows round the point
+			var best := -1
+			var near := INF
+			var row := floori(at.y / (1.5 * r))
+			for j in [row, row + 1]:
+				var col := roundi(at.x / (1.7320508 * r) - 0.5 * (j & 1))
+				var d := at.distance_squared_to(Vector2(1.7320508 * r * (col + 0.5 * (j & 1)), 1.5 * r * j))
+				if d < near:
+					near = d
+					best = mh.index.get(Vector2i(col, j), -1)
+			var i := y * w + x
+			var tid: String = mh.tid[best] if best >= 0 else ""
+			if best >= 0 and mh.water[best] != 0:
+				label[i] = -1
+			elif mine.has(tid):
+				label[i] = 0
+			else:
+				if not numbers.has(tid):
+					numbers[tid] = numbers.size() + 1
+				label[i] = numbers[tid]
+			dist[i] = 0.0 if label[i] == 0 else 1000.0
+	# two sweeps give every cell its distance from the region
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			if x > 0:
+				dist[i] = minf(dist[i], dist[i - 1] + 1.0)
+			if y > 0:
+				dist[i] = minf(dist[i], dist[i - w] + 1.0)
+				if x > 0:
+					dist[i] = minf(dist[i], dist[i - w - 1] + 1.414)
+				if x < w - 1:
+					dist[i] = minf(dist[i], dist[i - w + 1] + 1.414)
+	for y in range(h - 1, -1, -1):
+		for x in range(w - 1, -1, -1):
+			var i := y * w + x
+			if x < w - 1:
+				dist[i] = minf(dist[i], dist[i + 1] + 1.0)
+			if y < h - 1:
+				dist[i] = minf(dist[i], dist[i + w] + 1.0)
+				if x < w - 1:
+					dist[i] = minf(dist[i], dist[i + w + 1] + 1.414)
+				if x > 0:
+					dist[i] = minf(dist[i], dist[i + w - 1] + 1.414)
+	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			var wet := 0.0
+			var edge := 0.0
+			for dy in [-1, 0, 1]:        # softened, to take the saw teeth off
+				for dx in [-1, 0, 1]:
+					var k := clampi(y + dy, 0, h - 1) * w + clampi(x + dx, 0, w - 1)
+					wet += float(label[k] == -1)
+					if label[k] > 0 and label[i] > 0 and label[k] != label[i]:
+						edge += 1.0
+			img.set_pixel(x, y, Color(minf(dist[i] * CELL / 64.0, 1.0), wet / 9.0, minf(edge / 3.0, 1.0)))
+	return ImageTexture.create_from_image(img)
 
 
 func tone(tid: String) -> Color:
@@ -92,7 +205,7 @@ func _gui_input(ev: InputEvent) -> void:
 
 func _get_tooltip(at: Vector2) -> String:
 	var tid := territory_at(at)
-	return "" if tid == "" else "%s. %s" % [numerals.get(tid, ""), types.get(tid, "Land")]
+	return "" if tid == "" else "%s. %s" % [numerals.get(tid, ""), Names.territory(_state, tid)]
 
 
 func _layout() -> void:
@@ -137,7 +250,7 @@ func _draw() -> void:
 			if f[2]["other"] == "~sea":
 				col = WATER
 			elif not geo["tids"].has(f[2]["other"]):
-				col = Color("#f7f6f2")
+				col = Color("#ded3ae")
 			else:
 				continue            # another patch is drawn over it
 		if tid == lit and not f[2]["hole"]:

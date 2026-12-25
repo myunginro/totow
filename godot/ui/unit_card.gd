@@ -188,6 +188,7 @@ static func _plate(title: String) -> VBoxContainer:
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", FM.box("panel", 16, 16))
 	pc.custom_minimum_size.x = W
+	pc.set_meta("card", true)       # its icons' tips stand at its edge (ui/tips.gd)
 	pc.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)

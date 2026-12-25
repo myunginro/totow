@@ -1,0 +1,21 @@
+JOB 45: card-treaty-v2
+Save as: context/art_out/card-treaty-v2.png
+Size: portrait 1024×1536
+Load first with view_image, in this order:
+  Image 1: context/art_prompts/set2/templates/template-treaty.png
+  Image 2: context/reference/main_calden_plate.png
+  Image 3: context/art_prompts/set2/templates/card-look.png
+
+----- PROMPT -----
+Asset: treaty card frame, painted over a template.
+Input images: Image 1 is the template and fixes the geometry: edit it, keeping every line exactly where it is, at the same size and position. Image 2 (Calden plate) sets line and wash. Image 3 shows the finished look the game has today: keep this plain, upright, airy card. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Subject: one empty playing card, a plain upright rectangle, seen exactly straight on. All eight cards of the set are the same sheet with the same corners; only the border colour, the window shape and its small surround differ.
+Border: the narrow band between the two outer ink lines carries a thin, loose watercolour wash of ochre #c8972f. In each corner one small ink scroll with a single leaf, no larger than 8% of the card's width, in black ink only.
+Surround of the window: a window whose corners are bitten out; in each corner, one tiny round seal. Drawn small and light, on the pale tinted strip of the template.
+Keep empty: the cream area holds nothing at all, because a program writes the name and the rules there. The grey picture window stays one flat even grey (#d9d9d9), because a program puts a painting there. The top left corner stays plain, because a wax seal covers it.
+Rules: plain before rich; no leafwork beyond the four small corners, no gold, no jewels. Same ink weight on every card of the set. It must read at 150 pixels wide.
+Background: flat pure white #ffffff outside the card, exactly as in the template.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

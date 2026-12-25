@@ -12,6 +12,9 @@ const PER_ROW := 4
 const GOODS := {"gold": "gold", "works": "works", "Grain": "grain", "Materiel": "steel", "Luxuries": "lux", "Fuel": "fuel",
 	"renown": "renown", "energy": "energy"}
 const MUSTER_TAGS := {"": "infantry", "cavalry": "cavalry", "guns": "guns"}
+## roles a building lets a region raise -> the arm's icon
+const ARMS := {"Scout": "cavalry", "Horse": "cavalry", "Gun": "guns", "Guard": "infantry", "Marine": "marine",
+	"Engineer": "engineer", "Engine": "engine"}
 ## a sentence of an effect text that only repeats what the chips already say
 const SAID := "^(([+−-]\\d+ (Grain|Works|Gold|Materiel|Luxuries|Fuel|Renown|room|route slot)s?(: capacity \\+\\d+ in all)?(, )?)+|Burns \\d+ Fuel|Walls \\d+)[.;]?$"
 
@@ -197,6 +200,12 @@ static func chips_of(d: Dictionary) -> Dictionary:
 						words = true
 			"gold":
 				list.append(chip(["gold"], _signed(int(v)) + " on play", int(v) < 0))
+			"trains":
+				var icons: Array = ["muster"]
+				for role in v:
+					if ARMS.has(role) and not icons.has(ARMS[role]):
+						icons.append(ARMS[role])
+				list.append(chip(icons))
 			"draw":
 				list.append(chip(["card"], _signed(int(v)) + " on play"))
 			"sight":

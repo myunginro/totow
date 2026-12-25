@@ -348,7 +348,7 @@ static func _seen(s: GameState, p: PlayerState, k: String) -> bool:
 
 # ------------------------------------------------------------------ parts
 static func _place(s: GameState, tid: String) -> String:
-	return Names.place(s.T[tid]["h"])
+	return Names.territory(s, tid)
 
 
 static func _flow(box: Control) -> HFlowContainer:

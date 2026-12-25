@@ -182,7 +182,7 @@ static func _home(g, box: Control, p: PlayerState) -> void:
 		var flame := FM.icon_rect("restless", 28)
 		flame.tooltip_text = "Rebels\n%s has risen against its owner" % Words.land(s, tid)
 		var cap := FM.row([flame,
-			FM.label(Names.place(s.T[tid]["h"]), 14, FM.INK, "strong"), b], 8)
+			FM.label(Names.territory(s, tid), 14, FM.INK, "strong"), b], 8)
 		tiles.append(cap)
 	if not tiles.is_empty():
 		var flow := Bits.flow(tiles.map(func(t):
@@ -413,7 +413,7 @@ static func _war(g, box: Control, p: PlayerState, q: PlayerState) -> void:
 				{"pic": _pic(FM.place(s.TTYPE.get(tid, "")), 40), "px": 40, "tip": "Annex\n%s, which you occupy, without their consent" % Words.land(s, tid)})
 			b.name = "Annex " + Words.land(s, tid)
 			col.add_child(b)
-			var cap := FM.caption(Names.place(s.T[tid]["h"]), 12)
+			var cap := FM.caption(Names.territory(s, tid), 12)
 			cap.custom_minimum_size.x = 80
 			cap.clip_text = true
 			col.add_child(cap)
@@ -702,7 +702,7 @@ static func _target(g, q: PlayerState, aim: Dictionary) -> Control:
 		pic.texture = FM.place(s.TTYPE.get(tid, ""))
 	var h := FM.row([pic], 5)
 	if tid != "":
-		var l := FM.label(Names.place(s.T[tid]["h"]), 14, FM.INK, "strong")
+		var l := FM.label(Names.territory(s, tid), 14, FM.INK, "strong")
 		h.add_child(l)
 		h.add_child(FM.icon_rect("pin", 18))
 	h.alignment = BoxContainer.ALIGNMENT_CENTER

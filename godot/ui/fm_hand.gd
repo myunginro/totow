@@ -50,7 +50,16 @@ var _carry_grab := Vector2.ZERO
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group("card_hands")       # ui/tips.gd asks which card is raised
 	set_process(false)
+
+
+## The card popped up under the pointer, or null while one is held or something lies over the hand.
+func hovered_card() -> FMCard:
+	if not is_visible_in_tree() or not _drag.is_empty() or _carry != null or _is_blocked() or not is_instance_valid(hovered) \
+			or not hovered.visible or hovered.wait > 0.0:
+		return null
+	return hovered
 
 
 ## How far the resting hand stands above the bottom edge.
@@ -281,7 +290,7 @@ func _drag_on() -> void:
 			if c.disabled:
 				if not _drag.get("told", false):
 					_drag["told"] = true
-					refuse(c, "Your orders are sealed.")
+					refuse(c, "You have ended your turn.")
 			else:
 				_drag["out"] = true
 				if c.why != "":

@@ -68,14 +68,11 @@ func _slip(a: Dictionary, width: float) -> Control:
 			dismiss(a)
 		go(a), "btn", 14)
 	b.name = a["key"]
-	b.icon = FM.icon(a["icon"])
-	b.expand_icon = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_constant_override("icon_max_width", 20)
-	b.add_theme_constant_override("h_separation", 28)
+	b.add_child(_sign(a["icon"]))
 	b.add_theme_font_override("font", FM.font("strong" if urgent else "body"))
 	for state_name in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		var sb := paper(a["level"])
@@ -93,6 +90,17 @@ func _slip(a: Dictionary, width: float) -> Control:
 	return b
 
 
+## The icon on the tab, edged in cream along its own shape.
+static func _sign(icon: String) -> TextureRect:
+	var r := FM.icon_rect(icon, 25)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.position = Vector2(17.5, (SLIP_H - 25.0) * 0.5)
+	r.size = Vector2(25, 25)
+	r.material = ShaderMaterial.new()
+	r.material.shader = preload("res://ui/icon_halo.gdshader")
+	return r
+
+
 ## The slip itself: a coloured tab for the icon (red urgent, yellow notice, blue the rest), then paper with a torn end.
 static func paper(level: String) -> StyleBox:
 	var kind: String = {"urgent": "slip_urgent", "notice": "slip_notice"}.get(level, "slip_note")
@@ -102,8 +110,7 @@ static func paper(level: String) -> StyleBox:
 	var end := 40.0 if kind == "slip_note" else 170.0
 	sb.cols = [[0.0, 84.0, false], [190.0, 240.0, false], [240.0, w - end, true], [w - end, w, false]]
 	sb.set_content_margin_all(4)
-	sb.disc = Vector2(25, 12.5)      # paper under the icon
-	sb.content_margin_left = 15
+	sb.content_margin_left = 62
 	sb.content_margin_right = end * 0.2
 	return sb
 

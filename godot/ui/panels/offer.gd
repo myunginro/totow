@@ -213,7 +213,7 @@ static func _chip(items: Array, tip: String) -> Control:
 static func _place(g, tid: String, mark: String, tip: String) -> Control:
 	var s: GameState = g.m.state
 	var pic := FM.figure(FM.place(s.TTYPE.get(tid, "")), Vector2(34, 34))
-	return _chip([Bits.marked(pic, mark, "", 15), FM.label(Names.place(s.T[tid]["h"]), 13, FM.INK, "strong")], tip)
+	return _chip([Bits.marked(pic, mark, "", 15), FM.label(Names.territory(s, tid), 13, FM.INK, "strong")], tip)
 
 
 static func _sent(g, box: Control, p: PlayerState, q: PlayerState) -> void:
@@ -493,7 +493,7 @@ static func _side(g, p: PlayerState, q: PlayerState, d: Dictionary, give: bool) 
 static func _land(g, out: Array, p: PlayerState, q: PlayerState, d: Dictionary, t: Dictionary, giver: PlayerState) -> void:
 	var s: GameState = g.m.state
 	for tid in t.get("cede", []):
-		var b := Bits.act("land", Names.place(s.T[tid]["h"]), func():
+		var b := Bits.act("land", Names.territory(s, tid), func():
 			t["cede"].erase(tid)
 			g.refresh(), {"tip": "Ceded land\n%s is in the offer\nClick to take it out" % Words.land(s, tid), "pic": FM.figure(FM.place(s.TTYPE.get(tid, "")), Vector2(30, 30)),
 				"px": 30, "chosen": true})

@@ -99,6 +99,7 @@
    ]
   },
   "offer_size": 3,
+  "dev_offer": 4,
   "skip_gold": 1,
   "market_chance": 0.2,
   "market_wares": 5,

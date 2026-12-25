@@ -4,6 +4,8 @@
 
 Why each picture is needed, and where it appears: [icon_audit.md](../docs/icon_audit.md) (illustrated version: https://claude.ai/artifact/L4ewKiSFyTJzXSR5NxSKyW, private to its owner).
 
+**Set 2** (Dec 25: card frames, card pictures, units, relics, a plainer panel frame, military buildings): [set2/README.md](set2/README.md). It replaces jobs 09 and 30 to 34 below.
+
 ## Start Codex with this
 
 ```text

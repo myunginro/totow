@@ -330,7 +330,7 @@ static func _standing_idle(c: Dictionary, out: Array) -> void:
 			if d.get("cold", false) and not d.get("ruin", false):
 				n += 1
 				tids.append(tid)
-				names.append("%s in %s" % [d["id"], Names.place(c["s"].T[tid]["h"])])
+				names.append("%s in %s" % [d["id"], Names.territory(c["s"], tid)])
 	var engines := 0
 	for a in rules.war.armies_of(p.pid):
 		engines += a["units"].filter(func(u): return u.get("cold", false)).size()
@@ -359,7 +359,7 @@ static func _issues(c: Dictionary, out: Array) -> void:
 	if not cards.is_empty():
 		var names: Array = cards.map(func(card): return Words.card(c["s"], rules, card))
 		_add(out, "issues", "notice", "s_unrest", "%s to resolve" % (cards[0].substr(2).split("@")[0] if cards.size() == 1 else "%d Issues" % cards.size()),
-			"%s. An Issue still in hand bites when you seal;\nyou can pay it off now." % ", ".join(names), _go("card", cards), cards.size())
+			"%s. An Issue still in hand bites when you end your turn;\nyou can pay it off now." % ", ".join(names), _go("card", cards), cards.size())
 
 
 static func _restless(c: Dictionary, out: Array) -> void:

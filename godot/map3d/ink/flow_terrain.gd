@@ -162,6 +162,7 @@ var _ids := PackedByteArray()      # what _id_tex holds
 var _px := PackedInt32Array()      # hex index -> its pixel in both
 var _base_px := PackedInt32Array() # _id_tex without fog and clearings
 var _land_px := {}                 # territory id -> its pixels
+var _terr_no := {}                 # territory id -> its number in id_tex
 var _sea_px := {}                  # sea id -> its pixels
 var _laid := 0                     # the regions these were laid out for
 var _drawing := -1                 # the worker task that works out new roads, -1 when there is none
@@ -301,6 +302,11 @@ func pick(p: Vector2) -> int:
 
 
 
+## Light up a territory under the pointer and the chosen one ("" for none).
+func light(under: String, chosen: String) -> void:
+	ground_mat.set_shader_parameter("lit", Vector2i(_terr_no.get(under, -1), _terr_no.get(chosen, -1)))
+
+
 ## owner / highlight: territory id or sea name -> [Color, strength]; fog as MiniHex.fog(); clear: hex index -> true.
 ## Both pictures hold one pixel a hex, written here as whole numbers: red in the lowest byte, alpha in the highest.
 func paint(tints: Dictionary, fog: PackedByteArray, clear: Dictionary, holding_of: Dictionary, sea_tints: Dictionary) -> void:
@@ -357,6 +363,7 @@ func _lay_out(holding_of: Dictionary) -> void:
 	_sea_px = {}
 	var regions := {}
 	var terrs := {}
+	_terr_no = terrs
 	for i in mh.keys.size():
 		var at: Vector2i = mh.keys[i] - mh.lo
 		var o: int = at.y * w + at.x

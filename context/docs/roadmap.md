@@ -24,6 +24,8 @@ Cards, buildings and units are not final: no fine-tuning of single ones yet.
 - [x] Second pass (Dec 24): people, food, labour, projects, Fuel, sieges that starve, multi-unit Musters, Burn (`core/v4/people.gd`)
 - [x] Running costs in any good for buildings and units; the player picks what runs in a shortage, territory by territory (`core/v4/supply.gd`, Dec 24)
 - [x] Alerts and a check before sealing (`ui/alerts.gd`, Dec 24)
+- [x] Military buildings open cavalry, guns, guards and specialists, and engines to a region; the offer is 4, one military (Dec 25)
+- [ ] Check balance of military buildings (rarity, price, computers' `arms*` weights)
 - [ ] News alerts read log wording; give them structured events instead
 - [ ] Fuel piles up (35 a nation at the end). Decided Dec 24: no new Fuel system; the user is rebalancing buildings so that some need goods at Upkeep (factories, trains and so on). Cards, buildings and units are not final, so hold off tuning them
 - [x] Four CPU games under the population rules (Dec 24; see implementation_audit.md)
@@ -73,6 +75,13 @@ Design: [cpu_design.md](cpu_design.md). Feature gaps: [implementation_audit.md](
 - [ ] Redraw a drained marsh's ground and height without rebuilding the map
 - [x] Tooltips that come at once and explain every icon, and why an action is unavailable (`ui/tips.gd`, `data/v4/icon_tips.json`, Dec 25)
 - [x] Region panel with true territory shapes; choices as picture boxes with a confirm button; fuel shortage on a map; Estates, Goods, Wonders, Score, Log with icons (Dec 25)
+- [x] Side panel without scrolling, build popup on an empty slot, army tabs, territories named region + type; Works gauge; tip over a territory; keyword boxes beside cards; new card look; End turn (Dec 25)
+- [ ] Map look: six mock-ups made (Dec 25), the user to pick
+- [ ] Card texts that need their box to be understood: Mercenary Band (its Gold is never taken), Engineers' Survey, Estate Grievance, Rites, Debt Due, Broken Seal, Issues
+- [ ] River defence bonus: in the rulebook, not in the code
+- [x] Loading screen, with the match and the map made on another thread; hex grid drawn as floating tiles; layer of goods over the map (Dec 25)
+- [ ] Art set 2: prompts written (`context/art_prompts/set2/`), pictures to be made in Codex, then cut and fitted
+- [x] Armies look like one body: massed men with one outline round them, counters as a setting (Dec 25)
 - [x] Named generals, renameable; new units may join an army in the region (Dec 25)
 - [x] Every territory has at least 2 small hexes on the map; before, up to 78 of 488 had none (`MiniHex._grow_fragments`, Dec 25)
 - [x] A playback of each round on the map: marches, sailing, battles, retreats (`map3d/round_play.gd`, Dec 24)
@@ -95,7 +104,7 @@ Full findings, style guide, icons and art assets still to make: [ui_review.md](u
 - [x] Card hand along the bottom edge, pile grids, energy seal, pen-nib cursors, region titles from `data/region_names.json` (Dec 23)
 - [x] One ink look (pen): even border lines, strokes that follow the slope, grey rock and snow caps, cliffs and beaches, green/autumn/blossom trees, smooth roads (Dec 23)
 - [x] Every outline the same width at any zoom (`OUTLINE` in `ink_wash.gdshaderinc`); inked crests and gullies on mountains (`FlowTerrain.draw_ridges`); a tall palace for capitals (Dec 23)
-- [x] A wide army stands on one joined, outlined base under one banner (`pieces/army_base.gd`); important buildings stand on outlined plots (`Structures.PLOTS`, Dec 24)
+- [x] A wide army stands on one joined, outlined base under one banner (since replaced by one outline round the men, `pieces/army_mass.gd`); important buildings stand on outlined plots (`Structures.PLOTS`, Dec 24)
 - [ ] Ink map follow-ups: fleets, jungle and city ground, fog edge on steep ground
 - [ ] Relayout the game screen when the window changes shape
 

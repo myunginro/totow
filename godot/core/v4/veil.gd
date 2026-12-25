@@ -63,7 +63,7 @@ func scan() -> void:
 			var mem: Dictionary = s.explored.get(p.pid, {})
 			if rules.owner_of(tid) == p.pid or s.mhex.hexes_of[tid].any(func(i): return mem.has(s.mhex.keys[i])):
 				c["found"] = true
-				s.emit("circle", {"pid": p.pid, "text": "%s finds the %s in %s" % [p.civ, c["name"], Names.place(s.T[tid]["h"])]})
+				s.emit("circle", {"pid": p.pid, "text": "%s finds the %s in %s" % [p.civ, c["name"], Names.territory(s, tid)]})
 				break
 
 
@@ -348,7 +348,7 @@ func _tear(tid: String) -> void:
 	s.T[tid].erase("strain")
 	s.T[tid]["rift"] = {"strength": int(_q()["horror_strength"]), "age": 0, "target": ""}
 	_wreck(tid)
-	s.emit("rift", {"text": "The Veil tears open in %s. A Horror comes through" % Names.place(s.T[tid]["h"])})
+	s.emit("rift", {"text": "The Veil tears open in %s. A Horror comes through" % Names.territory(s, tid)})
 
 
 ## Land a Horror has passed over: its newest development in ruins, the territory Restless.
@@ -366,7 +366,7 @@ func _close(tid: String, hunters: Array) -> void:
 		if rules.owner_of(tid) != pid:
 			p.kept["Rifts"] = int(p.kept.get("Rifts", 0)) + 1
 		rules.event("rift_closed", pid, {"tid": tid})
-	s.emit("rift", {"text": "The Rift in %s is closed" % Names.place(s.T[tid]["h"])})
+	s.emit("rift", {"text": "The Rift in %s is closed" % Names.territory(s, tid)})
 
 
 ## Armies standing on a territory, in an order that does not depend on who asks.
@@ -397,7 +397,7 @@ func _strike(tid: String, target: String) -> void:
 	_wreck(target)
 	for a in _armies_on(target):
 		rules.war.fight_strength(a, s.T[tid]["rift"]["strength"], 0)
-	s.emit("horror", {"text": "The Horror from %s strikes %s" % [Names.place(s.T[tid]["h"]), Names.place(s.T[target]["h"])]})
+	s.emit("horror", {"text": "The Horror from %s strikes %s" % [Names.territory(s, tid), Names.territory(s, target)]})
 	s.playback.append({"t": "horror", "from": tid, "to": target})
 
 
@@ -420,7 +420,7 @@ func upkeep() -> void:
 			near.sort()
 			if not near.is_empty():
 				rift["target"] = near[_rng([tid, "strike"]).randi_range(0, near.size() - 1)]
-				s.emit("horror", {"text": "The Horror from %s turns toward %s" % [Names.place(s.T[tid]["h"]), Names.place(s.T[rift["target"]]["h"])]})
+				s.emit("horror", {"text": "The Horror from %s turns toward %s" % [Names.territory(s, tid), Names.territory(s, rift["target"])]})
 
 
 func _rng(ids: Array) -> RandomNumberGenerator:

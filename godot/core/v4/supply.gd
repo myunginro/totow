@@ -94,7 +94,7 @@ static func sinks(ppl, p: PlayerState) -> Array:
 		var tid: String = a["ter"]
 		if not by_tid.has(tid):
 			by_tid[tid] = []
-		by_tid[tid].append(_sink("army|%d" % a["id"], "army", tid, "Army in %s" % Names.place(s.T[tid]["h"]),
+		by_tid[tid].append(_sink("army|%d" % a["id"], "army", tid, "Army in %s" % Names.territory(s, tid),
 				crew["need"], not crew["units"].any(func(u): return u.get("cold", false))))
 	var out: Array = []
 	var tids: Array = by_tid.keys()

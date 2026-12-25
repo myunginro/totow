@@ -280,7 +280,7 @@ func _transfer(giver: PlayerState, taker: PlayerState, tid: String, conquest: bo
 
 
 func _place(tid: String) -> String:
-	return Names.place(s.T[tid]["h"])
+	return Names.territory(s, tid)
 
 
 # ------------------------------------------------------------------ offers

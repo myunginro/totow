@@ -1,21 +1,20 @@
-## A tabletop-miniature army: a small formation of soldiers on a base, under a banner with the nation's colour
-## and crest. Load with preload (no class_name):
+## An army on the map: a mass of small men or a stack of counters (army_mass.gd) under a flag with the nation's crest
+## and the number of units. With figures = "line", the old look: a small formation of box soldiers on a base.
+## Load with preload (no class_name):
 ##   const ArmyModel = preload("res://map3d/pieces/army_model.gd")
 ##   var a := ArmyModel.create(player.color, ArtMap.crest(civ))
 ##   parent.add_child(a); a.position = p; a.set_count(5)
 ##   a.march(PackedVector3Array([p, q, r]), 1.5); await a.arrived
-## The origin is the bottom of the base. The base has radius 0.165 (one mini-hex); the banner top is at 0.45,
-## and the banner and count grow with camera distance so they stay readable when zoomed out.
+## The origin is on the ground. The flag's top is at 0.45, and the flag and count grow with camera distance so they stay readable when zoomed out.
 extends Node3D
 
 signal arrived
 
 const BODY_SHADER := preload("army_body.gdshader")
 const BANNER_SHADER := preload("army_banner.gdshader")
-const UnitBodies := preload("unit_bodies.gd")
 const ShipBodies := preload("ship_bodies.gd")
 const InkLook := preload("res://map3d/ink/ink_look.gd")
-const ArmyBase := preload("army_base.gd")
+const ArmyMass := preload("army_mass.gd")
 
 const BASE_R := 0.165
 const BASE_H := 0.024
@@ -24,11 +23,10 @@ const CROSS_Y := 0.43
 const CLOTH_W := 0.18
 const CLOTH_H := 0.2
 const LABEL_PX := 0.0019
-const SMALL_CLOTH := 0.62
-const TOKEN_FROM := 8.5      # ww1: from this camera distance the men go, the base takes the nation's colour and the banner grows
+const FLAG := Vector2(0.29, 0.165)      # the wide flag of the ww1 look; as in army_banner.gdshader
 
 static var overhead := false     # seen from straight above: plan_marks.gd draws flat flags, so the banner is put away
-static var figures := "line"    # "line" (box soldiers in shakos) or "ww1" (unit_bodies.gd)
+static var figures := "line"    # "line" (box soldiers in shakos) or "ww1" (army_mass.gd, ship_bodies.gd)
 
 static var _body_meshes := {}   # colour html -> ArrayMesh
 static var _banner_mesh: ArrayMesh
@@ -50,30 +48,22 @@ var _march_amount := 0.0
 var _heading := 0.0
 var _march_id := 0
 var ground := Callable()  # height of the land at a map point; unset = flat
-var squads: Array = []   # the men on the army's other hexes, who share its base
-var _base: Node3D
-var _layout := 0
-var _kind := "line"
-var _helmet := "adrian"
+var squads: Array = []   # the men on the army's other hexes, who turn as it does
+var _mass: Node3D
 var _squad := false
 var _color := Color.WHITE
 var _ships: Array = []   # a fleet's ship kinds
-var _small := false      # a smaller cloth high on the pole, clear of the men's heads
 
 
-## squad: only men, for the other hexes of a wide army: no banner, no count. They stand on the lead piece's base.
-## layout: how the men stand (ww1). kind: which figures, UnitBodies.kind_of(unit) (ww1).
-static func create(color: Color, crest: Texture2D, squad := false, layout := 0, kind := "line", helmet := "adrian") -> Node3D:
+## squad: only men, for the other hexes of a wide army: no banner, no count.
+static func create(color: Color, crest: Texture2D, squad := false) -> Node3D:
 	var a: Node3D = load("res://map3d/pieces/army_model.gd").new()
 	a._squad = squad
-	a._layout = layout
-	a._kind = kind
-	a._helmet = helmet
 	a._build(color, crest)
 	return a
 
 
-## A fleet: up to three ships in line abreast under one banner. No base; the waterline is at the origin.
+## A fleet: up to three ships in line abreast under one banner. The waterline is at the origin.
 static func fleet(color: Color, crest: Texture2D, kinds: Array) -> Node3D:
 	var f: Node3D = load("res://map3d/pieces/army_model.gd").new()
 	f._ships = kinds.slice(0, 3)
@@ -98,21 +88,10 @@ func set_ships(kinds: Array) -> void:
 		_body.add_child(mi)
 
 
-## Change which figures stand here.
-func set_kind(kind: String) -> void:
-	if kind == _kind or figures != "ww1":
-		return
-	_kind = kind
-	_body.mesh = UnitBodies.body_mesh(_kind, _color, _helmet, _layout)
-
-
-## Put the army's base under the piece and the squads that stand with it.
-func lay_base() -> void:
-	var at := PackedVector3Array([_get_pos()])
-	for s in squads:
-		if is_instance_valid(s) and s.visible:
-			at.append(s._get_pos())
-	_base.lay(at, ground if ground.is_valid() else func(_q: Vector2) -> float: return at[0].y, _marching)
+## Which figures stand here (UnitBodies.kind_of(unit)), and for how many units.
+func set_kind(kind: String, units := 1) -> void:
+	if _mass != null:
+		_mass.show_kind(kind, units)
 
 
 func set_count(n: int) -> void:
@@ -205,8 +184,15 @@ func _process(delta: float) -> void:
 	var goal := 1.0 if _marching else 0.0
 	if _march_amount != goal:
 		_march_amount = move_toward(_march_amount, goal, delta * 6.0)
-		_body_mat.set_shader_parameter("march", _march_amount)
+		if _mass != null:
+			_mass.set_march(_march_amount)
+		else:
+			_body_mat.set_shader_parameter("march", _march_amount)
 		_banner_mat.set_shader_parameter("march", _march_amount)
+	if not _marching:
+		for q in squads:
+			if is_instance_valid(q) and not q._marching:      # the army stands in one order
+				q._heading = _heading
 	_fit_to_camera()
 
 
@@ -221,23 +207,24 @@ func _fit_to_camera() -> void:
 	var s := clampf(d / 11.0, 1.0, 1.8)
 	var k := clampf(d / 8.0, 1.0, 3.2)
 	if figures == "ww1":
-		var far := d > TOKEN_FROM
-		_body.visible = not far
-		if far:
-			s = clampf(d / 5.5, 1.5, 5.0)
-		if _base != null:
-			_base.set_far(smoothstep(TOKEN_FROM * 0.7, TOKEN_FROM, d))
-			lay_base()
-		# far off, the pole is driven into the ground so the cloth stands on the spot it marks
-		_banner.position.y = BASE_H - (0.24 * s if far else 0.0)
+		var eye := cam.global_basis
+		if _mass != null:
+			_mass.stand(_get_pos(), _heading, ground, d > ArmyMass.FAR, atan2(eye.z.x, eye.z.z))
+		if not _squad:      # the number stands on the right half of the cloth, which leans back as in the shader
+			s = clampf(d / 6.5, 1.0, 3.2)
+			_banner.position.y = 0.0
+			_banner.scale = Vector3.ONE * s
+			var right := Vector3(eye.x.x, 0, eye.x.z).normalized()
+			var fwd := right.cross(Vector3.UP)
+			var tilt := clampf(asin(clampf(eye.z.y, -1.0, 1.0)) * 0.65, 0.0, 1.0)
+			_label.position = s * (Vector3.UP * (CROSS_Y - BASE_H) + right * FLAG.x * 0.74 + (fwd * sin(tilt) - Vector3.UP * cos(tilt)) * FLAG.y * 0.5 + fwd * 0.03)
+			_label.pixel_size = FLAG.y * 0.9 * s / 72.0
+		return
 	_banner.scale = Vector3.ONE * s
 	_label.pixel_size = LABEL_PX * k
 	_label.position.y = _banner.position.y + (CROSS_Y - BASE_H - 0.06) * s
 	# offset is in screen-aligned label pixels: just right of the cloth, whatever the camera's yaw
-	if _small:
-		k *= 0.6
-		_label.pixel_size = LABEL_PX * k
-	_label.offset.x = (CLOTH_W * 0.5 * s * (SMALL_CLOTH if _small else 1.0) + 0.02 * k) / (LABEL_PX * k)
+	_label.offset.x = (CLOTH_W * 0.5 * s + 0.02 * k) / (LABEL_PX * k)
 
 
 # ------------------------------------------------------------------ building
@@ -254,8 +241,11 @@ func _build(color: Color, crest: Texture2D) -> void:
 		var kinds := _ships
 		_ships = []
 		set_ships(kinds)
+	elif figures == "ww1":
+		_mass = ArmyMass.create(color)
+		add_child(_mass)
 	else:
-		_body.mesh = UnitBodies.body_mesh(_kind, color, _helmet, _layout) if figures == "ww1" else _body_mesh(color)
+		_body.mesh = _body_mesh(color)
 	_body.material_override = _body_mat
 	add_child(_body)
 
@@ -264,12 +254,8 @@ func _build(color: Color, crest: Texture2D) -> void:
 	_banner_mat.set_shader_parameter("nation", color)
 	_banner_mat.set_shader_parameter("pivot_y", CROSS_Y - BASE_H)
 	if figures == "ww1":
-		_small = true
-		if not _squad and _ships.is_empty():
-			_base = ArmyBase.create(color)
-			add_child(_base)
-		_banner_mat.set_shader_parameter("cloth_scale", SMALL_CLOTH)
-		_banner_mat.set_shader_parameter("wash", 0.35)
+		_banner_mat.set_shader_parameter("wide", 1.0)
+		_banner_mat.set_shader_parameter("wash", 0.2)
 	_banner_mat.set_shader_parameter("phase", phase)
 	if crest != null:
 		_banner_mat.set_shader_parameter("crest", _mipmapped(crest))
@@ -279,7 +265,7 @@ func _build(color: Color, crest: Texture2D) -> void:
 	_banner.material_override = _banner_mat
 	_banner.position.y = BASE_H
 	_banner.visible = not _squad
-	_banner.custom_aabb = AABB(Vector3(-0.22, 0.0, -0.22), Vector3(0.44, POLE_TOP + 0.02, 0.44))
+	_banner.custom_aabb = AABB(Vector3(-0.36, 0.0, -0.36), Vector3(0.72, POLE_TOP + 0.02, 0.72))
 	_banner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_banner)
 
@@ -296,6 +282,13 @@ func _build(color: Color, crest: Texture2D) -> void:
 	_label.position = Vector3(0.0, 0.36, 0.0)
 	_label.offset = Vector2(64, 0)
 	_label.visible = false
+	if figures == "ww1":
+		_label.font = load("res://ui/fm.gd").font("strong")
+		_label.font_size = 72
+		_label.outline_size = 14
+		_label.modulate = Color("#fbfaf6")
+		_label.outline_modulate = Color(0.11, 0.10, 0.10, 0.75)
+		_label.offset = Vector2.ZERO
 	add_child(_label)
 
 

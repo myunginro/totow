@@ -1,0 +1,34 @@
+JOB 53: cards-rites
+Save as: context/art_out/cards-rites.png
+Size: landscape 1536×1024, or the largest offered in that shape
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/9829ddae-image.png
+  Image 3: context/reference/c4bc6778-image.png
+
+----- PROMPT -----
+Asset: rite card pictures, one for each circle.
+Input images: Image 1 (Calden plate) sets line, wash and colour, above all its city view. Images 2 and 3 are older action and event pictures: subjects and mood only, with less hatching and cleaner outlines. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: paintings in the window of a playing card, 150 to 500 pixels wide.
+Layout: one wide picture holding exactly 4 columns and 4 rows of equal cells, each 3 wide to 2 tall, separated by straight, plain white gutters about 12 pixels wide. Each used cell is one complete small painting that fills its cell to the edges. No frames, no labels. Cells are listed left to right, top to bottom.
+Rules for each painting: one clear subject, large and in the middle, because the card windows cut off the corners; simple background in pale washes; two or three main colours; its meaning readable at 150 pixels. No two paintings alike in shape. Faces and clothes varied: men and women, many peoples, no real nation's uniform.
+The window of these cards is an oval: keep everything that matters inside an oval in the middle of each cell.
+Cells:
+1. Sorcerer's Tower: a lone crooked tower, a robed figure at its top with arms raised, violet lightning.
+2. Druid Circle: robed figures among standing stones, wheat springing up round them.
+3. Storm-Callers' Conclave: figures on a cliff drawing down a storm over the sea.
+4. Clerics' Order: hooded clerics with censers closing a glowing crack in the ground.
+5. Wizard University: a domed lecture hall, books and chalk circles floating.
+6. Alchemists' Guild: a workbench of retorts and furnaces, metal changing colour.
+7. Hedge-Wizards' Lodge: a cosy thatched hut, tools working by themselves.
+8. Fey-Touched Grove: a moonlit grove with pale lights and a ring of flowers.
+9. Necromancers' Crypt: a stone crypt, armoured skeletons rising in rank.
+10. Crow Witches' Coven: three witches at a dead tree, crows streaming towards a distant town.
+11. Astrologers' Observatory: a great telescope and brass star-rings under a night sky.
+12. Runecarvers' Hall: a carver cutting glowing lines into a tall stone, invented marks only.
+Cells 13 to 16: leave completely white and empty.
+Background: gutters and empty cells flat pure white #ffffff.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

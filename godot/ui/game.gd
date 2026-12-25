@@ -24,15 +24,19 @@ const War := preload("res://core/v4/war.gd")
 const Portrait := preload("res://ui/general_portrait.gd")
 const Foresight := preload("res://core/v4/foresight.gd")
 const Supply := preload("res://ui/panels/supply.gd")
+const WorksGauge := preload("res://ui/works_gauge.gd")
+const LandTip := preload("res://ui/land_tip.gd")
 const Choices := preload("res://ui/choices.gd")
 const OnlineBar := preload("res://ui/online_bar.gd")
+const TerritoryPop := preload("res://ui/panels/territory_pop.gd")
+const ArmyTabs := preload("res://ui/army_tabs.gd")
 ## The menus with a button. Score, Estates and Log open from the score, the estates strip and the nation plate.
 const MENUS := [["Units", "infantry"], ["Goods", "goods"], ["Nations", "nations"], ["Wonders", "wonders"]]
 ## each menu popup: [title, width]
 const POPUPS := {"Units": ["The army list", 1116], "Goods": ["The goods ledger", 1000], "Nations": ["The nations", 1116],
 	"Estates": ["The estates", 1116], "Wonders": ["Wonders and the Veil", 1040], "Score": ["The race", 920], "Alerts": ["Alerts", 720], "Log": ["Dispatches", 760]}
-## the goods in the head plate: [key, icon]. Energy has its seal, the score its own plate.
-const RESOURCES := [["gold", "gold"], ["works", "works"], ["Grain", "grain"], ["Materiel", "steel"], ["Luxuries", "lux"],
+## the goods in the head plate: [key, icon]. Energy has its seal, the score its own plate, Works its gauge.
+const RESOURCES := [["gold", "gold"], ["Grain", "grain"], ["Materiel", "steel"], ["Luxuries", "lux"],
 	["Fuel", "fuel"], ["renown", "renown"]]
 const RES_HELP := {"gold": "buys cards at a Market, settles debts and pays for agents and mercenaries.",
 	"Grain": "feeds your people, armies and settlers.", "Materiel": "arms, ships and heavy building.",
@@ -60,10 +64,14 @@ var status_slip: PanelContainer   # phase and clock, above the seal button
 var fog_btn: Button
 var bird_btn: Button
 var res_box: HBoxContainer
+var works_gauge: WorksGauge
+var _lit := ""                     # the territory lit for the pointer on the map
+var _map_at := Vector2.ZERO        # where the pointer last was on the map
 var army_box: VBoxContainer
 var hand: FMHand
 var ctx_panel: PanelContainer     # the panel on the right: whatever is selected
 var seal_btn: Button
+var yield_btn: Button
 var hint: Label
 var nation_lbl: Label
 var menu := ""                    # open menu: a MENUS name or ""
@@ -83,7 +91,9 @@ var _pile_sig := ""
 var energy_seal: Control
 var hand_k := HAND_K
 var title_w := 330.0              # width of the nation plate, narrower on small screens
-var head_lbl: Label               # running head of the side panel
+var ctx_top: Control              # the side panel's close button, where the view has no header of its own for it
+var army_tabs: ArmyTabs           # the region's armies, as flags from under the side panel
+var terr_pop := TerritoryPop.new(self)
 var results_seen := false         # the results plate has been put away
 var results: Control
 var _seen := {}                   # what was on the board at the last refresh, to react to what changed
@@ -152,7 +162,7 @@ func _ready() -> void:
 	Names.civs = m.state.players.map(func(q): return q.civ)
 	# ---- the map fills the screen; everything else floats above it
 	if App.settings["map_view"] == "3d":
-		map3d = Map3D.new()
+		map3d = App.take_map(m.state)      # made ready behind the loading screen, or a new one
 		add_child(map3d)
 		map3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		map3d.setup(m.state)
@@ -163,6 +173,11 @@ func _ready() -> void:
 				map3d.focus(n)
 		map3d.region_clicked.connect(_on_region)
 		map3d.sea_clicked.connect(_on_sea)
+		map3d.set_meta("tip_card", func(at: Vector2): return LandTip.ask(self, at))
+		map3d.mouse_exited.connect(_light_under.bind(""))       # before the sidebar lights what it points at
+		map3d.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouse:
+				_map_at = ev.position)
 		map3d.hex_clicked.connect(func(k: Vector2i): _click_hex = k)
 		map3d.hex_hovered.connect(func(k: Vector2i):
 			march_hover = k
@@ -210,7 +225,8 @@ func _ready() -> void:
 	res_box = HBoxContainer.new()
 	res_box.add_theme_constant_override("separation", 0)
 	head.add_child(res_box)
-	head.add_child(FM.rule())
+	works_gauge = WorksGauge.new(self)
+	head.add_child(works_gauge)
 	# ---- top centre: the estates
 	estates_bar = EstatesBar.new(self)
 	add_child(estates_bar)
@@ -263,20 +279,33 @@ func _ready() -> void:
 		map3d.marks.relation = func(q: int) -> String:
 			return "" if q == me else ("m_war" if m.rules.at_war(me, q) else ("m_ally" if m.rules.allied(me, q) else ""))
 		toggles.add_child(bird_btn)
+		yield_btn = _icon_button("land", "What the land gives (Y)\nGoods and troubles of every territory; from further off, of every region.", func(): pass)
+		yield_btn.name = "Yields"
+		yield_btn.toggle_mode = true
+		yield_btn.focus_mode = Control.FOCUS_NONE
+		if map3d.yields != null:
+			map3d.yields.ask = _land_gives
+			map3d.yields.on = App.settings["yields"]
+			yield_btn.toggled.connect(func(on: bool):
+				map3d.yields.on = on
+				_refresh_yields()
+				App.settings["yields"] = on
+				App.store_settings())
+			yield_btn.set_pressed_no_signal(App.settings["yields"])
+			toggles.add_child(yield_btn)
 	# ---- right: the context panel, ending above the resting hand and the seal
 	var panel_end := vp.y - maxf(FMHand.PEEK * hand_k + 10.0, PILE.y + 96.0)      # and above the phase slip
+	army_tabs = ArmyTabs.new(self)      # before the panel, so that they come out from under it
+	add_child(army_tabs)
 	ctx_panel = FM.floating(self, Vector2(vp.x - right_w - 12, CTX_TOP + 12), Vector2(right_w, panel_end - CTX_TOP - 12), "panel", 18, 18)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 2)
 	ctx_panel.add_child(outer)
 	var top := HBoxContainer.new()
-	head_lbl = FM.italic("", 14)
-	head_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head_lbl.clip_text = true
-	top.add_child(head_lbl)
+	top.alignment = BoxContainer.ALIGNMENT_END
 	top.add_child(_close_btn())
+	ctx_top = top
 	outer.add_child(top)
-	outer.add_child(FM.rule())
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -296,10 +325,10 @@ func _ready() -> void:
 	energy_seal.position = Vector2(12 + (PILE.x - 90) * 0.5, vp.y - PILE.y - 102).max(Vector2(4, 0))
 	energy_seal.draw.connect(_draw_energy)
 	add_child(energy_seal)
-	seal_btn = FM.button("Seal orders", _seal, "btn_red", 18)
+	seal_btn = FM.button("End turn", _seal, "btn_red", 18)
 	seal_btn.position = Vector2(vp.x - 162, vp.y - PILE.y - 56)
 	seal_btn.size = Vector2(150, 44)
-	seal_btn.tooltip_text = "Seal orders\nEnd your planning. The round is played out once everyone has sealed."
+	seal_btn.tooltip_text = "End turn\nEnd your planning. The round is played out once everyone is ready."
 	add_child(seal_btn)
 	_build_status_slip()
 	alerts = AlertSlips.new(self)
@@ -503,6 +532,25 @@ func send(cmd: Dictionary) -> void:
 	App.submit(me, cmd)
 
 # ================================================================== refresh
+## For the map's layer of goods (map3d/yield_marks.gd): what a territory gives a round, and what stands out about it.
+func _land_gives(tid: String) -> Dictionary:
+	var s := m.state
+	var seen := 0
+	for i in map3d.mh.hexes_of.get(tid, []):
+		seen = maxi(seen, map3d.sight(map3d.mh.keys[i]))
+	if seen == 0:
+		return {}
+	var marks: Array = Region._states(self, s.players[me], tid, seen == 2, _forecast).map(func(x): return x[0]).filter(func(x): return x != "fog")
+	if s.wonders.has(tid) and s.wonders[tid]["found"]:
+		marks.append("wonders")
+	if s.T[tid].get("circle", {}).get("found", false):
+		marks.append("place:Circle")
+	var goods: Dictionary = m.rules.dev.territory_output(tid) if seen == 2 else {}
+	return {"goods": goods, "pic": FM.place(s.TTYPE.get(tid, "Land")), "marks": marks, "mine": m.rules.owner_of(tid) == me}
+
+
+var _forecast := {}
+
 func refresh() -> void:
 	me = _local_active()
 	var s := m.state
@@ -568,6 +616,8 @@ func _replaying() -> bool:
 
 
 func _process(delta: float) -> void:
+	if map3d != null and get_viewport().gui_get_hovered_control() == map3d:
+		_light_under(LandTip.under(self, _map_at))
 	if _held and not _replaying():
 		refresh()
 	_place_march_plate()
@@ -654,7 +704,7 @@ func _seal() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	pc.add_child(v)
-	_centred(v, FM.title("Seal these orders?", 26), 460)
+	_centred(v, FM.title("End your turn?", 26), 460)
 	v.add_child(FM.rule())
 	for a in alerts.urgent().slice(0, 8):
 		var l := FM.label(a["text"], 16, FM.RED, "strong")
@@ -663,7 +713,7 @@ func _seal() -> void:
 		v.add_child(FM.row([FM.icon_rect(a["icon"], 22), l], 9))
 	v.add_child(FM.rule())
 	var back := FM.button("Go back", _close_confirm, "btn", 17)
-	var anyway := FM.button("Seal anyway", func():
+	var anyway := FM.button("End anyway", func():
 		_close_confirm()
 		_end_turn(), "btn_red", 17)
 	var row := FM.row([back, anyway], 16)
@@ -703,10 +753,10 @@ func _refresh_resources(p: PlayerState) -> void:
 		var value := ""
 		match k:
 			"gold": value = FM.thousands(int(p.gold))
-			"works": value = str(int(p.works))
 			"renown": value = str(p.renown)
 			_: value = str(int(p.stock[k]))
 		_res(key[1], value, _res_tip(k, p, led))
+	works_gauge.show_for(p)
 
 func _refresh_score(p: PlayerState) -> void:
 	vp_num.text = str(p.vp)
@@ -733,16 +783,6 @@ func _res_tip(key: String, p: PlayerState, led: Dictionary) -> String:
 			t.append("Score %d, first to %d starts the last two rounds" % [p.vp, _target()])
 			for source in p.vp_src:
 				t.append("    %s  %d" % [source, p.vp_src[source]])
-		"works":
-			var l: Dictionary = led["labour"]
-			t.append("Works %d: labour for building and mustering this round." % l["have"])
-			t.append("    Going into projects at Upkeep  %d" % l["projects"])
-			t.append("    Will be lost  %d" % l["wasted"])
-			t.append("Unused labour is lost.")
-			t.append("")
-			t.append("Next round: %d Works" % int(led["works"]["sure"]))
-			for line in led["works"]["lines"]:
-				t.append("    %s  %+d" % [line[0], int(line[1])])
 		_:
 			t.append("%s: %s" % [{"gold": "Gold"}.get(key, key), RES_HELP[key]])
 			if key == "Grain":
@@ -768,11 +808,9 @@ func _res_tip(key: String, p: PlayerState, led: Dictionary) -> String:
 static func nice(n: String) -> String:
 	return Names.place(n)
 
-## A territory has no name of its own: its type and its region.
+## Its region and its type: see Names.territory.
 func _tname(tid: String) -> String:
-	if not m.state.T.has(tid):
-		return tid
-	return "%s, %s" % [m.state.TTYPE.get(tid, "land"), nice(m.state.T[tid]["h"])]
+	return Names.territory(m.state, tid) if m.state.T.has(tid) else tid
 
 func _price(price: Dictionary) -> String:
 	var parts: Array = []
@@ -828,8 +866,12 @@ func make_card(c: String, k: float = 0.5, cost := -2) -> FMCard:
 	var p: PlayerState = m.state.players[me]
 	var cv: int = cost if cost != -2 else m.rules.card_cost(p, c, "resolve" if c.begins_with("I:") else "")
 	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k)
-	fc.tooltip_text = _card_tooltip(p, c)
 	fc.key = c
+	if c.begins_with("I:") and m.rules.iss != null:       # what playing an Issue costs, beside it (ui/card_tips.gd)
+		var price: Dictionary = m.rules.iss.price(p, c)
+		var owed: Dictionary = {"energy": price["energy"]}
+		owed.merge(price["cost"])
+		fc.set_meta("notes", [["To resolve", "Play it and pay %s." % _price(owed) if _price(owed) != "" else "Play it: nothing to pay."]])
 	return fc
 
 ## The hand as shown: online, a card whose play the host has not answered is already gone from it.
@@ -884,11 +926,11 @@ func _refresh_hand(p: PlayerState) -> void:
 	hand.set_cards(list)
 	seal_btn.disabled = not my or picking.has("choice")
 	if not Bits.asking(seal_btn):
-		seal_btn.text = "Seal orders" if m.simultaneous else "End turn"
+		seal_btn.text = "End turn"
 	if m.state.over:
 		hint.text = ""
 	elif not my:
-		hint.text = "" if online != null else "Orders are sealed. The round resolves when every nation is ready."
+		hint.text = "" if online != null else "You are ready. The round resolves when every nation is."
 	elif not picking.is_empty():
 		hint.text = picking["hint"] + " (right click to cancel)"
 	else:
@@ -925,15 +967,6 @@ func _play_card(c: String, action: String, arg: Dictionary) -> void:
 	send({"type": "play", "card": c, "action": action, "arg": arg})
 	refresh()
 
-func _card_tooltip(p: PlayerState, c: String) -> String:
-	var t: Array[String] = [_card_title(c), _card_body(c)]
-	if c.begins_with("I:") and m.rules.iss != null:
-		var price: Dictionary = m.rules.iss.price(p, c)
-		var cost: Dictionary = {"energy": price["energy"]}
-		cost.merge(price["cost"])
-		t.append("To resolve: " + (_price(cost) if _price(cost) != "" else "free"))
-	return "\n".join(t)
-
 ## The top level of what p can do with card c: what the drag boxes and the side panel first show.
 func _card_options(p: PlayerState, c: String) -> Array:
 	if not _my_turn() or m.active().pid != me:
@@ -966,7 +999,7 @@ func _region_options(p: PlayerState, c: String) -> Array:
 	out.append(_group(c, "expand", "Expand", "move", "Settle free land next to it.", subs.call("expand"), "No free land borders this region."))
 	if by.has("voyage"):
 		out.append(_group(c, "voyage", "Voyage", "ship", "Send a ship to unknown shores.", subs.call("voyage")))
-	out.append(_group(c, "develop", "Develop", "m_relief", "Build one of its three developments.", subs.call("develop"), "Nothing is offered here."))
+	out.append(_group(c, "develop", "Develop", "m_relief", "Build one of its developments.", subs.call("develop"), "Nothing is offered here."))
 	if by.has("caravan"):
 		out.append(_group(c, "caravan", "Caravan", "gold", "Open a trade route from here.", subs.call("caravan")))
 	return out
@@ -1235,9 +1268,16 @@ func _muster_view(p: PlayerState, c: String, r: Dictionary) -> void:
 	if roster.is_empty():
 		_line(army_box, "Your nation can raise nothing yet.", 15)
 		return
+	# units that need a building the region lacks: {building: [units]}, listed after the others
+	var locked := {}
+	for t in roster:
+		if m.rules.war.why_not_raise(p, r, t) != "":
+			var need: String = m.rules.war.trainer(t)
+			locked[need] = locked.get(need, []) + [t]
+	var open: Array = roster.filter(func(u): return m.rules.war.why_not_raise(p, r, u) == "")
 	if not roster.has(muster_shown):
-		muster_shown = roster[0]
-	muster_picks = muster_picks.filter(func(u): return roster.has(u))
+		muster_shown = roster[0] if open.is_empty() else open[0]
+	muster_picks = muster_picks.filter(func(u): return open.has(u))
 	var hosts: Array = m.rules.war.armies_in(p, r["name"])
 	if hosts.is_empty():
 		muster_into = War.NEW_ARMY
@@ -1248,7 +1288,7 @@ func _muster_view(p: PlayerState, c: String, r: Dictionary) -> void:
 	_line(army_box, "%d of %d places. Click a unit to add it." % [muster_picks.size(), places], 15, FM.INK, "strong")
 	var chips := _chip_flow()
 	var any := false
-	for t in roster:
+	for t in open:
 		var room: bool = muster_picks.size() < places and m.rules.check_play(p, c, "muster", with.call(muster_picks + [t], muster_into))["why"] == ""
 		var chip := _unit_chip(t, func():
 			muster_shown = t
@@ -1258,8 +1298,10 @@ func _muster_view(p: PlayerState, c: String, r: Dictionary) -> void:
 		chip.modulate = Color.WHITE if room else Color(1, 1, 1, 0.45)
 		chips.add_child(chip)
 		any = any or room
-	if not any and muster_picks.size() < places:
+	if not any and not open.is_empty() and muster_picks.size() < places:
 		_line(army_box, "You can pay for no more.", 14, FM.INK_SOFT, "italic")
+	for need in locked:
+		_muster_locked(p, r, need, locked[need])
 	if not muster_picks.is_empty():
 		_line(army_box, "To be raised. Click one to take it back.", 13, FM.INK_SOFT, "italic")
 		var chosen := _chip_flow()
@@ -1284,6 +1326,28 @@ func _muster_view(p: PlayerState, c: String, r: Dictionary) -> void:
 	var full: Control = UnitCard.unit(muster_shown)
 	full.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	army_box.add_child(full)
+
+## Units shut for want of one building, on one line: the units greyed, the building's picture and the reason.
+func _muster_locked(p: PlayerState, r: Dictionary, need: String, units: Array) -> void:
+	var why: String = m.rules.war.why_not_raise(p, r, units[0])
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 4)
+	chips.add_theme_constant_override("v_separation", 4)
+	chips.custom_minimum_size.x = 58.0 * mini(units.size(), 3) + 4.0 * (mini(units.size(), 3) - 1)
+	for t in units:
+		var chip: Control = UnitCard.chip(t)
+		chip.tooltip_text = "%s\n%s" % [UnitCard.data(t).get("title", t), why]
+		chip.mouse_filter = Control.MOUSE_FILTER_STOP
+		chip.modulate = Color(0.75, 0.75, 0.75, 0.4)
+		chip.name = "Locked" + String(t).validate_node_name()
+		chips.add_child(chip)
+	var words := FM.italic(why.trim_suffix(" in this region."), 13, FM.INK_SOFT)
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sign_ := FM.row([choices._building(need, 40), words], 6)
+	sign_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var line := FM.row([chips, Bits.still(sign_, "%s: %s" % [need, Content.table("DEVELOPMENTS")[need]["text"]])], 8)
+	army_box.add_child(line)
 
 ## Where the raised units go: an army of their own, or one that stands in the region.
 func _muster_hosts(p: PlayerState, c: String, hosts: Array, with: Callable) -> void:
@@ -1426,7 +1490,6 @@ func _start_drag(i: int, c: String, grab := Vector2(-1, -1)) -> void:
 		grid.add_child(_drop_box("Can't be played", "Nothing to do with this card right now.", "", Callable()))
 	drag_ghost = make_card(c, hand_k)
 	drag_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	drag_ghost.tooltip_text = ""
 	drag_grab = grab if grab.x >= 0.0 else drag_ghost.size * Vector2(0.5, 0.2)
 	drag_layer.add_child(drag_ghost)
 	hand.carry(drag_ghost, i, drag_grab)      # the hand moves it: lag, swing and shadow
@@ -1508,10 +1571,11 @@ func _input(ev: InputEvent) -> void:
 		if choices.input(ev):
 			get_viewport().set_input_as_handled()
 			return
-		if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_V and bird_btn != null and menu == "" \
+		if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_V, KEY_Y] and bird_btn != null and menu == "" \
 				and overlay == null and choices.sheet == null and not (get_viewport().gui_get_focus_owner() is LineEdit):
 			get_viewport().set_input_as_handled()
-			bird_btn.button_pressed = not bird_btn.button_pressed
+			var flip: Button = bird_btn if ev.physical_keycode == KEY_V else yield_btn
+			flip.button_pressed = not flip.button_pressed
 			return
 		if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_ENTER, KEY_KP_ENTER] and not march_pin.is_empty() \
 				and menu == "" and overlay == null and (handover == null or not handover.visible):
@@ -1644,8 +1708,9 @@ func _react(p: PlayerState) -> void:
 # ------------------------------------------------------------------ the context panel
 func _refresh_context(p: PlayerState) -> void:
 	_clear(army_box)
-	head_lbl.text = "Field orders"
 	ctx_panel.visible = true
+	ctx_top.visible = true
+	army_tabs.clear()
 	if drag_layer != null or _dragging:
 		ctx_panel.visible = false
 	elif not picking.is_empty():
@@ -1667,6 +1732,7 @@ func _refresh_context(p: PlayerState) -> void:
 		Region.claims(self, army_box, p)
 	else:
 		ctx_panel.visible = false
+	terr_pop.refresh(p)
 
 ## The corner piles and the Energy seal; and the spread-out pile, rebuilt only when what it shows has changed.
 func _refresh_piles(p: PlayerState) -> void:
@@ -1763,7 +1829,16 @@ func _people_shown(p: PlayerState) -> Dictionary:
 	return out
 
 
+func _refresh_yields() -> void:
+	if map3d == null or map3d.yields == null:
+		return
+	if map3d.yields.on:
+		_forecast = m.rules.ppl.forecast(m.state.players[me])
+	map3d.yields.forget()
+
+
 func _refresh_map(p: PlayerState) -> void:
+	_refresh_yields()
 	var targets := {}
 	var seas := {}
 	if not picking.is_empty():
@@ -1796,6 +1871,7 @@ func _refresh_map(p: PlayerState) -> void:
 			_shown_turn = m.state.turn
 		map3d.hover_hexes = not march_field.is_empty() or not picking.is_empty()
 		_show_sites()
+		map3d.choose_territory(sel_territory if sel_army.is_empty() and sel_fleet.is_empty() and picking.is_empty() and sel_region != "" else "")
 		map3d.show_people(_people_shown(p))
 		map3d.show_range(march_field.get("range", {}))      # before highlight, which paints it
 		map3d.highlight(targets, {}, seas, lit)
@@ -1811,6 +1887,16 @@ func _show_sites() -> void:
 func _tid_at(k: Vector2i) -> String:
 	var i: int = map3d.mh.index.get(k, -1) if map3d.mh != null else -1
 	return map3d.mh.tid[i] if i >= 0 else ""
+
+## The territory under the pointer is lit at once; over the interface the sidebar says what is.
+func _light_under(tid: String) -> void:
+	if tid != _lit:
+		_lit = tid
+		map3d.show_territory(tid)
+
+## A click on land or sea this nation has never seen.
+func _unexplored(hit: Vector2i) -> bool:
+	return map3d != null and map3d.mh != null and map3d.viewer >= 0 and hit != Terrain.NO_HEX and map3d.sight(hit) == 0
 
 func _on_region(n: String) -> void:
 	var hit := _click_hex
@@ -1851,6 +1937,9 @@ func _on_region(n: String) -> void:
 					_pin_march(k, n)
 					return
 	_deselect()
+	if not piece and _unexplored(hit):      # fog hides what a click would choose
+		refresh()
+		return
 	if piece:        # a wide army's hexes may lie outside its own region
 		n = mine["reg"]
 		territory = mine.get("ter", territory)
@@ -2191,10 +2280,16 @@ func _hex_on_screen(k: Vector2i, k_size: float) -> Rect2:
 	return Rect2(mid - Vector2(half, half), Vector2(half, half) * 2.0)
 
 func _on_sea(sz: String) -> void:
+	var hit := _click_hex
+	_click_hex = Terrain.NO_HEX
 	if not picking.is_empty():
 		return
 	if not sel_fleet.is_empty() and sel_fleet["owner"] == me and _my_turn() and _can_sail(sel_fleet, sz):
 		send({"type": "sail", "fleet": sel_fleet["id"], "to": sz})
+		refresh()
+		return
+	if _unexplored(hit):
+		_deselect()
 		refresh()
 		return
 	var here: Array = m.state.fleets.filter(func(f): return f["sea"] == sz and not f["ships"].is_empty())
@@ -2535,6 +2630,9 @@ func _line(box: Control, text: String, size := 16, col := FM.INK, kind := "body"
 
 # ================================================================== the region card in the side panel
 func _region_view(rn: String, headed := true) -> void:
+	if headed:       # its header holds the close button
+		ctx_top.visible = false
+		army_tabs.fill(rn)
 	Region.view(self, army_box, rn, headed)
 
 ## Why a button that asks the host is shut for now, or "".

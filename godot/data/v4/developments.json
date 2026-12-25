@@ -487,6 +487,80 @@
    "text": "This region card stays in your hand if unplayed.",
    "model": "botanic_archive",
    "housing": 1
+  },
+  "Remount Depot": {
+   "family": "military",
+   "rarity": "common",
+   "types": [
+    "Pasture",
+    "Farmland",
+    "Garrison Town",
+    "Capital"
+   ],
+   "effect": {
+    "trains": [
+     "Scout",
+     "Horse"
+    ]
+   },
+   "text": "Cavalry can be raised in this region.",
+   "model": "stud_farm",
+   "housing": 1
+  },
+  "Artillery Park": {
+   "family": "military",
+   "rarity": "common",
+   "types": [
+    "Foundry",
+    "Mill Town",
+    "Garrison Town",
+    "Capital"
+   ],
+   "effect": {
+    "trains": [
+     "Gun"
+    ]
+   },
+   "text": "Guns can be raised in this region.",
+   "model": "proving_ground",
+   "housing": 1
+  },
+  "Military Academy": {
+   "family": "military",
+   "rarity": "common",
+   "types": [
+    "Garrison Town",
+    "University Town",
+    "Harbour",
+    "Capital"
+   ],
+   "effect": {
+    "trains": [
+     "Guard",
+     "Marine",
+     "Engineer",
+     "Specialist"
+    ]
+   },
+   "text": "Guards, marines, engineers and specialists can be raised in this region.",
+   "model": "barracks",
+   "housing": 1
+  },
+  "Engine Works": {
+   "family": "military",
+   "rarity": "uncommon",
+   "types": [
+    "Foundry",
+    "Mill Town"
+   ],
+   "effect": {
+    "trains": [
+     "Engine"
+    ]
+   },
+   "text": "War engines can be raised in this region.",
+   "model": "steam_mill",
+   "housing": 1
   }
  },
  "DEV_COST": [

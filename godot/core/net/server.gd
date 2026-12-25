@@ -549,7 +549,7 @@ func _order(cid: int, pid: int, msg: Dictionary) -> void:
 	elif seats[pid]["computer"] or not plan.has(pid):
 		why = "The computer holds your seat."
 	elif sealed.has(pid):
-		why = "Your orders are sealed: unseal them first."
+		why = "You have ended your turn: press Not ready first."
 	elif not msg.get("kind") is String:
 		why = "That is no order."
 	else:

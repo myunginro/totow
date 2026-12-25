@@ -643,7 +643,7 @@ func _victory(pid: int, against: Variant, hex: Vector2i) -> void:
 	var p: PlayerState = s.players[pid]
 	war.renown_for_win(pid)
 	var foe: String = Names.kingdom(against) if against is String else s.players[against].civ
-	s.emit("battle", {"pid": pid, "at": hex, "to": [] if against is String else [against], "text": "%s beats %s at %s" % [p.civ, foe, Names.place(s.T[mh.tid[mh.index[hex]]]["h"])]})
+	s.emit("battle", {"pid": pid, "at": hex, "to": [] if against is String else [against], "text": "%s beats %s at %s" % [p.civ, foe, Names.territory(s, mh.tid[mh.index[hex]])]})
 
 
 func _defeat(pid: int, against: int) -> void:

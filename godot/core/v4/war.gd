@@ -7,6 +7,8 @@ const March := preload("res://core/v4/march.gd")
 const Navy := preload("res://core/v4/navy.gd")
 const Names := preload("res://ui/names.gd")
 const PIRATE := -2
+## roles raised anywhere, with no building
+const FREE_ROLES := ["Militia", "Line", "Light", "Mage"]
 
 var s: GameState
 var rules
@@ -293,6 +295,30 @@ func roster(p: PlayerState, sea: bool) -> Array:
 	return out
 
 
+## The development that lets a region raise units of t's kind, or "" if any region can (ships too).
+static func trainer(t: String) -> String:
+	var d: Dictionary = Content.table("UNITS4").get(t, {})
+	if d.get("sea", false) or d.get("role", "") in FREE_ROLES:
+		return ""
+	var table: Dictionary = Content.table("DEVELOPMENTS")
+	for id in table:
+		if d.get("role", "") in table[id].get("effect", {}).get("trains", []):
+			return id
+	return ""
+
+
+## Why this region card can't raise t for want of a building ("" = it can).
+func why_not_raise(_p: PlayerState, r: Dictionary, t: String) -> String:
+	var need := trainer(t)
+	if need == "" or rules.dev == null:
+		return ""
+	var role: String = unit(t)["role"]
+	if rules.dev.effects(r, "trains").any(func(roles): return role in roles):
+		return ""
+	var article := "" if need.ends_with("Works") else ("an " if need[0] in "AEIOU" else "a ")
+	return "Needs %s%s in this region." % [article, need]
+
+
 ## What raising `t` in territory tid costs p: {"works": n, good: n}.
 func muster_cost(r: Dictionary, t: String, tid: String) -> Dictionary:
 	var d := unit(t)
@@ -321,6 +347,8 @@ func muster_cost(r: Dictionary, t: String, tid: String) -> Dictionary:
 ## `room`: false leaves out whether there is space, for units that go straight into an army.
 func _may_raise_at(p: PlayerState, r: Dictionary, t: String, tid: String, room := true) -> bool:
 	if not s.T.has(tid) or s.occ.has(tid) or rules.owner_of(tid) != p.pid:
+		return false
+	if why_not_raise(p, r, t) != "":
 		return false
 	if not r["terr"].has(tid):
 		# nothing comes into a besieged territory by rail
@@ -590,7 +618,7 @@ func burn(a: Dictionary) -> void:
 	s.playback.append({"t": "burn", "tid": tid, "army": a["id"]})
 	if owner is int:
 		rules.event("burned", owner, {"tid": tid})
-	s.emit("war", {"pid": pid, "text": "%s burns the land at %s" % [s.players[pid].civ, Names.place(s.T[tid]["h"])]})
+	s.emit("war", {"pid": pid, "text": "%s burns the land at %s" % [s.players[pid].civ, Names.territory(s, tid)]})
 
 
 func _cell(v: Variant) -> Vector2i:
@@ -713,7 +741,7 @@ func conquer(pid: int, tid: String) -> void:
 	if h is String:
 		rules.tm.take_territory(s.players[pid], tid, "conquest")
 		rules.event("territory_gained", pid, {"tid": tid, "how": "conquest"})
-		s.emit("war", {"pid": pid, "text": "%s takes %s from %s" % [s.players[pid].civ, Names.place(s.T[tid]["h"]), Names.kingdom(h)]})
+		s.emit("war", {"pid": pid, "text": "%s takes %s from %s" % [s.players[pid].civ, Names.territory(s, tid), Names.kingdom(h)]})
 	elif h is int and h != pid and s.occ.get(tid, -1) != pid:
 		s.occ[tid] = pid
 		rules.event("occupied", h, {"tid": tid, "type": s.TTYPE.get(tid, ""), "by": pid})
@@ -721,7 +749,7 @@ func conquer(pid: int, tid: String) -> void:
 		if iss != null:
 			iss.add(s.players[h], "Disorder", tid)
 		s.playback.append({"t": "occupy", "tid": tid, "by": pid})
-		s.emit("war", {"pid": pid, "text": "%s occupies %s" % [s.players[pid].civ, Names.place(s.T[tid]["h"])]})
+		s.emit("war", {"pid": pid, "text": "%s occupies %s" % [s.players[pid].civ, Names.territory(s, tid)]})
 
 
 ## Occupation lasts while the occupier is at war with the owner and has an army in the territory or next to it.

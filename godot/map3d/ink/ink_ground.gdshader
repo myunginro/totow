@@ -12,6 +12,8 @@ uniform float plan : hint_range(0.0, 1.0) = 0.0;       // 1: a political map: pa
 uniform float hex_lines : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 bounds = vec4(-1000.0, -1000.0, 1000.0, 1000.0);   // xz min, xz max: the drawing fades to paper there
 
+uniform ivec2 lit = ivec2(-1);           // territories lit up: under the pointer, and the chosen one
+
 varying vec3 wpos;
 varying vec2 hexp;
 varying float known;
@@ -232,7 +234,7 @@ void fragment() {
 		vec3 o = cu - r;
 		float m = max(max(abs(o.x - o.y), abs(o.y - o.z)), abs(o.z - o.x));      // 1 at the sides
 		float dd = (1.0 - m) * cell_r * 0.866;
-		k = max(k, pen(dd, 1.0, px) * 0.38 * hex_lines * step(0.42, gf(p * 3.1)));
+		k = max(k, pen(dd, 1.7, px) * 0.8 * hex_lines);
 	}
 
 	// ---- the political map: region and territory lines, owner washes, roads, rivers
@@ -354,6 +356,11 @@ void fragment() {
 		}
 	} else {
 		k = max(k, pen(to_edge, 1.2, px) * 0.35 * step(0.5, fract((p.x + p.y) * 14.0)));
+	}
+	float shown = !sea && terr == lit.x ? 1.0 : (!sea && terr == lit.y ? 0.75 : 0.0);
+	if (shown > 0.0) {      // lit up in its own shape: a glaze that deepens towards its border (map3d.gd rules the line)
+		float glow = 1.0 - smoothstep(0.0, 0.11, min(to_edge, to_terr) + wob * 0.02);
+		c = mix(c, vec3(1.0, 0.88, 0.56) * (0.55 + 0.6 * dot(c, vec3(0.33))), (0.40 + 0.35 * glow) * shown);
 	}
 	vec2 fog = cell_fog(hexp);
 	float seen = smoothstep(0.35, 0.65, fog.y + wob * 0.3);

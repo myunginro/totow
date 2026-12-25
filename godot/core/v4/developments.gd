@@ -62,6 +62,11 @@ func slots(tid: String) -> int:
 	return int(by["town" if rules.ppl.is_town(tid) else "land"])
 
 
+## Does this territory have `id` already, standing or under way?
+func _has(tid: String, id: String) -> bool:
+	return s.prebuilt.get(tid, "") == id or built(tid).any(func(d): return d["id"] == id) or _planned(tid).any(func(x): return x["what"] == id)
+
+
 func free_slot(tid: String) -> bool:
 	return built(tid).size() + _planned(tid).size() < slots(tid)
 
@@ -278,7 +283,7 @@ func why_not(p: PlayerState, r: Dictionary, id: String, tid: String) -> String:
 		return "That territory is occupied."
 	if not free_slot(tid):
 		return "No free building place there."
-	if s.prebuilt.get(tid, "") == id or built(tid).any(func(d): return d["id"] == id) or _planned(tid).any(func(x): return x["what"] == id):
+	if _has(tid, id):
 		return "That territory already has one."
 	if not fits(id, tid):
 		return "It doesn't suit this territory."
@@ -333,11 +338,18 @@ func _place(p: PlayerState, r: Dictionary, id: String, tid: String, slot: String
 		if rules.ppl.food(p)["spare"] > 0:
 			rules.ppl.add(tid, 1)
 	var type: String = s.TTYPE.get(tid, "")
-	rules.event("built", p.pid, {"id": id, "tid": tid, "family": data(id)["family"], "type": type})
+	rules.event("built", p.pid, {"id": id, "tid": tid, "family": estate_family(id), "type": type})
 	s.emit("built", {"pid": p.pid, "at": tid if tid != "" else r["name"], "text": "%s builds a %s in %s" % [p.civ, id, Names.place(r["name"])]})
 
 
-## Keep three developments on offer: one anchor set by the land, the rest drawn by rarity.
+## The family as the estates see it: a military building counts as a Rider.
+static func estate_family(id: String) -> String:
+	var family: String = data(id).get("family", "")
+	return "rider" if family == "military" else family
+
+
+## Keep the developments on offer: one anchor set by the land, at least one military building while one can be built
+## here, the rest drawn by rarity.
 func refill(r: Dictionary) -> void:
 	if r["owner"] < 0 or r["terr"].is_empty():
 		r["offer"] = []
@@ -350,22 +362,50 @@ func refill(r: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([s.secret_seed, s.turn, p.pid, r["name"], r["drawn"], "offer"])
 	var anchors := _anchors(p, r, tids)
+	var size := int(rules.q["dev_offer"])
 	if not offer.any(func(id): return anchors.has(id)) and not anchors.is_empty():
-		if offer.size() >= int(rules.q["offer_size"]):
+		if offer.size() >= size:
 			offer.pop_back()
 		offer.push_front(anchors[rng.randi_range(0, anchors.size() - 1)])
 	var pool: Array = Content.table("DEVELOPMENTS").keys().filter(func(id): return not offer.has(id) and _offerable(p, r, id, tids))
 	pool.sort()
 	var weights: Dictionary = Content.table("DEV_RARITY")
-	while offer.size() < int(rules.q["offer_size"]) and not pool.is_empty():
-		var rarity := _rarity(rng, weights)
-		var same: Array = pool.filter(func(id): return data(id)["rarity"] == rarity)
-		if same.is_empty():
-			same = pool
-		var pick: String = same[rng.randi_range(0, same.size() - 1)]
+	var arms: Array = Content.table("DEVELOPMENTS").keys().filter(func(id): return _arms_here(p, r, id, tids))
+	arms.sort()
+	if not arms.is_empty() and not offer.any(func(id): return arms.has(id)):
+		# one with nowhere left to stand makes way first, else the last that is no anchor
+		var out := -1
+		for i in offer.size():
+			if data(offer[i])["family"] == "military":
+				out = i
+		if out < 0 and offer.size() >= size:
+			for i in offer.size():
+				if not anchors.has(offer[i]):
+					out = i
+		if out >= 0:
+			offer.remove_at(out)
+		var arm := _draw(rng, weights, arms)
+		offer.insert(mini(1, offer.size()), arm)
+		pool.erase(arm)
+	while offer.size() < size and not pool.is_empty():
+		var pick := _draw(rng, weights, pool)
 		offer.append(pick)
 		pool.erase(pick)
 	r["offer"] = offer
+
+
+## A military building with a territory of this card to stand in.
+func _arms_here(p: PlayerState, r: Dictionary, id: String, tids: Array) -> bool:
+	return data(id).get("family", "") == "military" and _offerable(p, r, id, tids) \
+		and tids.any(func(t): return fits(id, t) and not s.occ.has(t) and free_slot(t) and not _has(t, id))
+
+
+func _draw(rng: RandomNumberGenerator, weights: Dictionary, pool: Array) -> String:
+	var rarity := _rarity(rng, weights)
+	var same: Array = pool.filter(func(id): return data(id)["rarity"] == rarity)
+	if same.is_empty():
+		same = pool
+	return same[rng.randi_range(0, same.size() - 1)]
 
 
 func _rarity(rng: RandomNumberGenerator, weights: Dictionary) -> String:

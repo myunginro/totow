@@ -5,7 +5,6 @@
 extends SceneTree
 
 const InkLook := preload("res://map3d/ink/ink_look.gd")
-const ArmyBase := preload("res://map3d/pieces/army_base.gd")
 const COLORS := ["#a8322d", "#2f5d8c", "#4a7a45", "#c8912f", "#6d4a86", "#2f7f7c", "#8c5a34", "#b8b2a2"]
 
 var opt := {"kinds": "", "set": "land", "cols": "6", "yaw": "28", "pitch": "30", "dist": "0", "banner": "0", "out": "", "focus": "",
@@ -43,7 +42,8 @@ func _run() -> void:
 		if opt["banner"] == "1" and not ships:
 			var model: GDScript = load("res://map3d/pieces/army_model.gd")
 			model.figures = "ww1"
-			piece = model.create(c, null, false, int(opt["layout"]), kinds[i])
+			piece = model.create(c, null)
+			piece.set_kind(kinds[i])
 		else:
 			var mi := MeshInstance3D.new()
 			mi.mesh = bodies.body_mesh(kinds[i], c) if ships else bodies.body_mesh(kinds[i], c, "adrian", int(opt["layout"]))
@@ -51,10 +51,6 @@ func _run() -> void:
 			mi.rotation.y = deg_to_rad(float(opt["turn"]))
 			piece = mi
 			print("%-14s %6d tris  %s" % [kinds[i], mi.mesh.surface_get_array_index_len(0) / 3, _extent(mi.mesh)])
-			if not ships:
-				var base := ArmyBase.create(c)
-				world.add_child(base)
-				base.lay(PackedVector3Array([at]), func(_q: Vector2) -> float: return 0.0)
 		world.add_child(piece)
 		piece.position = at
 	var cam := Camera3D.new()

@@ -1,0 +1,23 @@
+JOB 58: buildings-military
+Save as: context/art_out/buildings-military.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/art_out/buildings-1.png
+
+----- PROMPT -----
+Asset: military buildings.
+Input images: Image 1 sets line and colour. Image 2 shows buildings already in the game: match their size, viewpoint, light and level of detail. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Rules: each building stands alone on a small patch of ground, readable at 40 pixels and handsome at 200.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 80% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Remount Depot: long low army stables round a yard, a rail fence, two horses being led.
+2. Artillery Park: field guns in a row before an open gun shed, stacked shells.
+3. Military Academy: a stern hall with a clock gable and a flagless mast, a drill square in front.
+4. Engine Works: a tall iron-framed assembly hall, a half-built armoured engine showing through its open doors, one chimney.
+Cells 5 to 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

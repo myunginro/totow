@@ -332,7 +332,7 @@ func _land(p: PlayerState, trip: Dictionary, coast: int) -> void:
 				s.T[u]["landed"] = p.pid
 		p.kept["Discovery"] = int(p.kept.get("Discovery", 0)) + 1
 		rules.event("coast_landed", p.pid, {"tid": tid})
-		s.emit("voyage", {"pid": p.pid, "text": "%s is first to land at %s" % [p.civ, Names.place(s.T[tid]["h"])]})
+		s.emit("voyage", {"pid": p.pid, "text": "%s is first to land at %s" % [p.civ, Names.territory(s, tid)]})
 
 
 ## Sea mini-hexes off the region's Harbours.
@@ -487,7 +487,7 @@ func _contests() -> void:
 		var odds: float = rules.con.odds(att_s, maxf(1.0, _strength(tid, def)), 1 if more > 0 else 0, 1 if more < 0 else 0)
 		var winner: int = att if rules.con.roll(odds, [tid, att, def, "dispute"])["won"] else def
 		var loser := def if winner == att else att
-		s.emit("dispute", {"text": "Border dispute over %s: %s wins (%d%% odds)" % [Names.place(s.T[tid]["h"]), s.players[winner].civ,
+		s.emit("dispute", {"text": "Border dispute over %s: %s wins (%d%% odds)" % [Names.territory(s, tid), s.players[winner].civ,
 			roundi(100.0 * (odds if winner == att else 1.0 - odds))]})
 		settle_dispute(tid, winner)
 		rules.dip.add_grievance(loser, winner, "a border dispute")

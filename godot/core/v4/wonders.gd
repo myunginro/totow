@@ -57,7 +57,7 @@ func find(tid: String, pid: int) -> void:
 	if not s.wonders.has(tid) or s.wonders[tid]["found"]:
 		return
 	s.wonders[tid]["found"] = true
-	s.emit("wonder", {"pid": pid, "text": "%s finds %s in %s" % [s.players[pid].civ, s.wonders[tid]["name"], Names.place(s.T[tid]["h"])]})
+	s.emit("wonder", {"pid": pid, "text": "%s finds %s in %s" % [s.players[pid].civ, s.wonders[tid]["name"], Names.territory(s, tid)]})
 
 
 ## Find every hidden wonder some nation can now see. Call after fog lifts or land changes hands.

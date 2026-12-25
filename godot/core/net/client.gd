@@ -230,7 +230,7 @@ func send(cmd: Dictionary) -> bool:
 	if kind == "end_turn":
 		return seal()
 	if not can_order():
-		var why := "Your orders are sealed: unseal them first." if sealed.has(seat) else "Not now."
+		var why := "You have ended your turn: press Not ready first." if sealed.has(seat) else "Not now."
 		refused.emit(why)
 		notice.emit(why)
 		return false

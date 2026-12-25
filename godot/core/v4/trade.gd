@@ -320,7 +320,7 @@ func open(p: PlayerState, r: Dictionary, dest: Dictionary) -> bool:
 	_reveal(p, path)
 	rules.event("route_opened", p.pid, {"to": dest["to"], "sea": sea})
 	s.emit("route", {"pid": p.pid, "at": dest["to"], "to": [rules.ter.holder(dest["to"])] if rules.ter.holder(dest["to"]) is int else [], "text": "%s sends a %s to %s" % [p.civ, "Merchantman" if sea else "Caravan",
-		Names.place(s.T[dest["to"]]["h"])]})
+		Names.territory(s, dest["to"])]})
 	return true
 
 

@@ -3,7 +3,9 @@ extends Node
 
 const Names := preload("res://ui/names.gd")
 const Cursor := preload("res://ui/cursor.gd")
+const Loading := preload("res://ui/loading.gd")
 const InkLook := preload("res://map3d/ink/ink_look.gd")
+const ArmyMass := preload("res://map3d/pieces/army_mass.gd")
 
 signal applied(pid: int, cmd: Dictionary)
 signal game_changed
@@ -13,7 +15,7 @@ const SAVE_DIR := "user://saves"
 var settings := {
 	"master": 0.8, "music": 0.6, "sfx": 0.8, "fullscreen": false, "ui_scale": 1.0, "anim_speed": 1.0,
 	"autosave": true, "difficulty": "normal", "map_view": "3d", "confirm_end_turn": false,
-	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false,
+	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false, "yields": false, "army_style": "men",
 	"shadows": true, "aa": 4, "vsync": true, "max_fps": 0,
 	"online_name": "", "online_address": "127.0.0.1", "online_port": Net.DEFAULT_PORT,
 }
@@ -97,6 +99,7 @@ func apply_scale() -> void:
 ## Shadows and smooth edges are read by the map (Map3D.apply_graphics() for one that is already up).
 func apply_graphics() -> void:
 	InkLook.shadows = bool(settings["shadows"])
+	ArmyMass.style = str(settings["army_style"])
 	var cap := int(settings["max_fps"])
 	if cap > 0 or _capped:          # "none" leaves alone what the engine was started with
 		Engine.max_fps = cap
@@ -134,8 +137,7 @@ func new_game(s: Dictionary, seats_here: Array) -> void:
 	local_seats = seats_here
 	commands.clear()
 	saved_size = 0
-	_build_match()
-	goto("res://ui/game.tscn")
+	_open(func(): match_ = Match.from_setup(setup), "Raising the nations")
 
 
 func _build_match() -> void:
@@ -144,15 +146,86 @@ func _build_match() -> void:
 	game_changed.emit()
 
 
+# ------------------------------------------------------------------ the loading screen
+var loading: CanvasLayer = null
+var _map: Map3D = null            # prepared, waiting for the game screen
+
+
+## Go to the game: `make` sets match_ (it may already be there), then the map is drawn, both on a thread of their own
+## behind the loading screen. Without a window everything runs at once.
+func _open(make: Callable, word: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		make.call()
+		Names.use(match_.state)
+		game_changed.emit()
+		goto("res://ui/game.tscn")
+		return
+	if loading != null:
+		return
+	apply_scale()
+	var civs: Array = setup.get("civs", [])
+	var seat: int = local_seats[0] if not local_seats.is_empty() else 0
+	loading = Loading.open(str(civs[seat]) if seat < civs.size() else "")
+	get_tree().root.add_child(loading)
+	loading.stage(word, 0.35)
+	for i in 2:
+		await get_tree().process_frame
+	if get_tree().current_scene != null:
+		get_tree().unload_current_scene()      # nothing may read match_ while it is made
+	await _apart(make)
+	Names.use(match_.state)
+	game_changed.emit()
+	ResourceLoader.load_threaded_request("res://ui/game.tscn")
+	if settings["map_view"] == "3d":
+		loading.stage("Drawing the map", 0.85)
+		var made := [null]
+		await _apart(func():
+			made[0] = Map3D.new()
+			made[0].prepare(match_.state))
+		_map = made[0]
+	loading.stage("Laying out the table", 0.97)
+	var scene: PackedScene = ResourceLoader.load_threaded_get("res://ui/game.tscn")
+	for i in 2:
+		await get_tree().process_frame
+	get_tree().change_scene_to_packed(scene)
+	# the first pictures take long (the shaders are made then): lift the sheet when it runs smoothly
+	var calm := 0
+	for i in 60:
+		var t := Time.get_ticks_msec()
+		await get_tree().process_frame
+		calm = calm + 1 if i > 2 and Time.get_ticks_msec() - t < 120 else 0
+		if calm >= 4:
+			break
+	loading.finish()
+	loading = null
+
+
+## Runs `work` on its own thread and waits for it, frame by frame.
+func _apart(work: Callable) -> void:
+	var th := Thread.new()
+	th.start(work)
+	while th.is_alive():
+		await get_tree().process_frame
+	th.wait_to_finish()
+
+
+## The map drawn behind the loading screen, if it is this game's; else a new one.
+func take_map(s: GameState) -> Map3D:
+	var made := _map
+	_map = null
+	if made != null and made.state == s:
+		return made
+	if made != null:
+		made.free()
+	return Map3D.new()
+
+
 func _on_net_started(s: Dictionary) -> void:
 	setup = s.duplicate(true)
 	local_seats = net.my_seats()
 	commands.clear()
 	saved_size = 0
-	match_ = net.client
-	Names.use(match_.state)
-	game_changed.emit()
-	goto("res://ui/game.tscn")
+	_open(func(): match_ = net.client, "Raising the nations")
 
 
 ## The only way the UI changes the game.
@@ -192,8 +265,15 @@ func run_cpus() -> void:
 
 
 func replay(log: Array) -> void:
+	_replay(log)
+	Names.use(match_.state)
+	game_changed.emit()
+
+
+## No signals: it may run behind the loading screen, on its own thread.
+func _replay(log: Array) -> void:
 	_replaying = true
-	_build_match()
+	match_ = Match.from_setup(setup)
 	run_cpus()
 	commands.clear()
 	for e in log:
@@ -203,7 +283,6 @@ func replay(log: Array) -> void:
 		commands.append([pid, cmd])
 		run_cpus()
 	_replaying = false
-	game_changed.emit()
 
 
 func state_hash() -> int:
@@ -322,9 +401,9 @@ func load_game(slot: String) -> bool:
 	net.leave()
 	setup = d["setup"]
 	local_seats = d.get("local_seats", [0]).map(func(x): return int(x))
-	replay(d["commands"])
-	saved_size = commands.size()
-	goto("res://ui/game.tscn")
+	_open(func():
+		_replay(d["commands"])
+		saved_size = commands.size(), "Reading the chronicle")
 	return true
 
 

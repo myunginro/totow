@@ -1,0 +1,36 @@
+JOB 51: cards-laws-exploration
+Save as: context/art_out/cards-laws-exploration.png
+Size: landscape 1536×1024, or the largest offered in that shape
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/fd0a0f36-image.png
+  Image 3: context/reference/9829ddae-image.png
+
+----- PROMPT -----
+Asset: law and exploration card pictures.
+Input images: Image 1 (Calden plate) sets line, wash and colour, above all its city view. Images 2 and 3 are older action and event pictures: subjects and mood only, with less hatching and cleaner outlines. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: paintings in the window of a playing card, 150 to 500 pixels wide.
+Layout: one wide picture holding exactly 4 columns and 4 rows of equal cells, each 3 wide to 2 tall, separated by straight, plain white gutters about 12 pixels wide. Each used cell is one complete small painting that fills its cell to the edges. No frames, no labels. Cells are listed left to right, top to bottom.
+Rules for each painting: one clear subject, large and in the middle, because the card windows cut off the corners; simple background in pale washes; two or three main colours; its meaning readable at 150 pixels. No two paintings alike in shape. Faces and clothes varied: men and women, many peoples, no real nation's uniform.
+Cells:
+1. Watch: a night watchman with a lantern at a tall iron gate.
+2. Embargo: a heavy chain drawn across a harbour mouth, merchant ships waiting outside.
+3. Conscription Act: a queue of young people before a recruiting table.
+4. Rationing: a single loaf being weighed on a scale, ration cards beside it.
+5. Public Works Act: a half-built stone viaduct with scaffolding and cranes.
+6. Customs Tariff: a customs officer opening a crate on a quay.
+7. Poor Laws: a stern almshouse with people waiting at its door.
+8. Nationalize the Foundries: officials nailing a blank proclamation to foundry doors.
+9. Company Charter: a merchant company's grand hall with a ship model hanging from the ceiling.
+10. Engineers' Survey: a surveyor at a theodolite on a hill, striped poles running down the valley.
+11. Settlement Act: covered wagons and families arriving at staked-out plots.
+12. Survey Ship: a small steam sloop near an unknown rocky coast.
+13. Old Map: a torn, stained map spread out under a compass and a candle.
+14. Land Grant: a hand planting a boundary post in open grassland.
+15. Aio Relic: explorers lifting a strange bronze object from an ancient pit.
+16. Open the Gates: tall city gates wide open, families with bundles walking in.
+Background: gutters and empty cells flat pure white #ffffff.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

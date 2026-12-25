@@ -139,7 +139,7 @@ static func project_row(g, box: Control, row: Dictionary, place := true) -> void
 	if s.occ.has(pr["tid"]):
 		said = "stopped: the land is occupied"
 	elif place:
-		said += " · %s of %s" % [s.TTYPE.get(pr["tid"], "land"), g.nice(s.T[pr["tid"]]["h"])]
+		said += " · %s" % g._tname(pr["tid"])
 	g._line(box, said, 13, FM.RED if row["in"] == 0 else FM.INK_SOFT, "italic")
 
 

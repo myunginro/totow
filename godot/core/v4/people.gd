@@ -256,7 +256,7 @@ func start(p: PlayerState, project: Dictionary) -> bool:
 
 
 func _project_name(x: Dictionary) -> String:
-	var where := Names.place(s.T[x["tid"]]["h"] if s.T.has(x["tid"]) else x["region"])
+	var where := Names.territory(s, x["tid"]) if s.T.has(x["tid"]) else Names.place(x["region"])
 	match x["kind"]:
 		"restore":
 			return "%s in %s" % [s.wonders[x["tid"]]["name"], where]
@@ -297,6 +297,7 @@ func upkeep_projects() -> void:
 				_finish(p, x)
 		tally("works_lost", p.works)
 		p.works = 0.0
+		p.ledger.erase("works")
 
 
 func _finish(p: PlayerState, x: Dictionary) -> void:
