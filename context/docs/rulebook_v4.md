@@ -99,7 +99,7 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 | **Materiel** | Building: developments, rail, forts, guns, engines |
 | **Luxuries** | Wonders, many estate objectives, Dispatch and Market buys |
 | **Works** | Labour capacity, not stored: each territory’s base Works plus its developments. Unused labour is lost |
-| **Energy** | How many cards you play each round: 3, or 4 once an estate grants it |
+| **Energy** | Your budget for playing cards each round: 3, or 4 once an estate grants it. Unspent Energy is lost |
 | **Renown** | Public reputation, max 10. Starts at 3. Scores at game end and breaks ties. Breaking your word costs it |
 
 **No storage limit and no world market.** A surplus is yours to spend, to trade away in a deal, or to hoard.
@@ -195,7 +195,7 @@ Completing an objective offers **3 rewards**; take one. Your choice also decides
 | Thin your deck | Remove a card |
 | A free Develop | In any region |
 | Unlock developments | Add the estate’s own developments to your Develop offers |
-| 4th Energy | Once per game, from favour 3 up |
+| 4th Energy | +1 Energy a round for the rest of the game; once per game, from favour 3 and round 4 |
 
 Estates rarely give points. The one exception is **your own estate**: its tree is unique to your nation and holds its unique mechanic, and the first time it reaches favour 5 you score 2 points.
 
@@ -246,7 +246,17 @@ next round
 
 ## The deck is the state
 
-You have one deck. Each Plan you draw up to 5 cards and play as many as your Energy allows (3, or 4 once an estate grants it). At the end of the round unplayed cards are discarded, except Issues, which you keep in hand. When the deck runs out, shuffle the discards.
+You have one deck. Each Plan you draw up to 5 cards and play what your **Energy** pays for. At the end of the round unplayed cards are discarded, except Issues, which you keep in hand. When the deck runs out, shuffle the discards.
+
+### Energy
+
+Energy is your government’s attention: a budget of **3** each round (4 once an estate grants it). Cards cost from 0 to 3, so a round might be one great act or four small ones.
+
+- **No carry-over.** Unspent Energy is lost, unless a card says otherwise, such as *Standing Orders* (store up to 2 Energy for next round).
+- **Variable costs.** Small acts cost 0 or 1; big ones 2 or 3. Some cards offer a choice of cost, such as *Emergency Levy*: 2 Energy, or 1 Energy and 3 Gold.
+- **Energy cards.** A few cards grant Energy at a price, such as *Emergency Session* (+2 Energy this round) or *Martial Law* (+2 Energy and a Disorder Issue).
+- **Never per territory.** Nothing grants Energy for land owned, so a large nation acts bigger, not more often.
+- **Draw** is capped at 8 cards a round.
 
 There are four kinds of card.
 
@@ -259,7 +269,7 @@ There are four kinds of card.
 
 ### Region cards
 
-A region card is played for one of four actions, at 1 Energy (2 if any of its territories is Restless):
+A region card is played for one of four actions. **Levy** and **Muster** cost 1 Energy; **Develop** and **Expand** cost 2. Each costs 1 more if any of the region’s territories is Restless.
 
 | Action | Effect |
 | --- | --- |
@@ -276,7 +286,7 @@ Estate rewards and some Dispatch cards **upgrade** a card you already own. Each 
 
 ### Court cards
 
-Decrees and measures (one-off effects), **laws** (stay on the table once played), war measures, intrigue cards and rites. Most cost 0 to 2 Energy and are spent when played.
+Decrees and measures (one-off effects), **laws** (stay on the table once played), war measures, intrigue cards and rites. They cost from 0 to 3 Energy, some with a choice of Energy or goods, and are spent when played. Treaty cards cost 0.
 
 ### Issues
 
@@ -401,7 +411,7 @@ Your land improves through **developments**: buildings on individual territories
 
 ### Develop
 
-**Develop** is a region card action: 1 Energy plus the cost below. Pick one of the **3 developments offered** on that card and build it in one of the region’s territories. It works from next round, and the offer then refills.
+**Develop** is a region card action: 2 Energy plus the cost below. Pick one of the **3 developments offered** on that card and build it in one of the region’s territories. It works from next round, and the offer then refills.
 
 | Development on this card | Cost |
 | --- | --- |
