@@ -149,3 +149,16 @@ The `docs/` folder holds markdown exports. The live, editable versions are Claud
 - Dec 24: applied panel v2 fixes — Capital +1 Grain; people eat first at 1 per 5, then armies; spare = this round's surplus; growth 1 per spare Grain (cap 1 per 3 territories); priority region gets first arrival; shortage in reverse settling order, Disorder only on 2nd round; unfed armies lose morale -1/-2/-3 (each point -1 edge), desert at 0; base Works only towns/Capital +1; no siege store (besieged surplus lost, all costs local, no Disorder); burn the land as own action; occupied people inert; Muster min 1, ships count; new land starts 1 person; Prosperity 1 per 8. Rising Develop cost kept for testing; drift rejected.
 - Dec 25: Energy kept (name unchanged) as a variable budget: 3/round (+1 estate reward from favour 3, round 4+), costs 0-3, Levy/Muster 1, Develop/Expand 2, Restless +1, treaty cards 0, some cards offer 'X Energy or fewer Energy + goods', a few cards grant Energy at a price, no default carry-over (only via card effects like Standing Orders), nothing grants Energy per territory, draw capped at 8. Goods-costed-cards refactor rejected unanimously by the panel.
 - Dec 25: rulebook adds 'Bending Energy and draw' (Slay the Spire patterns: bursts with a price, delayed, storing, refund, X-cost, cycling, discard triggers, dead-card Issues, shared; trade-off relics; limits: Energy cards spent, max 6 Energy/round, 0-cost never draws, draw cap 8, one Energy relic per nation).
+
+## Dec 25: diplomacy rewritten (open war, reputation, simple deals)
+After five panels (woven, Terms, fresh, Envoys, open war), the designer chose:
+- No declaration of war. A pair becomes Hostile at the first hostile act and stops after End War or 3 quiet rounds.
+- The costs of war are organic: +1 edge on home ground, supply cost growing with distance (held land counts as home), and sight of armies near your border.
+- War score is weighted (occupation by people, armies on soil, battle losses, might, morale) and is spent on Claims (3/5/8) and peace terms.
+- Deals: X for Y, answered yes or no, live in Plan, 2 terms a side, neighbours only. Demands are allowed ("give me X or war"). Estate and region reactions are visible to yourself only. A named diplomat presents everything.
+- Treaties (Non-aggression, Open Border) sit on the relations row. Breaking one: −3 reputation, a Grievance and +3 war score to the victim.
+- A cause softens the morale and reputation cost of a hostile act. It comes from a Grievance, a low-reputation target, Propaganda or a border dispute.
+- Reputation is one bar (0–10, start 5) with titles that have small effects. High scores points; low brings real costs, so deals only work when backed by force.
+- Region morale (0–4) multiplies output and sits beside army morale.
+- Cut: offer screen, treaty cards, Surety, Pariah, Spymaster and agents, Watch and Sweep, forced annexation, Renown.
+- Open: reputation and title point tiers, war score weights, and scaling the points target to around 100.

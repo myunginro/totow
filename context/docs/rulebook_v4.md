@@ -13,7 +13,7 @@ You lead one of eighteen rising nations in the twilight of a sorcerous empire, r
 **The big ideas**
 
 - **Everyone moves at once.** All players plan in secret, then every plan is revealed and resolved together. Nobody goes first.
-- **Your deck is your state.** Your regions, your treaties and your troubles are all cards, and your estates reward you by reshaping them. A hand of five is an honest picture of your country this year.
+- **Your deck is your state.** Your regions and your troubles are all cards, and your estates reward you by reshaping them. A hand of five is an honest picture of your country this year.
 - **The map is unknown.** Fog hides what you have not explored, including the ancient wonders.
 - **Points are on the map.** Almost every point can be seen, and almost every point can be taken away by a rival.
 - **Contests show the odds, then roll.** Setting up an advantage before the fight is the real decision.
@@ -84,7 +84,7 @@ There are no formal Cities: a territory’s settlement grows denser on the map a
 | Explored | Terrain, types and borders as you last saw them |
 | In sight | Everything now, including armies, fleets and buildings |
 
-Your territories, armies, fleets, Post Towns, allies and trade treaties give sight.
+Your territories, armies, fleets, Post Towns, and nations with an Open Border to you give sight.
 
 ## Your nation
 
@@ -100,7 +100,7 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 | **Luxuries** | Wonders, many estate objectives, Dispatch and Market buys |
 | **Works** | Labour capacity, not stored: each territory’s base Works plus its developments. Unused labour is lost |
 | **Energy** | Your budget for playing cards each round: 3, or 4 once an estate grants it. Unspent Energy is lost |
-| **Renown** | Public reputation, max 10. Starts at 3. Scores at game end and breaks ties. Breaking your word costs it |
+| **Reputation** | How the world sees you, 0 to 10, starting at 5. High reputation scores points; low makes you easy to attack and hard to deal with (section on Diplomacy) |
 
 **No storage limit and no world market.** A surplus is yours to spend, to trade away in a deal, or to hoard.
 
@@ -121,6 +121,31 @@ Your whole nation eats from one Grain pool at Upkeep. **People eat first,** 1 Gr
 - **People short of food.** If Grain can’t feed your people, they leave or die until demand meets supply, at most 1 per 3 territories each round, in reverse of the settling order. If it happens two rounds in a row, the worst-hit territory takes a Disorder Issue.
 - **Armies short of food.** An army that isn’t fed loses morale, faster each round it goes hungry: −1 the first round, −2 the second, −3 the third. Each point of morale lost is −1 edge in battle (within the usual cap). At 0 morale, one unit deserts each round until the army is fed. A fed army regains 1 morale a round, up to its full 3.
 - **New land** starts with 1 person in each newly owned territory.
+
+### Morale
+
+Every region has a **morale** from 0 to 4, starting at 2. It multiplies that region’s output at Upkeep, totalled across your nation and rounded:
+
+| Morale | Output |
+| --- | --- |
+| 4 Eager | ×1.25 |
+| 3 Content | ×1.1 |
+| 2 Steady | ×1 |
+| 1 Sullen | ×0.75 |
+| 0 Mutinous | ×0.5 |
+
+Your **national morale** is the average of your regions, weighted by people. At 1 or less it is **Low**: you take a War Weariness Issue each round you are Hostile, and every nation Hostile with you gains war score.
+
+**Ties.** Each region shows one or two **ties**, things its people care about: *Trade partner of* a nation (hates war with it), *Kin of* a nation (hates attacking it), *Frontier* (likes Claims and victories nearby), *Heartland* (hates losing territory), *Old faith* (hates rites). A liked or hated event moves that region’s morale by 1.
+
+- A hostile act without a cause: −1 in your regions tied to the target.
+- A region occupied, besieged or burned: −1 a round. A battle won in or next to it: +1.
+- Hunger in a region: −1.
+- Signing End War: +1 everywhere.
+- A region at 0 for 2 rounds takes a Disorder Issue.
+- Morale drifts 1 back toward 2 every 3 rounds.
+
+**Army morale is separate.** It sets an army’s edge in battle and its risk of desertion (section on Food). Region morale is about your people and their output.
 
 ### What people do
 
@@ -158,7 +183,7 @@ Your estates are the powers inside your nation. Keep them content and they leave
 
 | Estate | Likes | Hates |
 | --- | --- | --- |
-| Crown | Signing a treaty or a peace | Breaking your word |
+| Crown | Signing a Non-aggression of 4+ rounds, or End War | Breaking a treaty |
 | Nobility | Gaining a territory | Ceding or losing a territory |
 | Clergy | Closing a Rift, or resolving an Issue | A rite cast in your land |
 | Army | Winning a battle | Four rounds in a row at peace |
@@ -167,7 +192,7 @@ Your estates are the powers inside your nation. Keep them content and they leave
 | Industrialists | Building a development on a Mine, Foundry or Mill Town | One of those territories occupied |
 | Workers | Ending Upkeep with spare Grain | Hunger, or a territory turning Restless |
 | Academy | Building a Rider development | A development razed |
-| Chancery | A successful intrigue operation | One of your agents exposed |
+| Chancery | A successful intrigue operation | Intrigue of yours exposed |
 
 The Army wants war; the Merchants and the Crown want peace. The Clergy resent the rites your casters need. Every nation has four of these plus its own estate, whose like and hate are printed with the nation.
 
@@ -273,7 +298,7 @@ Most cards simply cost Energy. A small share of the court pool, about 10 to 15%,
 | **When discarded** | *Contingency Plans:* if discarded unplayed, gain 2 Gold |
 | **Held cards cheaper** | *Bureaucracy* (a law): cards you held over from last round cost 1 less |
 | **Dead cards** | *General Strike* (an Issue): costs you 1 Energy when drawn |
-| **Shared** | *Defensive Alliance* (treaty card): your ally gains 1 Energy next round |
+| **Shared** | *Allied Supply* (decree): a nation with an Open Border to you gains 1 Energy next round |
 
 **Relics** that bend Energy always carry a trade-off:
 
@@ -287,13 +312,12 @@ Most cards simply cost Energy. A small share of the court pool, about 10 to 15%,
 
 **Limits.** Cards that grant Energy are spent when played. No more than 6 Energy can be spent in one round. Cards that cost 0 never draw. Draw is capped at 8 a round. A nation may hold at most one relic that grants Energy.
 
-There are four kinds of card.
+There are three kinds of card.
 
 | Kind | How you get it | After playing |
 | --- | --- | --- |
 | **Region** | Hold land in a new region | Back to your discard; lost only with the region |
 | **Court** | The Dispatch and its Markets, finds, peace terms | Spent (removed), unless it says Keep |
-| **Treaty** | Signing a treaty with another nation | Back to your discard; removed if the treaty ends |
 | **Issue** | Trouble: debt, war, hunger, unrest, angry estates | Removed (or flipped) when you resolve it |
 
 ### Region cards
@@ -315,7 +339,7 @@ Estate rewards and some Dispatch cards **upgrade** a card you already own. Each 
 
 ### Court cards
 
-Decrees and measures (one-off effects), **laws** (stay on the table once played), war measures, intrigue cards and rites. They cost from 0 to 3 Energy, some with a choice of Energy or goods, and are spent when played. Treaty cards cost 0.
+Decrees and measures (one-off effects), **laws** (stay on the table once played), war measures, intrigue cards and rites. They cost from 0 to 3 Energy, some with a choice of Energy or goods, and are spent when played.
 
 ### Issues
 
@@ -364,12 +388,12 @@ Every round you decide where your labour, goods and Gold go. There are five ways
 | Spend on | Pays back as |
 | --- | --- |
 | **Developing regions**: developments, and the people to work them | Stronger region cards: more output, extra draws, double actions |
-| **Trade**: treaties and deals | Gold and goods from partners, points while treaties hold |
+| **Trade**: routes and deals | Gold and goods from partners, points while routes run |
 | **Military and exploration**: units, ships, voyages | Conquest, wonders, protection, new coasts |
 | **Expansion**: settling new land | More base output, new region cards, points for size |
 | **Politics and intrigue**: arrears, operations, estate objectives | Estate rewards, old-kingdom favour, rivals weakened |
 
-**The ledger.** Your resource bar shows each stock and its expected change at the next Upkeep. Labour shows as a meter: available, committed to projects, and wasted. Each territory’s tooltip forecasts its growth. Hover for every source and drain: base output, upkeep, Issue penalties, treaty income and goods owed in deals. Sure income is shown apart from what depends on cards you might play. Warnings appear before hunger, Fuel shortages and Debt. Rivals’ ledgers are hidden, except through a Dossier or an agent.
+**The ledger.** Your resource bar shows each stock and its expected change at the next Upkeep. Labour shows as a meter: available, committed to projects, and wasted. Each territory’s tooltip forecasts its growth. Hover for every source and drain: base output, upkeep, Issue penalties, deal income and goods owed in deals. Sure income is shown apart from what depends on cards you might play. Warnings appear before hunger, Fuel shortages and Debt. Rivals’ ledgers are hidden, except through a Dossier.
 
 **Upkeep.** Armies eat 1 Grain per 2 units; people eat as described under Population. Each owned territory beyond 10 costs 1 Gold. If you can’t pay Gold, you take a Debt Due Issue.
 
@@ -391,11 +415,11 @@ Trade works like caravans in Civilization. The first trip is a journey; after th
 | **Risk** | Foreign armies and pirates near the path |
 | **Effects** | Reveals the map along the path |
 
-- **The first trip.** The merchant travels as a unit. If war breaks out with a nation it is crossing, it is captured, and can be returned through the offer screen.
+- **The first trip.** The merchant travels as a unit. If its owner becomes Hostile with a nation it is crossing, it is captured, and can be returned in a deal.
 - **Standing route.** Once it arrives, the route pays both ends at every Upkeep for **8 rounds**, then ends and can be opened again.
-- **Rerouting.** A route always keeps at least 2 mini-hexes away from foreign armies (other than allies) and pirates. When one comes closer, the route reroutes automatically to the fastest clear path, and pays nothing that Upkeep. If no clear path exists, it pays nothing until one opens. The 8-round clock keeps running.
+- **Rerouting.** A route always keeps at least 2 mini-hexes away from foreign armies (other than those of nations with an Open Border to you) and pirates. When one comes closer, the route reroutes automatically to the fastest clear path, and pays nothing that Upkeep. If no clear path exists, it pays nothing until one opens. The 8-round clock keeps running.
 - **Transit.** A route crossing a third nation’s land pays that nation 1 Gold at each Upkeep, out of your income.
-- **Embargo** (a law): name one nation; no routes may run between you. It can also be a treaty or a peace term.
+- **Embargo** (a law): name one nation; no routes may run between you. It can also be a peace term.
 - **No consent needed.** A destination always gains something.
 - **Slots:** 2 routes, +1 per Market Town and Harbour, max 5.
 - **Points:** each active route to another nation scores 1 point (max 4). Routes to old kingdoms pay but don’t score.
@@ -482,7 +506,7 @@ Developments belong to the land, not the player.
 - **Occupied** territories’ developments do nothing, and give the occupier +1 war score a round.
 - **Razing.** An army occupying a territory may spend its round razing one development: it loots half its cost and gains +1 war score. You can never raze your own.
 - **Ruins.** A razed development can be rebuilt at half price.
-- **Treaties.** “Cede with developments” is the default peace term; “Spare developments” is an offer-screen term by which an occupier promises not to raze.
+- **Treaties.** “Cede with developments” is the default peace term; “Spare developments” is a deal term by which an occupier promises not to raze.
 
 ## War
 
@@ -555,6 +579,7 @@ Every contest in the game works the same way: the game adds up each side’s str
 | **Breakthrough**: winning against a mini-hex with only 1 unit in it | The defender’s frontage is split; each part retreats on its own |
 | Holding, or higher ground, or across a river | +1 to the defender |
 | Forest or hills under the defender | +1 to the defender |
+| Fighting in your own nation’s territory | +1 to the side at home |
 | Caught on the march | −1 to whoever is marching |
 | Walls and entrenchment | As their level |
 | Cards and rites | As printed |
@@ -569,107 +594,162 @@ The loser retreats one mini-hex; an army with nowhere to go surrenders. A territ
 
 Ships fight guns against hull, shown as odds, then rolled. Each fleet has a standing mission: **Patrol** (guards coasts and trade), **Escort** (travels with voyages and transports) or **Raid** (hunts enemy shipping). An enemy warship that ends next to your harbour **blockades** it: no ships built there and every trade route through it is blocked. Transports carry armies to a coast; landing troops fight at −1 edge that round, except Marines.
 
-### Declaring war and occupation
+### Hostility and occupation
 
-Declare war from the diplomacy panel in Plan, or by marching into another nation’s land. War starts at once.
+There is no declaration of war. You may order an army into any nation’s land at any time. What holds you back is the cost: defenders fight better at home, armies grow expensive far from it, and your own people and reputation suffer if you strike without a cause (section on Diplomacy).
 
-- A **Grievance** gives you a just cause. Without one: −2 Renown, the target holds a Grievance against you for the rest of the game.
-- A territory you take from a nation is **occupied**, not yours. It produces for nobody. It stays occupied while you have an army in it or next to it. **Land changes hands only through a peace treaty.**
+- **Hostile.** Two nations become **Hostile** the moment either commits a hostile act against the other: a battle, an occupation, a raze, a raid, burning the land or cutting a route with an army. They stay Hostile until they sign **End War** in a deal, or until **3 rounds** pass with no hostile act between them. Wherever these rules say “at war”, they mean Hostile.
+- **Border sight.** You always see armies within 2 mini-hexes of your border.
+- **Home ground.** An army fighting in its own nation’s territory gets +1 edge (within the cap).
+- **Supply.** Armies cost more the further they are from home. Count territories from the nearest of your own territories, your rail, or the land of a nation with an Open Border to you:
+  - 0 to 1 away: no extra cost.
+  - 2 to 3 away: +1 Gold per army at Upkeep.
+  - 4 or more away: +2 Gold per army, and −1 morale a round.
+  - A territory you have occupied for a full round counts as home for supply, so fronts can advance.
+- **Occupation.** A territory you take from a nation is **occupied**, not yours. It produces for nobody, and it stays occupied while you have an army in it or next to it.
+- **Claim.** An army that has occupied a territory since the last Upkeep may **Claim** it instead of moving, by spending war score against that nation: **3** for a territory, **5** for a wonder’s territory, **8** for a capital. At the next Upkeep the territory becomes yours, with its people and developments, and takes a Disorder Issue.
 - Territory taken from an old kingdom is yours at once.
-- **Last Bastion:** a nation down to 4 territories gets +2 walls at its capital, and no peace can leave it with fewer than 3.
+- **Last Bastion.** A nation down to 4 territories gets +2 walls at its capital, and can’t be Claimed below 3.
+
+### War score
+
+Each side of a Hostile pair has its own **war score** against the other, shown as a tug-of-war bar. War score is earned by pressing the war, and spent on Claims and peace terms. When the pair stops being Hostile, unspent war score is lost. Starting weights, to be tuned by simulation:
+
+| Earned | War score |
+| --- | --- |
+| A battle won, if the loser had at least 2 units or walls | +1, and +1 per 2 more units lost by them than by you |
+| Each territory of theirs you occupy, at Upkeep | +1, and +1 per 3 people in it |
+| Your armies on their soil, at Upkeep | +1 each, max 3 |
+| Each of their harbours blockaded, at Upkeep | +1 |
+| Burning the land, or razing a development | +1 |
+| **Might:** your army strength is 1.5× theirs, or your income is, at Upkeep | +1 for each |
+| Their national morale is Low, at Upkeep | +1 |
+| They break a treaty with you | +3 |
 
 ## Diplomacy
 
-### One offer screen
+There is no diplomacy menu. You can attack anyone; you can deal with your neighbours; and the world remembers what you did.
 
-Every agreement between nations uses the same screen. Build an offer from any mix of terms and send it during Plan. The other side may accept or refuse at any time during the same Plan. **An accepted offer binds at once:** Gold and goods change hands immediately, and payments spread over several rounds are held by the game and paid at each Upkeep. Anything not on the screen can still be promised out loud; only what is on the screen is enforced.
+### Your diplomat
 
-| Term | Kind |
+Every nation has a **diplomat**, a named character who brings you every diplomatic matter as a report: an offer or a demand, a hostile act against you, a change in your reputation, and how your own estates and regions feel about a deal. You answer the report; the diplomat carries the answer.
+
+### Deals
+
+A deal is one offer, answered **yes or no**. Send it during Plan; the other side answers during the same Plan. An accepted deal binds at once.
+
+- **Up to 2 terms on each side**, from the table below. Either side may give nothing.
+- **On a timed clock,** offers lock at 0:45 and answers at 0:15. One open offer per pair of nations at a time.
+- **Neighbours only.** You can deal with a nation you share a border or a trade route with.
+- **Goods are capped:** at most 6 received from any one nation each round.
+- **In the countdown,** only End War and Non-aggression can be signed.
+
+| Term | What it does |
 | --- | --- |
-| Gold or goods, now or each round for a set number of rounds | One-off, or held by the game |
-| Cede a territory | One-off |
-| Settle a border dispute | One-off |
-| Return a captured merchant | One-off |
-| Share a Dossier | One-off |
-| Trade Pact: routes between you pay +1 Gold at each end | Treaty |
-| Defensive Alliance | Treaty |
-| Non-Aggression Pact, for a number of rounds | Treaty |
-| Embargo a named nation together | Treaty |
-| **Surety:** a bond of Gold, goods or a territory, paid to the other side if you break the treaty | Added to any treaty |
-| Peace | Ends a war |
+| **Goods** | Gold, Grain, Materiel, Fuel or Luxuries, now or each round for a set number of rounds (held by the game and paid at Upkeep) |
+| **Non-aggression**, for N rounds | A treaty: the giver commits no hostile act against the other |
+| **End War** | Ends the Hostile state, with any peace terms the war score allows (below) |
+| **Open Border** | A treaty: the other side’s armies may pass through, you share sight, and your land counts as home for their supply |
+| **Territory** | Pick from a popup with two minimap tabs, your land and theirs. Land given outside a war never scores Conquest |
+| **Forgive a Grievance** | Clears a Grievance you hold against them |
+| **Withdraw from a region** | The giver’s armies leave that region and stay out for 2 rounds |
+| **Spare developments** | An occupier promises not to raze |
+| **Return a captured merchant** | One-off |
 
-**Treaties are cards.** A signed treaty puts its card in both decks, and playing it gives its effect: a Trade Pact pays 2 Gold; a Defensive Alliance sends your ally 3 Works or calls them to your war; a Non-Aggression Pact draws a card.
+**Demands.** A deal may ask for something and give nothing. It can carry a threat (“give me X or war”) or put a price on peace (“give me Y for a Non-aggression pact”). If an “or war” demand is refused, you gain a cause against that nation. Your own regions dislike demands made without a cause.
 
-**Public or secret.** The signers choose. A public treaty is shown on the table for everyone; a secret one is known only to the two signers until a Dossier or a broken seal reveals it.
+**Reactions, yours only.** Before you send or answer a deal, your diplomat reports how your estates and regions feel about it, from their printed likes, hates and ties. At most two voices speak up, and only when they are truly bothered: the Nobility balk at giving up land, the Merchants at embargoing a trade partner. The other side never sees your reactions.
 
-**Defensive Alliances** need a Trade Pact or a trade route between the two nations. Allies share sight and may enter each other’s land.
+**Treaties** (Non-aggression and Open Border) sit on the relations row with a round counter. They are not cards.
 
-### Your word and your Renown
+**Breaking a treaty** means a hostile act against a nation you have Non-aggression with. It costs **3 reputation**, the victim gains a Grievance against you, and the victim gains **+3 war score** against you.
 
-**Breaking your word** (tearing up a treaty, or attacking a nation you have a pact with) costs **3 Renown**, gives the victim a Grievance against you, puts a **Broken Seal** Issue in your deck, and pays any Surety to the victim.
+### Cause for war
 
-**Renown** is your public reputation. It starts at 3, max 10.
+You can always attack. A **cause** only makes it easier on your own people.
 
-| Earn | Lose |
+- **Without a cause,** a hostile act costs **2 reputation**, and −1 morale in each of your regions tied to the target (section on Morale).
+- **With a cause,** there is no reputation cost; tied regions still lose morale.
+- **Against a nation with low reputation** (3 or less), there is no cost at all.
+
+Where a cause comes from:
+
+- A **Grievance** against that nation. You gain one when it attacks you, breaks a treaty with you, is caught running intrigue against you, refuses your “or war” demand, or wins a border dispute against you.
+- **Propaganda**, an intrigue card that manufactures a cause over a round.
+- A **border dispute** you stir up by expanding into contested land (section on Expansion).
+
+### Reputation
+
+**Reputation** is one public bar from 0 to 10, starting at 5. It is how the world sees you.
+
+| Raise | Lower |
 | --- | --- |
-| Win a battle against a nation: +1 (once a round) | Break your word: −3 |
-| Keep a treaty to the end of its term: +1 | Declare war without a Grievance: −2 |
-| Close a Rift: +2 | An agent of yours exposed: −2 |
-| Pay an old kingdom’s arrears: +1 | Lose your capital: −3 |
+| Keep a treaty to the end of its term: +1 | Break a treaty: −3 |
+| End a war by deal: +1 | A hostile act without a cause: −2 |
+| Close a Rift: +2 | Intrigue of yours exposed: −2 |
+| Pay an old kingdom’s arrears: +1 | Burn the land, or raze a development: −1 |
+| 4 rounds without starting a hostile act: +1 |  |
 
-- **Pariah.** At Renown 2 or less, every nation holds a Grievance against you, and nobody may sign a treaty with you except peace.
-- **At game end**, Renown 6+ scores 1 point and 9+ scores 2. Renown also breaks ties.
+Winning battles never raises reputation.
 
-**Grievances** are just causes for war against one nation. You gain one when that nation attacks you, breaks its word to you, has an agent exposed in your land, or wins a border dispute by expansion. A war declared without one costs 2 Renown and gives the target a Grievance against you.
+- **High reputation scores points:** 1 at 7+, 2 at 9+ (provisional). It also breaks ties.
+- **Low reputation (3 or less) has real costs:**
+  - Anyone may attack you with no cost to their reputation or morale.
+  - Your trade routes pay 1 Gold less, and you pay double transit fees.
+  - Other nations’ estates hate any deal with you unless your army stands on their border. In practice, your deals work only when backed by force.
+  - Breaking a treaty with you costs no reputation.
+- **Being hated is a legitimate way to play.** A conqueror can still win; it just has to win by the sword.
 
-### The cost of leading
+**Titles.** Your diplomat also reports the titles the world gives you for what you have actually done. You hold at most two at a time, each with a small effect, and secret objectives can ask for them. First set, provisional:
 
-There is no rule against the leader. The cost of leading is organic: rivals can attack you, embargo you, cut and plunder your routes, sabotage your developments and refuse your treaties.
+| Title | Earned by | Effect while held |
+| --- | --- | --- |
+| **Pacifist** | No hostile act started for 6 rounds | +1 point |
+| **Peace Broker** | Ending 2 wars by deal | +1 point |
+| **Merchant Prince** | 4 routes running for 4 rounds | Routes into you pay +1 Gold |
+| **Militarist** | Hostile in 4 of the last 5 rounds | Your armies regain 2 morale a round when fed |
+| **Conqueror** | Claiming 3 territories | +1 point; neighbours’ garrisons get +1 Militia against you |
+| **Oathbreaker** | Breaking a treaty in the last 6 rounds | Breaking a treaty with you costs nothing |
+| **Tyrant** | Burning the land or razing 3 times | Land you Claim arrives with a second Disorder Issue |
 
 ### Peace
 
-Peace is made inside Plan. Either side offers terms; the other accepts, refuses, or makes **one counter-offer**, which the first side accepts or refuses. Peace signed in Plan cancels that round’s battles between the two.
-
-**War score** limits what the side ahead may ask: a battle won +2, each occupied territory +1 a round, each blockaded harbour +1 a round.
+Peace is an **End War** deal. Beyond Claims, war score limits what the side ahead may ask:
 
 | Term | War score |
 | --- | --- |
-| Cede an occupied territory | 3 (capital 8) |
+| Claim an occupied territory | 3 (wonder 5, capital 8) |
 | Reparations: 6 Gold, or goods, over 3 rounds | 3 |
 | Honours: 2 points | 4 |
-| Settle a dispute your way | 2 |
+| Settle a border dispute your way | 2 |
 | The loser embargoes a nation of your choice for 6 rounds | 2 |
 
-- **Only occupied land can be ceded.** Conquest and Honours need at least **two battles** fought in that war, and each nation can grant Honours only once per game.
-- **Cession scores at signing**: 2 points to the new owner, lost if the land is lost again. The territory arrives with a Disorder Issue.
-- **Forced annexation.** At war score 6 or more, the side ahead may annex one territory it occupies each round, without the loser’s consent.
-- **Land handed over outside war** scores nothing for its new owner for 3 rounds.
-- A Grievance from an exposed agent allows war, but that war’s peace can’t include cession or Honours.
+- Honours need at least **two battles** fought in that war, and each nation can grant Honours only once per game.
+- Claimed land scores **Conquest** once you have held it for 3 Upkeeps.
+
+### The cost of leading
+
+There is no rule against the leader. The cost of leading is organic: rivals can attack you, embargo you, cut and plunder your routes, sabotage your developments and refuse your deals.
 
 ### Intrigue
 
-Every nation starts with a **Spymaster** card (Keep, 1 Energy): place an agent in a rival nation, or run an operation. Other intrigue cards come from the Dispatch and the Market.
+Intrigue cards come from the Dispatch and the Market. Each needs a trade route into the target or a shared border, and shows **one number**: its chance of success. A failed operation is exposed: the target learns who did it and gains a Grievance, and you lose 2 reputation.
 
-**Agents.** Up to 3 in each rival nation. The target knows how many agents it hosts, but not whose. Each agent adds +1 strength to operations in that nation; a trade route of yours into it adds +1 more.
-
-**Operations show their odds.** Before you commit, the game shows the chance of success, quiet failure and exposure, worked out from public numbers. Security is 2 at court and 1 in a territory, +1 with an army there, +1 at the capital or a territory of 6+ people. A **Watch** law adds +2 hidden Security that the odds don’t show.
-
-| Operation | On success |
+| Card | On success |
 | --- | --- |
-| **Dossier** | See the target’s hand, ledger, secret treaties, and which nations it sent offers to this round |
+| **Dossier** | See the target’s hand and ledger |
 | **Steal** | Take 3 Gold, or 3 of one good |
 | **Sabotage** | Wreck one development, looting half its cost |
-| **Incite** | Put a Disorder Issue in the target’s deck; if that territory rebels, you may annex it first for 3 Gold |
+| **Incite** | Put a Disorder Issue in the target’s deck |
+| **Propaganda** | Gain a cause against the target next round |
 
-**Defence.** **Watch** (a law): +2 hidden Security at court or in one region. **Sweep** (a card): expel every agent in your nation and learn whose they were.
-
-**Exposed.** The agent is lost, its owner loses 2 Renown, the exposure is public, and the target gains a Grievance.
+**Odds** start at 50%, +10% for each of your routes into the target, −20% with one of its armies in the territory you target. **Defence:** an Embargo law cuts routes, and with them route-based intrigue.
 
 ### Old kingdoms
 
 The old kingdoms are run by the game and built to decline: restless land, thin garrisons and decks full of court rot. As they weaken, their outer provinces break away and open new frontiers.
 
-- **Relations** rise when you pay a kingdom’s **arrears** (3 Gold: +2 relations, +1 Renown) or run a trade route to it, and fall when you attack it or its friends.
+- **Relations** rise when you pay a kingdom’s **arrears** (3 Gold: +2 relations, +1 reputation) or run a trade route to it, and fall when you attack it or its friends.
 - The nation with the highest relations (6+) is the kingdom’s **Patron**. A Patron at 8+ for 3 rounds may annex a small kingdom of up to 3 territories for 3 Gold each.
 - Attacking a kingdom is war like any other, and costs relations with its friends.
 
@@ -697,7 +777,7 @@ Magic is a shared resource that runs out. The fading Veil is the setting’s bac
 
 ### Rifts and Horrors
 
-Every rite adds 1 **strain** where its circle stands (overchannelling 3). A territory at 4 strain tears into a **Rift**: it is wrecked and spawns a **Horror** that grows each round and strikes a neighbour every second round, its target shown a round ahead. Any army may enter a foreign Rift without declaring war, and nations hunting the same Horror fight it together. Closing a Rift outside your land scores 1 point and 2 Renown.
+Every rite adds 1 **strain** where its circle stands (overchannelling 3). A territory at 4 strain tears into a **Rift**: it is wrecked and spawns a **Horror** that grows each round and strikes a neighbour every second round, its target shown a round ahead. Any army may enter a foreign Rift without becoming Hostile, and nations hunting the same Horror fight it together. Closing a Rift outside your land scores 1 point and 2 reputation.
 
 ### When the Veil fails
 
@@ -759,8 +839,10 @@ Every point is counted **live**: your score is always what you would score if th
 | **Realm** | 1 per 4 territories you own | Held |
 | **Development** | 1 per 8 people (Prosperity) | Held |
 | **Commerce** | 1 per active trade route you sent (max 4) | Held |
-| **Conquest** | 2 per territory ceded to you in a peace | Held |
+| **Conquest** | 2 per territory you Claimed, once held for 3 Upkeeps | Held |
 | **Honours** | 2 per Honours peace term (max 2 per game) | Kept |
+| **Reputation** | 1 at reputation 7+, 2 at 9+ (provisional) | Held |
+| **Titles** | As printed on the title, while held | Held |
 | **Wonders** | 2 per wonder held, 3 if restored | Held |
 | **Estates** | 2 when your own estate first reaches favour 5 | Kept |
 | **Discovery** | 1 per first landing on a coast (max 3); 1 per relic held | Kept / held |
@@ -774,7 +856,7 @@ Every point is counted **live**: your score is always what you would score if th
 - At each Upkeep, if any nation’s score is at or above the **target**, the **countdown** begins: everyone plays **2 more rounds**, then the game ends.
 - The countdown can’t be stopped, even if the leader falls back below the target.
 - If nobody reaches the target, the game ends after **round 14**.
-- The highest score wins. **Ties** go to the higher Renown.
+- The highest score wins. **Ties** go to the higher reputation.
 
 | Players | Target (provisional) |
 | --- | --- |
@@ -813,13 +895,13 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 ## Open questions for playtesting
 
 - [ ] **Targets and length.** Do 20 and 18 points, a 2-round countdown and a round-14 backstop give a 2-hour game, with every plan between 0.8× and 1.25× its fair share of wins?
-- [ ] **Trade income.** Is 2 Gold plus a good for 1 Energy, and 1 point per treaty, the right size against Levy?
+- [ ] **Trade income.** Is 2 Gold plus a good for 1 Energy, and 1 point per route, the right size against Levy?
 - [ ] **Estate pacing.** Are five live objectives fun to chase or too much to track, and how fast should favour climb?
 - [ ] **Issue penalties.** Do the penalties bite hard enough that players resolve Issues instead of carrying them?
 - [ ] **Veil Reserve size.** Does 40 + 6 per player run low in a 14-round game?
 - [ ] **Industry and the Veil.** Should Producing a Foundry or Mill Town spend 1 Veil, as a visible cost of industry?
 - [ ] **Wonder count and value.** Is one per two players, at 2 or 3 points, enough to pull armies across the map?
-- [ ] **Renown and treaties.** Do Renown’s end-game points and the Pariah rule make keeping your word worth it? Are Surety bonds used?
+- [ ] **Reputation, morale and scale.** Do reputation’s points and the costs of low reputation make keeping your word worth it? Which reputation tiers and titles should score? What weights give war score a fair read of a war? Is region morale’s output swing (×0.5 to ×1.25) the right size? Should the points target scale up (to around 100) so small sources such as titles fit?
 - [ ] **A leader alternative.** If games still run away, is there a fix that doesn’t brake the leader directly?
 - [ ] **Income and developments.** Is base output set near v3’s average Produce yield, not its peak? Does Levy keep region cards exciting? What size cost keeps wide and tall equally strong? Should capture destroy a development?
 - [ ] **Population numbers.** Does 1 Grain per 4 people give famine-free starts and visible growth? Is growth of 1 per 3 territories slow enough? Does staffing developments in build order make filling territories worth chasing?
