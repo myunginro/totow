@@ -30,10 +30,10 @@ func _process(_d: float) -> bool:
 			while not p.pending.is_empty():
 				app.submit(0, {"type": "choice", "index": 0})
 			# play the first legal order play if any, then end turn
-			var plays = m.rules.legal_plays(p)
+			var plays = m.rules.legal_plays(p).filter(func(x): return x["ok"])
 			if not plays.is_empty():
 				var pl = plays[0]
-				app.submit(0, {"type": "play", "card": pl["card"], "mode": pl["mode"], "arg": pl["arg"]})
+				app.submit(0, {"type": "play", "card": pl["card"], "action": pl["action"], "arg": pl["arg"]})
 			app.submit(0, {"type": "end_turn"})
 			print("turn %d  vp %s  log %d" % [m.state.turn, str(m.state.players.map(func(q): return q.vp)), m.state.log_lines.size()])
 	elif frame == 84:

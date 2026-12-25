@@ -1,0 +1,93 @@
+# Twilight of the Old World
+
+A simultaneous-turn grand strategy card game (4-8 players) in Godot/GDScript: each player leads a nation
+through the end of an age, mixing deckbuilding (hand = land and court) with territory, armies, trade and
+diplomacy. Everyone plans in secret, then the round resolves in fixed steps.
+
+The Godot project is in `godot/`. Paths below are relative to it unless they start with `context/`.
+
+## Docs
+- `context/CONTEXT.md`: hand-over (setting, designer's decisions, code layout). `godot/README.md`: run commands (parts are stale).
+- `context/docs/rulebook_v4.md`: current rules, the source of truth for play (edit it when a rule makes no sense, and say so).
+- `context/docs/v4_build.md`: where each v4 rule lives in the code, shared state, events, and rulings where the rulebook is silent.
+- `context/docs/roadmap.md`, `implementation_audit.md`: planned vs built.
+- `context/docs/multiplayer.md`: the host-run network design and its stages. `ui_feel.md`: motion and sound.
+- `context/docs/ui_review.md`: UI findings and style guide. `cpu_design.md`: CPU players.
+- `context/docs/unique_nation_mechanics_proposal.md`: not built; awaits the user's picks.
+- `data/content.json` and `data/v4/*.json`: all content and rule values (source of truth).
+- **Pending work:** `roadmap.md` (open items by area) and `implementation_audit.md` (missing features, build order). Update them when work lands; don't keep a to-do list here.
+
+## User rules (important)
+- Never run CPU games, batch sims (`tools/batch.gd`) or `tests/test_core.gd` unless the user asks.
+- Never commit or push unless asked.
+- Code changes are delegated to subagents on smaller models (sonnet/haiku) with detailed briefs; the main session reviews.
+- Keep screenshots to what's needed; prefer script output for verification.
+
+## Running
+- Godot 4.8: `/Applications/Godot.app/Contents/MacOS/Godot` (project started in 4.6; renderer `gl_compatibility`).
+- Headless script: `cd godot && /Applications/Godot.app/Contents/MacOS/Godot --headless --path . -s <script.gd>`
+- Screenshots need a window: drop `--headless`, add `--resolution 1600x900`, and save
+  `root.get_texture().get_image()` after `RenderingServer.force_draw()`.
+- A test script `extends SceneTree`. Load content first: `load("res://core/content.gd").load_all()`, then
+  `var m = load("res://core/match.gd").create(6, 6000)` gives `m.rules` and `m.state`.
+- Put throwaway scripts in the session scratchpad, not the repo.
+- The user's machine is a MacBook Air M4: don't trust fps numbers.
+
+## Architecture
+- `core/rules.gd`: `Rules`, the big one: setup, plays, orders, `resolve_round`.
+- `core/match.gd`: round flow, simultaneous planning on snapshots.
+- `core/game_state.gd`, `core/player_state.gd`: the data.
+- `core/snapshot.gd`: clones state for CPU planning (and saves).
+- `core/plan_ahead.gd`: computers plan on worker threads from the deal on, each on its own clone; `Match.plan_ahead()` starts them again.
+- `core/commands.gd`: UI/network/replay entry point, `Commands.apply()`.
+- `core/net.gd`, `core/net/`: online play, run by the host (`server.gd`; `view.gd` = what a seat may know; `client.gd` is a `Match` for the screens). Hidden rolls use `s.secret_seed`, the map `s.world_seed`.
+- `core/v4/`: the rules by subject (war, march, navy, trade, estates, diplomacy, spies, wonders, veil, kingdoms, settle, people, supply, ...);
+  `v4_build.md` has the list. Their numbers and texts are in `data/v4/*.json`.
+- `core/terrain.gd`: terrain, rivers, passes, movement, roads and rails.
+- `core/hex_resources.gd`: per-mini-hex resources, which drive Produce.
+- `ai/brain.gd` (turns, offers), `ai/cpu.gd` (card and build values), `ai/plan.gd` (the round as a whole), `ai/shop.gd` (Dispatch, Markets), `ai/needs.gd` (worth of Grain, Fuel, people), `ai/field.gd` (armies, fleets), `data/v4/ai.json` (weights): CPU players.
+- `map3d/map3d.gd`: 3D map, camera, fog, labels.
+- `map3d/ink/`: the default map look (`Map3D.ink`, set before `setup()`; false = the old stepped tiles).
+  `flow_terrain.gd` turns hexes into flowing ground, `ink_look.gd` holds the ink-and-watercolour materials and outlines.
+- `map3d/round_play.gd`: acts out `state.playback` on the map after a round. `map3d/pieces/`: unit and ship models.
+- `map3d/minihex.gd`: MiniHex grid: territory per small hex, height levels, fog.
+- `map3d/relief.gd`: smooth-elevation prototype, visual only.
+- `map3d/tiles/`: modular tile parts (`terrain_tiles.gd`), road/river ribbons (`road_ribbons.gd`).
+- `ui/game.gd`: main game screen.
+- `ui/fm.gd`: palette, fonts, theme, frames. `ui/ink_box.gd`: hand-ruled ink frame.
+- `ui/feel.gd`: how buttons, popups and numbers move; `ui/fm_hand.gd`: the card springs; `ui/sfx.gd`: sounds, made by `tools/make_sounds.py` into `audio/`.
+- `ui/lobby.gd`, `ui/online_bar.gd`: the online table, and who has sealed; `ui/world_options.gd`: world settings, shared with `ui/setup.gd`.
+- `ui/alerts.gd`: what needs the player's attention each turn (`alert_slips.gd` draws it).
+- `ui/unit_card.gd`: unit, army and fleet cards. `ui/panels/`: the menu popups.
+- `ui/names.gd`: display names for internal ids. Region ids ("P0 Capital") never change; players see `Names.place(id)`,
+  and log lines go through `Names.prose()`.
+- `ui/app.gd`: `App` autoload; the UI submits actions through `App.submit()`.
+
+## Gotchas
+- Simultaneous turns: CPU and human actions go through `Rules.order(p, kind, ...)`. While planning on a clone
+  (`Snapshot.clone_rules`, `planning = true`), `order()` logs a reference-free entry; `resolve_round()` replays
+  the entries on the real state with `replay()`, grouped by `step_of()`.
+- A new action needs: a branch in `order()` that logs only ids/strings/plain values (never dicts of live state),
+  a branch in `replay()` if it has args, a step in `step_of()` (default is 1), and a command in `core/commands.gd`.
+- New `GameState` and `PlayerState` variables must also be put in a list in `core/net/view.gd`, or online players don't get them.
+- New `GameState` fields must be added to `Snapshot.STATE_PROPS` (or `STATIC_PROPS` if they never change after
+  setup), or clones/saves drop them. `PlayerState` script vars are copied automatically.
+- Rules and AI code also run on worker threads: no nodes, no signals, and no `static var` or cache on shared objects (`mhex`, `Content` tables)
+  that is filled while running; fill it in `MiniHex.warm()`. Whatever changes the real state while people plan must call `Match.plan_ahead()`.
+- What a nation sees is kept in `war.sight(pid)` until its next order that can change it. `mhex` caches (`sites`, `quays`, `beside`, `links`) assume a fixed grid.
+- Rule toggles use the pattern `q.get("flag", true)` on `rules.q`.
+- Godot 4.8 is strict: `var x := expr` fails to parse when the type of `expr` is unknown (e.g. untyped method
+  results). Use `var x: int = expr` or `var x = expr`.
+- With `Map3D.ink`, hex borders are bent by `flow.warp()`: `mh.centre`, `mh.index_at()` and `mh.height_at()` follow the
+  drawn ground, while `flow.raw_centre()` is the regular grid. Never mix the two.
+- `Map3D` draws its viewport in real screen pixels, with interface units for the camera's screen points. Pen sizes in the ink
+  shaders are in pixels of a 900-line picture.
+- Ink shaders take sRGB vertex colours and work out all light in `light()`; use `InkLook.prop()` for new models.
+- map3d's MiniHex (`mh`) and the rules' `state.mhex` are separate grids; their indices differ, their grid keys (`keys[i]`) match.
+- An army stands on `a["hex"]` (a grid key) after a "march" order, else in the middle of `a["ter"]`; code that sets `a["ter"]` must erase `a["hex"]` and `a["cover"]`.
+- `a["cover"]`: the hexes a player chose for an army (own hex first). Always read them through `MiniHex.footprint(a)`, which also gives the default width.
+- `state.explored[pid]` is keyed by grid key, not by hex index.
+- Fonts (`ui/fm/fonts`): IM Fell (SC / italic) for titles and headings; Source Serif 4 for body text. Don't use
+  the flowery serif for small text.
+- Unit art in `art/fm/units`: white backgrounds are cut to alpha with `tools/cut_alpha.gd`; the uncut originals
+  are in git.

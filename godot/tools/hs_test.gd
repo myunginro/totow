@@ -8,10 +8,10 @@ func _init():
 			m.cpu_turn()
 		if m.state.over: break
 		var p := m.active()
-		# a "human" plays its best legal card on its planning copy, then ends
-		var lp := m.rules.legal_plays(p) if m.rules.s.players[p.pid] == p else m.rules.legal_plays(m.state.players[p.pid])
+		# a "human" plays its first legal card on its planning copy, then ends
+		var lp: Array = m.rules.legal_plays(m.state.players[p.pid]).filter(func(x): return x["ok"])
 		if not lp.is_empty():
-			Commands.apply(m, p.pid, {"type": "play", "card": lp[0]["card"], "mode": lp[0]["mode"], "arg": lp[0].get("arg"), "region": lp[0].get("region", "")})
+			Commands.apply(m, p.pid, {"type": "play", "card": lp[0]["card"], "action": lp[0]["action"], "arg": lp[0]["arg"]})
 		Commands.apply(m, p.pid, {"type": "end_turn"})
 		rounds += 1
 	print("hotseat ok: turn ", m.state.turn, " over ", m.state.over, " plans ", m.state.stats.get("orders", 0))

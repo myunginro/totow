@@ -92,6 +92,34 @@
     "Steel": 1
    }
   ],
+  "granary": [
+   2,
+   {
+    "Steel": 1
+   }
+  ],
+  "depot": [
+   2,
+   {
+    "Steel": 1
+   }
+  ],
+  "warehouse": [
+   2,
+   {
+    "Steel": 1
+   }
+  ],
+  "drain": [
+   4,
+   {
+    "Steel": 1
+   }
+  ],
+  "develop": [
+   3,
+   {}
+  ],
   "level2": [
    4,
    {}

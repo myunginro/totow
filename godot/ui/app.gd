@@ -1,6 +1,9 @@
 ## App (autoload): settings, the current game, the command pipeline, saves, screen changes.
 extends Node
 
+const Names := preload("res://ui/names.gd")
+const Cursor := preload("res://ui/cursor.gd")
+
 signal applied(pid: int, cmd: Dictionary)
 signal game_changed
 
@@ -8,7 +11,9 @@ const SETTINGS_PATH := "user://settings.cfg"
 const SAVE_DIR := "user://saves"
 var settings := {
 	"master": 0.8, "music": 0.6, "sfx": 0.8, "fullscreen": false, "ui_scale": 1.0, "anim_speed": 1.0,
-	"autosave": true, "difficulty": "normal", "map_view": "3d", "auto_sell": true, "confirm_end_turn": false,
+	"autosave": true, "difficulty": "normal", "map_view": "3d", "confirm_end_turn": false,
+	"confirm_alerts": true, "reduced_motion": false,
+	"online_name": "", "online_address": "127.0.0.1", "online_port": Net.DEFAULT_PORT,
 }
 var setup: Dictionary = {}
 var match_: Match
@@ -19,12 +24,24 @@ var _replaying := false
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		Cursor.setup(get_tree())
 	load_settings()
 	net = Net.new()
-	net.name = "Net"
-	add_child(net)
-	net.command_delivered.connect(func(seq, pid, cmd): _apply(pid, cmd))
 	net.started.connect(_on_net_started)
+	net.changed.connect(func():
+		if is_online():
+			applied.emit(net.client.seat, {}))
+
+
+func _process(delta: float) -> void:
+	if net != null and net.online:
+		net.poll(delta)
+
+
+## Is the game on screen an online one? Then match_ is the client (core/net/client.gd) and the host runs the rules.
+func is_online() -> bool:
+	return net != null and net.client != null and match_ == net.client
 
 
 # ------------------------------------------------------------------ settings
@@ -62,6 +79,7 @@ var choose_humans: Array = []
 
 
 func new_game(s: Dictionary, seats_here: Array) -> void:
+	net.leave()
 	setup = s.duplicate(true)
 	local_seats = seats_here
 	commands.clear()
@@ -71,21 +89,28 @@ func new_game(s: Dictionary, seats_here: Array) -> void:
 
 func _build_match() -> void:
 	match_ = Match.from_setup(setup)
-	var humans: Array = match_.state.players.filter(func(q): return not q.is_cpu).map(func(q): return q.pid)
-	for i in humans:
-		match_.state.players[i].memory["auto_sell"] = settings["auto_sell"]
+	Names.use(match_.state)
 	game_changed.emit()
 
 
 func _on_net_started(s: Dictionary) -> void:
-	new_game(s, net.my_seats())
+	setup = s.duplicate(true)
+	local_seats = net.my_seats()
+	commands.clear()
+	match_ = net.client
+	Names.use(match_.state)
+	game_changed.emit()
+	goto("res://ui/game.tscn")
 
 
 ## The only way the UI changes the game.
 func submit(pid: int, cmd: Dictionary) -> void:
 	if not local_seats.has(pid):
 		return
-	net.send(pid, cmd)
+	if is_online():
+		net.client.send(cmd)
+		return
+	_apply(pid, cmd)
 
 
 func _apply(pid: int, cmd: Dictionary) -> void:
@@ -97,15 +122,21 @@ func _apply(pid: int, cmd: Dictionary) -> void:
 		applied.emit(pid, cmd)
 	run_cpus()
 	if match_.state.turn != turn:
-		net.send_hash(match_.state.turn, state_hash())
 		if settings["autosave"] and not _replaying:
 			save_game("autosave")
 
 
-## CPUs play until a human seat is up. Every peer does this on its own: the game is deterministic.
+## CPUs play until a human seat is up. Online the host does this.
 func run_cpus() -> void:
+	if is_online():
+		return
 	while match_ != null and not match_.state.over and match_.active().is_cpu:
 		match_.cpu_turn()
+	# with nobody but people at the table nothing else starts the round and deals the cards
+	if match_ != null and not match_.state.over and match_.simultaneous and match_.state.players.all(func(p): return not p.is_cpu) \
+			and not match_._round_started:
+		match_.start_round()
+		match_.begin_plan(match_.humans_waiting()[0])
 
 
 func replay(log: Array) -> void:
@@ -139,6 +170,8 @@ func current_turn() -> int:
 
 # ------------------------------------------------------------------ saves
 func save_game(slot: String) -> void:
+	if is_online():                  # the host saves the real game itself
+		return
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var f := FileAccess.open("%s/%s.json" % [SAVE_DIR, slot], FileAccess.WRITE)
 	f.store_string(JSON.stringify({"version": 1, "setup": setup, "local_seats": local_seats, "commands": commands,
@@ -162,6 +195,7 @@ func load_game(slot: String) -> bool:
 	if f == null:
 		return false
 	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	net.leave()
 	setup = d["setup"]
 	local_seats = d.get("local_seats", [0])
 	replay(d["commands"])

@@ -1,25 +1,16 @@
 ## Terrain (port of v10/terrain.py): what each territory is made of, and what lies between territories.
 ##
-## Terrain: plains, steppe, urban, forest, hills, marsh, jungle (far shores), mountains. Move cost 1/1/1/2/2/3/3/3.
-## Battles fight on the terrain of the territory attacked. Rough land costs extra Industry to Expand into.
+## Terrain: plains, steppe, urban, forest, hills, marsh, jungle (far shores), mountains. Rough land costs extra Industry to Expand into.
 ## Mountain Pass regions need Steel for tier 2; marsh stays tier 1 until the Drainage Act.
-## Armies outside their own land lose 1 hp per unit each round in marsh, jungle and mountains.
-## Edges: mountains are impassable except at passes; rivers run along region borders (+1 to cross; attacking
-## across one gives the defender +1 morale and the attacker -1 edge unless bridged by rail or a Pontoon Bridge);
-## roads and rail make steps between your own holdings cheaper. Lakes take a territory out of its region.
-## Movement: 3 move points (4 all-cavalry); heavy units +1 in rough land; mountain troops cross hills and
-## mountains at 1; entering a territory next to an enemy army at war ends the move; an army that has not
-## moved may always take one step. An army may deploy anywhere in the holding it stands in to attack.
+## Edges: mountains are impassable except at passes; rivers run along region borders (+1 to cross);
+## roads halve a march's cost and the army's own rail quarters it (tuning in data/v4/war.json).
 class_name Terrain
 extends RefCounted
 
-const COST := {"plains": 1.0, "steppe": 1.0, "urban": 1.0, "forest": 2.0, "hills": 2.0, "marsh": 3.0, "jungle": 3.0, "mountains": 3.0}
 const ROUGH := ["forest", "hills", "marsh", "jungle", "mountains"]
-const ATTRITION := ["marsh", "jungle", "mountains"]
 const EXPAND_EXTRA := {"forest": 1, "hills": 1, "marsh": 2, "jungle": 2, "mountains": 2}
 const BATTLE := {"plains": "open", "steppe": "steppe", "urban": "open", "forest": "forest", "hills": "hills", "marsh": "marsh",
 	"jungle": "jungle", "mountains": "mountain"}
-const MOUNTAIN_TROOPS := ["Highland Spearmen", "Mountain Runners", "Mountain Gunners", "Free Pike Companies", "Frontier Rangers", "Jager"]
 const HEAVY := ["Artillery", "Landship", "Foundry Guns", "Steam Walkers", "Rocket Batteries", "Rail Guns", "Mountain Gunners", "Giant"]
 const CAV_BASE := ["Uhlans", "Cuirassiers", "Mamluks"]
 const RTYPE_BIOME := {"Mountain Pass": "mountains", "Tea Hills": "hills", "Vineyard Hills": "hills", "Old Castle": "hills",
@@ -401,279 +392,307 @@ func on_river(r: Dictionary) -> bool:
 	return false
 
 
-func bridged(e: String, p: PlayerState) -> bool:
-	if p != null and p.pontoon_t == s.turn:
-		return true
-	for t in e.split("|"):
-		var h: Dictionary = s.regions.get(s.T[t]["h"], {})
-		if not h.is_empty() and (h["rail"] or h["imps"].has("Bridge")):
-			return true
-	return false
-
-
 func _base(t: String) -> String:
 	return Content.table("NATIONAL_LAND").get(t, {}).get("base", t)
 
 
-func army_kinds(a: Dictionary) -> Array:
-	var cav = not a["units"].is_empty()
-	var heavy := false
-	var mtn = not a["units"].is_empty()
-	for u in a["units"]:
-		var t: String = u["t"]
-		if not CAV_BASE.has(_base(t)):
-			cav = false
-		if HEAVY.has(t) or HEAVY.has(_base(t)):
-			heavy = true
-		if not MOUNTAIN_TROOPS.has(t):
-			mtn = false
-	return [cav, heavy, mtn]
+# ------------------------------------------------------------------ marching hex by hex
+const NO_HEX := MiniHex.NO_HEX
 
 
-const MOVE := {"Levy": 4, "Conscripts": 4, "Jager": 5, "Uhlans": 7, "Cuirassiers": 6, "Mamluks": 6, "Artillery": 3,
-	"Landship": 3, "Grenadiers": 4, "Battle Wizards": 4, "Giant": 3, "Legend": 5}
-const FORM_MOVE := {"column": 2, "massed": -1, "cordon": -2, "entrenched": -99}
-
-
-## A unit's own move in mini-hexes: its definition, else the table, else its base type.
 func unit_move(t: String) -> int:
-	var d: Dictionary = rules.mil.unit_def(t)
-	if d.has("move"):
-		return maxi(1, int(d["move"]))
-	return int(MOVE.get(t, MOVE.get(_base(t), 4)))
+	return int(Content.table("UNITS4").get(t, {}).get("move", 4))
 
 
+## Move points of an army this round: its slowest unit's.
 func army_mp(a: Dictionary) -> float:
-	if rules.hex_rules():
-		# v3: move in mini-hexes = the slowest unit's move stat, plus the formation's bonus
-		var m := 99
-		for u in a["units"]:
-			var t: String = u["t"]
-			var b: String = _base(t)
-			m = mini(m, unit_move(t))
-		if m == 99:
-			m = 4
-		var mp := maxf(0.0, float(m + int(FORM_MOVE.get(a.get("formation", "line"), 0))))
-		if int(a.get("dt", -1)) == s.turn:
-			mp *= 1.5                       # double time
-		return mp
-	return float(q.get("mp_base", 3)) + (1.0 if army_kinds(a)[0] else 0.0)
+	var cavalier := has_spec(a, "Cavalier")
+	var m := 99.0
+	for u in a["units"]:
+		var move := float(unit_move(u["t"]))
+		if cavalier and has_tag(u["t"], "cavalry"):
+			move += 1.0
+		if u.get("cold", false):
+			move *= float(Content.table("WAR")["cold_share"])
+		m = minf(m, move)
+	# a marching card adds to this round's move
+	return float((4 if m == 99 else m) + int(a.get("boost", 0)))
 
 
-var _hd := {}
+## The interface shows a["mp"]; keep it current.
+func refresh_mp(a: Dictionary) -> void:
+	a["mp"] = army_mp(a)
 
 
-## Mini-hexes between the middles of two neighbouring territories (move cost scale under hex rules).
-func hex_dist(t: String, u: String) -> float:
-	var k := t + "|" + u
-	if _hd.has(k):
-		return _hd[k]
-	var mh = s.mhex
-	var d := 2.0
-	if mh != null and mh.hexes_of.has(t) and mh.hexes_of.has(u):
-		var ct := Vector2.ZERO
-		var cu := Vector2.ZERO
-		for i in mh.hexes_of[t]:
-			ct += mh.centre[i]
-		for i in mh.hexes_of[u]:
-			cu += mh.centre[i]
-		ct /= mh.hexes_of[t].size()
-		cu /= mh.hexes_of[u].size()
-		d = maxf(1.0, ct.distance_to(cu) / (mh.r * 1.7320508))
-	_hd[k] = d
-	return d
+static func has_tag(unit: String, tag: String) -> bool:
+	return Content.table("UNITS4").get(unit, {}).get("tags", []).has(tag)
 
 
-func _owner_p(a: Dictionary) -> PlayerState:
-	var o: int = a["owner"]
-	return s.players[o] if o >= 0 and o < s.players.size() else null
+static func has_spec(a: Dictionary, spec: String) -> bool:
+	var g: Dictionary = a.get("general", {})
+	return g.get("spec", "") == spec or g.get("vet", "") == spec
 
 
-## Move points for army a to step from territory t to u; -1 if it cannot.
-func step_cost(a: Dictionary, t: String, u: String) -> float:
-	var e := ekey(t, u)
-	var p := _owner_p(a)
-	var alpine := p != null and p.alpine_t == s.turn
-	if s.blocked.has(e) and not alpine:
-		return -1.0
-	var ter: String = s.TT[u]
-	var k := army_kinds(a)
-	var c: float = COST[ter]
-	if k[2] and ter in ["hills", "mountains"]:
-		c = 1.0
-	if alpine and ter == "mountains":
-		c = minf(c, 2.0)
-	if k[1] and ROUGH.has(ter):
-		c += 1.0
-	if s.rivers.has(e) and not bridged(e, p):
-		c += 1.0
-	var h1: Dictionary = s.regions.get(s.T[t]["h"], {})
-	var h2: Dictionary = s.regions.get(s.T[u]["h"], {})
-	if s.mhex != null and not s.road.is_empty():
-		# mini-hex roads: anyone may march on a road; rails carry only their owner's armies
-		var own = p != null and not h1.is_empty() and not h2.is_empty() and h1["owner"] == p.pid and h2["owner"] == p.pid
-		if own and road_link(t, u, true):
-			c *= 0.25
-		elif road_link(t, u):
-			c *= 0.5
-	elif p != null and not h1.is_empty() and not h2.is_empty() and h1["owner"] == p.pid and h2["owner"] == p.pid:
-		if h1["rail"] and h2["rail"]:
-			c *= 0.25
-		elif (h1["imps"].has("Road") or h1["rail"]) and (h2["imps"].has("Road") or h2["rail"]):
-			c *= 0.5
-	if rules.hex_rules():
-		c *= hex_dist(t, u)
-	return c
+## Who holds a territory: a player's number, an old kingdom's name, or null for wild land.
+func holder(tid: String) -> Variant:
+	var r: Dictionary = s.regions.get(s.T[tid]["h"], {})
+	if r.is_empty():
+		return null
+	var o: Variant = r.get("owner", -1)
+	if o != null and int(o) >= 0:
+		return int(o)
+	var npc: Variant = r.get("npc", "")
+	return String(npc) if npc != null and String(npc) != "" else null
 
 
-func enemy_near(a: Dictionary, u: String) -> bool:
-	var o: int = a["owner"]
-	for v in s.T[u]["adj"]:
-		if s.blocked.has(ekey(u, v)):
-			continue
-		for b in s.armies:
-			if b.get("ter", "") == v and b["owner"] != o and not b["units"].is_empty() and b["owner"] >= 0 and rules.at_war(o, b["owner"]):
-				# v3 footprints: only a Cordon reaches over into neighbouring territories
-				if not rules.hex_rules() or b.get("formation", "line") == "cordon":
-					return true
+## The mini-hex (grid key of s.mhex) army a stands on.
+func army_hex(a: Dictionary) -> Vector2i:
+	var mh: MiniHex = s.mhex
+	return NO_HEX if mh == null else mh.army_key(a)
+
+
+## The name of the wonder in a territory's region, if a nation hostile to pid holds it there.
+func _enemy_wonder(pid: int, tid: String, wonder: String) -> bool:
+	var geo: String = s.T[tid]["geo"]
+	for t in s.wonders:
+		if s.wonders[t]["name"] == wonder and s.T[t]["geo"] == geo:
+			var h: Variant = holder(t)
+			return h != null and rules.war.hostile(pid, h)
 	return false
 
 
-func _walkable(a: Dictionary, tid: String) -> bool:
-	var h: Dictionary = s.regions.get(s.T[tid]["h"], {})
-	return not h.is_empty() and (h["owner"] == a["owner"] or (h["owner"] == -1 and h["kind"] == "wild"))
+func _olt(tid: String) -> bool:
+	return s.wonders.get(tid, {}).get("name", "") == "The Bridge of Olt"
 
 
-func refresh_mp(a: Dictionary) -> void:
-	if a.get("mp_t", "") != "%d/%d" % [s.turn, a["owner"]]:
-		a["mp"] = army_mp(a)
-		a["mp_t"] = "%d/%d" % [s.turn, a["owner"]]
-		a["moved"] = false
+## Does a road join mini-hexes i and j?
+func road_step(i: int, j: int) -> bool:
+	return s.road.has(i) and s.road.has(j) and s.road_links.has(Vector2i(mini(i, j), maxi(i, j)))
 
 
-## One step along the cheapest path toward `to_holding` (into it if we may walk there, else to its border).
-func terrain_move(a: Dictionary, to_holding: String) -> bool:
-	tm.t_sync()
-	var t: String = a.get("ter", "")
-	if not s.T.has(t) or not s.regions.has(to_holding):
+func rail_step(i: int, j: int) -> bool:
+	return s.rail.has(i) and s.rail.has(j) and s.rail_links.has(Vector2i(mini(i, j), maxi(i, j)))
+
+
+## Can army a cross from mini-hex i to its neighbour j at all?
+func passable(a: Dictionary, i: int, j: int) -> bool:
+	var mh: MiniHex = s.mhex
+	if mh.water[j] == 1 or not s.T.has(mh.tid[j]) or not s.T.has(mh.tid[i]):
 		return false
-	refresh_mp(a)
-	var th: Dictionary = s.regions[to_holding]
-	var tgt: Dictionary = th["terr"]
-	var enter: bool = th["owner"] == a["owner"] or (th["owner"] == -1 and th["kind"] == "wild")
-	var goal := func(x: String) -> bool:
-		if enter:
-			return tgt.has(x)
-		for v in s.T[x]["adj"]:
-			if tgt.has(v) and not s.blocked.has(ekey(x, v)):
-				return true
+	var t: String = mh.tid[i]
+	var u: String = mh.tid[j]
+	if t != u and (not s.T[t]["adj"].has(u) or s.blocked.has(ekey(t, u))):
 		return false
-	if goal.call(t) and not (enter and not tgt.has(t)):
-		return false
-	var dist := {t: 0.0}
-	var first := {t: ""}
-	var open: Array = [[0.0, t]]
-	var found := ""
-	while not open.is_empty():
-		open.sort()
-		var cur: Array = open.pop_front()
-		var d: float = cur[0]
-		var x: String = cur[1]
-		if d > dist.get(x, 1e9):
+	return rail_step(i, j) or not a["units"].any(func(x): return has_tag(x["t"], "rail_only"))
+
+
+## Move points to cross from i to j before any road: terrain, a climb, a river.
+func ground_cost(a: Dictionary, i: int, j: int) -> float:
+	var mh: MiniHex = s.mhex
+	var w: Dictionary = Content.table("WAR")
+	var t: String = mh.tid[i]
+	var u: String = mh.tid[j]
+	var ter: String = s.TT[u]
+	var c: float = w["move_cost"].get(ter, 1)
+	if has_spec(a, "Pathfinder") and ter in ["forest", "jungle", "hills"]:
+		c = 1.0
+	elif ter in ["hills", "mountains"] and not a["units"].is_empty() and a["units"].all(func(x): return has_tag(x["t"], "mountain")):
+		c = 1.0
+	if mh.level[j] > mh.level[i]:
+		c += float(w["climb"])
+	if t != u and s.rivers.has(ekey(t, u)) and not rail_step(i, j) and not _olt(t) and not _olt(u):
+		c += float(w["river"])
+	return c
+
+
+## The full cost of one step of a march: roads halve it, the army's own rail quarters it (unless it has no Fuel).
+func hex_step(a: Dictionary, i: int, j: int) -> float:
+	var mh: MiniHex = s.mhex
+	var w: Dictionary = Content.table("WAR")
+	var c := ground_cost(a, i, j)
+	var t: String = mh.tid[i]
+	var u: String = mh.tid[j]
+	var pid: int = a["owner"]
+	if _enemy_wonder(pid, u, "The Ancient Wall"):
+		return c                                  # no marching in column there
+	if rail_step(i, j) and _is_holder(t, pid) and _is_holder(u, pid):
+		return c * float(w["road" if s.players[pid].rail_cold else "rail"])
+	if road_step(i, j) or _olt(u):
+		return c * float(w["road"])
+	return c
+
+
+func _is_holder(tid: String, pid: int) -> bool:
+	var h: Variant = holder(tid)
+	return h is int and h == pid
+
+
+## Cheapest ways from army a's hex over the mini-hexes, as far as it can get this round. "cost" and "prev" are keyed
+## by grid key, "range" holds the hexes a march may end on, "own" the hexes the army covers now. Enemies the owner
+## can see block the way; the rest are met on the road.
+func march_field(a: Dictionary) -> Dictionary:
+	var out := {"army": a.get("id", -1), "from": NO_HEX, "cost": {}, "prev": {}, "range": {}, "own": {}, "mp": 0.0, "moved": false}
+	var mh: MiniHex = s.mhex
+	var from := army_hex(a)
+	if from == NO_HEX or not s.T.has(a.get("ter", "")):
+		return out
+	var mp := army_mp(a)
+	var sight: PackedByteArray = rules.war.sight(a["owner"]) if a["owner"] >= 0 else PackedByteArray()
+	var shut := {}      # enemy hexes in sight: may be aimed at, never passed
+	var taken := {}     # hexes another friendly or neutral army covers: may be passed, not held
+	for b in s.armies:
+		if b["id"] == a["id"] or b["units"].is_empty():
 			continue
-		if x != t and goal.call(x):
-			found = x
-			break
-		if d > 12.0:
-			break
-		for u in s.T[x]["adj"]:
-			if not _walkable(a, u) and not (enter and tgt.has(u)):
+		# only what the player sees shuts a hex or takes it: the order must not say what is hidden. The round
+		# itself sorts out who is met on the way
+		if not sight.is_empty() and b["owner"] != a["owner"] and not army_seen(a["owner"], sight, b):
+			continue
+		var foe: bool = b["owner"] != a["owner"] and rules.war.hostile(a["owner"], b["owner"])
+		for k in mh.footprint(b):
+			if not foe:
+				taken[k] = true
+			elif not sight.is_empty() and sight[mh.index[k]] == 2:
+				shut[k] = true
+	var i0: int = mh.index[from]
+	var dist := {i0: 0.0}
+	var came := {}
+	var open: Array = [i0]
+	var done := {}
+	while not open.is_empty():
+		var best := 0
+		for n in range(1, open.size()):
+			if dist[open[n]] < dist[open[best]]:
+				best = n
+		var x: int = open.pop_at(best)
+		done[x] = true
+		if shut.has(mh.keys[x]):
+			continue
+		for nb in MiniHex.neighbours(mh.keys[x]):
+			var j: int = mh.index.get(nb, -1)
+			if j < 0 or done.has(j) or not passable(a, x, j):
 				continue
-			var c := step_cost(a, x, u)
-			if c < 0:
-				continue
-			var nd := d + c
-			if nd < dist.get(u, 1e9):
-				dist[u] = nd
-				first[u] = u if x == t else first[x]
-				open.append([nd, u])
-	if found == "":
-		s.stat("moves_blocked")
-		return false
-	var u: String = first[found]
-	var c2 := step_cost(a, t, u)
-	if c2 > a["mp"] and a.get("moved", false):
-		s.stat("moves_out_of_mp")
-		return false
-	a["mp"] = maxf(0.0, a["mp"] - c2)
-	a["moved"] = true
-	if s.rivers.has(ekey(t, u)):
-		s.stat("river_crossings")
-	a["ter"] = u
-	a["reg"] = s.T[u]["h"]
-	s.stat("mp_spent", c2)
-	if enemy_near(a, u):
-		a["mp"] = 0.0
-		s.stat("zoc_stops")
-	return true
-
-
-## The territory of `target` this army can attack, or "" (it may deploy anywhere in its own holding first).
-func attack_reach(a: Dictionary, target: String, commit: bool = true) -> String:
-	var t: String = a.get("ter", "")
-	if not s.T.has(t) or not s.regions.has(target):
-		return ""
-	var tgt: Dictionary = s.regions[target]["terr"]
-	var opts := _adj_in(t, tgt)
-	if opts.is_empty() and q.get("attack_from_holding", true) and s.regions.has(a["reg"]):
-		var pick := ""
-		var src := ""
-		var srcs: Array = s.regions[a["reg"]]["terr"].keys()
-		srcs.sort()
-		for x in srcs:
-			for u in _adj_in(x, tgt):
-				if pick == "" or [COST[s.TT[u]], u] < [COST[s.TT[pick]], pick]:
-					pick = u
-					src = x
-		if pick != "":
-			if commit:
-				a["ter"] = src
-			t = src
-			opts = _adj_in(t, tgt)
-	if opts.is_empty():
-		return ""
-	var p := _owner_p(a)
-	opts.sort_custom(func(x, y): return [_river_pen(t, x, p), COST[s.TT[x]], x] < [_river_pen(t, y, p), COST[s.TT[y]], y])
-	return opts[0]
-
-
-func _river_pen(t: String, u: String, p: PlayerState) -> int:
-	var e := ekey(t, u)
-	return 1 if s.rivers.has(e) and not bridged(e, p) else 0
-
-
-func _adj_in(t: String, tgt: Dictionary) -> Array:
-	var out: Array = []
-	for u in s.T[t]["adj"]:
-		if tgt.has(u) and not s.blocked.has(ekey(t, u)):
-			out.append(u)
-	out.sort()
+			var nd: float = dist[x] + hex_step(a, x, j)
+			# this round only, but an army may always take one step
+			if (nd <= mp + 1e-6 or x == i0) and nd < dist.get(j, INF):
+				if not dist.has(j):
+					open.append(j)
+				dist[j] = nd
+				came[j] = x
+	out["from"] = from
+	out["mp"] = mp
+	for k in mh.footprint(a):
+		out["own"][k] = true
+	for i in done:
+		var k: Vector2i = mh.keys[i]
+		out["cost"][k] = dist[i]
+		if i != i0:
+			out["prev"][k] = mh.keys[came[i]]
+		if not taken.has(k) and i != i0:
+			out["range"][k] = true
+	out["taken"] = taken
 	return out
 
 
-func attrition_round() -> void:
-	var loss := float(q.get("attrition", 1.0))
-	for a in s.armies:
-		var t: String = a.get("ter", "")
-		if not s.T.has(t) or not ATTRITION.has(s.TT[t]):
-			continue
-		var h: Dictionary = s.regions.get(s.T[t]["h"], {})
-		if not h.is_empty() and h["owner"] == a["owner"]:
-			continue
-		for u in a["units"]:
-			u["hp"] = maxf(1.0, u["hp"] - loss)
-			s.stat("attrition_hp", loss)
-		a["units"] = a["units"].filter(func(u): return u["hp"] > 1.0)
+## Is territory tid watched by pid: its own side's, or with a hex in sight?
+func land_seen(pid: int, sight: PackedByteArray, tid: String) -> bool:
+	if not s.T.has(tid):
+		return false
+	return rules.war.allied(pid, rules.owner_of(tid)) or s.mhex.hexes_of.get(tid, []).any(func(i): return sight[i] == 2)
+
+
+## Does pid see army b? The same rule as the online view (core/net/view.gd).
+func army_seen(pid: int, sight: PackedByteArray, b: Dictionary) -> bool:
+	var mh: MiniHex = s.mhex
+	return rules.war.allied(pid, b["owner"]) or land_seen(pid, sight, b.get("ter", "")) \
+		or mh.footprint(b).any(func(k): return mh.index.has(k) and sight[mh.index[k]] == 2)
+
+
+## The route to a hex in range: "path" from the army's own hex on, "cost" the running total at each step, "reach"
+## the number of steps. An empty path if the army cannot get there this round.
+func march_path(field: Dictionary, to: Vector2i) -> Dictionary:
+	var out := {"path": [], "cost": [], "reach": 0}
+	if to != NO_HEX and to == field["from"]:
+		out["path"] = [to]
+		out["cost"] = [0.0]
+		return out
+	if not field["range"].has(to):
+		return out
+	var path: Array = [to]
+	while path[0] != field["from"]:
+		path.push_front(field["prev"][path[0]])
+	out["path"] = path
+	out["cost"] = path.map(func(k): return field["cost"][k])
+	out["reach"] = path.size() - 1
+	return out
+
+
+## Move points to spread from `to` over the hexes of `cover` (off road at full terrain cost), by hex.
+func _spread_cost(a: Dictionary, to: Vector2i, cover: Array) -> Dictionary:
+	var mh: MiniHex = s.mhex
+	var free := has_spec(a, "Drillmaster")
+	var out := {to: 0.0}
+	var changed := true
+	while changed:
+		changed = false
+		for k in out.keys():
+			var i: int = mh.index[k]
+			for nb in MiniHex.neighbours(k):
+				if not cover.has(nb) or not mh.index.has(nb) or not passable(a, i, mh.index[nb]):
+					continue
+				var j: int = mh.index[nb]
+				var c := 0.0
+				if not free:
+					c = ground_cost(a, i, j) * (float(Content.table("WAR")["road"]) if road_step(i, j) else 1.0)
+				if out[k] + c < out.get(nb, INF):
+					out[nb] = out[k] + c
+					changed = true
+	return out
+
+
+## May the army hold hex k when it deploys round `to`? `spread` is what reaching k from `to` costs.
+func _holds(field: Dictionary, to: Vector2i, k: Vector2i, spread: float) -> bool:
+	if k == to or field["own"].has(k):
+		return true
+	if field.get("taken", {}).has(k):
+		return false
+	return float(field["cost"].get(to, INF)) + spread <= float(field["mp"]) + 1e-6
+
+
+## Those of `cover` the army can deploy on round `to`: `to` first, contiguous, no more than its units.
+func cover_clean(a: Dictionary, field: Dictionary, to: Vector2i, cover: Array) -> Array:
+	var spread := _spread_cost(a, to, cover)
+	var fit: Array = cover.filter(func(k): return spread.has(k) and _holds(field, to, k, spread[k]))
+	return MiniHex.joined(to, fit, MiniHex.cover_max(a))
+
+
+## Hexes that may be added to a cover (`to` first).
+func cover_options(a: Dictionary, field: Dictionary, to: Vector2i, cover: Array) -> Dictionary:
+	var out := {}
+	if cover.size() >= MiniHex.cover_max(a):
+		return out
+	var held: Array = cover if not cover.is_empty() else [to]
+	for k in held:
+		for nb in MiniHex.neighbours(k):
+			if held.has(nb) or out.has(nb):
+				continue
+			if cover_clean(a, field, to, held + [nb]).has(nb):
+				out[nb] = true
+	return out
+
+
+## The cover when none is chosen: a line round `to` inside its territory, as far as the army can spread.
+func cover_default(a: Dictionary, field: Dictionary, to: Vector2i) -> Array:
+	var mh: MiniHex = s.mhex
+	var allowed := {}
+	for i in mh.hexes_of.get(mh.tid[mh.index[to]], []):
+		if not field.get("taken", {}).has(mh.keys[i]):
+			allowed[mh.keys[i]] = true
+	return cover_clean(a, field, to, MiniHex.grow(to, allowed, mini(MiniHex.cover_normal(a), MiniHex.cover_max(a))))
+
+
+## Is an army spread thin over n hexes, wider than a line?
+static func thin(a: Dictionary, n: int) -> bool:
+	return n > MiniHex.cover_normal(a)
 
 
 ## Extra Industry for the rough land an Expand of n territories into `target` would take.
@@ -704,17 +723,27 @@ const WEAR_LIMIT := 3
 var _road_link := {}
 
 
+## Cost of running a road from hex i to hex j; -1 = impassable (water, or a mountain side with no pass).
 func _hex_cost(i: int, j: int) -> float:
 	var mh: MiniHex = s.mhex
 	if mh.water[j] == 1:
 		return -1.0
 	var t: String = mh.tid[j]
-	var c: float = ROAD_COST.get(s.TT.get(t, "plains"), 1.5)
 	var t0: String = mh.tid[i]
-	if t0 != t and s.rivers.has(ekey(t0, t)):
-		c += 2.5
+	var c: float = ROAD_COST.get(s.TT.get(t, "plains"), 1.5)
+	if t0 != t:
+		var e := ekey(t0, t)
+		if s.blocked.has(e):
+			return -1.0
+		if s.rivers.has(e):
+			c += 0.8                       # worth a bridge rather than a long way round
 	if s.road.has(j):
-		c *= 0.3                       # join the existing highway
+		return c * 0.25                    # join the existing highway
+	for nb in MiniHex.neighbours(mh.keys[j]):
+		var k: int = mh.index.get(nb, -1)
+		if k >= 0 and k != i and s.road.has(k):
+			c += 1.5                       # don't run a second road alongside the first
+			break
 	return c
 
 
@@ -728,7 +757,7 @@ func hex_path(a: int, b: int, cap: float = 60.0) -> Array:
 	var f := {a: mh.centre[a].distance_to(goal) / step}
 	var came := {}
 	var guard := 0
-	while not open.is_empty() and guard < 6000:
+	while not open.is_empty() and guard < 12000:
 		guard += 1
 		var cur := -1
 		var best := INF
@@ -776,71 +805,108 @@ func hub_of(t: String) -> int:
 	return best
 
 
-## World generation: link every town, capital and seat to its nearest neighbours (a spanning tree plus one spare link
-## each), then trace each link over the mini-hexes, preferring easy ground and existing road.
+const TOWN_SPACING := 3.2        # a town this near a bigger node needs no highway of its own
+
+## World generation: a highway web between capitals and major towns. Nodes on the same landmass are joined
+## when no third node lies closer to both (a relative neighbourhood graph: connected, few loops).
 func build_roads() -> void:
 	s.road = {}
 	s.rail = {}
+	s.road_links = {}
+	s.rail_links = {}
 	_road_link = {}
 	var mh: MiniHex = s.mhex
 	if mh == null:
 		return
 	var nodes: Array = []
-	for t in mh.hexes_of:
+	var towns: Array = []
+	var tids: Array = mh.hexes_of.keys()
+	tids.sort()
+	for t in tids:
 		if not s.T.has(t):
 			continue
 		var r: Dictionary = s.regions.get(s.T[t]["h"], {})
-		var town = TOWN_TYPES.has(s.TTYPE.get(t, "")) or s.TT.get(t, "") == "urban"
-		if town or (not r.is_empty() and (r["kind"] == "capital" or r.get("seat", false)) and s.T[t]["geo"] == r.get("geo", r["name"]) and hub_of(t) >= 0 and _is_main(t, r)):
-			var h := hub_of(t)
-			if h >= 0:
-				nodes.append(h)
-	if nodes.size() < 2:
-		return
-	# Prim's spanning tree on straight-line distance, then each node's nearest non-tree neighbour
-	var pos := func(i): return mh.centre[i]
-	var in_tree := {nodes[0]: true}
+		if not r.is_empty() and (r["kind"] == "capital" or r.get("seat", false)) and _is_main(t, r) and hub_of(t) >= 0:
+			nodes.append(hub_of(t))
+		elif TOWN_TYPES.has(s.TTYPE.get(t, "")) or s.TT.get(t, "") == "urban":
+			towns.append(hub_of(t))
+	for h in towns:
+		if h >= 0 and nodes.all(func(n): return mh.centre[n].distance_to(mh.centre[h]) > TOWN_SPACING):
+			nodes.append(h)
+
+	var land := _landmasses()
 	var edges: Array = []
-	var best := {}
-	for n in nodes:
-		best[n] = [INF, -1]
-	var cur: int = nodes[0]
-	while in_tree.size() < nodes.size():
-		for n in nodes:
-			if in_tree.has(n):
+	for i in nodes.size():
+		for j in range(i + 1, nodes.size()):
+			var a: int = nodes[i]
+			var b: int = nodes[j]
+			if land.get(a, -1) != land.get(b, -2):
 				continue
-			var d: float = pos.call(cur).distance_to(pos.call(n))
-			if d < best[n][0]:
-				best[n] = [d, cur]
-		var pick := -1
-		var pd := INF
-		for n in nodes:
-			if not in_tree.has(n) and best[n][0] < pd:
-				pd = best[n][0]
-				pick = n
-		if pick < 0:
-			break
-		in_tree[pick] = true
-		if pd < 4.5:
-			edges.append([best[pick][1], pick])
-		cur = pick
-	for n in nodes:
-		var near := -1
-		var nd := INF
-		for m in nodes:
-			if m == n:
-				continue
-			var d: float = pos.call(n).distance_to(pos.call(m))
-			if d < nd and not edges.has([n, m]) and not edges.has([m, n]):
-				nd = d
-				near = m
-		if near >= 0 and nd < 3.0:
-			edges.append([n, near])
-	edges.sort_custom(func(x, y): return pos.call(x[0]).distance_to(pos.call(x[1])) < pos.call(y[0]).distance_to(pos.call(y[1])))
+			var d: float = mh.centre[a].distance_to(mh.centre[b])
+			var direct := true
+			for c in nodes:
+				if c != a and c != b and land.get(c, -1) == land[a] \
+						and mh.centre[a].distance_to(mh.centre[c]) < d and mh.centre[b].distance_to(mh.centre[c]) < d:
+					direct = false
+					break
+			if direct:
+				edges.append([d, a, b])
+	edges.sort()
 	for e in edges:
-		for i in hex_path(e[0], e[1]):
-			s.road[i] = 0
+		lay_path(hex_path(e[1], e[2], 400.0))
+	_prune_triangles(s.road_links)
 	s.stats["road_hexes"] = s.road.size()
+
+
+## hex index -> number of the landmass (ground joined without water or closed mountain sides).
+func _landmasses() -> Dictionary:
+	var mh: MiniHex = s.mhex
+	var out := {}
+	var n := 0
+	for start in mh.keys.size():
+		if out.has(start) or mh.water[start] == 1:
+			continue
+		var front: Array = [start]
+		out[start] = n
+		while not front.is_empty():
+			var i: int = front.pop_back()
+			for nb in MiniHex.neighbours(mh.keys[i]):
+				var j: int = mh.index.get(nb, -1)
+				if j < 0 or out.has(j) or mh.water[j] == 1:
+					continue
+				if mh.tid[i] != mh.tid[j] and s.blocked.has(ekey(mh.tid[i], mh.tid[j])):
+					continue
+				out[j] = n
+				front.append(j)
+		n += 1
+	return out
+
+
+## Mark a path as road (and as rail), remembering which hexes follow which.
+func lay_path(path: Array, rail := false) -> void:
+	for k in path.size():
+		var i: int = path[k]
+		s.road[i] = 0
+		if rail:
+			s.rail[i] = 0
+		if k > 0:
+			var key := Vector2i(mini(path[k - 1], i), maxi(path[k - 1], i))
+			s.road_links[key] = true
+			if rail:
+				s.rail_links[key] = true
+
+
+## Three hexes all linked to each other draw a little triangle: drop one side (the other two still join them).
+func _prune_triangles(links: Dictionary) -> void:
+	var mh: MiniHex = s.mhex
+	var keys: Array = links.keys()
+	keys.sort()
+	for key in keys:
+		for nb in MiniHex.neighbours(mh.keys[key.x]):
+			var c: int = mh.index.get(nb, -1)
+			if c >= 0 and c != key.y and links.has(Vector2i(mini(c, key.x), maxi(c, key.x))) and links.has(Vector2i(mini(c, key.y), maxi(c, key.y))):
+				links.erase(key)
+				break
 
 
 func _is_main(t: String, r: Dictionary) -> bool:
@@ -880,18 +946,22 @@ func lay_rail(r: Dictionary) -> void:
 	if mh == null:
 		return
 	var hubs: Array = []
+	var mine := {}
 	for t in r["terr"]:
+		mine[t] = true
 		for i in mh.hexes_of.get(t, []):
 			if s.road.has(i):
 				s.rail[i] = 0
 		var h := hub_of(t)
 		if h >= 0:
 			hubs.append(h)
+	for key in s.road_links:
+		if mine.has(mh.tid[key.x]) and mine.has(mh.tid[key.y]):
+			s.rail_links[key] = true
 	for k in range(1, hubs.size()):
-		for i in hex_path(hubs[k - 1], hubs[k], 25.0):
-			s.rail[i] = 0
-			if not s.road.has(i):
-				s.road[i] = 0
+		lay_path(hex_path(hubs[k - 1], hubs[k], 40.0), true)
+	_prune_triangles(s.road_links)
+	_prune_triangles(s.rail_links)
 	roads_changed()
 
 
@@ -910,10 +980,9 @@ func lay_road(r: Dictionary) -> int:
 			if s.road.has(i) and int(s.road[i]) > 0:
 				s.road[i] = 0
 	for k in range(1, hubs.size()):
-		for i in hex_path(hubs[k - 1], hubs[k], 25.0):
-			if not s.road.has(i):
-				n += 1
-			s.road[i] = 0
+		var path := hex_path(hubs[k - 1], hubs[k], 40.0)
+		n += path.filter(func(i): return not s.road.has(i)).size()
+		lay_path(path)
 	# nearest outside road hex
 	if not hubs.is_empty():
 		var best := -1
@@ -929,41 +998,26 @@ func lay_road(r: Dictionary) -> int:
 				bd = d
 				best = i
 		if best >= 0 and bd < 4.0:
-			for i in hex_path(hubs[0], best, 20.0):
-				if not s.road.has(i):
-					n += 1
-				s.road[i] = 0
+			var link := hex_path(hubs[0], best, 30.0)
+			n += link.filter(func(i): return not s.road.has(i)).size()
+			lay_path(link)
+	_prune_triangles(s.road_links)
 	roads_changed()
 	s.stat("road_hexes_built", n)
 	return n
 
 
-## A battle wears out the road and rail under both armies' footprints (or the middle of the territory).
-func battle_wear(a: Dictionary, d: Dictionary, tr: Dictionary) -> void:
+## Fighting wears out the roads and rails under these hexes (grid keys): three battles and they are gone.
+func wear(hexes: Array) -> void:
 	var mh: MiniHex = s.mhex
-	if mh == null or s.road.is_empty():
-		return
-	var hx: Array = []
-	for arm in [a, d]:
-		if not arm.is_empty():
-			hx.append_array(rules.s3.footprint(arm))
-	if hx.is_empty():
-		for t in (tr.get("terr", {}) as Dictionary).keys().slice(0, 1):
-			var h := hub_of(t)
-			if h >= 0:
-				hx.append(h)
-				for nb in MiniHex.neighbours(mh.keys[h]):
-					var j: int = mh.index.get(nb, -1)
-					if j >= 0 and mh.tid[j] == t:
-						hx.append(j)
 	var lost := false
-	for i in hx:
+	for k in hexes:
+		var i: int = mh.index[k]
 		for net in [s.road, s.rail]:
 			if net.has(i):
 				net[i] = int(net[i]) + 1
 				if int(net[i]) >= WEAR_LIMIT:
 					net.erase(i)
 					lost = true
-					s.stat("road_hexes_destroyed")
 	if lost:
 		roads_changed()

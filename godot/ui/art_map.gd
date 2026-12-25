@@ -109,7 +109,7 @@ static func region(s: GameState, r: Dictionary) -> Texture2D:
 	var name: String = r["name"]
 	if r["kind"] == "capital":
 		return tex("lands", "capital")
-	if r["imps"].has("City") or r["level"] >= 3:
+	if r["terr"].keys().any(func(t): return int(s.people.get(t, 0)) >= 6):
 		return tex("lands", _pick(["industrial", "walledcity", "mountaincity"], name))
 	var types := {}
 	var ters := {}
@@ -158,6 +158,6 @@ static func issue(name: String) -> Texture2D:
 		return tex("actions", "gold")
 	if name.contains("Mobilization"):
 		return tex("actions", "troops")
-	if name.contains("Refugee") or name.contains("Famine") or name.contains("Bread"):
+	if name.contains("Refugee") or name.contains("Bread"):
 		return tex("events", "refugees")
 	return tex("actions", "revolt")

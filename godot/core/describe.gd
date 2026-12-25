@@ -1,71 +1,51 @@
-## Plain-language text for card, enhancement and signature effects (shown in the hand, tooltips and choices).
+## Plain names and text for the cards in a hand.
 class_name Describe
 extends RefCounted
 
-const TEXT := {
-	"gold": "%+d Gold", "works": "+%d Industry", "draw": "draw %d", "energy": "+%d Energy", "spies": "+%d spy",
-	"renown": "%+d renown", "calm": "calm unrest (%d)", "cycle": "cycle %d card", "intrigue": "+%d to covert actions",
-	"route": "open a trade route", "route_slot": "+%d route slot", "route_yield": "+%d route income",
-	"gold_per_route": "+%d Gold per route", "market": "a market day", "sell_best": "sell your best good (x%d)",
-	"subs": "+%d export capacity", "temp_store": "+%d storage this round", "store": "+%d storage", "store_all": "+%d storage for every good",
-	"lux": "+%d Luxuries", "output": "+%d output", "invest": "invest abroad", "patronage": "fund a patron",
-	"envoy": "%d envoys to city-states", "court": "court a circle", "seek_circle": "seek a hidden circle",
-	"expedition": "an expedition", "settle": "settle a new region", "rail": "lay a railway",
-	"callup": "call up the reserves", "free_callup": "a free call-up", "campaign": "an extra campaign",
-	"rally": "rally morale", "drill": "drill an army", "entrench": "dig in", "ration": "ration supplies",
-	"recall": "recall an army", "requisition": "requisition %d goods", "seize": "seize %d Industry",
-	"security": "+%d defence against spies", "purge": "purge spies", "sullen": "workers turn sullen",
-	"prepare": "keep a card for next turn", "free": "free to play", "bonds": "war bonds (repay later)",
-	"giant": "hire a giant", "mamluks": "raise a Mamluk regiment", "extra_option": "+%d choice when drafting",
-	"est_low": "help your unhappiest estate", "sell_colony": "sell a colony", "peace_gold": "%+d Gold in peacetime",
-}
+const Names := preload("res://ui/names.gd")
 
 
-static func effects(d) -> String:
-	if typeof(d) == TYPE_ARRAY:
-		if d.size() == 2 and typeof(d[1]) == TYPE_DICTIONARY:
-			return "Cost %d. %s" % [int(d[0]), effects(d[1])]
-		return ", ".join(d.map(func(x): return effects(x)))
-	if typeof(d) != TYPE_DICTIONARY:
-		return str(d)
-	var parts: Array = []
-	for k in d:
-		var v = d[k]
-		match k:
-			"exhaust":
-				continue
-			"minister":
-				parts.append("seat your best estate at Support 5+ as Minister")
-				continue
-			"claim_dispute":
-				parts.append("fight out a border dispute (odds shown, then rolled)")
-				continue
-			"forced_march":
-				parts.append("one army marches at double time for free")
-				continue
-			"est", "est2":
-				parts.append("%s %+.1f" % [v[0], float(v[1])])
-			"unit", "unit2":
-				parts.append("raise %s" % v)
-			"war_unit":
-				parts.append("at war: raise %s" % v)
-			"peace_unit":
-				parts.append("in peace: raise %s" % v)
-			"unit_disc":
-				parts.append("cheaper units (%s)" % str(v))
-			"cure":
-				parts.append("remove a %s issue" % v)
-			"policy":
-				parts.append("lasting policy: %s" % v)
-			"stock":
-				parts.append("gain " + ", ".join(v.keys().map(func(g): return "%d %s" % [int(v[g]), g])))
-			_:
-				var t: String = TEXT.get(k, k.replace("_", " ") + " %s")
-				if t.contains("%"):
-					parts.append(t % (int(v) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else v))
-				else:
-					parts.append(t)
-	var s := ", ".join(parts)
-	if d.has("exhaust"):
-		s += " (then removed from your deck)"
-	return s.substr(0, 1).to_upper() + s.substr(1)
+## {"name", "text"} of a card: "R:", "C:", "I:" or "T:".
+static func card(rules: Rules, p: PlayerState, c: String) -> Dictionary:
+	var id := c.substr(2)
+	match c.left(2):
+		"R:":
+			return {"name": Names.place(id), "text": _land(rules, rules.s.regions.get(id, {}))}
+		"C:":
+			if id.begins_with(Rules.RITE):
+				return {"name": id, "text": "The circle's rite: 1 Energy and 1 Veil."}
+			var d: Dictionary = Content.table("CARDS4").get(id, {})
+			var plus: bool = p.upgrades.get(c, "") == "plus" and d.has("plus")
+			return {"name": id + (" (+)" if plus else ""), "text": d["plus"]["text"] if plus else d.get("text", "")}
+		"I:":
+			var k := id.split("@")
+			var where := ""
+			if k.size() > 1:
+				where = " (%s)" % (Names.place(rules.s.T[k[1]]["h"]) if rules.s.T.has(k[1]) else k[1])
+			var info: Dictionary = rules.iss.info(c) if rules.iss != null else {}
+			return {"name": k[0] + where, "text": info.get("text", "")}
+		"T:":
+			var t: Dictionary = rules.dip.treaty_by_id(int(id)) if rules.dip != null else {}
+			if t.is_empty():
+				return {"name": "Treaty", "text": "It has ended."}
+			var other: int = t["b"] if t["a"] == p.pid else t["a"]
+			var given: Dictionary = Content.table("DIPLOMACY")["treaties"][t["kind"]]
+			var gives: Array = []
+			for g in given["card"]:
+				gives.append("draw %d" % given["card"][g] if g == "draw" else "+%d %s" % [given["card"][g], {"gold": "Gold", "works": "Works"}.get(g, g)])
+			return {"name": t["kind"], "text": "With %s. %s" % [rules.s.players[other].civ, ", ".join(gives).capitalize() if not gives.is_empty() else "Nothing to call on."]}
+	return {"name": c, "text": ""}
+
+
+## A region's land and what it yields, for the face of its card.
+static func _land(rules: Rules, r: Dictionary) -> String:
+	if r.is_empty():
+		return ""
+	var types := {}
+	for tid in r["terr"]:
+		var ty: String = rules.s.TTYPE.get(tid, "")
+		types[ty] = types.get(ty, 0) + 1
+	var parts: Array = types.keys().map(func(k): return "%s ×%d" % [k, types[k]] if types[k] > 1 else k)
+	var got: Dictionary = rules.dev.region_output(r) if rules.dev != null else {}
+	var gives: Array = got.keys().filter(func(k): return got[k] > 0).map(func(k): return "%d %s" % [got[k], {"gold": "Gold", "works": "Works"}.get(k, k)])
+	return "%s. Yields %s." % [", ".join(parts), ", ".join(gives) if not gives.is_empty() else "nothing"]

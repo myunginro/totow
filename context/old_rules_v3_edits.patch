@@ -1,0 +1,322 @@
+diff --git a/godot/core/intrigue.gd b/godot/core/intrigue.gd
+index 930e2d8..02392b3 100644
+--- a/godot/core/intrigue.gd
++++ b/godot/core/intrigue.gd
+@@ -21,6 +21,69 @@ func _bonus(r: Dictionary) -> int:
+ 	return b
+ 
+ 
++# ------------------------------------------------------------------ networks and watchers (rulebook 12)
++const MAX_AGENTS := 3
++
++
++## Watchers still in place: a post in a lost region lapses, and there are never more watchers than spies.
++func posted(p: PlayerState) -> Array:
++	var held := p.watchers.filter(func(w): return w == "" or (s.regions.has(w) and s.regions[w]["owner"] == p.pid))
++	return held.slice(0, maxi(0, p.spies))
++
++
++func free_spies(p: PlayerState) -> int:
++	return maxi(0, p.spies - int(p.cur.get("spies_used", 0)) - posted(p).size())
++
++
++func agents(p: PlayerState, rival: int) -> int:
++	return int(p.networks.get(rival, 0))
++
++
++func can_infiltrate(p: PlayerState, rival: int) -> bool:
++	return rival >= 0 and rival < s.seats and rival != p.pid and free_spies(p) >= 1 and agents(p, rival) < MAX_AGENTS
++
++
++## The spy is busy until next round; the agent stays until swept out.
++func infiltrate(p: PlayerState, rival: int) -> bool:
++	if not can_infiltrate(p, rival):
++		return false
++	p.cur["spies_used"] = int(p.cur.get("spies_used", 0)) + 1
++	p.networks[rival] = agents(p, rival) + 1
++	s.stat("infiltrate")
++	s.emit("covert", {"pid": p.pid, "private": true, "text": "%s: an agent is now in place in %s" % [p.civ, s.players[rival].civ]})
++	return true
++
++
++## Every foreign network in this realm loses one agent, and you learn whose.
++func sweep(p: PlayerState) -> bool:
++	if free_spies(p) < 1:
++		return false
++	p.cur["spies_used"] = int(p.cur.get("spies_used", 0)) + 1
++	var found: Array = []
++	for q in s.players:
++		if q.pid != p.pid and agents(q, p.pid) > 0:
++			q.networks[p.pid] = agents(q, p.pid) - 1
++			found.append(q.civ)
++			s.emit("covert", {"pid": q.pid, "private": true, "text": "%s's sweep catches one of your agents" % p.civ})
++	s.stat("sweep")
++	s.emit("covert", {"pid": p.pid, "private": true, "text": "%s: the sweep %s" % [p.civ, ("finds agents of " + ", ".join(found)) if not found.is_empty() else "finds nobody"]})
++	return true
++
++
++## Post or recall a watcher at a region of your own ("" = the Court). Watching is free but ties the spy up.
++func watch(p: PlayerState, place: String, on: bool) -> bool:
++	p.watchers = posted(p)
++	if not on:
++		if not p.watchers.has(place):
++			return false
++		p.watchers.erase(place)
++		return true
++	if free_spies(p) < 1 or (place != "" and (not s.regions.has(place) or s.regions[place]["owner"] != p.pid)):
++		return false
++	p.watchers.append(place)
++	return true
++
++
+ ## Up to three options: {kind, target, defence, label, value}. Value is a neutral hint; CPUs re-score.
+ func covert_options(p: PlayerState, r: Dictionary) -> Array:
+ 	var opts: Array = []
+@@ -90,9 +153,16 @@ func covert(p: PlayerState, r: Dictionary, opt, spies: int = -1) -> String:
+ 	var kind: String = opt["kind"]
+ 	var tgt = opt["target"]
+ 	var dfn: int = int(opt["defence"])
+-	var k: int = clampi(spies if spies > 0 else spies_needed(p, opt), 1, min(4, p.spies))
++	var k: int = clampi(spies if spies > 0 else spies_needed(p, opt), 1, maxi(1, min(4, p.spies - posted(p).size())))
+ 	p.spies -= k
+ 	var att := s.rng.randi_range(1, 6) + 2 * k
++	var foe := -1
++	if tgt is int:
++		foe = tgt
++	elif tgt != null and s.regions.has(tgt):
++		foe = int(s.regions[tgt]["owner"])
++	if foe >= 0 and foe != p.pid:
++		att += 2 * agents(p, foe)
+ 	var m: int
+ 	if kind in ["purge_agitators", "counterintel", "seek"]:
+ 		m = att - (s.rng.randi_range(1, 6) + dfn - 2)
+diff --git a/godot/core/magic.gd b/godot/core/magic.gd
+index a48a19d..bf3b36d 100644
+--- a/godot/core/magic.gd
++++ b/godot/core/magic.gd
+@@ -143,13 +143,19 @@ func court(p: PlayerState, r: Dictionary) -> bool:
+ 	return true
+ 
+ 
+-## Spend 2 of the circle's users on its rite.
++func rite_cost(p: PlayerState) -> int:
++	return 3 if rules.bound_by("Veil Accord", p.pid) else 2
++
++
++## Spend 2 of the circle's users on its rite (3 under the Veil Accord).
+ func rite(p: PlayerState, r: Dictionary) -> bool:
+-	if p.mages < 2 or r["circle"].is_empty() or r["circle"]["favour"] < 2 or r["owner"] != p.pid:
++	var cost := rite_cost(p)
++	var thin: int = 1 if s.veil >= 0.0 and s.veil < (40.0 + 6.0 * s.seats) / 2.0 else 0   # a thin Veil takes one more
++	if p.mages < cost + thin or r["circle"].is_empty() or r["circle"]["favour"] < 2 or r["owner"] != p.pid:
+ 		return false
+ 	if not rules.veil_spend(p, 1):
+ 		return false
+-	p.mages -= 2
++	p.mages -= cost
+ 	s.stat("rites")
+ 	var k: String = r["circle"]["rite"]
+ 	var gc: float = rules.q["gold_cap"]
+@@ -173,6 +179,8 @@ func rite(p: PlayerState, r: Dictionary) -> bool:
+ 				rules.remove_issue(p)
+ 			else:
+ 				p.v3["rifts"] = int(p.v3.get("rifts", 0)) + 1
++				if rules.bound_by("Veil Accord", p.pid):
++					rules.vp(p, "Veil Accord", 1)
+ 			s.turb = max(0.0, s.turb - 3)
+ 		"transmute":
+ 			var need: Array = rules.GOODS.filter(func(g): return rules.econ.unmet_count(p, g) > 0)
+diff --git a/godot/core/military.gd b/godot/core/military.gd
+index d7fdaf9..49bae11 100644
+--- a/godot/core/military.gd
++++ b/godot/core/military.gd
+@@ -283,6 +283,8 @@ func move_targets(a: Dictionary) -> Array[String]:
+ 	var nbs: PackedStringArray = s.regions[a["reg"]].get("padj", s.regions[a["reg"]]["adj"]) if rules.ter.on() else s.regions[a["reg"]]["adj"]
+ 	for n in nbs:
+ 		var r: Dictionary = s.regions[n]
++		if rules.neutral(n) and not rules.neutral(a["reg"]):
++			continue
+ 		if (r["owner"] == a["owner"] or rules.free_wild(n)) and army_at(n, a["owner"]).is_empty():
+ 			var hostile := army_at(n)
+ 			if hostile.is_empty() or hostile["owner"] == a["owner"]:
+@@ -299,24 +301,24 @@ func attack_targets(p: PlayerState, a: Dictionary) -> Array[String]:
+ 		if rules.ter.on() and rules.ter.attack_reach(a, n, false) == "":
+ 			continue
+ 		var o: int = r["owner"]
+-		if o == p.pid:
++		if o == p.pid or (rules.neutral(n) and not rules.neutral(a["reg"])):
+ 			continue
+ 		if o >= 0:
+-			if truce(p.pid, o):
++			if truce(p.pid, o) or rules.ceasefire(p.pid, o) and at_war(p.pid, o):
+ 				continue
+ 			out.append(n)
+ 		elif r["kind"] in ["kingdom", "militarist", "lordship", "gp"]:
+ 			out.append(n)
+ 		elif r["kind"] == "wild":
+ 			var h := army_at(n)
+-			if not h.is_empty() and h["owner"] != p.pid and at_war(p.pid, h["owner"]):
++			if not h.is_empty() and h["owner"] != p.pid and at_war(p.pid, h["owner"]) and not rules.ceasefire(p.pid, h["owner"]):
+ 				out.append(n)
+ 	out.sort()
+ 	return out
+ 
+ 
+ func move_army(a: Dictionary, to: String) -> bool:
+-	if not can_move(a) or not move_targets(a).has(to):
++	if not can_move(a) or not move_targets(a).has(to) or (rules.neutral(to) and not rules.neutral(a["reg"])):
+ 		return false
+ 	var from: String = a["reg"]
+ 	if rules.ter.on():
+@@ -344,6 +346,13 @@ func move_army(a: Dictionary, to: String) -> bool:
+ ## Attack costs 1 Energy. Declares war on a nation if needed. Returns the battle result, or {} if not allowed.
+ func attack(p: PlayerState, a: Dictionary, target: String, storm: bool = false, landing: bool = false) -> Dictionary:
+ 	var cost := int(rules.q["attack_cost"]) + (1 if storm or landing else 0)
++	if rules.neutral(target) and not rules.neutral(a["reg"]):
++		return {}
++	var foe: int = s.regions[target]["owner"]
++	if foe < 0 and s.regions[target]["kind"] == "wild" and not army_at(target).is_empty():
++		foe = army_at(target)["owner"]
++	if foe >= 0 and at_war(p.pid, foe) and rules.ceasefire(p.pid, foe):
++		return {}
+ 	if bool(rules.q.get("v3_war", true)) and not rules.march_declares(p, target):
+ 		return {}
+ 	if not can_act(a) or p.energy < cost or (not landing and not attack_targets(p, a).has(target)):
+@@ -470,6 +479,8 @@ func attack(p: PlayerState, a: Dictionary, target: String, storm: bool = false,
+ 		p.cur["conquered"] = true
+ 		if rules.tm.on() and s.T.has(rules.tm.attack_tid) and s.regions[s.T[rules.tm.attack_tid]["h"]]["owner"] == p.pid:
+ 			a["ter"] = rules.tm.attack_tid
++			a.erase("hex")
++			a.erase("cover")
+ 			a["reg"] = s.T[a["ter"]]["h"]
+ 		else:
+ 			a["reg"] = rules.tm.resolve(target) if rules.tm.on() else target
+@@ -547,6 +558,8 @@ func reason(p: PlayerState, q: int, rname: String) -> String:
+ 
+ 
+ func declare(p: PlayerState, q: int, rname: String = "") -> void:
++	if rules.ceasefire(p.pid, q):
++		rules.break_ceasefire(p.pid)          # before the allies are called: they aren't breaking it
+ 	var rs := reason(p, q, rname)
+ 	var half := 0.5 if rs != "" else 1.0
+ 	var border := {}
+@@ -722,6 +735,7 @@ func front_demand(p: PlayerState) -> Dictionary:
+ 	var mob := 1.4 if p.mob >= 3 else 1.0
+ 	if p.policies.has("Total War") and at_war_now:
+ 		mob *= 0.8
++	var limited := rules.bound_by("Arms Limitation", p.pid)
+ 	for a in armies_of(p.pid):
+ 		var dm := distance_mult(p, a["reg"])
+ 		for u in a["units"]:
+@@ -730,6 +744,8 @@ func front_demand(p: PlayerState) -> Dictionary:
+ 				var x: float = float(b[g]) / 10.0 * dm * float(bm.get(g, 1.0))
+ 				if mobil:
+ 					x *= mob
++				if g == "Grain" and limited and a["units"].size() > 12:
++					x *= 2.0
+ 				if g == "Fuel" and p.policies.has("Hyperbaric Calculus"):
+ 					x *= 0.5
+ 				need[g] = need.get(g, 0.0) + x
+@@ -828,6 +844,8 @@ func raid(p: PlayerState, a: Dictionary, target: String) -> bool:
+ 	var o: int = tr["owner"]
+ 	if o < 0 or not at_war(p.pid, o) or not s.regions[a["reg"]]["adj"].has(target):
+ 		return false
++	if rules.ceasefire(p.pid, o) or (rules.neutral(target) and not rules.neutral(a["reg"])):
++		return false
+ 	p.energy -= int(rules.q["raid_cost"])
+ 	var n: int = a["units"].size()
+ 	var light = float(a["units"].filter(func(u): return flag(u["t"], "light")).size()) / max(1, n)
+@@ -877,7 +895,7 @@ func landing_targets(p: PlayerState, a: Dictionary) -> Array:
+ 			continue
+ 		for rn in s.seas[sz]["regions"]:
+ 			var o: int = s.regions[rn]["owner"]
+-			if o >= 0 and o != p.pid and at_war(p.pid, o) and not out.has(rn):
++			if o >= 0 and o != p.pid and at_war(p.pid, o) and not rules.ceasefire(p.pid, o) and not rules.neutral(rn) and not out.has(rn):
+ 				out.append(rn)
+ 	return out
+ 
+@@ -1031,7 +1049,7 @@ func sail(f: Dictionary, to: String) -> bool:
+ ## Fleets that f may fight in its sea.
+ func naval_targets(f: Dictionary) -> Array:
+ 	var p: PlayerState = s.players[f["owner"]]
+-	return s.fleets.filter(func(x): return x["sea"] == f["sea"] and not x["ships"].is_empty() and x != f and hostile_to(x["owner"], p))
++	return s.fleets.filter(func(x): return x["sea"] == f["sea"] and not x["ships"].is_empty() and x != f and hostile_to(x["owner"], p) and not (at_war(p.pid, x["owner"]) and rules.ceasefire(p.pid, x["owner"])))
+ 
+ 
+ func naval_battle(fa: Dictionary, fb: Dictionary) -> Dictionary:
+diff --git a/godot/core/society3.gd b/godot/core/society3.gd
+index 3bab236..ed76f8e 100644
+--- a/godot/core/society3.gd
++++ b/godot/core/society3.gd
+@@ -501,40 +501,14 @@ func double_time(p: PlayerState, a: Dictionary, free := false) -> bool:
+ 	return true
+ 
+ 
+-## Footprint in mini-hexes by formation (rulebook section 9).
++## The width of an army's footprint in mini-hexes when nobody chooses its hexes: by formation, one a unit at most.
+ static func footprint_size(a: Dictionary) -> int:
+-	var n: int = a["units"].size()
+-	match a.get("formation", "line"):
+-		"column":
+-			return 1
+-		"cordon":
+-			return clampi(n, 1, 8)
+-		"massed":
+-			return 1 if n <= 3 else 2
+-	return clampi(ceili(n / 2.0), 1, 3)
+-
+-
+-## The mini-hexes an army covers: grown out from the middle of its territory (cordon spreads along the border).
++	return mini(MiniHex.cover_normal(a), MiniHex.cover_max(a))
++
++
++## The mini-hexes an army covers (indices of s.mhex), its own hex first: see MiniHex.footprint.
+ func footprint(a: Dictionary) -> Array:
+ 	var mh: MiniHex = s.mhex
+-	var t: String = a.get("ter", "")
+-	if mh == null or not mh.hexes_of.has(t):
++	if mh == null:
+ 		return []
+-	var hx: Array = mh.hexes_of[t]
+-	var c := Vector2.ZERO
+-	for i in hx:
+-		c += mh.centre[i]
+-	c /= float(hx.size())
+-	var order: Array = hx.duplicate()
+-	if a.get("formation", "") == "cordon":
+-		var border := func(i: int) -> int:
+-			var k := 0
+-			for nb in MiniHex.neighbours(mh.keys[i]):
+-				var j: int = mh.index.get(nb, -1)
+-				if j >= 0 and mh.tid[j] != t:
+-					k += 1
+-			return k
+-		order.sort_custom(func(x, y): return border.call(x) > border.call(y))
+-	else:
+-		order.sort_custom(func(x, y): return mh.centre[x].distance_squared_to(c) < mh.centre[y].distance_squared_to(c))
+-	return order.slice(0, footprint_size(a))
++	return mh.footprint(a).map(func(k): return mh.index[k])
+--- a/godot/core/economy.gd
++++ b/godot/core/economy.gd
+@@ -415,6 +415,8 @@
+ 		var f_: float = p.route_f.get(rn, 1.0)
+ 		var g: String = s.regions[rn]["good"]
+ 		inc += f_ * (0.5 + float(s.price.get(g, 3)) / 4.0 + (1.0 if p.routes[rn] == "sea" and (p.perks.has("sea_yield") or p.perks.has("navy")) else 0.0))
++		if f_ > 0.0 and rules.measure_on("Trade Pact"):
++			inc += 1.0
+ 		var o: int = s.regions[rn]["owner"]
+ 		if o >= 0 and o != p.pid:
+ 			s.players[o].gold = min(float(rules.q["gold_cap"]), s.players[o].gold + 0.5)
+@@ -427,9 +429,11 @@
+ 			if eff != null:
+ 				yb += float(eff.get("route_yield", 0))
+ 	inc += min(yb, 2.0 * p.routes.size())
+-	inc += p.concessions.filter(func(c): return s.regions[c]["owner"] != p.pid).size()
+ 	if p.t("Merchants") >= 3:
+ 		inc += p.routes.size()
++	if rules.measure_on("Sanctions") and rules.measure_target("Sanctions") == p.pid:
++		inc *= 0.5             # everything the routes earn, before concessions and other income
++	inc += p.concessions.filter(func(c): return s.regions[c]["owner"] != p.pid).size()
+ 	if p.perks.has("silver"):
+ 		inc += 2
+ 	if p.perks.has("neutrality") and rules.wars_of(p.pid).is_empty():

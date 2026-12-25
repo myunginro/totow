@@ -1,18 +1,22 @@
 ## Game setup: seats (human or CPU, difficulty, nation, focus), rounds, seed, and world generation options with a preview.
 extends Control
 
+const Names := preload("res://ui/names.gd")
+const WorldOptions := preload("res://ui/world_options.gd")
+
 var seats := 6
-var rounds := 18
+var rounds := 14
 var seed_edit: LineEdit
-var world := {"size": "standard", "land_frac": 0.58, "far_frac": 0.45, "islands": 3, "minors": 2.2, "great_powers": -1, "ocean_gap": 3,
-	"coast_rough": 1.0, "bays": 6, "peninsulas": 3}
-var rules_opts := {"territories": true, "terrain": true, "mountainousness": 1.0, "river_density": 1.0, "lake_density": 1.0}
+var world := WorldOptions.world_defaults()
+var rules_opts := WorldOptions.rules_defaults()
 var seat_rows: VBoxContainer
 var seat_cfg: Array = []
 var preview: MapView
 var preview_state: GameState
 var info: Label
-const SIZES := ["small", "standard", "large", "huge"]
+var map_area: Control
+var label_w := 168.0
+var slider_w := 130.0
 const DIFFS := ["easy", "normal", "hard"]
 
 
@@ -21,22 +25,34 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	UIKit.backdrop(self)
 	Content.load_all()
+	var page := VBoxContainer.new()
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.offset_left = 16
+	page.offset_right = -16
+	page.offset_top = 8
+	page.offset_bottom = -12
+	page.add_theme_constant_override("separation", 6)
+	add_child(page)
+	page.add_child(FM.plate_head("Twilight of the Old World — Vol. I: The Muster", "New game"))
 	var root := HBoxContainer.new()
-	root.position = Vector2(30, 30)
-	root.add_theme_constant_override("separation", 20)
-	add_child(root)
-	# ---- left: game and world options
+	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_theme_constant_override("separation", 2)
+	page.add_child(root)
+	# ---- left: game and world options, in two columns
+	var wide := get_viewport_rect().size.x >= 1500
+	label_w = 168.0 if wide else 120.0
+	slider_w = 130.0 if wide else 76.0
 	var left := PanelContainer.new()
-	left.custom_minimum_size = Vector2(520, 820)
+	left.add_theme_stylebox_override("panel", FM.box("panel", 26, 20))
 	root.add_child(left)
 	var lsc := ScrollContainer.new()
 	lsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left.add_child(lsc)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lsc.add_child(v)
-	v.add_child(UIKit.label("New game", 28))
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 14)
+	lsc.add_child(cols)
+	var v := _column(cols)
+	v.add_child(FM.heading("The war", 20))
 	var seats_spin := SpinBox.new()
 	seats_spin.min_value = 4
 	seats_spin.max_value = 8
@@ -44,90 +60,88 @@ func _ready() -> void:
 	seats_spin.value_changed.connect(func(x):
 		seats = int(x)
 		_rebuild_seats())
-	v.add_child(UIKit.row([UIKit.label("Nations"), seats_spin]))
+	v.add_child(UIKit.row([_name("Nations"), seats_spin]))
 	var rounds_spin := SpinBox.new()
-	rounds_spin.min_value = 10
-	rounds_spin.max_value = 30
+	rounds_spin.min_value = 8
+	rounds_spin.max_value = 20
 	rounds_spin.value = rounds
 	rounds_spin.value_changed.connect(func(x): rounds = int(x))
-	v.add_child(UIKit.row([UIKit.label("Rounds"), rounds_spin]))
-	v.add_child(UIKit.row([UIKit.label("Rounds end"), UIKit.option(["When everyone is ready", "On a 2-minute timer", "On a 4-minute timer"], 0, func(i):
+	v.add_child(UIKit.row([_name("Last round"), rounds_spin]))
+	v.add_child(UIKit.row([_name("Rounds end"), UIKit.option(["When all are ready", "On a 2-minute timer", "On a 4-minute timer"], 0, func(i):
 		rules_opts["round_mode"] = "ready" if i == 0 else "timed"
 		rules_opts["plan_seconds"] = [120, 120, 240][i])]))
 	seed_edit = LineEdit.new()
 	seed_edit.text = str(randi() % 100000)
 	seed_edit.custom_minimum_size = Vector2(120, 0)
-	v.add_child(UIKit.row([UIKit.label("Map seed"), seed_edit, UIKit.button("Random", func(): seed_edit.text = str(randi() % 100000))]))
-	v.add_child(UIKit.label("World", 20))
-	v.add_child(UIKit.row([UIKit.label("Map size"), UIKit.option(["Small", "Standard", "Large", "Huge"], 1, func(i): world["size"] = SIZES[i])]))
-	v.add_child(_slider_row("Land share of the home continent", 0.42, 0.72, 0.02, "land_frac"))
-	v.add_child(_slider_row("Far shores (0 = none)", 0.0, 0.7, 0.05, "far_frac"))
-	v.add_child(_slider_row("Ocean gap to the far shores", 2, 6, 1, "ocean_gap"))
-	v.add_child(_slider_row("Islands", 0, 10, 1, "islands"))
-	v.add_child(_slider_row("City-states per nation", 0.5, 4.0, 0.1, "minors"))
-	v.add_child(UIKit.row([UIKit.label("Great powers"), UIKit.option(["Auto", "None", "1", "2", "3"], 0, func(i): world["great_powers"] = i - 1)]))
-	v.add_child(_slider_row("Coast roughness", 0.0, 2.0, 0.1, "coast_rough"))
-	v.add_child(_slider_row("Bays", 0, 15, 1, "bays"))
-	v.add_child(_slider_row("Peninsulas", 0, 8, 1, "peninsulas"))
-	v.add_child(UIKit.label("Terrain", 20))
-	var tcb := CheckBox.new()
-	tcb.text = "Territories (regions split 2-5 ways)"
-	tcb.button_pressed = true
-	tcb.toggled.connect(func(on): rules_opts["territories"] = on)
-	var tcb2 := CheckBox.new()
-	tcb2.text = "Terrain, rivers and lakes"
-	tcb2.button_pressed = true
-	tcb2.toggled.connect(func(on): rules_opts["terrain"] = on)
-	v.add_child(UIKit.row([tcb, tcb2]))
-	v.add_child(_slider_row("Mountainousness", 0.0, 2.0, 0.1, "mountainousness", rules_opts))
-	v.add_child(_slider_row("River density", 0.0, 3.0, 0.1, "river_density", rules_opts))
-	v.add_child(_slider_row("Lake density", 0.0, 3.0, 0.1, "lake_density", rules_opts))
-	v.add_child(UIKit.button("Preview map", _preview))
-	info = UIKit.label("", 14)
-	v.add_child(info)
-	v.add_child(UIKit.row([UIKit.button("Start game", _start, 160), UIKit.button("Back", func(): App.goto("res://ui/landing.tscn"))]))
+	v.add_child(UIKit.row([_name("Map seed"), seed_edit, UIKit.button("Random", func():
+		seed_edit.text = str(randi() % 100000)
+		_preview())]))
+	WorldOptions.world(v, world, label_w, slider_w)
+	v = _column(cols)
+	WorldOptions.ground(v, world, rules_opts, label_w, slider_w)
+	root.add_child(FM.pillar())
 	# ---- right: seats and preview
 	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 12)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
 	root.add_child(right)
 	var sp := PanelContainer.new()
-	sp.custom_minimum_size = Vector2(980, 330)
+	sp.add_theme_stylebox_override("panel", FM.box("panel", 26, 18))
 	right.add_child(sp)
 	seat_rows = VBoxContainer.new()
+	seat_rows.add_theme_constant_override("separation", 3)
 	sp.add_child(seat_rows)
 	var pp := PanelContainer.new()
-	pp.custom_minimum_size = Vector2(980, 470)
-	pp.clip_contents = true
+	pp.add_theme_stylebox_override("panel", FM.box("panel", 26, 14))
+	pp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(pp)
+	var chart := VBoxContainer.new()
+	pp.add_child(chart)
+	map_area = Control.new()
+	map_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_area.clip_contents = true
+	chart.add_child(map_area)
 	preview = MapView.new()
-	preview.position = Vector2(10, 10)
-	pp.add_child(preview)
+	map_area.add_child(preview)
+	info = FM.caption("", 14)
+	info.clip_text = true
+	chart.add_child(info)
+	# ---- foot: always on screen
+	var start := FM.button("Start game", _start, "btn_red", 20)
+	start.custom_minimum_size = Vector2(220, 46)
+	var foot := FM.row([FM.button("Back", func(): App.goto("res://ui/landing.tscn"), "btn", 17),
+		FM.button("Redraw the map", _preview, "btn", 17), start], 14)
+	foot.alignment = BoxContainer.ALIGNMENT_END
+	page.add_child(foot)
 	_rebuild_seats()
+	map_area.resized.connect(_fit_preview)
+	_preview.call_deferred()
 
 
-func _slider_row(text: String, a: float, b: float, step: float, key: String, into: Dictionary = {}) -> HBoxContainer:
-	var dst: Dictionary = into if not into.is_empty() else world
-	var val := UIKit.label("%.2f" % dst[key] if step < 1 else str(int(dst[key])))
-	val.custom_minimum_size = Vector2(50, 0)
-	var sl := UIKit.slider(a, b, step, float(dst[key]), func(x):
-		dst[key] = x
-		val.text = "%.2f" % x if step < 1 else str(int(x)))
+func _column(parent: Control) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	parent.add_child(v)
+	return v
+
+
+func _name(text: String) -> Label:
 	var l := UIKit.label(text)
-	l.custom_minimum_size = Vector2(250, 0)
-	return UIKit.row([l, sl, val])
+	l.custom_minimum_size = Vector2(label_w, 0)
+	return l
 
 
 func _rebuild_seats() -> void:
 	for c in seat_rows.get_children():
 		c.queue_free()
-	seat_rows.add_child(UIKit.label("Seats", 20))
+	seat_rows.add_child(FM.heading("The seats", 20))
 	var nations: Array = Content.table("NATIONS").keys()
 	nations.sort()
 	while seat_cfg.size() < seats:
 		seat_cfg.append({"kind": "human" if seat_cfg.is_empty() else "cpu", "difficulty": App.settings["difficulty"], "civ": "", "focus": ""})
 	for i in seats:
 		var c: Dictionary = seat_cfg[i]
-		var kind := UIKit.option(["Human (this computer)", "CPU"], 0 if c["kind"] == "human" else 1, func(k): c["kind"] = "human" if k == 0 else "cpu")
+		var kind := UIKit.option(["Human", "CPU"], 0 if c["kind"] == "human" else 1, func(k): c["kind"] = "human" if k == 0 else "cpu")
 		var diff := UIKit.option(["Easy", "Normal", "Hard"], DIFFS.find(c["difficulty"]), func(k): c["difficulty"] = DIFFS[k])
 		var civ := UIKit.option(["Random nation"] + nations, 0 if c["civ"] == "" else nations.find(c["civ"]) + 1, func(k): c["civ"] = "" if k == 0 else nations[k - 1])
 		var foci := ["build", "explore", "trade", "war"]
@@ -135,6 +149,8 @@ func _rebuild_seats() -> void:
 		var sw := ColorRect.new()
 		sw.color = GameState.NATION_COLORS[i]
 		sw.custom_minimum_size = Vector2(22, 22)
+		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		kind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		seat_rows.add_child(UIKit.row([sw, UIKit.label("Seat %d" % (i + 1)), kind, diff, focus]))
 
 
@@ -164,14 +180,24 @@ func _preview() -> void:
 	var m := Match.from_setup(_make_setup())
 	var w := {"W": m.state.W, "H": m.state.H, "regions": m.state.region_names.map(func(n): return m.state.regions[n])}
 	preview_state = m.state
+	Names.use(m.state)
 	preview.state = preview_state
 	preview.sea_center.clear()
-	preview.hex_size = min(950.0 / (1.7320508 * (w["W"] + 0.5)), 450.0 / (1.5 * w["H"] + 0.5))
-	preview.queue_redraw()
+	_fit_preview()
 	var kinds := {}
 	for r in w["regions"]:
 		kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
 	info.text = "%d x %d map, %d regions: %d empty, %d city-state, %d great power; %d rivers, %d lakes" % [w["W"], w["H"], w["regions"].size(), kinds.get("wild", 0), kinds.get("kingdom", 0) + kinds.get("militarist", 0), kinds.get("gp", 0), m.state.river_list.size(), m.state.lakes.size()]
+
+
+func _fit_preview() -> void:
+	if preview_state == null:
+		return
+	var room := map_area.size
+	preview.hex_size = maxf(3.0, minf(room.x / (1.7320508 * (preview_state.W + 0.5)), room.y / (1.5 * preview_state.H + 0.5)))
+	preview.sea_center.clear()
+	preview.position = Vector2(maxf(0.0, (room.x - preview.hex_size * 1.7320508 * (preview_state.W + 0.5)) * 0.5), maxf(0.0, (room.y - preview.hex_size * (1.5 * preview_state.H + 0.5)) * 0.5))
+	preview.queue_redraw()
 
 
 func _start() -> void:

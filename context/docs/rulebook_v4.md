@@ -41,7 +41,7 @@ The world is generated fresh each game from small hexes called **mini-hexes**. Y
 
 ### Territory types
 
-Every territory has a type and a **base output**, paid to its owner at every Upkeep whether or not its region card is played. This is your steady income, shown in the resource ledger. Developments raise or lower it. Towns and the Capital also have **1 base Works**, the small trades and workshops of any settled place, on top of any Works in the table; factories, ports and other developments add more. Works are **labour**, added to your capacity each round rather than stored.
+Every territory has a type and a **base output**, paid to its owner at every Upkeep whether or not its region card is played. This is your steady income, shown in the resource ledger. Developments raise or lower it. **Towns** are the Mill Town, Foundry, Market Town, Harbour, Garrison Town, University Town and Cathedral Town. Towns and the Capital also have **1 base Works**, the small trades and workshops of any settled place, on top of any Works in the table (so the Capital makes 3); factories, ports and other developments add more. Works are **labour**, added to your capacity each round rather than stored.
 
 | Type | Base output (each Upkeep) | Also |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ There are no formal Cities: a territory’s settlement grows denser on the map a
 | Explored | Terrain, types and borders as you last saw them |
 | In sight | Everything now, including armies, fleets and buildings |
 
-Your territories, armies, fleets, Post Towns, allies and trade treaties give sight.
+Your territories, armies, fleets, allies and trade routes give sight.
 
 ## Your nation
 
@@ -110,21 +110,22 @@ A nation is its land, its resources, its deck and its five estates. Estates show
 
 Every territory has **people** and a **capacity**: how many it can house and employ. Its bar on the map shows people against capacity. People are never spent; they grow into empty capacity when your nation has food to spare, and shrink when it doesn’t.
 
-**Capacity.** Each territory type has a base capacity: Wilds and Marsh 1, other land 3, towns 5, the Capital 8. Every development raises it by its printed amount, usually +1 or +2, because new work and housing draw new people.
+**Capacity.** Each territory type has a base capacity: Wilds 1, other land 3, towns 5, the Capital 8. Every development raises it by its printed amount, usually +1 or +2, because new work and housing draw new people.
 
 ### Food
 
-Your whole nation eats from one Grain pool at Upkeep. **People eat first,** 1 Grain per 5 (rounded up); then armies eat 1 Grain per 2 units.
+Your whole nation eats from one Grain pool at Upkeep. **People eat first,** 1 Grain per 5 (rounded up), not counting those who live off the land; then armies eat 1 Grain per 2 units.
 
-- **Growth.** Spare Grain means this round’s surplus after eating, not your stockpile. Each spare Grain brings 1 new person, up to **1 per 3 territories** you own (at least 1) each round. Growth reads the surplus; it doesn’t spend it.
+- **Living off the land.** The first **2 people** of every territory (1 in Wilds) feed themselves: they never eat from the pool, and hunger never drives them away. A territory with fewer gains 1 person each round on its own, needing no spare Grain and not counting toward the growth limit below. Restless, occupied and besieged territories don’t recover this way, and sieges and burning can still take these people.
+- **Growth.** Spare Grain means this round’s surplus after eating, not your stockpile: what your land, Levies, cards and deals brought in, less what you gave away and what was eaten. Each spare Grain brings 1 new person, up to **1 per 3 territories** you own (at least 1) each round. Growth reads the surplus; it doesn’t spend it.
 - **Where they settle.** The first new person each round goes to your **priority region**, if you have marked one and it has room. The rest go to territories below capacity, drawn at random but weighted toward the biggest gaps, territories on a road or rail line, and territories with a development finished this round. Restless and occupied territories get none. The map shows next round’s likely arrivals as faint pips.
-- **People short of food.** If Grain can’t feed your people, they leave or die until demand meets supply, at most 1 per 3 territories each round, in reverse of the settling order. If it happens two rounds in a row, the worst-hit territory takes a Disorder Issue.
+- **People short of food.** If Grain can’t feed your people, they leave or die until demand meets supply, at most 1 per 3 territories each round, in reverse of the settling order, but never those living off the land. If it happens two rounds in a row, the worst-hit territory takes a Disorder Issue.
 - **Armies short of food.** An army that isn’t fed loses morale, faster each round it goes hungry: −1 the first round, −2 the second, −3 the third. Each point of morale lost is −1 edge in battle (within the usual cap). At 0 morale, one unit deserts each round until the army is fed. A fed army regains 1 morale a round, up to its full 3.
 - **New land** starts with 1 person in each newly owned territory.
 
 ### What people do
 
-**People staff the territory, base first.** A territory’s base output never depends on people. People first fill its **base capacity**; anyone beyond that staffs its developments, **in the order they were built**. Each Yield development has its own housing (its printed capacity, usually 1 or 2): fully staffed, it gives its full bonus; half staffed, half (rounded up); unstaffed, nothing.
+**People staff the territory, base first.** A territory’s base output never depends on people. People first fill its **base capacity**; anyone beyond that staffs its developments, **in the order they were built**. Each Yield development has its own housing (its printed capacity, usually 1 or 2): fully staffed, it gives its full bonus; half staffed, half (rounded up); unstaffed, nothing. Only Yields need staff; a Rider’s housing is simply more room.
 
 - **Building never lowers output.** A new development adds its housing at the end of the queue, so everything already staffed stays staffed. Each new development also brings **1 person** with it, if your nation has spare Grain, so it starts at least partly working.
 - **When people are lost,** the most recently built development loses its staff first.
@@ -212,7 +213,7 @@ Estates rarely give points. The one exception is **your own estate**: its tree i
 
 1. **The map.** The world is generated and seats are placed. Most of it starts under fog.
 2. **The deal.** Each player is dealt **3 nations** (2 at 7 or 8 players) and **2 plans** (War, Explore, Build or Trade). Everyone secretly keeps one of each, and all choices are revealed together.
-3. **Your start.** Your capital region and one neighbouring region, a starting army, 4 Gold and 2 of each good. Each starting territory has 2 people; the Capital has 5.
+3. **Your start.** Your capital region and one neighbouring region, a starting army, 4 Gold and 2 of each good. Each starting territory has 2 people (Wilds 1); the Capital has 5.
 4. **Your deck** of about 8 cards: your region cards, four basic court cards and two national cards. Every estate starts at favour 2. Shuffle it and draw 5.
 
 Your **plan** is your nation’s ambition. It earns bonus points from one source (section on Scoring) but never stops you scoring from the others.
@@ -233,13 +234,13 @@ next round
 1. **Plan.** Draw up to 5 cards. Play cards, give each army a destination and the mini-hexes it will cover, give each fleet a mission, and make offers to other nations. You plan against the board as it stood at the start of the round, as far as your sight reaches.
 2. **Reveal.** All plans flip at once, as far as fog lets you see them.
 3. **Resolve**, in six steps:
-   1. **Home:** Levy, Develop, building, mustering, laws. Can’t fail.
+   1. **Home:** Issue penalties, then Levy, Develop, building, mustering, laws. Can’t fail.
    2. **Expansion:** settlers and voyages land.
    3. **Intrigue:** spying and sabotage.
    4. **Diplomacy and peace:** offers are answered; peace signed here cancels this round’s battles between those nations.
    5. **Movement and battles.**
    6. **Deliveries:** goods and Gold promised in signed deals change hands.
-4. **Upkeep.** Income, Grain and Gold upkeep, Issue penalties, food and growth, Fuel, and scores are checked against the target.
+4. **Upkeep.** Income is paid (its Works are next round’s labour), then routes and held payments, then people and armies eat, people grow or leave, Fuel burns, and Gold upkeep is paid. Scores are checked against the target.
 5. **Dispatch.** News from your nation: take one of 3 offered cards, each born of an event, or skip for 1 Gold.
 
 **Ending Plan.** The host picks a mode: **Ready** (the round resolves when the last player is ready, with an optional last-player clock) or **Timed** (2 or 4 minutes). An order that becomes impossible fails: its costs are refunded, the Energy is spent and the card returns next round.
@@ -334,15 +335,17 @@ Every round you decide where your labour, goods and Gold go. There are five ways
 
 **Upkeep.** Armies eat 1 Grain per 2 units; people eat as described under Population. Each owned territory beyond 10 costs 1 Gold. If you can’t pay Gold, you take a Debt Due Issue.
 
-**Fuel.** At Upkeep, every 2 rail you own burn 1 Fuel, and so does each steam unit and each industrial development. Anything you can’t fuel is idle next round: its development produces nothing, its steam unit can’t move or fight at full strength, and armies on unfuelled rail march at road speed.
+**Running costs.** Some buildings and units print a running cost: goods they use at every Upkeep, such as 1 Fuel for a Steam Mill or a steam unit. Every 2 rail you own burn 1 Fuel as well. People and armies eat first; then your stores pay the running costs.
 
-**Projects.** Labour is set at the start of each Plan. Anything that costs more Works than you have that round becomes a **project**: pay its goods when you start, then Works as you go. You may have up to **2 open projects**; spare labour flows into them automatically, with no card or Energy needed. A project shows on the map as scaffolding. Progress stops while its territory is occupied, and razing destroys it.
+**When a good runs short, you choose what runs.** Everything that doesn’t need the scarce good is paid for as usual. For the rest, you go through your realm territory by territory at the start of your next Plan and pick which buildings to supply, along with your armies, your fleets and your rail, as far as your stores reach. Whatever you leave out stands idle until the next Upkeep: a building produces nothing, a unit that burns Fuel has half its power and move, and armies on idle rail march at road speed. A besieged territory pays its running costs from its own output only, oldest building first.
+
+**Projects.** Labour is set at the start of each Plan. A development, building or wonder that costs more Works than you have left that round becomes a **project**: pay its goods when you start, then Works as you go. You may have up to **2 open projects**; spare labour flows into them automatically at the end of the round, oldest first, with no more cards or Energy. A project shows on the map as scaffolding. Progress stops while its territory is occupied, and razing destroys it.
 
 ### Trade routes
 
 Trade works like caravans in Civilization. The first trip is a journey; after that the route is a standing line on the map that pays at every Upkeep.
 
-**Opening a route.** Muster a **Caravan** in a region with a Market Town (3 Works, 2 Gold) or a **Merchantman** at a Harbour (4 Works, 2 Gold). During Plan, choose from **3 to 4 destinations**: cities of other nations and of old kingdoms, some of them rumours in the fog. Each option shows:
+**Opening a route.** Muster a **Caravan** in a region with a Market Town (3 Works, 2 Gold) or a **Merchantman** at a Harbour (4 Works, 2 Gold). During Plan, choose from **3 to 4 destinations**: towns of other nations and of old kingdoms, some of them rumours in the fog. Each option shows:
 
 | Shown | How it is set |
 | --- | --- |
@@ -486,7 +489,7 @@ An army moves as far as its slowest unit, in mini-hexes. Plains cost 1; forest, 
 | **Screen** (4 to 5 wide) | Covering a front or a pass cheaply; easy to break in one place |
 | **Salient** (a frontage that pokes forward) | Reaching around an enemy’s edge, or driving into a thin spot |
 
-Every covered mini-hex **blocks** enemy movement (they must stop and fight) and **cuts** any trade route that passes through it.
+Every covered mini-hex **blocks** enemy movement (they must stop and fight) and pushes trade routes away: a route keeps 2 mini-hexes clear of foreign armies (section on Trade routes).
 
 ### Marching
 
@@ -726,6 +729,7 @@ Every point is counted **live**: your score is always what you would score if th
 | **Estates** | 2 when your own estate first reaches favour 5 | Kept |
 | **Discovery** | 1 per first landing on a coast (max 3); 1 per relic held | Kept / held |
 | **Rifts** | 1 per Rift closed outside your land | Kept |
+| **Renown** | 1 at Renown 6 or more, 2 at 9 or more | Held |
 | **Awards** | 2 each, to the single leader in Grand Army (most units), Grand Fleet (most warships) and Grand Railway (most rail) | Held |
 | **Plan bonus** | +1 per 2 points from your plan’s source, max +3. War: Conquest and Honours. Explore: Discovery and Wonders. Build: Development and Realm. Trade: Commerce | Follows its source |
 | **Debt** | −1 per Debt Due Issue in your deck at the end |  |
@@ -774,15 +778,15 @@ The unique mechanics are in the separate proposal and will be rebuilt as cards, 
 ## Open questions for playtesting
 
 - [ ] **Targets and length.** Do 20 and 18 points, a 2-round countdown and a round-14 backstop give a 2-hour game, with every plan between 0.8× and 1.25× its fair share of wins?
-- [ ] **Trade income.** Is 2 Gold plus a good for 1 Energy, and 1 point per treaty, the right size against Levy?
+- [ ] **Trade income.** Is a route’s income over 8 rounds, plus 1 point while it runs, the right size against Levy and Develop?
 - [ ] **Estate pacing.** Are five live objectives fun to chase or too much to track, and how fast should favour climb?
 - [ ] **Issue penalties.** Do the penalties bite hard enough that players resolve Issues instead of carrying them?
 - [ ] **Veil Reserve size.** Does 40 + 6 per player run low in a 14-round game?
-- [ ] **Industry and the Veil.** Should Producing a Foundry or Mill Town spend 1 Veil, as a visible cost of industry?
+- [ ] **Industry and the Veil.** Should playing Levy on a region with a Foundry or Mill Town spend 1 Veil, as a visible cost of industry?
 - [ ] **Wonder count and value.** Is one per two players, at 2 or 3 points, enough to pull armies across the map?
 - [ ] **Renown and treaties.** Do Renown’s end-game points and the Pariah rule make keeping your word worth it? Are Surety bonds used?
 - [ ] **A leader alternative.** If games still run away, is there a fix that doesn’t brake the leader directly?
 - [ ] **Income and developments.** Is base output set near v3’s average Produce yield, not its peak? Does Levy keep region cards exciting? What size cost keeps wide and tall equally strong? Should capture destroy a development?
-- [ ] **Population numbers.** Does 1 Grain per 4 people give famine-free starts and visible growth? Is growth of 1 per 3 territories slow enough? Does staffing developments in build order make filling territories worth chasing?
+- [ ] **Population numbers.** Does 1 Grain per 5 people give famine-free starts and visible growth? Is growth of 1 per 3 territories slow enough? Does staffing developments in build order make filling territories worth chasing?
 - [ ] **Fuel.** Is 1 Fuel per 2 rail, steam unit and industrial development enough to make coal worth fighting for, without starving nations that have none?
 - [ ] **Develop cost.** Does the rising cost per card still matter now that staffing and slots also limit building one region up, or should it flatten?

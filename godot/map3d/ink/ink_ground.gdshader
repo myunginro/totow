@@ -1,0 +1,334 @@
+// Ground from flow_terrain.gd. COLOR.rgb pigment, COLOR.a farmland, UV = (woodland, rock), UV2.x = height before the
+// sea was levelled (so it says how far out from the shore a point is), UV2.y = marsh.
+// CUSTOM0.xy = the point in hex space (see ink_cells). All pattern is in world space: nothing repeats per hex.
+shader_type spatial;
+render_mode cull_back, specular_disabled, ambient_light_disabled, fog_disabled;
+
+#include "res://map3d/ink/ink_wash.gdshaderinc"
+#include "res://map3d/ink/ink_cells.gdshaderinc"
+
+uniform float sea_y = -0.02;
+uniform float hex_lines : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 bounds = vec4(-1000.0, -1000.0, 1000.0, 1000.0);   // xz min, xz max: the drawing fades to paper there
+
+varying vec3 wpos;
+varying vec2 hexp;
+varying float known;
+varying vec3 pig;
+varying float inkk;       // marks drawn on the ground
+varying float fade;
+varying float fine_k;     // 1 near, 0 far: small pen marks drop out
+varying float wet;
+varying float grid;
+varying float dpr;
+varying float strata;     // pen strokes that follow the lie of the land, shown where it is in shade
+varying float snow;
+varying float bluff;
+
+float gn(vec2 p) { return textureLod(grain_tex, p, 0.0).g; }
+float gf(vec2 p) { return textureLod(grain_tex, p, 0.0).r; }
+float crag(vec2 p) { return gn(p * 0.8) * 0.055 + gn(p * 2.1 + 0.4) * 0.016; }
+
+float pen(float d, float w, float px) {       // d, px in world units; w in pen pixels
+	float aa = px / dpr;                      // the width is in 900-line pixels, the soft edge in real ones
+	return 1.0 - smoothstep(w * px * 0.5 - aa * 0.4, w * px * 0.5 + aa * 0.7, d);
+}
+
+// World size of a pen pixel across a line, from how its distance changes on the screen: keeps lines on slopes and
+// far, flattened ground as wide as the rest.
+float across_px(float d, float px) {
+	return clamp(length(vec2(dFdx(d), dFdy(d))) * dpr, px * 0.25, px * 4.0);
+}
+
+void vertex() {
+	hexp = CUSTOM0.xy;
+	known = cell_fog(hexp).x;
+	// the relief settles into the sheet where the drawing runs out
+	vec2 lo = VERTEX.xz - bounds.xy, hi = bounds.zw - VERTEX.xz;
+	VERTEX.y = mix(sea_y, VERTEX.y, smoothstep(0.0, 0.5, min(min(lo.x, lo.y), min(hi.x, hi.y))) * smoothstep(0.2, 0.6, known));
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 p = wpos.xz;
+	vec2 dpx = fwidth(p);
+	dpr = VIEWPORT_SIZE.y / 900.0;
+	float px = max(length(-VERTEX) / (900.0 * abs(PROJECTION_MATRIX[1][1]) * 0.5), 1e-5);   // size of a pixel of a 900-line picture
+	fine_k = 1.0 - smoothstep(0.0030, 0.0075, px);
+	vec3 c = COLOR.rgb;
+	float k = 0.0;
+	float wob = gn(p * 0.9) - 0.5;
+	float depth = sea_y - UV2.x + (gf(p * 0.8) - 0.5) * 0.004;
+	wet = smoothstep(-px * 0.05, px * 0.05, sea_y - UV2.x);
+
+	if (UV2.x < sea_y) {
+		// sea: pale wash, deeper offshore, with the engraver's water-lines following the coast
+		float off = smoothstep(0.0, 0.045, depth);
+		c = mix(vec3(0.80, 0.86, 0.86), vec3(0.56, 0.67, 0.72), off);
+		c = mix(c, vec3(0.48, 0.59, 0.66), smoothstep(0.45, 0.75, gn(p * 0.21)) * 0.55 * off);
+		float slope = max(fwidth(UV2.x), 1e-5);
+		for (int i = 0; i < 3; i++) {
+			float at = 0.008 + 0.011 * float(i) + 0.0025 * float(i * i);
+			float l = 1.0 - smoothstep(0.2, 1.1, abs(depth - at) / slope);
+			k = max(k, l * (0.60 - 0.17 * float(i)) * smoothstep(0.36, 0.5, gf(p * 0.35 + float(i) * 0.37)));
+		}
+		// loose ripples
+		vec2 rp = vec2(p.x + wob * 0.05, p.y) / 0.085;
+		float row = floor(rp.y);
+		float rx = rp.x * 0.45 + ink_hash(vec2(row, 1.3)) * 9.0;
+		float on = step(0.80, ink_hash(vec2(floor(rx), row)));
+		float along = abs(fract(rx) - 0.5) * 2.0;
+		float ry = abs(fract(rp.y) - 0.5 - 0.10 * sin(rx * 25.0)) * 0.085;
+		k = max(k, on * pen(ry, 1.0 * (1.0 - along), px) * 0.5 * fine_k * off);
+	} else {
+		float farm = COLOR.a;
+		// farmland: an irregular patchwork of strips that ignores the hexes
+		if (farm > 0.35) {
+			vec2 fp = (p + vec2(gn(p * 0.33), gn(p * 0.33 + 0.5)) * 0.16) / vec2(0.21, 0.165);
+			vec2 b = floor(fp), f = fract(fp);
+			float d1 = 9.0, d2 = 9.0;
+			vec2 id = vec2(0.0), c1 = vec2(0.0), c2 = vec2(0.0);
+			for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+				vec2 g = vec2(float(x), float(y));
+				vec2 o = g + 0.5 + (vec2(ink_hash(b + g), ink_hash(b + g + 17.3)) - 0.5) * 0.72;
+				float d = dot(o - f, o - f);
+				if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = o; id = b + g; }
+				else if (d < d2) { d2 = d; c2 = o; }
+			}
+			float h = ink_hash(id + 5.1);
+			float have = step(0.30, h) * smoothstep(0.55, 0.62, farm);
+			float edge = dot((c1 + c2) * 0.5 - f, normalize(c2 - c1)) * 0.18;     // distance to the parcel's edge
+			vec3 crop = h < 0.48 ? vec3(0.86, 0.74, 0.44) : (h < 0.64 ? vec3(0.72, 0.72, 0.44) : (h < 0.80 ? vec3(0.70, 0.57, 0.42) : vec3(0.88, 0.81, 0.58)));
+			float in_ = have * smoothstep(0.003, 0.007, edge);
+			c = mix(c, crop, in_ * 0.85);
+			float ang = ink_hash(id + 9.7) * 3.14159;
+			vec2 r = vec2(cos(ang), sin(ang));
+			float u = dot(p, r) + wob * 0.012;
+			float sp = 0.017;
+			float v = dot(p, vec2(-r.y, r.x));
+			float row = floor(u / sp);
+			float brk = smoothstep(0.38, 0.52, gf(vec2(v * 0.35 + row * 0.37, row * 0.173)));
+			k = max(k, pen(abs(fract(u / sp) - 0.5) * sp, 0.9, px) * brk * in_ * 0.50 * fine_k);
+			k = max(k, pen(abs(edge), DETAIL, px) * have * smoothstep(0.30, 0.48, gf(p * 0.5)) * 0.8 * mix(0.45, 1.0, fine_k));
+			farm *= have;
+		}
+		// open ground: scattered grass ticks
+		vec2 tp = p / 0.040;
+		vec2 ti = floor(tp);
+		float th = ink_hash(ti + 2.2);
+		float open = (1.0 - UV.y) * (1.0 - smoothstep(0.2, 0.5, farm));
+		if (th > 0.60 && open > 0.3 && fine_k > 0.0) {
+			vec2 q = (fract(tp) - vec2(0.3 + 0.4 * ink_hash(ti + 8.1), 0.62)) * 0.040;
+			float len = 0.011 + 0.008 * ink_hash(ti + 4.4);
+			for (int i = -1; i <= 1; i++) {
+				float lean = float(i) * 0.45 + 0.15;
+				float yy = clamp(-q.y / len, 0.0, 1.0);
+				float dx = length(vec2(q.x - float(i) * 0.0025 - lean * yy * yy * len, q.y + yy * len));
+				k = max(k, pen(dx, 1.3 * (1.0 - yy * 0.7), px) * 0.6 * fine_k * open);
+			}
+		}
+		// marsh: broken level strokes
+		if (UV2.y > 0.3) {
+			float rr = p.y / 0.026;
+			float on = smoothstep(0.50, 0.56, gf(vec2(p.x * 0.4 + floor(rr) * 0.31, floor(rr) * 0.217)));
+			k = max(k, pen(abs(fract(rr) - 0.5) * 0.026, 1.1, px) * on * 0.6 * UV2.y * mix(0.3, 1.0, fine_k));
+			c = mix(c, vec3(0.62, 0.71, 0.70), smoothstep(0.57, 0.62, gn(p * 0.9)) * UV2.y * 0.6);
+		}
+	}
+	// ---- bare ground: mountain rock and snow, cliffs, beaches
+	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	float steep = 1.0 - wn.y;
+	float n1 = gn(p * 0.23 + 0.3), n2 = gn(p * 0.9 + 0.1);
+	float rocky = 0.0, cliff = 0.0;
+	// how far above the snow line, which runs lower in hollows and higher on steep faces
+	float lying = UV2.x - 0.465 + (n2 - 0.5) * 0.13 + (gn(p * 2.4) - 0.5) * 0.03 - max(steep - 0.15, 0.0) * 0.22;
+	float snow_px = abs(lying) / max(length(vec2(dFdx(lying), dFdy(lying))), 1e-6);      // real pixels from its edge
+	snow = 0.0;
+	bluff = 0.0;
+	if (UV2.x > sea_y) {
+		rocky = smoothstep(0.38, 0.62, UV.y + (n2 - 0.5) * 0.35 * smoothstep(0.25, 0.45, UV.y));
+		cliff = smoothstep(0.25, 0.36, steep + (n2 - 0.5) * 0.08) * (1.0 - rocky);
+		bluff = max(cliff, rocky * 0.8);
+		float bed = sin(UV2.x * 60.0 + (n2 - 0.5) * 9.0 + (n1 - 0.5) * 6.0);          // tilted beds of rock
+		float tone = smoothstep(0.32, 0.68, n2 * 0.55 + n1 * 0.45 + bed * 0.07 - steep * 0.30 + 0.07);
+		vec3 grey = mix(vec3(0.45, 0.445, 0.45), vec3(0.79, 0.77, 0.73), tone);
+		vec3 sandstone = mix(vec3(0.67, 0.53, 0.39), vec3(0.89, 0.78, 0.58), tone);
+		snow = smoothstep(-0.006, 0.006, lying) * rocky;
+		float beach = (1.0 - smoothstep(0.018, 0.036, UV2.x + (n2 - 0.5) * 0.034)) * (1.0 - cliff) * (1.0 - rocky) * (1.0 - UV2.y);
+		float sandy = smoothstep(0.44, 0.54, gn(p * 0.10 + 0.7));                      // one stretch of coast is sand, the next stone
+		vec3 shingle = mix(vec3(0.66, 0.65, 0.63), vec3(0.79, 0.77, 0.72), smoothstep(0.42, 0.58, gf(p * 2.2)));
+		k *= 1.0 - max(max(beach, cliff), rocky * 0.85);
+		c = mix(c, mix(grey, mix(grey, vec3(0.72, 0.66, 0.55), 0.6), 1.0 - smoothstep(0.18, 0.34, UV2.x)), rocky);
+		c = mix(c, mix(grey, sandstone, max(sandy, 1.0 - smoothstep(0.02, 0.10, UV2.x + 0.04))), cliff);
+		c = mix(c, mix(shingle, vec3(0.95, 0.87, 0.67), sandy), beach);
+		c = mix(c, vec3(0.975, 0.98, 0.99), snow);
+		// a few dots of sand or pebbles
+		vec2 dp = p / 0.017;
+		float dh = ink_hash(floor(dp) + 3.3);
+		float dd = length(fract(dp) - 0.3 - 0.4 * vec2(ink_hash(floor(dp) + 1.7), dh)) * 0.017;
+		k = max(k, step(0.72, dh) * pen(dd, mix(2.6, 1.6, sandy), px) * beach * 0.55 * fine_k);
+		// crags too small for the mesh
+		float rough = max(rocky, cliff * 0.7) * (1.0 - snow * 0.45);
+		if (rough > 0.01) {
+			const float e = 0.011;
+			vec2 g = vec2(crag(p + vec2(e, 0.0)) - crag(p - vec2(e, 0.0)), crag(p + vec2(0.0, e)) - crag(p - vec2(0.0, e))) / (2.0 * e);
+			wn = normalize(wn - vec3(g.x, 0.0, g.y) * rough);
+			NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+		}
+	}
+	// strokes along the level of the ground: they bend round every spur, and crowd no closer than a pen would
+	{
+		float lie = UV2.x + (n2 - 0.5) * 0.030 + (gn(p * 0.4) - 0.5) * 0.05;
+		float per = max(fwidth(lie), 1e-6);                       // rise per real pixel
+		float want = log2(8.0 * dpr * per / 0.01);
+		float gap = exp2(ceil(want)) * 0.01;
+		float row = floor(lie / gap);
+		float ink_ = smoothstep(0.44, 0.56, gn(p * 0.7 + vec2(row * 0.37, row * 0.173)));
+		float off = abs(fract(lie / gap) - 0.5) * gap / per;       // real pixels from the stroke's middle
+		float wide = 0.5 * dpr * DETAIL * (0.5 + 1.0 * ink_);
+		strata = (1.0 - smoothstep(wide - 0.4, wide + 0.8, off)) * ink_ * mix(0.55, 1.0, max(rocky, cliff)) * (1.0 - snow * 0.55);
+		strata *= smoothstep(0.02, 0.07, steep) * step(sea_y, UV2.x);     // level ground has no lie to follow
+	}
+
+	// the shore: one firm line
+	float sl = max(fwidth(UV2.x), 1e-5);
+	float half_w = OUTLINE * dpr * 0.5;
+	k = max(k, (1.0 - smoothstep(half_w - 0.4, half_w + 0.7, abs(UV2.x - sea_y) / sl)) * 0.95);
+	k = max(k, (1.0 - smoothstep(half_w - 0.4, half_w + 0.7, snow_px)) * 0.95 * smoothstep(0.35, 0.65, rocky) * step(sea_y, UV2.x));
+	if (rocky > 0.05) {      // crests, and finer lines in the gullies and on the lesser spurs
+		vec4 rl = ridge_off(p);
+		float r1 = length(rl.xy), r2 = length(rl.zw);
+		vec2 u1 = rl.xy / max(r1, 1e-6), u2 = rl.zw / max(r2, 1e-6);
+		float w1 = clamp(length(vec2(dot(u1, dFdx(p)), dot(u1, dFdy(p)))) * dpr, px * 0.15, px * 5.0);
+		float w2 = clamp(length(vec2(dot(u2, dFdx(p)), dot(u2, dFdy(p)))) * dpr, px * 0.15, px * 5.0);
+		float bare = smoothstep(0.05, 0.35, rocky);
+		k = max(k, pen(r1, OUTLINE, w1) * 0.95 * bare);
+		k = max(k, pen(r2, DETAIL * 1.4, w2) * 0.85 * bare * mix(0.3, 1.0, fine_k));
+	}
+
+	if (hex_lines > 0.0 && UV2.x > sea_y) {
+		vec2 q = vec2(0.57735 * hexp.x - hexp.y / 3.0, 2.0 / 3.0 * hexp.y) / cell_r;
+		vec3 cu = vec3(q.x, -q.x - q.y, q.y);
+		vec3 r = round(cu);
+		vec3 d = abs(r - cu);
+		if (d.x > d.y && d.x > d.z) r.x = -r.y - r.z; else if (d.y > d.z) r.y = -r.x - r.z; else r.z = -r.x - r.y;
+		vec3 o = cu - r;
+		float m = max(max(abs(o.x - o.y), abs(o.y - o.z)), abs(o.z - o.x));      // 1 at the sides
+		float dd = (1.0 - m) * cell_r * 0.866;
+		k = max(k, pen(dd, 1.0, px) * 0.38 * hex_lines * step(0.42, gf(p * 3.1)));
+	}
+
+	// ---- the political map: region and territory lines, owner washes, roads, rivers
+	bool sea = UV2.x < sea_y;
+	ivec2 home = cell_of(hexp);
+	ivec4 ids[7];
+	vec3 ws[7];
+	vec4 tint = vec4(0.0);
+	float total = 1e-5;
+	for (int i = 0; i < 7; i++) {
+		ivec2 n = cell_near(home, i);
+		ids[i] = cell_ids(n);
+		ws[i] = ((ids[i].a & 8) != 0) == sea ? cell_slope(hexp, n) : vec3(0.0);
+		total += ws[i].z;
+	}
+	int region = -1, terr = -1;
+	vec3 s1 = vec3(0.0), s2 = vec3(0.0), t1 = vec3(0.0), t2 = vec3(0.0);      // xy: slope, z: weight
+	for (int i = 0; i < 7; i++) {
+		vec3 s = vec3(0.0);
+		for (int j = 0; j < 7; j++) if (ids[j].r == ids[i].r) s += ws[j];
+		if (s.z > s1.z) { s1 = s; region = ids[i].r; }
+	}
+	int mine = 0;
+	for (int i = 0; i < 7; i++) {
+		vec3 s = vec3(0.0);
+		if (ids[i].r != region) {
+			for (int j = 0; j < 7; j++) if (ids[j].r == ids[i].r) s += ws[j];
+			if (s.z > s2.z) s2 = s;
+		} else {
+			for (int j = 0; j < 7; j++) if (ids[j].gb == ids[i].gb) s += ws[j];
+			if (s.z > t1.z) { t1 = s; terr = ids[i].g + ids[i].b * 256; }
+		}
+	}
+	float top = -1.0;
+	for (int i = 0; i < 7; i++) {
+		bool own = ids[i].r == region && ids[i].g + ids[i].b * 256 == terr;
+		if (own && ws[i].z > top) { top = ws[i].z; mine = i; }
+		if (ids[i].r == region && !own && ws[i].z > t2.z) t2 = ws[i];
+	}
+	tint = cell_tint(cell_near(home, mine));
+	// how far off the line is: the lead of the strongest over how fast it changes. Without the second part a line
+	// swells into a blot wherever the lead changes slowly.
+	// The slopes are turned from hex space into world space, which the terrain's bent lens stretches unevenly.
+	mat2 bend = mat2(dFdx(hexp), dFdy(hexp)) * inverse(mat2(dFdx(p), dFdy(p)));
+	float near_e = smoothstep(0.10, 0.42, s2.z / max(s1.z, 1e-5)), near_t = smoothstep(0.35, 0.75, t2.z / max(t1.z, 1e-5));
+	float to_edge = s2.z > 0.0 ? (s1.z - s2.z) / max(length((s1.xy - s2.xy) * bend), 1e-2) + 0.05 * (1.0 - near_e) : 0.3;
+	float to_terr = t2.z > 0.0 ? (t1.z - t2.z) / max(length((t1.xy - t2.xy) * bend), 1e-2) + 0.05 * (1.0 - near_t) : 0.3;
+	// a steep face squeezes the ground sideways, which would fatten a line running along its foot
+	vec2 across = normalize((s1.xy - s2.xy) * bend + 1e-6);
+	float epx = clamp(length(vec2(dot(across, dFdx(p)), dot(across, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
+	vec3 ln = line_dist(p);
+	ln += (gn(p * 0.55) - 0.5) * 0.008;
+	if (tint.a > 0.0) {
+		// owner's wash: strong in a band along the border, a glaze inside
+		vec3 g = tint.rgb * (0.62 + 0.55 * dot(c, vec3(0.30, 0.55, 0.15)));
+		float band = 1.0 - smoothstep(0.018, 0.050, to_edge + wob * 0.02);
+		float inner = 0.27 + 0.25 * smoothstep(0.004, 0.012, px);      // read from afar by colour, from close by the band
+		c = mix(c, g, clamp(tint.a * mix(inner * (1.0 - max(snow * 0.75, rocky * 0.45)), 0.92, band) * (1.0 + wob * 0.5), 0.0, 0.95));
+		k *= 1.0 - 0.35 * band * tint.a;
+	}
+	if (!sea) {
+		float rw = max(0.019, px * 2.6), roadw = max(0.015, px * 1.7);       // seen from afar, water still shows between its banks
+		float river = 1.0 - smoothstep(rw - px, rw + px, ln.r);
+		float dash = step(0.30, gf(p * 0.45 + 0.2));
+		k = max(k, pen(to_terr, DETAIL, px) * 0.55 * smoothstep(0.02, 0.12, total) * dash * mix(0.5, 1.0, fine_k) * smoothstep(0.02, 0.04, ln.r));
+		k = max(k, pen(to_edge, OUTLINE, epx) * 0.95 * smoothstep(0.02, 0.12, total) * smoothstep(0.045, 0.07, ln.r));
+		if (river > 0.0) {
+			c = mix(c, mix(vec3(0.62, 0.74, 0.79), vec3(0.50, 0.63, 0.71), smoothstep(0.4, 0.6, gn(p * 0.5))), river);
+			k *= 1.0 - river;
+			wet = max(wet, river);
+		}
+		k = max(k, pen(abs(ln.r - rw), OUTLINE, across_px(ln.r, px)) * 0.95 * step(ln.r, 0.12));
+		float road = 1.0 - smoothstep(roadw - px, roadw + px, ln.g);
+		c = mix(c, vec3(0.90, 0.83, 0.68), road * 0.9);
+		k *= 1.0 - road * 0.9;
+		k = max(k, pen(abs(ln.g - roadw), OUTLINE * 0.8, across_px(ln.g, px)) * 0.95 * step(ln.g, 0.12));
+		if (ln.b < 0.05) {
+			vec2 e = vec2(0.012, 0.0);
+			vec2 g = vec2(line_dist(p + e.xy).b - line_dist(p - e.xy).b, line_dist(p + e.yx).b - line_dist(p - e.yx).b);
+			float along = dot(p, normalize(vec2(-g.y, g.x) + 1e-6));
+			k = max(k, pen(ln.b, 2.6, px) * 0.95);
+			k = max(k, pen(abs(fract(along / 0.028) - 0.5) * 0.028, 1.5, px) * step(ln.b, 0.018) * 0.85 * fine_k);
+		}
+	} else {
+		k = max(k, pen(to_edge, 1.2, px) * 0.35 * step(0.5, fract((p.x + p.y) * 14.0)));
+	}
+	vec2 fog = cell_fog(hexp);
+	float seen = smoothstep(0.35, 0.65, fog.y + wob * 0.3);
+	c = mix(vec3(dot(c, vec3(0.33))) * 0.70 + 0.24, c, mix(0.40, 1.0, seen));
+	k *= mix(0.65, 1.0, seen);
+
+	// ragged edge of the sheet
+	vec2 lo = p - bounds.xy, hi = bounds.zw - p;
+	float ed = min(min(lo.x, lo.y), min(hi.x, hi.y));
+	fade = smoothstep(0.10, 0.50, ed + (gn(p * 0.12) - 0.5) * 1.6 - 0.25 + (gn(p * 0.45) - 0.5) * 0.9 + (gf(p * 1.4) - 0.5) * 0.25);
+	fade *= smoothstep(0.42, 0.62, fog.x + (gn(p * 0.45) - 0.5) * 0.45 + (gf(p * 1.4) - 0.5) * 0.15);
+	grid = 0.0;
+	if (fade < 1.0) {        // blank paper carries a faint graticule
+		vec2 gp = abs(fract(p / 2.0) - 0.5) * 2.0;
+		grid = max(pen(gp.x, 0.8, px), pen(gp.y, 0.8, px)) * 0.16 * step(0.32, gf(p * 0.4));
+	}
+
+	pig = c;
+	inkk = k;
+	ALBEDO = vec3(1.0);
+}
+
+void light() {
+	float nl = dot(NORMAL, LIGHT);
+	float t = clamp((nl - 0.60) * 1.35 + 0.64, 0.0, 1.0);
+	float form = mix(t, 0.70, wet);
+	vec3 c = ink_wash(pig, form * mix(0.50, 1.0, ATTENUATION), wpos.xz * 0.23, mix(0.35, 0.85, max(wet, snow)));
+	c = mix(c, INK, strata * max(1.0 - smoothstep(0.26, 0.60, form), bluff * 0.5) * (1.0 - wet) * 0.8);
+	c = mix(c, INK, inkk * 0.85);
+	DIFFUSE_LIGHT += ink_lin(mix(mix(PAPER, INK, grid), c, fade));
+}

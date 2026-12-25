@@ -27,10 +27,10 @@ func _process(_d: float) -> bool:
 		var m = app.match_
 		var p = m.state.players[0]
 		while not p.pending.is_empty(): app.submit(0, {"type": "choice", "index": 0})
-		var plays = m.rules.legal_plays(p)
+		var plays = m.rules.legal_plays(p).filter(func(x): return x["ok"])
 		if not plays.is_empty():
 			var pl = plays[0]
-			app.submit(0, {"type": "play", "card": pl["card"], "mode": pl["mode"], "arg": pl["arg"]})
+			app.submit(0, {"type": "play", "card": pl["card"], "action": pl["action"], "arg": pl["arg"]})
 		app.submit(0, {"type": "end_turn"})
 	elif frame == 80:
 		var g = current_scene
@@ -41,6 +41,7 @@ func _process(_d: float) -> bool:
 		var g = current_scene
 		g.map3d.dist = 6.0
 		g.map3d.focus("P0 Capital")
+		g.map3d.auto_pitch = false
 		g.map3d.pitch = 45.0
 		g.map3d._place_camera()
 	elif frame == 100:

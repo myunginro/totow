@@ -4,13 +4,14 @@ extends RefCounted
 
 signal event(e: Dictionary)
 
-var world_seed: int
+var world_seed: int              # the map and one's own forecasts
+var secret_seed: int             # every roll a player must not foresee; online only the host has it
 var seats: int
 var rng := RandomNumberGenerator.new()
 var W: int
 var H: int
 var turn: int = 0
-var rounds: int = 18
+var rounds: int = 0      # the last round; set up from V4, shortened by the race
 var regions: Dictionary = {}     # name -> Dictionary
 var region_names: Array[String] = []
 var seas: Dictionary = {}        # name -> Dictionary
@@ -18,42 +19,54 @@ var players: Array[PlayerState] = []
 var voyages: Array[Dictionary] = []
 var armies: Array = []
 var fleets: Array = []
-var wars: Dictionary = {}
-var truces: Dictionary = {}
+var wars: Dictionary = {}        # "a|b" (b may be an old kingdom's name) -> {"a", "b", "from", "battles", "score"}
 var rel: Dictionary = {}         # "a-b" (players) or "pid|minor" -> 1..10
-var disp: Dictionary = {}        # "region|pid" -> disposition toward pid
 var minors: Array = []
 var minor_info: Dictionary = {}
-var cs_allied: Dictionary = {}   # "pid|minor" -> round allied
-var turb: float = 0.0
-var turb_log: Array = []
-var price: Dictionary = {}
-var clearing: Dictionary = {}
-var wdeck: Array = []
-var wrow: Array = []
-var wprog: Dictionary = {}       # wonder -> {pid: progress}
-var award_set: Array = []
-var pentagramaticon_taken := false
+var alliances: Dictionary = {}   # "a|b" -> {"until": round}; read by the fog
 var epoch: int = 0
 var stats: Dictionary = {}
 var firsts: Dictionary = {}
 var log_lines: Array[String] = []
+var log_who: Array = []          # who may read each log line: null all, [pids], or {"to": [pids], "at": place}
 var over: bool = false
-# territories and terrain (v0.10); empty when those rules are off
+# territories and terrain
 var T: Dictionary = {}           # territory id "<region>#k" -> {geo, k, h (holding), adj: {tid: true}}
 var gsize: Dictionary = {}       # region -> territories it has now (lakes take some away)
 var orig_size: Dictionary = {}   # region -> territories it was cut into (for hex-side lookups)
 var mhex = null                  # MiniHex grid (static after setup)
-var hown: Dictionary = {}
-var veil := -1.0                 # v3: the finite Veil Reserve (-1 = not in use)        # mini-hex index -> owner pid (claimed hexes)
+var hown: Dictionary = {}        # mini-hex index -> owner pid (claimed hexes)
+var hclaim: Dictionary = {}      # mini-hex -> [pid, round] when claimed
+var veil := -1.0                 # the finite Veil Reserve (-1 = not in use)
 var TTYPE: Dictionary = {}       # territory -> territory type (Farmland, Mine, Harbour, ...)
-var bazaar: Array = []          # v3: four face-up court cards for sale
-var alliances: Dictionary = {}   # v3: "a|b" (a<b) -> {"until": round}
 var road: Dictionary = {}        # mini-hex -> wear (roads come with the world)
 var rail: Dictionary = {}        # mini-hex -> wear (rails are built)
-var hclaim: Dictionary = {}      # v3: mini-hex -> [pid, round] when claimed (same-hex settling)
-var summit_call: Dictionary = {} # v3: a Summit called for the end of this round: {"measures": [...], "round": n}
-var explored: Dictionary = {}    # pid -> {minihex index: true} (fog of war memory)
+var hres: Dictionary = {}        # mini-hex -> resource it offers; read by the map
+var stores: Dictionary = {}      # read by the map
+var wprog: Dictionary = {}       # read by the map
+var road_links: Dictionary = {}  # Vector2i(hex, hex) -> true: which road hexes join (for drawing)
+var rail_links: Dictionary = {}
+# rulebook v4 (context/docs/v4_build.md, section 3)
+var devs: Dictionary = {}        # territory -> [{"id", "by", "from", "ruin", "cold"}] in build order
+var people: Dictionary = {}      # territory -> people living there
+var coal: Dictionary = {}        # territory -> true: a Mine that gives Fuel
+var projects: Array = []         # {"id", "pid", "kind", "tid", "region", "what", "into", "cost", "left"}, oldest first
+var sieged_spent: Dictionary = {}    # besieged territory -> {key: n} of its own output spent this round
+var prebuilt: Dictionary = {}    # territory -> development id that came with the land
+var prebuilt_cold: Dictionary = {}  # territory -> true: what came with the land has no running cost met
+var occ: Dictionary = {}         # territory -> pid of the occupier
+var restless: Dictionary = {}    # territory -> true
+var wonders: Dictionary = {}     # territory -> {"name", "found", "restored"}
+var trade: Array = []            # trade routes
+var treaties: Array = []
+var offers: Array = []
+var payments: Array = []         # held payments: {"from", "to", "what", "left", "why"}
+var grievances: Dictionary = {}  # "holder|against" -> {"why", "round", "spy", "forever"}
+var next_id: int = 1
+var playback: Array = []         # what the last resolve did, for the map to act out
+var route_offers: Dictionary = {}    # region -> destinations, filled only in an online client's view
+var ledger_cache: Dictionary = {}    # pid -> ledger, filled only in an online client's view (Dossiers)
+var explored: Dictionary = {}    # pid -> {minihex grid key: true} (fog of war memory)
 var TT: Dictionary = {}          # territory -> terrain
 var elev: Dictionary = {}
 var blocked: Dictionary = {}     # "a|b" edges armies cannot cross (mountains without a pass)
@@ -70,6 +83,7 @@ const NATION_COLORS := [Color("#c0392b"), Color("#2f6db5"), Color("#d4a017"), Co
 
 func load_world(world: Dictionary) -> void:
 	world_seed = int(world["seed"])
+	secret_seed = world_seed
 	seats = int(world["seats"])
 	W = int(world["W"])
 	H = int(world["H"])
@@ -87,6 +101,7 @@ func load_world(world: Dictionary) -> void:
 		regions[d["name"]] = d
 	region_names.assign(regions.keys())
 	region_names.sort()
+	_assign_titles()
 	for s in world["seas"]:
 		var cells: Array[Vector2i] = []
 		for c in s["cells"]:
@@ -94,6 +109,21 @@ func load_world(world: Dictionary) -> void:
 		seas[s["name"]] = {"name": s["name"], "adj": PackedStringArray(s["adj"]),
 			"regions": PackedStringArray(s["regions"]), "far": s["far"], "cells": cells}
 	minor_info = world.get("minors", {}) if world.get("minors") is Dictionary else {}
+
+
+## Every region gets a display title (ids stay as they are). Own generator: the game's rng is not touched.
+func _assign_titles() -> void:
+	var f := FileAccess.open("res://data/region_names.json", FileAccess.READ)
+	if f == null:
+		return
+	var pool: Array = JSON.parse_string(f.get_as_text())
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([world_seed, "titles"])
+	for i in mini(region_names.size(), pool.size()):
+		var j := r.randi_range(i, pool.size() - 1)
+		var t = pool[j]
+		pool[j] = pool[i]
+		regions[region_names[i]]["title"] = t
 
 
 func owned(pid: int) -> Array[Dictionary]:
@@ -127,7 +157,19 @@ func emit(kind: String, data: Dictionary = {}) -> void:
 	e["turn"] = turn
 	if e.has("text"):
 		log_lines.append("R%d: %s" % [turn, e["text"]])
+		log_who.append(_readers(e))
 	event.emit(e)
+
+
+## Who may read an event's log line. "private": its pid only; "to": these nations; "at" (a territory, hex or
+## sea): also whoever has it in sight, which the online host works out after the round.
+func _readers(e: Dictionary):
+	if not (e.get("private", false) or e.has("to") or e.has("at")):
+		return null
+	var to: Array = e.get("to", []).duplicate()
+	if int(e.get("pid", -1)) >= 0 and not to.has(e["pid"]):
+		to.append(e["pid"])
+	return {"to": to, "at": e["at"]} if e.has("at") else to
 
 
 # relations: players 1..10 (start 5), city-states (start 4)
@@ -143,15 +185,6 @@ func get_rel(a: int, b) -> int:
 
 func set_rel(a: int, b, v: int) -> void:
 	rel[rkey(a, b)] = clampi(v, 1, 10)
-
-
-func dget(rn: String, pid: int) -> float:
-	return float(disp.get("%s|%d" % [rn, pid], 0.0))
-
-
-func dadd(rn: String, pid: int, x: float) -> void:
-	var k := "%s|%d" % [rn, pid]
-	disp[k] = float(disp.get(k, 0.0)) + x
 
 
 func pick(a: Array):

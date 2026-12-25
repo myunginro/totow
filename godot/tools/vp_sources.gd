@@ -13,12 +13,11 @@ func _initialize() -> void:
 			m.cpu_turn()
 		for p in m.state.players:
 			cnt[p.focus] = cnt.get(p.focus, 0) + 1
-			land[p.focus] = land.get(p.focus, 0.0) + m.rules.tm.land(p.pid)
+			land[p.focus] = land.get(p.focus, 0.0) + m.rules.territories_of(p.pid).size()
 			if not src.has(p.focus):
 				src[p.focus] = {}
 			for k in p.vp_src:
-				if not str(k).begins_with("aw:"):
-					src[p.focus][k] = src[p.focus].get(k, 0.0) + p.vp_src[k]
+				src[p.focus][k] = src[p.focus].get(k, 0.0) + p.vp_src[k]
 	for f in src:
 		var parts: Array = []
 		var ks: Array = src[f].keys()

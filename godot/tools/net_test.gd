@@ -1,51 +1,63 @@
-## Two-process lockstep test: run once with "host" and once with "client". Both play their seat by
-## a simple rule; each prints a state hash at the start of every round. The lists must match.
+## Two-process online test: run once with "host" and once with "client" (godot --headless -s tools/net_test.gd -- host).
+## A table of two people: each plays a few orders by a simple rule and seals, for three rounds.
 extends SceneTree
-var app
+const PORT := 24711
+var net
 var role := "host"
 var frame := 0
-var started := false
-var last_turn := -1
-var acted_key := ""
-const PORT := 24711
+var ordered := 0
+var round_seen := 0
+var done := 0
+
 
 func _initialize() -> void:
-	app = root.get_node("App")
 	role = OS.get_cmdline_user_args()[0]
-	app.settings["map_view"] = "2d"
-	app.settings["autosave"] = false
+	Engine.max_fps = 60
 
-func _process(_d: float) -> bool:
+
+func _process(d: float) -> bool:
 	frame += 1
 	if frame == 5:
+		net = load("res://core/net.gd").new()
+		net.token_file = "user://net_test.cfg"
+		net.status.connect(func(t): print(role, ": ", t))
 		if role == "host":
-			app.net.host(PORT, {"seats": 4, "seed": 5151, "rounds": 8, "world": {"size": "small"}, "difficulty": "normal"}, "H")
+			net.host(PORT, {"seats": 2, "seed": 5151, "rounds": 8, "world": {"size": "small"}, "difficulty": "normal"}, "H", "net_test")
 		else:
-			app.net.join("127.0.0.1", PORT, "C")
-	if role == "host" and not started and app.net.lobby["peers"].size() >= 2 and frame > 30:
-		started = true
-		app.net.start_game()
-	if app.match_ == null:
+			net.join("127.0.0.1", PORT, "C")
+	if net == null:
+		return false
+	net.poll(d)
+	if role == "host" and net.server != null and net.server.phase == "lobby" and net.server.seats.all(func(s): return s["cid"] != 0):
+		net.start_game()
+	var c = net.client
+	if c == null or c.state == null:
 		return frame > 3000
-	var m = app.match_
-	if m.state.turn != last_turn:
-		last_turn = m.state.turn
-		print("%s round %d hash %d" % [role, m.state.turn, app.state_hash()])
-	if m.state.over:
-		print("%s DONE hash %d cmds %d seats %s" % [role, app.state_hash(), app.commands.size(), str(app.local_seats)])
-		return true
-	var a = m.active()
-	var key := "%d/%d/%d" % [m.state.turn, a.pid, app.commands.size()]
-	if app.local_seats.has(a.pid) and key != acted_key:
-		acted_key = key
-		var p = m.state.players[a.pid]
+	if done > 0:
+		if frame > done + (120 if role == "host" else 30):
+			net.leave()
+			if role == "host":
+				for back in 3:
+					DirAccess.remove_absolute(net.Server.save_path("net_test", back))
+			return true
+		return false
+	if c.state.turn != round_seen:
+		round_seen = c.state.turn
+		ordered = 0
+		print("%s round %d seat %d hand %s" % [role, round_seen, c.seat + 1, str(c.state.players[c.seat].hand)])
+	if round_seen >= 4:
+		print("%s DONE" % role)
+		done = frame
+		return false
+	if frame % 20 == 0 and c.can_order():
+		var p = c.state.players[c.seat]
+		var plays: Array = c.rules.legal_plays(p).filter(func(x): return x["ok"] and x["action"] != "treaty")
+		ordered += 1
 		if not p.pending.is_empty():
-			app.submit(a.pid, {"type": "choice", "index": 0})
-			return false
-		var plays = m.rules.legal_plays(p)
-		if not plays.is_empty() and app.commands.size() % 3 != 2:
-			var pl = plays[app.commands.size() % plays.size()]
-			app.submit(a.pid, {"type": "play", "card": pl["card"], "mode": pl["mode"], "arg": pl["arg"]})
+			c.send({"type": "choice", "index": 0 if p.pending[0]["kind"] != "market" else -1})
+		elif not plays.is_empty() and ordered < 4:
+			var pl = plays[ordered % plays.size()]
+			c.send({"type": "play", "card": pl["card"], "action": pl["action"], "arg": pl["arg"]})
 		else:
-			app.submit(a.pid, {"type": "end_turn"})
-	return frame > 20000
+			c.send({"type": "end_turn"})
+	return frame > 12000

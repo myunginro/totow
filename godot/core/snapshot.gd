@@ -2,11 +2,12 @@
 class_name Snapshot
 extends RefCounted
 
-const STATE_PROPS := ["world_seed", "seats", "W", "H", "turn", "rounds", "region_names", "voyages", "armies", "fleets", "wars", "truces",
-	"rel", "disp", "minors", "minor_info", "cs_allied", "turb", "turb_log", "price", "clearing", "wdeck", "wrow", "wprog", "award_set",
-	"pentagramaticon_taken", "epoch", "stats", "firsts", "over", "regions", "T", "TTYPE", "explored", "hown", "veil", "bazaar", "alliances", "hclaim", "summit_call", "road", "rail"]
-# terrain never changes after setup: shared, not copied
-const STATIC_PROPS := ["mhex", "gsize", "orig_size", "TT", "elev", "blocked", "passes", "rivers", "river_banks", "river_list", "lakes", "lake_banks"]
+const STATE_PROPS := ["world_seed", "secret_seed", "seats", "W", "H", "turn", "rounds", "region_names", "voyages", "armies", "fleets", "wars",
+	"rel", "minors", "minor_info", "alliances", "epoch", "stats", "firsts", "over", "regions", "T", "TTYPE", "gsize", "hown",
+	"hclaim", "veil", "road", "rail", "road_links", "rail_links", "TT", "hres", "stores", "explored",
+	"devs", "people", "coal", "projects", "sieged_spent", "prebuilt", "prebuilt_cold", "occ", "restless", "wonders", "trade", "treaties", "offers", "payments", "grievances", "next_id", "playback", "route_offers", "ledger_cache"]
+# never changes after setup: shared, not copied
+const STATIC_PROPS := ["mhex", "orig_size", "elev", "blocked", "passes", "rivers", "river_banks", "river_list", "lakes", "lake_banks"]
 
 
 static func _deep(v):
@@ -19,7 +20,7 @@ static func clone_state(s: GameState) -> GameState:
 	var c := GameState.new()
 	for prop in STATE_PROPS:
 		c.set(prop, _deep(s.get(prop)))
-	c.seas = s.seas
+	c.seas = s.seas.duplicate(true)    # a sea's list of shores changes with its holdings, also on a planner's copy
 	for prop in STATIC_PROPS:
 		c.set(prop, s.get(prop))
 	c.rng.seed = s.rng.seed
@@ -44,5 +45,5 @@ static func clone_player(p: PlayerState) -> PlayerState:
 static func clone_rules(rules: Rules) -> Rules:
 	var r := Rules.new(clone_state(rules.s))
 	r.cpu_decider = rules.cpu_decider
-	r.mil._next_id = rules.mil._next_id
+	r.q = rules.q.duplicate(true)
 	return r

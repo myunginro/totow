@@ -18,12 +18,10 @@ func _ready() -> void:
 		App.local_seats = [0, 1]
 	App.run_cpus()
 	if OS.get_environment("SHOT_DRAFT") != "":
-		m.state.players[0].pending.append({"kind": "estate_card", "options": ["Black Chamber", "Call-up", "Charter"], "ctx": {"draft": true, "skip": 1}})
-	if OS.get_environment("SHOT_SUMMIT") != "":
-		m.state.summit_call = {"measures": ["Trade Pact", "Arms Limitation"], "round": m.state.turn + 1}
+		m.rules.disp.offer(m.state.players[0])
 	g = load("res://ui/game.tscn").instantiate()
 	add_child(g)
-	var mine: Array = m.rules.mil.armies_of(0)
+	var mine: Array = m.rules.war.armies_of(0)
 	if not mine.is_empty():
 		mine.sort_custom(func(a, b): return a["units"].size() > b["units"].size())
 		g.sel_army = mine[0]
@@ -32,8 +30,7 @@ func _ready() -> void:
 	if not p.hand.is_empty():
 		g.picked = p.hand[0]
 	if OS.get_environment("SHOT_TAB") != "":
-		g.tabs.current_tab = int(OS.get_environment("SHOT_TAB"))
-		g.tabs_panel.visible = true
+		g.menu = g.MENUS[int(OS.get_environment("SHOT_TAB")) % g.MENUS.size()][0]
 	if OS.get_environment("SHOT_NOFOG") != "":
 		g.fog_on = false
 	g.refresh()
@@ -50,7 +47,6 @@ func _ready() -> void:
 				best = a
 		g.map3d.dist = float(OS.get_environment("SHOT_ZOOM"))
 		g.map3d.focus(best["reg"])
-		g.army_open = false
 		g.sel_army = {}
 		g.refresh()
 	if OS.get_environment("SHOT_MOUNT") != "" and g.map3d:
@@ -66,7 +62,6 @@ func _ready() -> void:
 				best = n
 		g.map3d.dist = float(OS.get_environment("SHOT_MOUNT"))
 		g.map3d.focus(best)
-		g.army_open = false
 		g.sel_army = {}
 		g.refresh()
 	if OS.get_environment("SHOT_HOTSEAT") != "":
