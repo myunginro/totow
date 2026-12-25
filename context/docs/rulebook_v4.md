@@ -258,6 +258,35 @@ Energy is your government’s attention: a budget of **3** each round (4 once an
 - **Never per territory.** Nothing grants Energy for land owned, so a large nation acts bigger, not more often.
 - **Draw** is capped at 8 cards a round.
 
+### Bending Energy and draw
+
+Most cards simply cost Energy. A small share of the court pool, about 10 to 15%, plus a few relics and national cards, bend the budget instead. They follow a handful of patterns, borrowed from Slay the Spire.
+
+| Pattern | Example |
+| --- | --- |
+| **Burst with a price** | *Emergency Session:* +2 Energy this round; take a Disorder Issue |
+| **Delayed Energy** | *Austerity:* if you Muster nothing this round, +1 Energy next round |
+| **Storing** | *Standing Orders:* store up to 2 unspent Energy for next round |
+| **Refund** | *Requisition:* discard a card; gain Energy equal to its cost |
+| **X-cost** | *General Mobilisation:* spend X Energy to Muster up to X units in one region. *Public Works:* spend X Energy to add 2X Works to a project |
+| **Cycling** | *Cabinet Reshuffle:* discard any number of cards, then draw that many |
+| **When discarded** | *Contingency Plans:* if discarded unplayed, gain 2 Gold |
+| **Held cards cheaper** | *Bureaucracy* (a law): cards you held over from last round cost 1 less |
+| **Dead cards** | *General Strike* (an Issue): costs you 1 Energy when drawn |
+| **Shared** | *Defensive Alliance* (treaty card): your ally gains 1 Energy next round |
+
+**Relics** that bend Energy always carry a trade-off:
+
+- *Iron Crown of Aio:* +1 Energy a round; your estates lose favour twice as fast.
+- *Treasury Seal:* unspent Energy carries over.
+- *Clockwork Calendar:* every third round, +1 Energy.
+- *Archive Vault:* you don’t discard your hand at the end of the round.
+- *Iron Discipline:* +1 Energy a round; you may play at most 4 cards a round.
+
+**Nations** can lean on a pattern: Haus Rang de Fre borrows Energy from next round with interest; the Ascended Emperor’s punched rolls keep cards and make them cheaper; Qolla gains Energy as its rail network grows.
+
+**Limits.** Cards that grant Energy are spent when played. No more than 6 Energy can be spent in one round. Cards that cost 0 never draw. Draw is capped at 8 a round. A nation may hold at most one relic that grants Energy.
+
 There are four kinds of card.
 
 | Kind | How you get it | After playing |
