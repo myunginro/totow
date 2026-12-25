@@ -209,5 +209,5 @@ func _mark(e: Dictionary) -> void:
 	var c: Vector2 = map.mh.centre[map.mh.index[k]]
 	if e["t"] != "horror": Sfx.play("burn" if e["t"] == "burn" else "siege")
 	if e["t"] == "burn":
-		map.rise(Vector3(c.x, map.height_at(c) + 0.2, c.y), [[FM.Icons.tex("s_unrest", 96), "Burned"]], Color("#7a1f1f"))
+		map.rise(Vector3(c.x, map.height_at(c) + 0.2, c.y), [[FM.icon("restless"), "Burned"]], Color("#7a1f1f"))
 	map.ping(Vector3(c.x, map.height_at(c) + 0.05, c.y), map.state.players[e["by"]].color if e.has("by") else Color("#5b3f86"), 0.9)

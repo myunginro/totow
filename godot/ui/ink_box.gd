@@ -16,7 +16,10 @@ func _draw(canvas: RID, rect: Rect2) -> void:
 	if fill.a > 0.0:
 		RenderingServer.canvas_item_add_rect(canvas, rect.grow(-1.0), fill)
 	if tint.a > 0.0:
-		Ink.wash(canvas, rect.grow(-3.0), tint, int(rect.size.x))
+		if rect.size.y > 90.0:      # the brush stroke is made for low, wide boxes; a tall one is filled evenly
+			RenderingServer.canvas_item_add_rect(canvas, rect.grow(-2.0), Color(tint, tint.a * 0.75))
+		else:
+			Ink.wash(canvas, rect.grow(-3.0), tint, int(rect.size.x))
 	var ornate := corners and rect.size.x > 90.0 and rect.size.y > 60.0
 	_frame(canvas, rect.grow(-2.0 if ornate else -1.5), width, 0, double)
 	if double:

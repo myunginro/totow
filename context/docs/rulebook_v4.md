@@ -135,6 +135,8 @@ Your whole nation eats from one Grain pool at Upkeep. **People eat first,** 1 Gr
 
 **Recruitment.** A Muster always raises at least 1 unit, and may raise up to **1 unit per 3 people** in that region, and each unit still costs its Works, Grain, Materiel and Fuel. A crowded region could raise 4 infantry; you may pay for only 2. Expensive units such as artillery or armoured trains use the same 1 place each; what limits them is their cost. Ships count against the same limit. Mercenaries need no people.
 
+**Which army.** When you raise land units in a region, you choose where they go: they form a **new army** (which needs open ground and gets its own general) or join **one of your armies standing in that region**, if it has room. All units of one Muster go to the same army. An army elsewhere can’t take them in, and a siege lets nobody through.
+
 **Garrisons.** An undefended territory fights with 1 Militia per 3 people.
 
 **War.** Battles cost no people. Each round of siege costs a walled territory 1 person, and a besieged territory lives only on its own output (section on War). An occupying army may **burn the land** instead of moving: the territory loses 2 people, the army loots 2 Grain and gains +1 war score. Razing a development is a separate action. People in an occupied territory don’t eat, grow, count for Muster or score Prosperity for anyone. People above a territory’s capacity leave 1 a round. People transfer with ceded or conquered land.
@@ -458,7 +460,7 @@ Rivals who can see an army see how many units it has, but not which. **Mercenari
 
 ### Generals
 
-Every army has a general. When you form an army, pick one of 3 offered generals. An army holds up to 8 units. After 3 victories a general gains a second specialty.
+Every army has a general. When you form an army, pick one of 3 offered generals. Each comes with a name, which you can change at any time. An army holds up to 8 units. After 3 victories a general gains a second specialty.
 
 | Specialty | Effect |
 | --- | --- |

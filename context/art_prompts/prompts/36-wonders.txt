@@ -1,0 +1,31 @@
+JOB 36: wonders
+Save as: context/art_out/wonders.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/f92b59a5-image.png
+  Image 3: context/reference/c241e2c2-image.png
+
+----- PROMPT -----
+Asset: ancient wonders sheet.
+Input images: Image 1 sets line, wash and colour. Images 2 and 3 are older sheets showing mood and grandeur; keep the mood, use less hatching and cleaner outlines.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: pictures of about 100 to 300 pixels in a list and on cards.
+Rules: one monument per cell, seen from slightly above, feeling huge and very old; edges fade out softly; no square frame and no filled sky.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. The Ancient Wall: an immense, half-ruined wall of giant stone blocks crossing a hill.
+2. The Geometric Sealed Door: a colossal closed stone door in a cliff, covered in interlocking geometric shapes.
+3. The Hole into the Dark: a perfectly round, bottomless pit with stairs winding down, faint violet light.
+4. The Drowned Observatory: a domed observatory half sunk in the sea, telescope above the water.
+5. The Imperial Mint: an ancient domed mint with a giant coin press visible through its arch.
+6. The Bridge of Olt: an enormous ancient bridge of many arches with small towers.
+7. The Kaleidoscopic Refractions: a cluster of tall crystal spires splitting light into pale muted colours.
+8. The Forgotten City: overgrown ruins of a white stepped city in a jungle.
+9. The Veil Gate: a lone broken stone archway with a violet curtain of mist inside it.
+10. The Granaries of Aio: a row of huge ancient beehive-shaped stone granaries.
+Cells 11 to 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

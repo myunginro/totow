@@ -1,0 +1,28 @@
+JOB 20: generals
+Save as: context/art_out/generals.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/d94d5816-image.png
+
+----- PROMPT -----
+Asset: portraits of eight invented generals.
+Input images: Image 1 sets line, wash and colour. Image 2 (leaders) shows the portrait style, pose and finish to match, but without its oval frames.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a portrait about 80 to 110 pixels high inside an oval the game adds.
+Rules: head and shoulders, three-quarter face, same head size and eye level in every cell; uniforms in neutral slate and grey with only small red or gold touches, so the game can tint them; invented people who resemble no real person; varied origins from across the world.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Cavalier: a dashing young cavalry officer, plumed helmet, moustache.
+2. Drillmaster: a stern, square-jawed woman officer, spotless uniform, peaked cap.
+3. Quartermaster: a stout, friendly older man, spectacles, ledger under the arm.
+4. Sapper: a weathered engineer officer, rolled sleeves, compass and folded plan.
+5. Stalwart: a scarred, broad veteran with a grey beard and greatcoat.
+6. Pathfinder: a lean scout, dark skin, wide hat, field glasses on the chest.
+7. Marshal: an elderly grand marshal, many plain medals, baton.
+8. Admiral: a naval commander, woman in her fifties, bicorne hat, telescope.
+Cells 9 to 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

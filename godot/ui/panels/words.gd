@@ -61,22 +61,6 @@ static func terms(s: GameState, t: Dictionary) -> String:
 	return "nothing" if parts.is_empty() else "; ".join(parts)
 
 
-## "label  − value +"; `changed` gets the new value.
-static func stepper(label: String, value: int, low: int, high: int, changed: Callable) -> Control:
-	var name := FM.label(label, 15)
-	name.custom_minimum_size = Vector2(92, 0)
-	var shown := FM.label(str(value), 16, FM.INK, "strong")
-	shown.custom_minimum_size = Vector2(30, 0)
-	shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var less := FM.button("−", func(): changed.call(maxi(low, value - 1)), "btn", 14)
-	var more := FM.button("+", func(): changed.call(mini(high, value + 1)), "btn", 14)
-	less.disabled = value <= low
-	more.disabled = value >= high
-	less.name = "less " + label
-	more.name = "more " + label
-	return FM.row([name, less, shown, more], 4)
-
-
 ## A button that is greyed, with the reason as its tooltip and in words beside it, when it can't be used.
 static func action(box: Control, text: String, why: String, cb: Callable, style := "btn") -> Button:
 	var b := FM.button(text, cb, style, 14)
@@ -90,18 +74,3 @@ static func action(box: Control, text: String, why: String, cb: Callable, style 
 		h.add_child(l)
 	box.add_child(h)
 	return b
-
-
-## A row of choices, the chosen one inked in.
-static func choices(box: Control, options: Array, chosen: Variant, picked: Callable) -> void:
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 5)
-	flow.add_theme_constant_override("v_separation", 5)
-	for o in options:
-		var value: Variant = o[0]
-		var b := FM.button(o[1], func(): picked.call(value), "btn", 13)
-		b.name = o[1]
-		b.toggle_mode = true
-		b.button_pressed = typeof(value) == typeof(chosen) and value == chosen
-		flow.add_child(b)
-	box.add_child(flow)

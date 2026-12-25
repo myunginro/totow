@@ -5,25 +5,35 @@ extends Control
 const HAND_H := 300
 const PILE := Vector2(76, 104)     # a corner pile: a small stack and its caption
 const HAND_SIDE := 172.0          # kept clear at each end of the hand, for the piles and the seal button
-const BAR_H := 62
+const TOP_H := 92          # the plates across the top
+const VP_W := 100
+const TOGGLES_Y := TOP_H + 16
 const REPLAY_WAIT := 8000          # ms the reports wait for the map at most
+const SITES_MOST := 60             # places on offer that are still worth marking one by one
 const CTX_TOP := 128
 const HAND_K := 0.56              # size of a card held in the hand
 const Names := preload("res://ui/names.gd")
-const RegionMap := preload("res://ui/region_map.gd")
+const Region := preload("res://ui/panels/region.gd")
 const UnitCard := preload("res://ui/unit_card.gd")
 const MoveBar := preload("res://ui/move_bar.gd")
 const PeopleView := preload("res://ui/people_view.gd")
 const AlertSlips := preload("res://ui/alert_slips.gd")
+const EstatesBar := preload("res://ui/estates_bar.gd")
+const Bits := preload("res://ui/bits.gd")
+const War := preload("res://core/v4/war.gd")
+const Portrait := preload("res://ui/general_portrait.gd")
+const Foresight := preload("res://core/v4/foresight.gd")
 const Supply := preload("res://ui/panels/supply.gd")
+const Choices := preload("res://ui/choices.gd")
 const OnlineBar := preload("res://ui/online_bar.gd")
-const MENUS := [["Units", "infantry"], ["Goods", "m_goods"], ["Nations", "m_nations"], ["Estates", "m_estates"], ["Wonders", "m_veil"], ["Score", "m_score"], ["Log", "m_log"]]
+## The menus with a button. Score, Estates and Log open from the score, the estates strip and the nation plate.
+const MENUS := [["Units", "infantry"], ["Goods", "goods"], ["Nations", "nations"], ["Wonders", "wonders"]]
 ## each menu popup: [title, width]
 const POPUPS := {"Units": ["The army list", 1116], "Goods": ["The goods ledger", 1000], "Nations": ["The nations", 1116],
 	"Estates": ["The estates", 1116], "Wonders": ["Wonders and the Veil", 1040], "Score": ["The race", 920], "Alerts": ["Alerts", 720], "Log": ["Dispatches", 760]}
-## the head plate's counters: [key, icon]
+## the goods in the head plate: [key, icon]. Energy has its seal, the score its own plate.
 const RESOURCES := [["gold", "gold"], ["works", "works"], ["Grain", "grain"], ["Materiel", "steel"], ["Luxuries", "lux"],
-	["Fuel", "fuel"], ["renown", "renown"], ["energy", "energy"], ["vp", "vp"]]
+	["Fuel", "fuel"], ["renown", "renown"]]
 const RES_HELP := {"gold": "buys cards at a Market, settles debts and pays for agents and mercenaries.",
 	"Grain": "feeds your people, armies and settlers.", "Materiel": "arms, ships and heavy building.",
 	"Luxuries": "courts, wonders and the Market.", "Fuel": "burnt at Upkeep by rail, engines and industry."}
@@ -31,7 +41,6 @@ const UPGRADES := {"draw": "Draws a card", "cheaper": "Costs 1 less", "plus": "I
 const Feel := preload("res://ui/feel.gd")
 const FRAMES := {"intrigue": "card_intrigue", "law": "card_law", "war": "card_war"}
 const WARES := {"card": "Buy the card", "upgrade": "Improve a card", "dev": "A development, built at once", "merc": "Hire mercenaries", "remove": "Remove a card from your deck"}
-const BUILD_NAMES := {"fort": "Fort", "rail": "Railway", "road": "Road"}
 const HEADING_NAMES := {"E": "east", "NE": "north-east", "NW": "north-west", "W": "west", "SW": "south-west", "SE": "south-east"}
 
 var m: Match
@@ -42,18 +51,24 @@ var round_lbl: Label
 var phase_lbl: Label
 var clock_lbl: Label
 var clock_icon: TextureRect
-var leader_rect: TextureRect
-var crest_rect: TextureRect
+var vp_plate: PanelContainer      # the score, top left
+var vp_num: Label
+var vp_goal: Label
+var vp_meter: Control
+var estates_bar: Control          # ui/estates_bar.gd, top centre
+var status_slip: PanelContainer   # phase and clock, above the seal button
 var fog_btn: Button
+var bird_btn: Button
 var res_box: HBoxContainer
 var army_box: VBoxContainer
 var hand: FMHand
 var ctx_panel: PanelContainer     # the panel on the right: whatever is selected
 var seal_btn: Button
 var hint: Label
+var nation_lbl: Label
 var menu := ""                    # open menu: a MENUS name or ""
 var menu_btns := {}
-var head_plate: PanelContainer    # phase, clock and the menu buttons: stays above an open menu
+var head_plate: PanelContainer    # the goods and the menu buttons: stays above an open menu
 var menu_layer: Control           # an open menu: the dimming and the popup over it
 var menu_pop: PanelContainer
 var menu_title: Label
@@ -80,12 +95,13 @@ var drag_layer: Control           # the play boxes shown while a card is dragged
 var drag_ghost: FMCard            # the card itself, out of the hand and on the pointer
 var drag_grab := Vector2.ZERO     # where on the card it was taken hold of
 var drag_over: PanelContainer     # the play box under the pointer
-var drop_boxes: Array = []        # [{node, act}]
+var drop_boxes: Array = []        # [{node, act, deed}]
 var picked := ""
 var picked_i := -1
 var card_group := ""             # the picked card's open choice: "muster", "develop", ... or "court"
 var muster_shown := ""           # the unit whose full card the muster list shows
 var muster_picks: Array = []      # units gathered to be raised with one card
+var muster_into := 0              # the army they join: an id, War.NEW_ARMY, or 0 while the player has not said
 var picking := {}                # a territory is being chosen on the map: {hint, allowed, then}
 var sel_region := ""
 var sel_territory := ""
@@ -104,6 +120,7 @@ var plate_cover: Label            # "Covers 3 of 5 hexes"
 var plate_hint: Label
 var plate_btn: Button
 var overlay: Control             # draft / choices
+var choices := Choices.new(self)  # what fills it, and the developments popup
 var alerts: AlertSlips            # the slips under the nation plate
 var nation_plate: PanelContainer
 var confirm_box: Control          # "seal anyway?"
@@ -118,6 +135,8 @@ var _last_planner := -2
 var _plan_clock := 0.0
 var _choice_sig := ""
 var online: Control              # ui/online_bar.gd, in an online game
+const GameMenu := preload("res://ui/game_menu.gd")
+var game_menu: GameMenu           # ui/game_menu.gd, the button at the top right and Escape
 var _sent_from := {}             # card id -> where on the screen it went, until the host has answered
 var _drag_turn := 0
 func _ready() -> void:
@@ -147,6 +166,9 @@ func _ready() -> void:
 		map3d.hex_clicked.connect(func(k: Vector2i): _click_hex = k)
 		map3d.hex_hovered.connect(func(k: Vector2i):
 			march_hover = k
+			if not picking.is_empty():
+				_show_sites()
+				return
 			if march_pin.is_empty():
 				_draw_march())
 	else:
@@ -157,51 +179,42 @@ func _ready() -> void:
 		map2d.sea_clicked.connect(_on_sea)
 		add_child(map2d)
 	_build_march_plate()                # right above the map, so every panel draws over it
-	# ---- top left: the nation's plate
-	var tp := FM.floating(self, Vector2(12, 10), Vector2(title_w, 108), "panel", 22, 14)
+	# ---- top left: the score, then the nation's name
+	_build_vp_plate()
+	var tp := FM.floating(self, Vector2(12 + VP_W + 6, 10), Vector2(title_w - VP_W - 6, TOP_H), "panel", 22, 9)
 	nation_plate = tp
-	var th := HBoxContainer.new()
-	th.add_theme_constant_override("separation", 6)
-	tp.add_child(th)
-	leader_rect = FM.figure(null, Vector2(52 if vp.x >= 1500 else 44, 72))
-	th.add_child(leader_rect)
+	_opens(nation_plate, "Log")        # its tooltip lists the wars
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", -3)
 	tv.alignment = BoxContainer.ALIGNMENT_CENTER
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	th.add_child(tv)
-	crest_rect = FM.figure(null, Vector2(48 if vp.x >= 1500 else 38, 64))
-	th.add_child(crest_rect)
-	var vol := FM.italic("Vol. I · The Nations", 13)
-	vol.clip_text = true
-	tv.add_child(vol)
+	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tp.add_child(tv)
+	nation_lbl = FM.title("", 20)
+	nation_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nation_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nation_lbl.add_theme_constant_override("line_spacing", -4)
+	tv.add_child(nation_lbl)
 	round_lbl = FM.italic("", 15, FM.INK)
-	round_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tv.add_child(round_lbl)
-	# ---- top: the resources, on a plain ruled plate
-	var bar_w := vp.x - title_w - 24 - right_w - 24
-	var bar := FM.floating(self, Vector2(title_w + 24, 10), Vector2(bar_w, BAR_H), "panel", 30, 10)
-	res_box = HBoxContainer.new()
-	res_box.add_theme_constant_override("separation", 0)
-	bar.add_child(res_box)
-	# ---- top right: phase and clock, then the menu icons
+	round_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var when := FM.row([round_lbl, FM.icon_rect("m_log", 18)], 6)
+	when.alignment = BoxContainer.ALIGNMENT_CENTER
+	tv.add_child(when)
+	for c in when.find_children("*", "Control", true, false) + [when, nation_lbl]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# ---- top right: the goods, then the menu icons
 	var sp := FM.floating(self, Vector2(vp.x - right_w - 12, 10), Vector2(right_w, 124), "panel", 18, 13)
 	head_plate = sp
 	var head := VBoxContainer.new()
 	head.add_theme_constant_override("separation", 2)
 	sp.add_child(head)
-	var pv := HBoxContainer.new()
-	phase_lbl = FM.title("", 18, FM.RED)
-	phase_lbl.clip_text = true
-	phase_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	phase_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pv.add_child(phase_lbl)
-	clock_icon = FM.icon_rect("timer", 20)
-	pv.add_child(clock_icon)
-	clock_lbl = FM.italic("", 15, FM.INK)
-	pv.add_child(clock_lbl)
-	head.add_child(pv)
+	res_box = HBoxContainer.new()
+	res_box.add_theme_constant_override("separation", 0)
+	head.add_child(res_box)
 	head.add_child(FM.rule())
+	# ---- top centre: the estates
+	estates_bar = EstatesBar.new(self)
+	add_child(estates_bar)
+	estates_bar.setup(Rect2(title_w + 24, 10, vp.x - title_w - 24 - right_w - 24, TOP_H))
 	var icons := HBoxContainer.new()
 	icons.add_theme_constant_override("separation", 2 if vp.x >= 1500 else 0)
 	head.add_child(icons)
@@ -209,30 +222,49 @@ func _ready() -> void:
 		var nm: String = entry[0]
 		var b := _icon_button(entry[1], nm, func(): _open_menu(nm), nm)
 		b.focus_mode = Control.FOCUS_NONE       # so that Enter never presses it again
-		if vp.x < 1500:                         # eight buttons on the narrower plate
-			b.custom_minimum_size.x = 40
-			b.add_theme_font_size_override("font_size", 11)
+		if vp.x < 1500:                         # the narrower plate
+			b.add_theme_font_size_override("font_size", 12)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		menu_btns[nm] = b
 		icons.add_child(b)
+	# the game menu, narrower and set apart
+	icons.add_child(FM.divider(40))
+	var menu_b := _icon_button("m_menu", "Game menu (Esc)", func(): game_menu.open(), "", 30 if vp.x < 1500 else 36)
+	menu_b.name = "GameMenuButton"
+	menu_b.focus_mode = Control.FOCUS_NONE
+	menu_b.custom_minimum_size.y = 56
+	icons.add_child(menu_b)
 	# the map overlays, kept apart from the menus
 	fog_btn = _icon_button("m_fog", "Fog of war", func():
 		fog_on = not fog_on
 		_shown_state = null
 		refresh())
 	var toggles := HBoxContainer.new()
-	toggles.position = Vector2(title_w + 24, 78)
+	toggles.position = Vector2(12, TOGGLES_Y)
 	toggles.add_theme_constant_override("separation", 4)
 	add_child(toggles)
 	toggles.add_child(fog_btn)
-	var relief_btn := _icon_button("m_relief", "Show the hex grid", func(): pass)
+	var relief_btn := _icon_button("hexgrid", "Show the hex grid", func(): pass)
 	relief_btn.toggle_mode = true
 	relief_btn.toggled.connect(func(on: bool):
 		if map3d:
 			map3d.set_hex_grid(on))
 	toggles.add_child(relief_btn)
+	if map3d:
+		bird_btn = _icon_button("m_bird", "Look straight down (V)", func(): pass)
+		bird_btn.toggle_mode = true
+		bird_btn.focus_mode = Control.FOCUS_NONE
+		bird_btn.toggled.connect(func(on: bool):
+			map3d.set_bird(on)
+			App.settings["bird_eye"] = on
+			App.store_settings())
+		bird_btn.set_pressed_no_signal(App.settings["bird_eye"])
+		map3d.set_bird(App.settings["bird_eye"], true)
+		map3d.marks.relation = func(q: int) -> String:
+			return "" if q == me else ("m_war" if m.rules.at_war(me, q) else ("m_ally" if m.rules.allied(me, q) else ""))
+		toggles.add_child(bird_btn)
 	# ---- right: the context panel, ending above the resting hand and the seal
-	var panel_end := vp.y - maxf(FMHand.PEEK * hand_k + 10.0, PILE.y + 58.0)
+	var panel_end := vp.y - maxf(FMHand.PEEK * hand_k + 10.0, PILE.y + 96.0)      # and above the phase slip
 	ctx_panel = FM.floating(self, Vector2(vp.x - right_w - 12, CTX_TOP + 12), Vector2(right_w, panel_end - CTX_TOP - 12), "panel", 18, 18)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 2)
@@ -264,17 +296,19 @@ func _ready() -> void:
 	energy_seal.position = Vector2(12 + (PILE.x - 90) * 0.5, vp.y - PILE.y - 102).max(Vector2(4, 0))
 	energy_seal.draw.connect(_draw_energy)
 	add_child(energy_seal)
-	seal_btn = FM.button("Seal orders", _seal, "btn_red", 20)
+	seal_btn = FM.button("Seal orders", _seal, "btn_red", 18)
 	seal_btn.position = Vector2(vp.x - 162, vp.y - PILE.y - 56)
 	seal_btn.size = Vector2(150, 44)
+	seal_btn.tooltip_text = "Seal orders\nEnd your planning. The round is played out once everyone has sealed."
 	add_child(seal_btn)
+	_build_status_slip()
 	alerts = AlertSlips.new(self)
 	add_child(alerts)
 	# ---- bottom: the hand, across the screen between the piles, resting half below the edge
 	hand = FMHand.new()
 	hand.position = Vector2(HAND_SIDE, vp.y - HAND_H)
 	hand.size = Vector2(vp.x - HAND_SIDE * 2, HAND_H)
-	hand.blocked = func(): return (online != null and online.blocks()) or menu != "" or drag_layer != null or pile_view != null or overlay != null or results != null or confirm_box != null or (handover != null and handover.visible)
+	hand.blocked = func(): return (online != null and online.blocks()) or (game_menu != null and game_menu.is_open()) or menu != "" or drag_layer != null or pile_view != null or overlay != null or results != null or confirm_box != null or (handover != null and handover.visible)
 	add_child(hand)
 	hand.deck = draw_btn
 	hand.pile = discard_btn
@@ -302,6 +336,8 @@ func _ready() -> void:
 	if App.is_online():
 		online = OnlineBar.new(self)
 		add_child(online)
+	game_menu = GameMenu.new(self)
+	add_child(game_menu)
 	App.run_cpus()
 	refresh()
 
@@ -319,6 +355,58 @@ func _icon_button(icon: String, tip: String, action: Callable, caption := "", si
 		b.add_theme_stylebox_override(state_name, sb)
 	b.tooltip_text = tip
 	return b
+
+## The score, big, with how far it is to the last rounds. A click opens the race.
+## A click on a plate opens a menu.
+func _opens(plate: Control, nm: String) -> void:
+	plate.mouse_filter = Control.MOUSE_FILTER_STOP
+	plate.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	plate.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			Feel.Sfx.play("click")
+			_open_menu(nm))
+
+func _build_vp_plate() -> void:
+	vp_plate = FM.floating(self, Vector2(12, 10), Vector2(VP_W, TOP_H), "panel", 22, 6)
+	_opens(vp_plate, "Score")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -6)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	vp_plate.add_child(v)
+	# the heading face has only old-style figures, where 0 reads as "o"
+	vp_num = FM.label("0", 42, FM.INK, "strong")
+	vp_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(vp_num)
+	vp_goal = FM.label("", 13, FM.INK_SOFT, "strong")
+	var row := FM.row([FM.icon_rect("vp", 17), vp_goal], 3)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(row)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 9
+	v.add_child(gap)
+	vp_meter = FM.meter(0, 1, FM.GOLD, Vector2(VP_W - 20, 8))
+	v.add_child(vp_meter)
+	for c in v.find_children("*", "Control", true, false) + [v]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## Phase and clock: a paper slip over the seal button, gone while it has nothing to say.
+func _build_status_slip() -> void:
+	status_slip = PanelContainer.new()
+	status_slip.add_theme_stylebox_override("panel", FM.box("panel_single", 10, 4))
+	status_slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(status_slip)
+	phase_lbl = FM.label("", 15, FM.RED, "strong")
+	clock_icon = FM.icon_rect("timer", 16)
+	clock_lbl = FM.italic("", 15, FM.INK)
+	status_slip.add_child(FM.row([phase_lbl, clock_icon, clock_lbl], 5))
+
+func _place_status() -> void:
+	clock_icon.visible = clock_lbl.text != ""
+	phase_lbl.visible = phase_lbl.text != ""
+	status_slip.visible = phase_lbl.visible or clock_icon.visible
+	if status_slip.visible:
+		status_slip.reset_size()
+		status_slip.position = Vector2(get_viewport_rect().size.x - 12.0, seal_btn.position.y - 4.0) - status_slip.size
 
 ## The draw and discard piles: a small stack of card backs, drawn, with its name below.
 func _pile_button(at: Vector2, nm: String) -> Button:
@@ -359,13 +447,7 @@ func _draw_pile(b: Button, nm: String) -> void:
 func _draw_energy() -> void:
 	var p: PlayerState = m.state.players[me]
 	var at := energy_seal.size * 0.5
-	var blob := PackedVector2Array()
-	for i in 22:
-		blob.append(at + Vector2.from_angle(TAU * i / 22.0) * (39.0 + FM.Ink.jit(i, 7) * 6.0))
-	energy_seal.draw_colored_polygon(blob, FM.RED if p.energy > 0 else Color("#8d8983"))
-	blob.append(blob[0])
-	energy_seal.draw_polyline(blob, FM.INK, 1.4, true)
-	energy_seal.draw_arc(at, 31.0, 0.0, TAU, 40, Color(FM.LIGHT, 0.55), 1.2, true)
+	energy_seal.draw_texture_rect(ArtMap.tex("ui", "seal" if p.energy > 0 else "seal_spent"), Rect2(at - Vector2(45, 45), Vector2(90, 90)), false)
 	var text := "%d/%d" % [p.energy, m.rules.energy_max(p)]
 	Feel.pips(energy_seal, "%d|%d" % [m.get_instance_id(), me], p.energy, m.rules.energy_max(p))
 	energy_seal.draw_string(FM.font("title"), Vector2(0, at.y + 11), text, HORIZONTAL_ALIGNMENT_CENTER, energy_seal.size.x, 32, FM.LIGHT)
@@ -400,6 +482,7 @@ func _deselect() -> void:
 	picked_i = -1
 	card_group = ""
 	muster_picks = []
+	muster_into = 0
 	picking = {}
 	sel_region = ""
 	sel_territory = ""
@@ -430,9 +513,9 @@ func refresh() -> void:
 			_show_handover(m.planning_pid)
 		_last_planner = m.planning_pid
 	var wars: Array = m.rules.wars_of(me).map(func(q): return s.players[q].civ if q is int else Names.kingdom(q))
-	round_lbl.text = "%s\nPl. %s · round %d of %d%s" % [p.civ, FM.roman(maxi(1, min(s.turn, s.rounds))), min(s.turn, s.rounds), s.rounds, ("  ·  at war with " + ", ".join(wars)) if not wars.is_empty() else ""]
-	leader_rect.texture = ArtMap.leader(p.civ)
-	crest_rect.texture = ArtMap.crest(p.civ)
+	nation_lbl.text = p.civ
+	round_lbl.text = "Round %d of %d" % [min(s.turn, s.rounds), s.rounds]
+	nation_plate.tooltip_text = ("At peace" if wars.is_empty() else "At war with " + ", ".join(wars)) + "\nClick for the log"
 	if s.over:
 		phase_lbl.text = "The game is over"
 	elif not _my_turn():
@@ -441,10 +524,12 @@ func refresh() -> void:
 		var left: int = s.rounds - s.turn
 		phase_lbl.text = "The last round" if left <= 0 else "%d more round%s after this" % [left, "" if left == 1 else "s"]
 	else:
-		phase_lbl.text = "Plan your orders"
+		phase_lbl.text = ""
 	fog_btn.modulate = Color.WHITE if fog_on else Color(1, 1, 1, 0.5)
 	fog_btn.tooltip_text = "Fog of war: " + ("on" if fog_on else "off")
 	_refresh_resources(p)
+	_refresh_score(p)
+	estates_bar.refresh(p)
 	_refresh_hand(p)
 	if drag_layer != null and online != null and (picked_i < 0 or not _my_turn() or m.state.turn != _drag_turn):
 		_cancel_drag.call_deferred()
@@ -454,18 +539,22 @@ func refresh() -> void:
 	_refresh_piles(p)
 	_refresh_alerts(p)           # before the menu, which may list them
 	_refresh_menu(p)
+	_refresh_foresight(p)
 	Feel.heard(self)
 	if online != null:
 		online.after_refresh()
+	_place_status()
 	# news of the round waits until the map has finished acting it out
 	_held = _replaying()
 	if _held:
 		if overlay != null:
 			overlay.queue_free()
 			overlay = null
+		choices.drop_sheet()
 		return
 	_react(p)
 	_show_choice(p)
+	choices.refresh_sheet(p)
 	_show_results()
 
 ## Is the map still acting out the last round? Never waited for longer than REPLAY_WAIT.
@@ -485,13 +574,13 @@ func _process(delta: float) -> void:
 	_place_menu()
 	if alerts != null:
 		alerts.visible = _alerts_allowed()
-	if clock_icon != null:
-		clock_icon.visible = clock_lbl.text != ""
 	if online != null:          # the host keeps the clocks
 		online.clock()
+		_place_status()
 		return
 	if m == null or m.state.over or not _my_turn() or (handover != null and handover.visible):
 		clock_lbl.text = ""
+		_place_status()
 		return
 	_plan_clock += delta
 	var left := -1.0
@@ -504,15 +593,18 @@ func _process(delta: float) -> void:
 		var humans := m.state.players.filter(func(q): return not q.is_cpu and not m.state.owned(q.pid).is_empty()).size()
 		if humans <= 1:
 			clock_lbl.text = ""
+			_place_status()
 			return
 		if m.simultaneous and humans > 1 and m.humans_waiting().size() <= 1 and m.human_plans.size() >= 1:
 			clocked = true
 			left = float(m.last_player_clock) - _plan_clock
 	if clocked and left <= 0.0:
 		clock_lbl.text = "0:00"
+		_place_status()
 		_end_turn()
 		return
 	clock_lbl.text = "%d:%02d" % [int(left) / 60, int(left) % 60] if clocked else ("Ready %d/%d" % [m.human_plans.size(), m.state.players.filter(func(q): return not q.is_cpu).size()] if m.simultaneous else "")
+	_place_status()
 
 func _clear(box: Control) -> void:
 	for c in box.get_children():
@@ -521,13 +613,15 @@ func _clear(box: Control) -> void:
 # ================================================================== alerts
 ## Slips stay away while the map acts out a round, while the device is passed, and under choices and piles.
 func _alerts_allowed() -> bool:
-	return _my_turn() and overlay == null and pile_view == null and results == null and drag_layer == null and not _dragging \
+	return _my_turn() and overlay == null and choices.sheet == null and pile_view == null and results == null and drag_layer == null and not _dragging \
 		and not _held and (handover == null or not handover.visible) and (map3d == null or not map3d.is_playing())
 
 func _refresh_alerts(p: PlayerState) -> void:
 	if confirm_box != null and (_confirm_seat != me or not _my_turn()):
 		_close_confirm()
-	var top := nation_plate.position.y + nation_plate.size.y + 8.0
+	var top := TOGGLES_Y + fog_btn.get_combined_minimum_size().y + 8.0      # under the map toggles
+	if online != null:
+		top = maxf(top, online.bottom() + 8.0)
 	alerts.position = Vector2(12, top)
 	var room := energy_seal.position.y - 8.0 - top      # down to the Energy seal
 	alerts.fill(p, title_w, room)
@@ -539,7 +633,9 @@ func _seal() -> void:
 		App.net.unseal()
 		return
 	if not App.settings.get("confirm_alerts", true) or not _my_turn() or alerts.urgent().is_empty():
-		_end_turn()
+		# online, sealed orders can be unsealed until the last nation has sealed: only then is there something to ask
+		if online != null and not _last_to_seal() or Bits.asked(seal_btn):
+			_end_turn()
 		return
 	_close_confirm()
 	_confirm_seat = me
@@ -576,6 +672,9 @@ func _seal() -> void:
 	pc.resized.connect(func(): pc.position = ((get_viewport_rect().size - pc.size) / 2.0).round())
 	pc.position = ((get_viewport_rect().size - pc.get_combined_minimum_size()) / 2.0).round()
 
+func _last_to_seal() -> bool:
+	return m.state.players.all(func(q): return q.pid == me or q.is_cpu or App.net.client.sealed.has(q.pid))
+
 func _close_confirm() -> void:
 	if confirm_box != null:
 		confirm_box.queue_free()
@@ -584,22 +683,18 @@ func _close_confirm() -> void:
 # ================================================================== resources
 func _res(icon: String, value: String, tip: String) -> void:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
+	h.add_theme_constant_override("separation", 2)
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.tooltip_text = tip
 	h.mouse_filter = Control.MOUSE_FILTER_STOP
-	h.add_child(FM.icon_rect(icon, 28 if get_viewport_rect().size.x >= 1500 else 18))
-	h.add_child(FM.label(value, 18))
+	h.add_child(FM.icon_rect(icon, 22 if get_viewport_rect().size.x >= 1500 else 19))
+	h.add_child(FM.label(value, 17))
 	Feel.tick(h.get_child(1), "%d|%d|%s" % [m.get_instance_id(), me, icon], value)
-	h.add_theme_constant_override("separation", 3)
 	for c in h.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if res_box.get_child_count() > 0 and get_viewport_rect().size.x >= 1500:
-		res_box.add_child(FM.divider(26))
 	res_box.add_child(h)
 
-# ================================================================== resources
 func _refresh_resources(p: PlayerState) -> void:
 	_clear(res_box)
 	var led: Dictionary = m.rules.ledger(p)
@@ -610,10 +705,16 @@ func _refresh_resources(p: PlayerState) -> void:
 			"gold": value = FM.thousands(int(p.gold))
 			"works": value = str(int(p.works))
 			"renown": value = str(p.renown)
-			"energy": value = "%d/%d" % [p.energy, m.rules.energy_max(p)]
-			"vp": value = "%d/%d" % [p.vp, _target()]
 			_: value = str(int(p.stock[k]))
 		_res(key[1], value, _res_tip(k, p, led))
+
+func _refresh_score(p: PlayerState) -> void:
+	vp_num.text = str(p.vp)
+	Feel.tick(vp_num, "%d|%d|vp" % [m.get_instance_id(), me], str(p.vp))
+	vp_goal.text = "/%d" % _target()
+	vp_meter.share = clampf(p.vp / float(maxi(1, _target())), 0.0, 1.0)
+	vp_meter.queue_redraw()
+	vp_plate.tooltip_text = _res_tip("vp", p, {})
 
 func _target() -> int:
 	return int(m.rules.q["targets"].get(str(m.state.seats), 18))
@@ -781,8 +882,9 @@ func _refresh_hand(p: PlayerState) -> void:
 		list.append(fc)
 	hand.seat = "%d|%d" % [m.get_instance_id(), me]
 	hand.set_cards(list)
-	seal_btn.disabled = not my
-	seal_btn.text = "Seal orders" if m.simultaneous else "End turn"
+	seal_btn.disabled = not my or picking.has("choice")
+	if not Bits.asking(seal_btn):
+		seal_btn.text = "Seal orders" if m.simultaneous else "End turn"
 	if m.state.over:
 		hint.text = ""
 	elif not my:
@@ -800,7 +902,7 @@ func _entry(p: PlayerState, c: String, label: String, action: String, arg: Dicti
 	if check["why"] == "":
 		act = then if then.is_valid() else func(): _play_card(c, action, arg)
 	return {"label": label, "help": help, "cost": check["cost"], "price": check["price"], "why": check["why"], "act": act, "icon": icon,
-		"project": check.get("project", false)}
+		"project": check.get("project", false), "card": c, "action": action, "arg": arg}
 
 ## An entry that leads to a further choice: it is open if anything behind it is.
 func _group(c: String, name: String, label: String, icon: String, help: String, subs: Array, none := "") -> Dictionary:
@@ -981,15 +1083,59 @@ func _develop_entry(p: PlayerState, c: String, action: String, r: Dictionary, id
 	if sites.size() > 1:
 		then = func():
 			pick_place("Choose where to build the %s" % id, func(t): return sites.has(t), func(t):
-				_play_card(c, action, arg.merged({"tid": t}, true)))
+				_play_card(c, action, arg.merged({"tid": t}, true)), id)
 	var entry := _entry(p, c, label, action, arg, "m_relief", Content.table("DEVELOPMENTS")[id]["text"], then)
 	entry["site"] = site
+	entry["sites"] = sites
+	entry["dev"] = id
 	return entry
+
+# ------------------------------------------------------------------ what the estates would say
+func _foreseeing() -> bool:
+	return _my_turn() and m.active().pid == me
+
+func _play_deeds(o: Dictionary) -> Array:
+	return Foresight.of_play(m.rules, m.state.players[me], o["card"], o["action"], o["arg"]) if _foreseeing() else []
+
+## The deeds of a command, as a button would send it.
+func _cmd_deeds(cmd: Dictionary) -> Array:
+	if not _foreseeing():
+		return []
+	var args := cmd.duplicate(true)
+	args.erase("type")
+	return Foresight.of_order(m.rules, m.state.players[me], cmd["type"], args)
+
+func _notes(deeds: Array) -> Array:
+	return Foresight.reactions(m.rules, m.state.players[me], deeds) if not deeds.is_empty() and _foreseeing() else []
+
+## While the pointer is on `control`, the estates say what they think of `deeds`.
+func foresee(control: Control, deeds: Callable) -> void:
+	control.mouse_entered.connect(func(): estates_bar.point(control, _notes(deeds.call())))
+	control.mouse_exited.connect(func(): estates_bar.unpoint(control))
+
+func foresee_cmd(control: Control, cmd: Dictionary) -> void:
+	foresee(control, func(): return _cmd_deeds(cmd))
+
+## The order waiting on the March button.
+func _pin_cmd() -> Dictionary:
+	return {"type": "march", "army": sel_army["id"], "hex": [int(march_pin["hex"].x), int(march_pin["hex"].y)],
+		"cover": march_pin["cover"].map(func(k): return [int(k.x), int(k.y)]), "storm": bool(march_pin.get("storm", false))}
+
+## What is said without pointing: a pinned attack, or the one thing the picked card can do.
+func _refresh_foresight(p: PlayerState) -> void:
+	var list: Array = []
+	if not march_pin.is_empty() and not sel_army.is_empty() and march_pin.get("kind", "") == "attack":
+		list = _notes(_cmd_deeds(_pin_cmd()))
+	elif picked != "" and p.hand.has(picked):
+		var open: Array = (_court_options(p, picked) if card_group == "court" else _card_options(p, picked)).filter(func(o): return o["act"].is_valid())
+		if open.size() == 1 and open[0].has("card"):
+			list = _notes(_play_deeds(open[0]))
+	estates_bar.stand(list)
 
 # ------------------------------------------------------------------ the card in the side panel
 func _card_view(p: PlayerState) -> void:
 	army_box.add_child(FM.heading(_card_title(picked), 24))
-	if card_group != "" and card_group != "court":
+	if card_group not in ["", "court", "develop"]:      # developments are a popup
 		_group_view(p, picked)
 		return
 	var opts := _court_options(p, picked) if card_group == "court" else _card_options(p, picked)
@@ -1023,6 +1169,11 @@ func _option_row(box: Control, o: Dictionary, help := false) -> Button:
 		_line(box, o["why"], 13, FM.RED, "italic")
 	elif help and o["help"] != "":
 		_line(box, o["help"], 13, FM.INK_SOFT, "italic")
+	if o.has("card"):
+		foresee(b, func(): return _play_deeds(o))
+	if map3d and not b.disabled and not o.get("sites", []).is_empty():      # where it could stand, before it is chosen
+		b.mouse_entered.connect(func(): map3d.show_sites(o["sites"], o["dev"]))
+		b.mouse_exited.connect(_show_sites)
 	return b
 
 ## A price in words; a project pays its goods now and its Works as they come.
@@ -1048,6 +1199,7 @@ func _group_view(p: PlayerState, c: String) -> void:
 	army_box.add_child(FM.button("‹ Back", func():
 		card_group = ""
 		muster_picks = []
+		muster_into = 0
 		refresh(), "btn", 14))
 	match card_group:
 		"muster":
@@ -1064,10 +1216,6 @@ func _group_view(p: PlayerState, c: String) -> void:
 			_line(army_box, "Choose a heading. The ship reports when it lands or turns back.", 14, FM.INK_SOFT, "italic")
 			for h in m.rules.settle.headings(p, r):
 				_option_row(army_box, _entry(p, c, "Sail %s" % HEADING_NAMES.get(h, h), "voyage", {"heading": h}, "ship"))
-		"develop":
-			_line(army_box, "The next development costs %s." % _price(m.rules.dev.cost(r)), 14, FM.INK_SOFT, "italic")
-			for id in r.get("offer", []):
-				_option_row(army_box, _develop_entry(p, c, "develop", r, id), true)
 		"caravan":
 			for d in m.rules.trade.destinations(p, r):
 				var who := "wild shores"
@@ -1090,12 +1238,18 @@ func _muster_view(p: PlayerState, c: String, r: Dictionary) -> void:
 	if not roster.has(muster_shown):
 		muster_shown = roster[0]
 	muster_picks = muster_picks.filter(func(u): return roster.has(u))
+	var hosts: Array = m.rules.war.armies_in(p, r["name"])
+	if hosts.is_empty():
+		muster_into = War.NEW_ARMY
+	elif muster_into > 0 and not hosts.any(func(a): return a["id"] == muster_into):
+		muster_into = 0
+	var with := func(units: Array, into: int) -> Dictionary: return {"units": units, "army": into} if into != 0 else {"units": units}
 	var places: int = m.rules.ppl.muster_cap(p, r)
 	_line(army_box, "%d of %d places. Click a unit to add it." % [muster_picks.size(), places], 15, FM.INK, "strong")
 	var chips := _chip_flow()
 	var any := false
 	for t in roster:
-		var room: bool = muster_picks.size() < places and m.rules.check_play(p, c, "muster", {"units": muster_picks + [t]})["why"] == ""
+		var room: bool = muster_picks.size() < places and m.rules.check_play(p, c, "muster", with.call(muster_picks + [t], muster_into))["why"] == ""
 		var chip := _unit_chip(t, func():
 			muster_shown = t
 			if room:
@@ -1114,18 +1268,45 @@ func _muster_view(p: PlayerState, c: String, r: Dictionary) -> void:
 				muster_picks.remove_at(i)
 				refresh()))
 	var label := "Raise" if muster_picks.size() < 2 else "Raise %d units" % muster_picks.size()
-	if muster_picks.is_empty():
-		var none := FM.button("Raise", func(): pass, "btn", 15)
+	var on_land := muster_picks.any(func(t): return not UnitCard.data(t).get("sea", false))
+	if on_land and not hosts.is_empty():
+		_muster_hosts(p, c, hosts, with)
+	if muster_picks.is_empty() or (on_land and muster_into == 0):
+		var none := FM.button(label, func(): pass, "btn", 15)
+		none.tooltip_text = "Choose a unit first." if muster_picks.is_empty() else "Choose the army they go to."
 		none.disabled = true
 		army_box.add_child(none)
 	else:
-		var entry := _entry(p, c, label, "muster", {"units": muster_picks.duplicate()}, UnitCard.role_icon(muster_picks[0]), "Raise them in this region.")
+		var entry := _entry(p, c, label, "muster", with.call(muster_picks.duplicate(), muster_into if on_land else 0), UnitCard.role_icon(muster_picks[0]), "Raise them in this region.")
 		_option_row(army_box, entry)
 		if _would_starve(p, muster_picks, entry["price"]):
 			_line(army_box, "Not enough Grain: someone would go hungry.", 14, FM.RED, "strong")
 	var full: Control = UnitCard.unit(muster_shown)
 	full.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	army_box.add_child(full)
+
+## Where the raised units go: an army of their own, or one that stands in the region.
+func _muster_hosts(p: PlayerState, c: String, hosts: Array, with: Callable) -> void:
+	var tiles: Array = []
+	for into in [War.NEW_ARMY] + hosts.map(func(a): return a["id"]):
+		var a: Dictionary = m.rules.war.army(into) if into > 0 else {}
+		var d := {"chosen": into == muster_into, "width": 84.0, "px": 44}
+		var why: String = m.rules.check_play(p, c, "muster", with.call(muster_picks, into))["why"]
+		var word := "New army"
+		if a.is_empty():
+			d["tip"] = "They form an army of their own, with a new general."
+		else:
+			word = "%d/%d" % [a["units"].size(), m.rules.war.army_cap(a)]
+			d["pic"] = Portrait.make(a["general"]["spec"], a["id"], p.color, Vector2(44, 44))
+			d["tip"] = "%s: %d units, room for %d." % [_army_name(a), a["units"].size(), m.rules.war.army_cap(a)]
+		if into != muster_into:
+			d["why"] = why
+		var b := Bits.act("card" if not a.is_empty() else "muster", word, func():
+			muster_into = into
+			refresh(), d)
+		b.name = "Into%d" % into
+		tiles.append(b)
+	army_box.add_child(Bits.flow(tiles))
 
 func _chip_flow() -> HFlowContainer:
 	var flow := HFlowContainer.new()
@@ -1156,13 +1337,20 @@ func _would_starve(p: PlayerState, units: Array, price: Dictionary) -> bool:
 	return extra > 0 and held < food["people"] + food["armies"] + extra
 
 # ------------------------------------------------------------------ choosing a territory on the map
-## Close the menu; the next click on a territory `allowed` says yes to calls `then` with it.
-func pick_place(hint_text: String, allowed: Callable, then: Callable) -> void:
+## Close the menu; the next click on a territory `allowed` says yes to calls `then` with it. The territories on offer
+## carry floating tiles, and `dev`, the development to be built, stands pale on each.
+func pick_place(hint_text: String, allowed: Callable, then: Callable, dev := "") -> void:
 	menu = ""
 	_close_pile()
 	march_pin = {}
-	picking = {"hint": hint_text, "allowed": allowed, "then": then}
+	var tids: Array = m.state.T.keys().filter(allowed)
+	tids.sort()
+	if tids.size() > SITES_MOST:       # nearly anywhere: tiles all over the map would say nothing
+		tids = []
+	picking = {"hint": hint_text, "allowed": allowed, "then": then, "tids": tids, "dev": dev}
 	refresh()
+	if map3d != null and not tids.is_empty() and not map3d.in_view(tids):
+		map3d.focus(m.state.T[tids[0]]["h"])
 
 ## Close the menu, move the map to a territory and select its region.
 func show_place(tid: String) -> void:
@@ -1181,11 +1369,9 @@ func _picked_territory(region: String, under: String) -> void:
 	if not m.state.T.has(tid) or m.state.T[tid]["h"] != region or not allowed.call(tid):
 		tid = ""
 		var tids: Array = m.state.regions.get(region, {}).get("terr", {}).keys()
-		tids.sort()
-		for t in tids:       # a click on the region of the only choice counts
-			if allowed.call(t):
-				tid = t
-				break
+		tids = tids.filter(allowed)
+		if tids.size() == 1 or (map2d and not tids.is_empty()):       # a click on the region of the only choice counts
+			tid = tids[0]
 	if tid == "":
 		return
 	var then: Callable = picking["then"]
@@ -1235,6 +1421,7 @@ func _start_drag(i: int, c: String, grab := Vector2(-1, -1)) -> void:
 		if _price(o["price"]) != "":
 			tail.append(_price(o["price"]))
 		grid.add_child(_drop_box(o["label"], o["help"] if o["act"].is_valid() else o["why"], " · ".join(tail), o["act"], o["icon"]))
+		drop_boxes.back()["deed"] = o
 	if opts.is_empty():
 		grid.add_child(_drop_box("Can't be played", "Nothing to do with this card right now.", "", Callable()))
 	drag_ghost = make_card(c, hand_k)
@@ -1252,9 +1439,14 @@ func _hover_box(box: PanelContainer) -> void:
 		return
 	for d in drop_boxes:
 		Feel.lit(d["node"], FM.box("panel", 26, 20), 2 if d["node"] == box else (1 if d["act"].is_valid() else 0))
+	if drag_over != null:
+		estates_bar.unpoint(drag_over)
 	drag_over = box
 	if box != null:
 		Feel.Sfx.play("hover")
+		var on: Array = drop_boxes.filter(func(d): return d["node"] == box and d.has("deed") and d["deed"].has("card"))
+		if not on.is_empty():
+			estates_bar.point(box, _notes(_play_deeds(on[0]["deed"])))
 	hand.carry_small(box != null, box.get_global_rect().end.y if box != null else 0.0)
 
 ## A drop on nothing, Escape or a right click: the card swings back to its slot.
@@ -1304,7 +1496,7 @@ func _end_drag() -> void:
 	drop_boxes.clear()
 
 func _input(ev: InputEvent) -> void:
-	if online != null and online.blocks():
+	if (online != null and online.blocks()) or (game_menu != null and game_menu.is_open()):
 		return
 	if confirm_box != null:          # only its own buttons, or Escape to go back
 		if ev is InputEventKey and ev.pressed and not ev.echo:
@@ -1313,6 +1505,14 @@ func _input(ev: InputEvent) -> void:
 				_close_confirm()
 		return
 	if drag_layer == null:
+		if choices.input(ev):
+			get_viewport().set_input_as_handled()
+			return
+		if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_V and bird_btn != null and menu == "" \
+				and overlay == null and choices.sheet == null and not (get_viewport().gui_get_focus_owner() is LineEdit):
+			get_viewport().set_input_as_handled()
+			bird_btn.button_pressed = not bird_btn.button_pressed
+			return
 		if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_ENTER, KEY_KP_ENTER] and not march_pin.is_empty() \
 				and menu == "" and overlay == null and (handover == null or not handover.visible):
 			get_viewport().set_input_as_handled()
@@ -1337,6 +1537,12 @@ func _input(ev: InputEvent) -> void:
 				march_pin = {}
 				get_viewport().set_input_as_handled()
 				refresh()
+				return
+			# nothing left to put away: the game menu
+			if picked == "" and card_group == "" and sel_region == "" and sel_territory == "" and sel_army.is_empty() and sel_fleet.is_empty():
+				if not ev.echo and game_menu != null:
+					get_viewport().set_input_as_handled()
+					game_menu.open()
 				return
 			_deselect()
 			refresh()
@@ -1458,8 +1664,7 @@ func _refresh_context(p: PlayerState) -> void:
 		_region_view(sel_region)
 	elif _my_turn() and not m.rules.claimable(p).is_empty():
 		army_box.add_child(FM.heading("In revolt", 20))
-		for tid in m.rules.claimable(p):
-			_claim_button(army_box, p, tid)
+		Region.claims(self, army_box, p)
 	else:
 		ctx_panel.visible = false
 
@@ -1563,7 +1768,7 @@ func _refresh_map(p: PlayerState) -> void:
 	var seas := {}
 	if not picking.is_empty():
 		for tid in m.state.T:
-			if picking["allowed"].call(tid):
+			if (map2d or picking["tids"].is_empty()) and picking["allowed"].call(tid):
 				targets[m.state.T[tid]["h"]] = true
 	# a chosen land card lights up its region
 	var lit := picked.substr(2) if picked.begins_with("R:") else sel_region
@@ -1589,10 +1794,23 @@ func _refresh_map(p: PlayerState) -> void:
 			map3d.show_state(m.state, lit)
 			_shown_state = m.state
 			_shown_turn = m.state.turn
-		map3d.hover_hexes = not march_field.is_empty()
+		map3d.hover_hexes = not march_field.is_empty() or not picking.is_empty()
+		_show_sites()
 		map3d.show_people(_people_shown(p))
 		map3d.show_range(march_field.get("range", {}))      # before highlight, which paints it
 		map3d.highlight(targets, {}, seas, lit)
+
+## The tiles over the places on offer; the pointed-at one is filled in.
+func _show_sites() -> void:
+	if picking.is_empty():
+		map3d.show_sites([])
+		return
+	var tid := _tid_at(map3d._hover_hex)
+	map3d.show_sites(picking["tids"], picking["dev"], tid if picking["tids"].has(tid) else "")
+
+func _tid_at(k: Vector2i) -> String:
+	var i: int = map3d.mh.index.get(k, -1) if map3d.mh != null else -1
+	return map3d.mh.tid[i] if i >= 0 else ""
 
 func _on_region(n: String) -> void:
 	var hit := _click_hex
@@ -1606,6 +1824,8 @@ func _on_region(n: String) -> void:
 		if i >= 0:
 			territory = map3d.mh.tid[i]
 	if not picking.is_empty():
+		if hit != Terrain.NO_HEX:      # the tile that was clicked, not the bent ground under it
+			territory = _tid_at(hit)
 		_picked_territory(n, territory)
 		return
 	if map3d and map3d.mh != null:
@@ -1733,16 +1953,13 @@ func _hex_march() -> bool:
 func _confirm_pin() -> void:
 	if march_pin.is_empty() or sel_army.is_empty() or not _my_turn():
 		return
-	var pin := march_pin
-	var a := sel_army
 	if _march_route()["path"].is_empty() or _march_idle():
 		return
+	var cmd := _pin_cmd()
 	march_pin = {}
 	_cover_note = ""
 	march_hover = Terrain.NO_HEX
-	var cover: Array = pin["cover"].map(func(k): return [int(k.x), int(k.y)])
-	send({"type": "march", "army": a["id"], "hex": [int(pin["hex"].x), int(pin["hex"].y)], "cover": cover,
-		"storm": bool(pin.get("storm", false))})
+	send(cmd)
 	refresh()
 
 ## Once per refresh: the selected army's routes, and whether the pinned march still stands.
@@ -1908,6 +2125,7 @@ func _build_march_plate() -> void:
 	plate_btn = FM.button("March", _confirm_pin, "btn_red", 16)
 	plate_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate_btn.focus_mode = Control.FOCUS_NONE
+	foresee(plate_btn, func(): return [] if march_pin.is_empty() or sel_army.is_empty() else _cmd_deeds(_pin_cmd()))
 	v.add_child(plate_btn)
 
 ## Every frame: the plate stands by the army's piece, clear of the hexes being chosen.
@@ -2018,6 +2236,7 @@ func _army_view(p: PlayerState, a: Dictionary) -> void:
 			army_box.add_child(storm)
 		var go := FM.button(_march_word(), _confirm_pin, "btn_red", 18)
 		go.disabled = _march_idle()
+		foresee(go, func(): return [] if march_pin.is_empty() else _cmd_deeds(_pin_cmd()))
 		army_box.add_child(go)
 	var odds := _odds()
 	if not odds.is_empty():
@@ -2027,6 +2246,7 @@ func _army_view(p: PlayerState, a: Dictionary) -> void:
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 6)
 	army_box.add_child(row)
+	row.add_child(_rename_button(a))
 	for o in _army_orders(a):
 		var cmd: Dictionary = o[1]
 		var chosen: bool = kind == cmd["type"] and order.get("id", "") == cmd.get("id", order.get("id", ""))
@@ -2035,6 +2255,7 @@ func _army_view(p: PlayerState, a: Dictionary) -> void:
 			send(cmd)
 			refresh(), "btn_slate" if chosen else "btn", 14)
 		b.tooltip_text = o[2]
+		foresee_cmd(b, cmd)
 		row.add_child(b)
 	if kind == "march":
 		row.add_child(FM.button("Cancel the march", func():
@@ -2047,6 +2268,26 @@ func _army_view(p: PlayerState, a: Dictionary) -> void:
 	var how := "Shaded on the map: how far it can go. Click a hex there, add or drop the hexes to cover, then click it again to order the march." \
 		if _hex_march() else "Click a region, then confirm."
 	army_box.add_child(FM.wrap(FM.italic(how, 14, FM.GREEN), 0))
+
+## "Rename" turns into a field with the general's name; Enter keeps it.
+func _rename_button(a: Dictionary) -> Button:
+	var b := FM.button("Rename", func(): pass, "btn", 14)
+	b.name = "Rename"
+	b.tooltip_text = "Give the general another name."
+	b.pressed.connect(func():
+		var f := LineEdit.new()
+		f.name = "GeneralName"
+		f.max_length = War.NAME_MOST
+		f.text = a["general"].get("name", "")
+		f.custom_minimum_size.x = 210
+		b.add_sibling(f)
+		b.hide()
+		f.grab_focus()
+		f.select_all()
+		f.text_submitted.connect(func(text):
+			send({"type": "rename", "army": a["id"], "name": text})
+			refresh()))
+	return b
 
 ## The orders that keep an army where it is: [label, command, tooltip].
 func _army_orders(a: Dictionary) -> Array:
@@ -2160,7 +2401,7 @@ func _refresh_menu(p: PlayerState) -> void:
 	menu_layer.visible = menu != ""
 	head_plate.z_index = 186 if menu != "" else 0
 	if map3d:
-		map3d.keys_on = menu == ""         # the map reads the movement keys itself
+		map3d.keys_on = menu == "" and not (game_menu != null and game_menu.is_open())    # the map reads the movement keys itself
 	var fresh := menu != _menu_shown
 	_menu_shown = menu
 	var at := 0 if fresh else menu_scroll.scroll_vertical
@@ -2177,7 +2418,6 @@ func _refresh_menu(p: PlayerState) -> void:
 	menu_title.text = POPUPS[menu][0]
 	match menu:
 		"Units": _refresh_units(menu_body, p, across)
-		"Log": _refresh_log(menu_body)
 		_: _fill_panel(menu, menu_body, p)
 	_place_menu()
 	menu_scroll.set_deferred("scroll_vertical", at)
@@ -2295,219 +2535,13 @@ func _line(box: Control, text: String, size := 16, col := FM.INK, kind := "body"
 
 # ================================================================== the region card in the side panel
 func _region_view(rn: String, headed := true) -> void:
-	var box := army_box
-	var p: PlayerState = m.state.players[me]
-	var s := m.state
-	var r: Dictionary = s.regions[rn]
-	var o: int = r["owner"]
-	if headed:
-		_h(box, nice(rn), 24)
-	if o >= 0:
-		_line(box, "Held by %s" % s.players[o].civ, 15, FM.INK_SOFT, "italic")
-	elif r["npc"] != "":
-		_line(box, "%s, relations with you %d" % [Names.kingdom(r["npc"]), s.get_rel(me, r["npc"])], 15, FM.INK_SOFT, "italic")
-	else:
-		_line(box, "Held by nobody", 15, FM.INK_SOFT, "italic")
-	if s.mhex != null:
-		var view := RegionMap.new()
-		box.add_child(view)
-		view.setup(s, rn, s.players[o].color.lightened(0.35) if o >= 0 else Color("#d9cfae"))
-	var tids: Array = r.get("terr", {}).keys()
-	tids.sort()
-	if not tids.has(sel_territory):
-		sel_territory = tids[0] if not tids.is_empty() else ""
-	if o == me:
-		_priority_button(box, p, rn)
-	var forecast: Dictionary = m.rules.ppl.forecast(p)
-	for tid in tids:
-		var seen := PeopleView.in_sight(self, tid)
-		var bits: Array = [s.TTYPE.get(tid, "land")]
-		var out: Dictionary = m.rules.dev.territory_output(tid)
-		if seen and _price(out) != "":
-			bits.append("+" + _price(out))
-		if seen and m.rules.ppl.besieged(tid):
-			bits.append("besieged")
-		if s.restless.has(tid):
-			bits.append("Restless")
-		if s.occ.has(tid):
-			bits.append("occupied")
-		var b := FM.button(" · ".join(bits), func():
-			sel_territory = tid
-			refresh(), "btn_slate" if tid == sel_territory else "btn", 14)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(b)
-		if seen:
-			box.add_child(PeopleView.pips(m.rules, tid, forecast))
-	if sel_territory != "":
-		_territory_view(box, p, sel_territory)
-	if o == me and not r.get("offer", []).is_empty():
-		_offer_view(box, p, r)
-	_armies_view(box, p, rn)
+	Region.view(self, army_box, rn, headed)
 
-func _territory_view(box: Control, p: PlayerState, tid: String) -> void:
-	var s := m.state
-	box.add_child(FM.rule())
-	_line(box, "%s on %s" % [s.TTYPE.get(tid, "Land"), s.TT.get(tid, "plains")], 16, FM.INK, "strong")
-	var about: String = Content.table("TYPES").get(s.TTYPE.get(tid, ""), {}).get("text", "")
-	if about != "":
-		_line(box, about, 13, FM.INK_SOFT, "italic")
-	if s.TTYPE.get(tid, "") == "Mine":
-		_line(box, "A coal mine: it gives Fuel." if s.coal.has(tid) else "An ore mine: it gives Materiel.", 14)
-	if PeopleView.in_sight(self, tid):
-		if m.rules.ppl.besieged(tid):
-			_line(box, "Besieged: it lives only on what it makes itself.", 14, FM.RED, "strong")
-		_built_view(box, tid)
-	var mine: bool = m.rules.owner_of(tid) == me and _my_turn()
-	var circle: Dictionary = s.T[tid].get("circle", {})
-	if circle.get("found", false):
-		var info: Dictionary = Content.table("CIRCLES4")[circle["name"]]
-		var favour := int(circle["favour"].get(me, 0))
-		_line(box, "%s: favour %d of 2, asks %s" % [circle["name"], favour, _demand(info["demand"])], 14)
-		if mine and favour < 2:
-			var why := "" if m.rules.veil.can_use_magic(p) else "Your nation does not court circles."
-			_command_button(box, "Court the %s" % circle["name"], {"type": "court", "tid": tid}, why)
-	if s.wonders.has(tid) and s.wonders[tid]["found"]:
-		var w: Dictionary = s.wonders[tid]
-		var info: Dictionary = Content.table("WONDERS4")[w["name"]]
-		_line(box, "%s%s: %s" % [w["name"], " (restored)" if w["restored"] else "", info["restored_text" if w["restored"] else "held_text"]], 14)
-		if mine and not w["restored"]:
-			var check: Dictionary = m.rules.won.check_restore(p, tid)
-			_command_button(box, "Restore it (%s)" % ", ".join(_price_words(check["price"], check["project"])), {"type": "restore", "tid": tid}, check["why"])
-	if _my_turn() and s.occ.get(tid, -1) == me and m.rules.dip != null:
-		_command_button(box, "Annex by force", {"type": "annex", "tid": tid}, m.rules.dip.annex_check(p, tid))
-	if _my_turn() and m.rules.claimable(p).has(tid):
-		_claim_button(box, p, tid)
-	if mine:
-		_build_view(box, p, tid)
-
-func _demand(demand: Dictionary) -> String:
-	var parts: Array = []
-	for k in demand:
-		if k == "unit":
-			parts.append("a unit")
-		elif k == "disorder":
-			parts.append("Disorder here")
-		elif k == "renown":
-			parts.append("%d Renown" % int(demand[k]))
-		else:
-			parts.append(_price({k: demand[k]}))
-	return " and ".join(parts)
-
-## The developments of a territory with their staff, its slots and its open projects.
-func _built_view(box: Control, tid: String) -> void:
-	var s := m.state
-	for d in PeopleView.standing(s, tid):
-		var st: Dictionary = PeopleView.state_of(m.rules, tid, d)
-		var name := _line(box, d["id"], 15, FM.INK, "strong")
-		name.tooltip_text = Content.table("DEVELOPMENTS")[d["id"]]["text"]
-		name.mouse_filter = Control.MOUSE_FILTER_PASS
-		_line(box, st["text"], 13, FM.RED if st["bad"] else FM.INK_SOFT, "italic")
-	var owner: int = m.rules.owner_of(tid)
-	var slots: int = m.rules.dev.slots(tid)
-	var pre: String = s.prebuilt.get(tid, "")
-	var used: int = m.rules.dev.built(tid).filter(func(d): return d["id"] != pre).size()
-	var mine: Array = s.projects.filter(func(x): return x["tid"] == tid and x["pid"] == owner)
-	used += mine.filter(func(x): return x["kind"] == "develop").size()
-	_line(box, "%d of %d building slot%s used" % [mini(used, slots), slots, "" if slots == 1 else "s"], 14, FM.INK_SOFT)
-	if owner != me:
-		return
-	for row in PeopleView.labour(m.rules, s.players[me])["rows"]:
-		if row["pr"]["tid"] == tid:
-			PeopleView.project_row(self, box, row, false)
-
-## Where the first new person of each round goes.
-func _priority_button(box: Control, p: PlayerState, rn: String) -> void:
-	var on: bool = p.priority == rn
-	var b := FM.button(("✓ " if on else "") + "Settle here first", func():
-		send({"type": "priority", "region": "" if on else rn})
-		refresh(), "btn_slate" if on else "btn", 14)
-	b.disabled = not _my_turn()
-	b.tooltip_text = "The first new person each round goes here, if there is room."
-	box.add_child(b)
-
-## A button for one command, greyed with `why` under it.
 ## Why a button that asks the host is shut for now, or "".
 func host_busy(kinds: Array) -> String:
 	if online != null and kinds.any(func(k): return App.net.client.is_waiting(k)):
 		return "Waiting for the host"
 	return ""
-
-func _command_button(box: Control, label: String, cmd: Dictionary, why := "") -> void:
-	if why == "" and online != null:
-		var args := cmd.duplicate(true)
-		args.erase("type")
-		if App.net.client.sent_already(cmd["type"], args):
-			why = "Waiting for the host"
-	var b := FM.button(label, func():
-		send(cmd)
-		refresh(), "btn", 14)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.disabled = why != ""
-	box.add_child(b)
-	if why != "":
-		_line(box, why, 13, FM.RED, "italic")
-
-func _claim_button(box: Control, p: PlayerState, tid: String) -> void:
-	_command_button(box, "Take %s first (3 Gold)" % _tname(tid), {"type": "claim_rebel", "tid": tid}, "" if p.gold >= 3 else "You need 3 Gold.")
-
-## Buildings for one territory: what stands in the way is said, not hidden.
-func _build_view(box: Control, p: PlayerState, tid: String) -> void:
-	_h(box, "Build", 18)
-	var options: Array = []       # [what, into, label]
-	for what in BUILD_NAMES:
-		options.append([what, "", BUILD_NAMES[what]])
-	if m.state.TTYPE.get(tid, "") == "Wilds":
-		for into in Content.table("TYPES")["Wilds"]["into"].get(m.state.TT.get(tid, "plains"), []):
-			options.append(["wilds", into, "Develop into " + into])
-	for o in options:
-		var check: Dictionary = m.rules.check_build(p, o[0], tid, o[1])
-		var cmd := {"type": "build", "what": o[0], "tid": tid}
-		if o[1] != "":
-			cmd["into"] = o[1]
-		var b := FM.button(" · ".join([o[2]] + _price_words(check["price"], check["project"])), func():
-			_acted_on = m.state.T[tid]["h"]
-			send(cmd)
-			refresh(), "btn", 14)
-		b.disabled = check["why"] != ""
-		b.tooltip_text = check["why"]
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(b)
-
-## The region card's three developments; built from here by playing the card.
-func _offer_view(box: Control, p: PlayerState, r: Dictionary) -> void:
-	_h(box, "Developments", 18)
-	_line(box, "The next one here costs %s." % _price(m.rules.dev.cost(r)), 14, FM.INK_SOFT, "italic")
-	for key in ["charter", "extra"]:
-		if r.get(key, "") != "":
-			_line(box, "On the card: %s" % r[key], 14)
-	var card: String = "R:" + String(r["name"])
-	for id in r["offer"]:
-		if _held_cards(p).has(card) and _my_turn():
-			_option_row(box, _develop_entry(p, card, "develop", r, id), true)
-		else:
-			_line(box, "%s: %s" % [id, Content.table("DEVELOPMENTS")[id]["text"]], 14)
-	if not p.hand.has(card):
-		_line(box, "Play this region's card to build one.", 13, FM.INK_SOFT, "italic")
-
-## Armies standing in the region, if you can see them.
-func _armies_view(box: Control, p: PlayerState, rn: String) -> void:
-	var mh: MiniHex = m.state.mhex
-	var sight := PackedByteArray()
-	if fog_on and mh != null and not m.state.over:
-		sight = mh.fog(m.state, me)
-	for a in m.state.armies:
-		if a["reg"] != rn or a["units"].is_empty():
-			continue
-		var own: bool = a["owner"] == me
-		if not own and not sight.is_empty() and not mh.footprint(a).any(func(k): return sight[mh.index[k]] == 2):
-			continue
-		box.add_child(FM.rule())
-		var card: Control = UnitCard.army(m.rules, a, own, _army_name(a) if own else "Army of " + Names.short(m.state.players[a["owner"]].civ))
-		card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		box.add_child(card)
-		if own:
-			box.add_child(FM.button("Select army", _go_to_army.bind(a), "btn", 14))
 
 func _emblem(civ: String) -> Texture2D:
 	var t := ArtMap.crest(civ)
@@ -2586,47 +2620,50 @@ func _show_results() -> void:
 	btns.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(btns)
 
-func _refresh_log(box: Control) -> void:
-	# the planner's copy keeps no log: read the game's own
-	var all: Array = (m._real_rules.s if m.planning_pid >= 0 else m.state).log_lines
-	var lines: Array = all.slice(max(0, all.size() - 80))
-	lines.reverse()
-	if lines.is_empty():
-		_empty(box, "actions", "letters", "No dispatches yet. The first arrive when the round resolves.")
-		return
-	var list := FM.table(1)
-	box.add_child(list)
-	for l in lines:
-		_line(list, Names.prose(l), 14)
-
 # ================================================================== draft, choices and the hot-seat hand-over
 func _overlay_base() -> VBoxContainer:
 	if overlay != null:
 		overlay.queue_free()
-	overlay = Control.new()
-	overlay.z_index = 200
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(overlay)
+	var made := _sheet("choice")
+	overlay = made[0]
+	return made[1]
+
+## A popup over a dimmed screen: [the layer, what to fill].
+func _sheet(key: String) -> Array:
+	var layer := Control.new()
+	layer.z_index = 200
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(layer)
 	var dim := ColorRect.new()
 	dim.color = FM.DIM
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(dim)
+	layer.add_child(dim)
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", FM.box("panel", 26, 30))
-	overlay.add_child(pc)
+	layer.add_child(pc)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	pc.add_child(v)
 	pc.resized.connect(func(): pc.position = (get_viewport_rect().size - pc.size) / 2.0)
-	Feel.popup(overlay, pc, "choice")
-	return v
+	Feel.popup(layer, pc, key)
+	return [layer, v]
 
 # ================================================================== choices
 func _show_choice(p: PlayerState) -> void:
 	# a choice that comes while a card is being dragged waits for the drop
 	if online != null and drag_layer != null and overlay == null:
 		return
+	# a site being chosen on the map for a choice: its window waits, unless the choice has changed meanwhile
+	if picking.has("choice"):
+		if p.pending.is_empty() or str(p.pending[0]) != picking["choice"]:
+			picking = {}
+		else:
+			if overlay != null:
+				overlay.queue_free()
+				overlay = null
+			_choice_sig = ""
+			return
 	# answered: the window goes at once. A Market stays up, shut until the host has sold.
 	var answered: bool = online != null and App.net.client.is_waiting("choice")
 	if answered and overlay != null and not p.pending.is_empty() and p.pending[0]["kind"] == "market" \
@@ -2649,12 +2686,8 @@ func _show_choice(p: PlayerState) -> void:
 	match ch["kind"]:
 		"supply":
 			Supply.build(self, v, p, ch)
-		"dispatch":
-			_dispatch_sheet(v, p, ch)
-		"market":
-			_market_stall(v, p, ch)
 		_:
-			_pick_list(v, p, ch)
+			choices.build(v, p, ch)
 
 ## Buying leaves the Market open; "close" does not.
 func _is_purchase(p: PlayerState, args: Dictionary) -> bool:
@@ -2673,126 +2706,6 @@ func _centred(box: Control, l: Label, width := 0) -> Label:
 		l.custom_minimum_size.x = width
 	box.add_child(l)
 	return l
-
-## The round's news: a short sheet, one column to each item, and a way to pass them all by.
-func _dispatch_sheet(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
-	_centred(v, FM.title("THE DISPATCH", 34))
-	_centred(v, FM.italic("Round %d. Take one, or pass them by." % m.state.turn, 16, FM.INK_SOFT))
-	v.add_child(FM.rule())
-	var grid := GridContainer.new()
-	grid.columns = mini(ch["options"].size(), 4)
-	grid.add_theme_constant_override("h_separation", 26)
-	grid.add_theme_constant_override("v_separation", 14)
-	v.add_child(grid)
-	for i in ch["options"].size():
-		var o: Dictionary = ch["options"][i]
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 8)
-		grid.add_child(col)
-		var news := _centred(col, FM.italic(o.get("news", ""), 16, FM.INK), 230)
-		news.custom_minimum_size.y = 66
-		if o.has("card"):
-			var fc := make_card("C:" + String(o["card"]), 0.6)
-			fc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			fc.pressed.connect(_choose.bind(i))
-			fc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			col.add_child(fc)
-			_centred(col, FM.italic(String(o.get("rarity", "")).capitalize(), 14, FM.INK_SOFT))
-			col.add_child(FM.button("Take it", _choose.bind(i), "btn", 16))
-		else:
-			var pic := FM.icon_rect("m_goods", 120)
-			pic.custom_minimum_size = Vector2(192, 276)
-			col.add_child(pic)
-			_centred(col, FM.italic("A Market: buy what you like", 14, FM.INK_SOFT))
-			col.add_child(FM.button("Visit it", _choose.bind(i), "btn", 16))
-	var skip := FM.button("Skip: take %d Gold" % int(m.rules.q["skip_gold"]), _choose.bind(-1), "btn_slate", 17)
-	skip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(skip)
-
-func _market_stall(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
-	_centred(v, FM.title("The Market", 30))
-	_centred(v, FM.italic("You have %d Gold. Buy as much as you can pay for." % int(p.gold), 16, FM.INK_SOFT))
-	v.add_child(FM.rule())
-	var cards := HBoxContainer.new()
-	cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	cards.add_theme_constant_override("separation", 16)
-	v.add_child(cards)
-	var rest := VBoxContainer.new()
-	rest.add_theme_constant_override("separation", 6)
-	v.add_child(rest)
-	var close := -1
-	for i in ch["options"].size():
-		var o: Dictionary = ch["options"][i]
-		if o["ware"] == "close":
-			close = i
-			continue
-		var label := "%s · %d Gold" % [WARES.get(o["ware"], "Buy"), int(o["price"])]
-		var b := FM.button(label, _choose.bind(i), "btn", 16)
-		b.disabled = p.gold < int(o["price"])
-		b.tooltip_text = "You can't pay for it." if b.disabled else ""
-		if o["ware"] == "card":
-			var col := VBoxContainer.new()
-			var fc := make_card("C:" + String(o["card"]), 0.55)
-			fc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			col.add_child(fc)
-			col.add_child(b)
-			cards.add_child(col)
-		else:
-			rest.add_child(b)
-	var leave := FM.button("Leave the Market", _choose.bind(close), "btn_red", 18)
-	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(leave)
-
-## Generals, estate rewards, and the second pick of a purchase: a list to choose from.
-func _pick_list(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
-	var ctx: Dictionary = ch["ctx"]
-	var title := "Choose"
-	match ch["kind"]:
-		"general":
-			var a: Dictionary = m.rules.war.army(int(ctx["army"]))
-			var name := _army_name(a) if not a.is_empty() else "your army"
-			title = "A veteran of the %s learns more" % name if ctx.get("vet", false) else "A general takes command of the %s" % name
-		"reward":
-			title = "Choose a free development" if ctx.get("act", "") == "develop" else "The %s reward you" % ctx.get("estate", "estates")
-		"card":
-			var what: String = ctx.get("act", ctx.get("then", ""))
-			title = {"remove": "Which card leaves your deck?", "upgrade": "Which card is improved?", "dev": "Which development?", "merc": "Whom do you hire?"}.get(what, "Choose")
-	_centred(v, FM.title(title, 26), 640)
-	v.add_child(FM.rule())
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	v.add_child(sc)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 6)
-	list.custom_minimum_size.x = 640
-	sc.add_child(list)
-	var none := -1
-	for i in ch["options"].size():
-		var o: Variant = ch["options"][i]
-		if o == null:
-			none = i
-			continue
-		var b := FM.button(_choice_text(p, o), _choose.bind(i), "btn", 15)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		list.add_child(b)
-	sc.custom_minimum_size.y = minf(list.get_child_count() * 52.0, get_viewport_rect().size.y - 280.0)
-	if ch["kind"] == "reward" or none >= 0:
-		var no := FM.button("Cancel" if none >= 0 else "Decline", _choose.bind(none), "btn_slate", 16)
-		no.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		v.add_child(no)
-
-func _choice_text(p: PlayerState, o: Variant) -> String:
-	if o is String:
-		return "%s: %s" % [o, Content.table("GENERALS4").get(o, {}).get("text", "")]
-	if o.has("text"):
-		return String(o["text"])
-	if o.has("upgrade"):
-		return "%s: %s" % [_card_title(o["card"]), UPGRADES[o["upgrade"]]]
-	if o.has("card"):
-		return "%s: %s" % [_card_title(o["card"]), Describe.card(m.rules, p, o["card"])["text"]]
-	if o.has("unit"):
-		return UnitCard.data(o["unit"]).get("title", o["unit"])
-	return "%s in %s: %s" % [o["id"], _tname(o["tid"]) if o["tid"] != "" else nice(o["region"]), Content.table("DEVELOPMENTS")[o["id"]]["text"]]
 
 func _show_handover(pid: int) -> void:
 	menu = ""

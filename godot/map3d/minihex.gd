@@ -102,7 +102,7 @@ func build(m: OrganicMap, state, radius: float) -> void:
 				if not hexes_of.has(t):
 					hexes_of[t] = []
 				hexes_of[t].append(keys.size() - 1)
-	_merge_fragments(state)
+	_grow_fragments(state)
 	_flatten(state)
 
 
@@ -532,39 +532,114 @@ func around() -> Array[PackedInt32Array]:
 	return beside
 
 
-## Territories cut into slivers of 1-3 mini-hexes by the organic borders join their best neighbour, so every
-## territory reads as a clean clump (the rules' territories are unchanged: only the drawing is tidied).
-func _merge_fragments(state) -> void:
+const LEAST := 5                 # every territory of the rules has at least this many hexes, if its neighbours can spare them
+
+## The organic borders leave some territories a sliver, or nothing. They are real places (they give goods, can be marched
+## on and built up), so they grow: hex by hex from the larger territories round them, first those of their own region,
+## and never so that a giver is cut in two or becomes small itself.
+func _grow_fragments(state) -> void:
 	var slot_of_tid := {}
 	for sl in om.slot_tid.size():
 		slot_of_tid[om.slot_tid[sl]] = sl
-	for _pass in 2:
-		for t in hexes_of.keys():
-			var l: Array = hexes_of[t]
-			if l.size() >= 4:
-				continue
-			var votes := {}
-			for i in l:
-				for n2 in neighbours(keys[i]):
-					var j: int = index.get(n2, -1)
-					if j < 0 or water[j] == 1 or tid[j] == t:
-						continue
-					var same: bool = state.T.has(t) and state.T.has(tid[j]) and state.T[t]["geo"] == state.T[tid[j]]["geo"]
-					votes[tid[j]] = votes.get(tid[j], 0) + (3 if same else 1)
-			var best := ""
-			for u in votes:
-				if best == "" or votes[u] > votes[best]:
-					best = u
-			if best == "":
-				continue
-			var bi: int = hexes_of[best][0]
-			for i in l:
-				tid[i] = best
-				slot[i] = slot_of_tid.get(best, slot[bi])
-				rid[i] = rid[bi]
-				geo[i] = geo[bi]
-				hexes_of[best].append(i)
-			hexes_of.erase(t)
+	for least in [LEAST, 3, 2]:       # where a whole region is cramped, all make do with less
+		var small: Array = state.T.keys().filter(func(t): return hexes_of.get(t, []).size() < least)
+		small.sort_custom(func(a, b):
+			var na: int = hexes_of.get(a, []).size()
+			var nb: int = hexes_of.get(b, []).size()
+			return na > nb or (na == nb and String(a) < String(b)))
+		for t in small:
+			var own: Array = hexes_of.get(t, [])
+			while own.size() < least:
+				var i := _to_take(state, t, own, least)
+				if i < 0:
+					break
+				var from: String = tid[i]
+				hexes_of[from].erase(i)
+				tid[i] = t
+				slot[i] = slot_of_tid.get(t, slot[i])
+				var kin: Array = own if not own.is_empty() else hexes_of.get(state.T[t]["geo"] + "#0", [])
+				if not kin.is_empty():
+					rid[i] = rid[kin[0]]
+					geo[i] = geo[kin[0]]
+				own.append(i)
+				hexes_of[t] = own
+
+
+## The hex t takes next: beside its own, else (it has none yet) at the edge of a neighbour in its region. -1 if none.
+func _to_take(state, t: String, own: Array, least: int) -> int:
+	var home: String = state.T[t]["geo"]
+	var pool := {}
+	if own.is_empty():
+		for u in state.T[t]["adj"]:
+			if state.T.has(u) and (least < LEAST or state.T[u]["geo"] == home):
+				for i in hexes_of.get(u, []):
+					pool[i] = true
+	else:
+		for i in own:
+			for n in neighbours(keys[i]):
+				var j: int = index.get(n, -1)
+				if j >= 0 and water[j] == 0 and tid[j] != "" and tid[j] != t:
+					pool[j] = true
+	var mid := Vector2.ZERO
+	for i in own:
+		mid += centre[i] / own.size()
+	var best := -1
+	var key := []
+	for i in pool:
+		var u: String = tid[i]
+		var same: bool = state.T.has(u) and state.T[u]["geo"] == home
+		var spare: int = hexes_of[u].size() - least
+		if spare <= (0 if same else 4):
+			continue
+		var by_own := 0
+		var by_kin := 0          # sides on the territories t borders by the rules
+		for n in neighbours(keys[i]):
+			var j: int = index.get(n, -1)
+			if j >= 0 and tid[j] == t:
+				by_own += 1
+			elif j >= 0 and tid[j] != u and state.T[t]["adj"].has(tid[j]):
+				by_kin += 1
+		var k := [0 if same else 1, -by_own, -by_kin, -mini(spare, 6), snappedf(centre[i].distance_squared_to(mid), 0.001) if not own.is_empty() else 0.0, i]
+		if (best < 0 or k < key) and _whole_without(u, i):
+			best = i
+			key = k
+	return best
+
+
+func _whole_without(t: String, gone: int) -> bool:
+	var left := {}
+	for i in hexes_of[t]:
+		if i != gone:
+			left[i] = true
+	if left.is_empty():
+		return false
+	# one already in pieces may lose a hex, but not fall into more
+	return _pieces(left) <= _pieces_of(t)
+
+
+func _pieces_of(t: String) -> int:
+	var all := {}
+	for i in hexes_of[t]:
+		all[i] = true
+	return _pieces(all)
+
+
+func _pieces(set_: Dictionary) -> int:
+	var seen := {}
+	var n := 0
+	for start in set_:
+		if seen.has(start):
+			continue
+		n += 1
+		seen[start] = true
+		var stack := [start]
+		while not stack.is_empty():
+			for c in neighbours(keys[stack.pop_back()]):
+				var j: int = index.get(c, -1)
+				if set_.has(j) and not seen.has(j):
+					seen[j] = true
+					stack.append(j)
+	return n
 
 
 ## Data texture for the shader: one texel per mini-hex (offset coords - lo): RG = palette slot, BA = region cell + 2.

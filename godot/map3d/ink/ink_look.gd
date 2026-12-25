@@ -11,6 +11,9 @@ const POST := preload("res://map3d/ink/ink_post.gdshader")
 const EDGE := preload("res://map3d/ink/ink_edge.gdshader")
 const PAPER := Color(0.945, 0.930, 0.890)
 
+## The player's "shadows" setting. Set on the main thread only (App.apply_graphics), never while rules run.
+static var shadows := true
+
 
 static func apply(world: Node3D, env: Environment, sun: DirectionalLight3D) -> void:
 	env.background_mode = Environment.BG_COLOR
@@ -21,7 +24,7 @@ static func apply(world: Node3D, env: Environment, sun: DirectionalLight3D) -> v
 	sun.rotation_degrees = Vector3(-37, -62, 0)
 	sun.light_color = Color.WHITE
 	sun.light_energy = 1.0
-	sun.shadow_enabled = true
+	sun.shadow_enabled = shadows
 	sun.shadow_bias = 0.06            # any less and gentle slopes shade themselves in fine stripes
 	sun.shadow_normal_bias = 2.0
 	sun.shadow_blur = 1.0
@@ -48,7 +51,7 @@ static func sheet(y: float) -> MeshInstance3D:
 ## Shadow detail follows the camera distance.
 static func update(sun: DirectionalLight3D, dist: float) -> void:
 	sun.directional_shadow_max_distance = clampf(dist * 2.2, 9.0, 70.0)
-	sun.shadow_enabled = dist < 34.0
+	sun.shadow_enabled = shadows and dist < 34.0
 
 
 static func outlines() -> MeshInstance3D:

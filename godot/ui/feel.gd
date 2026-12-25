@@ -410,7 +410,9 @@ static func _ghost(rect: Rect2, sb: StyleBox, dim: bool) -> void:
 
 ## A drop box: plain, a place that will take the card, or the one under it.
 static func lit(box: PanelContainer, sb: StyleBox, state: int) -> void:
-	if state == 1:
+	if "grows" in sb:          # a painted frame: only its paper changes colour
+		sb.fill = [PAPER, Color("#dfe6ec"), Color("#bccbdb")][clampi(state, 0, 2)]
+	elif state == 1:
 		sb.tint = Color("#b7c7d8", 0.4)
 		sb.ink = Color("#3f5f86")
 		sb.width = 2.2

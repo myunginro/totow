@@ -1,0 +1,30 @@
+JOB 12: icon-d-orders
+Save as: context/art_out/icon-d-orders.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/main_resource_bar.png
+  Image 3: context/art_out/icon-a-counters-v2.png
+
+----- PROMPT -----
+Asset: icon sheet D, "Army and fleet orders".
+Input images: Image 1 (Calden plate) is the overall style, above all its "Principal Resources" icons. Image 2 (resource bar) shows the icons' line, colour and simplicity. If an approved counters sheet is supplied, match its hand exactly: broken pen line, hatching, dusty colour. Use the images for style only; do not copy their layout or text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: small interface icons, shown at 18 to 48 pixels.
+Icon rules: one clear object per icon, drawn like an engraving in an old manual, not like a cartoon, sticker, mobile-game icon or clip art. The ink line is dry and slightly broken, about 2.5% of the icon's width at the edge and thinner inside, and it varies in weight; never one even, thick black contour. Shade with fine pen hatching, not with shiny highlights or smooth shading. Real proportions, nothing puffy or rounded off. At most three colours, thin and dusty, with bare paper left in the lights. No ground, no scenery, no backing disc. All icons on the sheet share the same line weight, size and level of detail, as if one person drew them in one sitting.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Hold: a plain slate-blue shield planted upright in the ground.
+2. Dig in: a spade stuck in a heap of earth.
+3. Storm: a siege ladder leaning on a crenellated wall.
+4. Raze: a small house broken in two with rubble at its foot.
+5. Burn: a burning torch held at an angle, long wooden handle, large flame.
+6. Embark: a rowing boat with a gangplank running up to it.
+7. Patrol: an anchor inside one curved arrow that goes round it.
+8. Escort: a large sailing ship with a small one close beside it.
+9. Raid: a ragged black flag with a plain white skull.
+Cells 10 to 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

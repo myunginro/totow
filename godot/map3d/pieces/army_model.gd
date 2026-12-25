@@ -27,6 +27,7 @@ const LABEL_PX := 0.0019
 const SMALL_CLOTH := 0.62
 const TOKEN_FROM := 8.5      # ww1: from this camera distance the men go, the base takes the nation's colour and the banner grows
 
+static var overhead := false     # seen from straight above: plan_marks.gd draws flat flags, so the banner is put away
 static var figures := "line"    # "line" (box soldiers in shakos) or "ww1" (unit_bodies.gd)
 
 static var _body_meshes := {}   # colour html -> ArrayMesh
@@ -36,6 +37,7 @@ static var _crests := {}        # source texture -> mipmapped copy
 var _body: MeshInstance3D
 var _banner: MeshInstance3D
 var _label: Label3D
+var _count := 0
 var _body_mat: ShaderMaterial
 var _banner_mat: ShaderMaterial
 
@@ -115,7 +117,8 @@ func lay_base() -> void:
 
 func set_count(n: int) -> void:
 	_label.text = str(n)
-	_label.visible = n > 0 and not _squad
+	_count = n
+	_label.visible = n > 0 and not _squad and not overhead
 
 
 func is_marching() -> bool:
@@ -211,6 +214,9 @@ func _fit_to_camera() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
+	if not _squad:
+		_banner.visible = not overhead
+		_label.visible = _count > 0 and not overhead
 	var d := cam.global_position.distance_to(global_position)
 	var s := clampf(d / 11.0, 1.0, 1.8)
 	var k := clampf(d / 8.0, 1.0, 3.2)

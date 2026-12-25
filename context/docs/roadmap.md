@@ -69,8 +69,12 @@ Design: [cpu_design.md](cpu_design.md). Feature gaps: [implementation_audit.md](
 
 ### UI
 - [ ] A list of pain points from playing, which should drive this
+- [ ] Less text, more icons: the user to approve the list in [icon_audit.md](icon_audit.md), then the art ([prompts](../art_prompts/README.md), first pictures reviewed in [REVIEW.md](../art_prompts/REVIEW.md)), then the screens one by one
 - [ ] Redraw a drained marsh's ground and height without rebuilding the map
-- [ ] Tooltips and explanations for why an action is unavailable
+- [x] Tooltips that come at once and explain every icon, and why an action is unavailable (`ui/tips.gd`, `data/v4/icon_tips.json`, Dec 25)
+- [x] Region panel with true territory shapes; choices as picture boxes with a confirm button; fuel shortage on a map; Estates, Goods, Wonders, Score, Log with icons (Dec 25)
+- [x] Named generals, renameable; new units may join an army in the region (Dec 25)
+- [x] Every territory has at least 2 small hexes on the map; before, up to 78 of 488 had none (`MiniHex._grow_fragments`, Dec 25)
 - [x] A playback of each round on the map: marches, sailing, battles, retreats (`map3d/round_play.gd`, Dec 24)
 - [x] Unit, army and fleet cards with icons, bars and trait labels (`ui/unit_card.gd`, Dec 24)
 - [ ] Map legibility, then onboarding or a tutorial
@@ -92,7 +96,7 @@ Full findings, style guide, icons and art assets still to make: [ui_review.md](u
 - [x] One ink look (pen): even border lines, strokes that follow the slope, grey rock and snow caps, cliffs and beaches, green/autumn/blossom trees, smooth roads (Dec 23)
 - [x] Every outline the same width at any zoom (`OUTLINE` in `ink_wash.gdshaderinc`); inked crests and gullies on mountains (`FlowTerrain.draw_ridges`); a tall palace for capitals (Dec 23)
 - [x] A wide army stands on one joined, outlined base under one banner (`pieces/army_base.gd`); important buildings stand on outlined plots (`Structures.PLOTS`, Dec 24)
-- [ ] Ink map follow-ups: fleets, jungle and city ground, distant army badges, fog edge on steep ground
+- [ ] Ink map follow-ups: fleets, jungle and city ground, fog edge on steep ground
 - [ ] Relayout the game screen when the window changes shape
 
 ### Animations
@@ -109,6 +113,10 @@ Full findings, style guide, icons and art assets still to make: [ui_review.md](u
 - [x] Fleets are ships that sail between anchorages in open water (`Map3D._sea_spot`, `_course`, Dec 24)
 - [x] Planned marches and sailings are drawn as arrows (`Map3D.show_orders`, Dec 24)
 - [x] Trade routes with their merchant, occupied land hatched, Restless land flagged (`Map3D._draw_signs`, Dec 24)
+- [x] Zoomed out, the map becomes a political plan with crests, names and flags (`map3d/plan_marks.gd`), and a button or V looks straight down (`Map3D.set_bird`, Dec 25)
+- [x] Choosing where to build (or settle, cede, annex) floats tiles over every territory on offer, with a heavy ring where the building would stand (`Map3D.show_sites`, `Game.pick_place`, Dec 25)
+- [x] New top of the screen: score plate, nation plate (opens the Log), estates strip with speech notes (`ui/estates_bar.gd`), goods and four menus at the right (Dec 25)
+- [ ] Write the estates' own lines in `data/v4/estate_lines.json` once the estates are final (all slots empty; neutral lines show meanwhile)
 - [ ] Battles: figures that attack and fall (now a ring, the winner's name, and the retreat)
 - [ ] Map: construction appearing, territory changing owner, roads and rail being laid
 

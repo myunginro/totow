@@ -8,6 +8,7 @@ render_mode cull_back, specular_disabled, ambient_light_disabled, fog_disabled;
 #include "res://map3d/ink/ink_cells.gdshaderinc"
 
 uniform float sea_y = -0.02;
+uniform float plan : hint_range(0.0, 1.0) = 0.0;       // 1: a political map: paper, hatched mountains, flat washes, bold borders
 uniform float hex_lines : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 bounds = vec4(-1000.0, -1000.0, 1000.0, 1000.0);   // xz min, xz max: the drawing fades to paper there
 
@@ -169,13 +170,15 @@ void fragment() {
 		k = max(k, step(0.72, dh) * pen(dd, mix(2.6, 1.6, sandy), px) * beach * 0.55 * fine_k);
 		// crags too small for the mesh
 		float rough = max(rocky, cliff * 0.7) * (1.0 - snow * 0.45);
-		if (rough > 0.01) {
+		if (rough * (1.0 - plan) > 0.01) {
 			const float e = 0.011;
 			vec2 g = vec2(crag(p + vec2(e, 0.0)) - crag(p - vec2(e, 0.0)), crag(p + vec2(0.0, e)) - crag(p - vec2(0.0, e))) / (2.0 * e);
-			wn = normalize(wn - vec3(g.x, 0.0, g.y) * rough);
+			wn = normalize(wn - vec3(g.x, 0.0, g.y) * rough * (1.0 - plan));
 			NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 		}
 	}
+	k *= 1.0 - plan * 0.92;
+	c = mix(c, UV2.x < sea_y ? vec3(0.76, 0.82, 0.84) : mix(vec3(0.955, 0.935, 0.885), c, mix(0.10, 0.22, rocky)), plan * 0.95);
 	// strokes along the level of the ground: they bend round every spur, and crowd no closer than a pen would
 	{
 		float lie = UV2.x + (n2 - 0.5) * 0.030 + (gn(p * 0.4) - 0.5) * 0.05;
@@ -190,11 +193,25 @@ void fragment() {
 		strata *= smoothstep(0.02, 0.07, steep) * step(sea_y, UV2.x);     // level ground has no lie to follow
 	}
 
+	if (plan > 0.0 && UV2.x > sea_y) {      // on the plan, slanting strokes down the shaded side of every height
+		float side = dot(wn.xz, vec2(0.86, 0.50));
+		float shaded = smoothstep(0.10, 0.34, side + (n2 - 0.5) * 0.16);
+		float gap = exp2(ceil(log2(px * 3.2 / 0.01))) * 0.01;
+		vec2 along = normalize(vec2(-0.42, 1.0));
+		float u = dot(p, vec2(along.y, -along.x)) + wob * 0.05;
+		float row = floor(u / gap);
+		float brk = smoothstep(0.40, 0.52, gf(vec2(dot(p, along) * 0.30 + row * 0.37, row * 0.173)));
+		k = max(k, pen(abs(fract(u / gap) - 0.5) * gap, 1.2, px) * shaded * mix(0.35, 1.0, brk) * 0.85 * plan);
+		k = max(k, pen(abs(fract(u / gap + 0.5) - 0.5) * gap, 1.0, px) * smoothstep(0.35, 0.8, shaded) * rocky * 0.8 * plan);      // twice as close on bare rock
+		c *= 1.0 - 0.20 * shaded * rocky * plan;
+		strata *= 1.0 - plan;
+	}
+
 	// the shore: one firm line
 	float sl = max(fwidth(UV2.x), 1e-5);
 	float half_w = OUTLINE * dpr * 0.5;
 	k = max(k, (1.0 - smoothstep(half_w - 0.4, half_w + 0.7, abs(UV2.x - sea_y) / sl)) * 0.95);
-	k = max(k, (1.0 - smoothstep(half_w - 0.4, half_w + 0.7, snow_px)) * 0.95 * smoothstep(0.35, 0.65, rocky) * step(sea_y, UV2.x));
+	k = max(k, (1.0 - plan) * (1.0 - smoothstep(half_w - 0.4, half_w + 0.7, snow_px)) * 0.95 * smoothstep(0.35, 0.65, rocky) * step(sea_y, UV2.x));
 	if (rocky > 0.05) {      // crests, and finer lines in the gullies and on the lesser spurs
 		vec4 rl = ridge_off(p);
 		float r1 = length(rl.xy), r2 = length(rl.zw);
@@ -203,7 +220,7 @@ void fragment() {
 		float w2 = clamp(length(vec2(dot(u2, dFdx(p)), dot(u2, dFdy(p)))) * dpr, px * 0.15, px * 5.0);
 		float bare = smoothstep(0.05, 0.35, rocky);
 		k = max(k, pen(r1, OUTLINE, w1) * 0.95 * bare);
-		k = max(k, pen(r2, DETAIL * 1.4, w2) * 0.85 * bare * mix(0.3, 1.0, fine_k));
+		k = max(k, pen(r2, DETAIL * 1.4, w2) * 0.85 * bare * mix(0.3, 1.0, fine_k) * (1.0 - plan * 0.7));
 	}
 
 	if (hex_lines > 0.0 && UV2.x > sea_y) {
@@ -239,6 +256,7 @@ void fragment() {
 		if (s.z > s1.z) { s1 = s; region = ids[i].r; }
 	}
 	int mine = 0;
+	vec3 part[7];             // the weight of the whole territory each hex near belongs to
 	for (int i = 0; i < 7; i++) {
 		vec3 s = vec3(0.0);
 		if (ids[i].r != region) {
@@ -246,6 +264,7 @@ void fragment() {
 			if (s.z > s2.z) s2 = s;
 		} else {
 			for (int j = 0; j < 7; j++) if (ids[j].gb == ids[i].gb) s += ws[j];
+			part[i] = s;
 			if (s.z > t1.z) { t1 = s; terr = ids[i].g + ids[i].b * 256; }
 		}
 	}
@@ -253,7 +272,7 @@ void fragment() {
 	for (int i = 0; i < 7; i++) {
 		bool own = ids[i].r == region && ids[i].g + ids[i].b * 256 == terr;
 		if (own && ws[i].z > top) { top = ws[i].z; mine = i; }
-		if (ids[i].r == region && !own && ws[i].z > t2.z) t2 = ws[i];
+		if (ids[i].r == region && !own && part[i].z > t2.z) t2 = part[i];
 	}
 	tint = cell_tint(cell_near(home, mine));
 	// how far off the line is: the lead of the strongest over how fast it changes. Without the second part a line
@@ -267,7 +286,25 @@ void fragment() {
 	vec2 across = normalize((s1.xy - s2.xy) * bend + 1e-6);
 	float epx = clamp(length(vec2(dot(across, dFdx(p)), dot(across, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
 	vec3 ln = line_dist(p);
+	// each territory is its own patch of the wash: a little lighter or darker, warmer or cooler, pooling at its edge
+	if (!sea) {
+		float th = ink_hash(vec2(float(terr & 63), float(terr >> 6)) + 0.7);
+		float tw = ink_hash(vec2(float(terr >> 6), float(terr & 63)) + 4.1) - 0.5;
+		float pooled = 1.0 - smoothstep(0.0, 0.055, to_terr + wob * 0.02);
+		c *= mix(vec3(1.0), (1.0 + (th - 0.5) * 0.30) * (1.0 + vec3(0.09, 0.0, -0.12) * tw * 2.0), (1.0 - snow) * mix(1.0, 0.55, plan));
+		c *= 1.0 - 0.16 * pooled * (1.0 - snow) * mix(1.0, 0.4, plan);
+	}
+	vec3 base = c;
 	ln += (gn(p * 0.55) - 0.5) * 0.008;
+	float realm_e = 1.0;           // pixels from another nation's land
+	if (plan > 0.0) {
+		vec3 other = vec3(0.0), own = vec3(0.0);
+		for (int i = 0; i < 7; i++) {
+			vec4 tt = cell_tint(cell_near(home, i));
+			if (distance(tt.rgb * step(0.01, tt.a), tint.rgb * step(0.01, tint.a)) > 0.01) other += ws[i]; else own += ws[i];
+		}
+		realm_e = other.z > 0.0 ? abs(own.z - other.z) / max(length((own.xy - other.xy) * bend), 1e-2) / px : 40.0;
+	}
 	if (tint.a > 0.0) {
 		// owner's wash: strong in a band along the border, a glaze inside
 		vec3 g = tint.rgb * (0.62 + 0.55 * dot(c, vec3(0.30, 0.55, 0.15)));
@@ -275,19 +312,35 @@ void fragment() {
 		float inner = 0.27 + 0.25 * smoothstep(0.004, 0.012, px);      // read from afar by colour, from close by the band
 		c = mix(c, g, clamp(tint.a * mix(inner * (1.0 - max(snow * 0.75, rocky * 0.45)), 0.92, band) * (1.0 + wob * 0.5), 0.0, 0.95));
 		k *= 1.0 - 0.35 * band * tint.a;
+		if (plan > 0.0) {      // one even wash that pools along the frontier
+			vec3 soft = mix(tint.rgb, vec3(dot(tint.rgb, vec3(0.30, 0.55, 0.15))), 0.36);
+			float pool = 1.0 - smoothstep(2.0, 9.0, realm_e + wob * 6.0);
+			float full = clamp(tint.a * 1.25, 0.0, 1.0) * (0.58 + 0.22 * pool) * (1.0 + (gn(p * 0.35) - 0.5) * 0.55);
+			c = mix(c, base * mix(vec3(1.0), soft * 1.12, clamp(full, 0.0, 0.92)), plan);
+		}
 	}
 	if (!sea) {
 		float rw = max(0.019, px * 2.6), roadw = max(0.015, px * 1.7);       // seen from afar, water still shows between its banks
 		float river = 1.0 - smoothstep(rw - px, rw + px, ln.r);
-		float dash = step(0.30, gf(p * 0.45 + 0.2));
-		k = max(k, pen(to_terr, DETAIL, px) * 0.55 * smoothstep(0.02, 0.12, total) * dash * mix(0.5, 1.0, fine_k) * smoothstep(0.02, 0.04, ln.r));
-		k = max(k, pen(to_edge, OUTLINE, epx) * 0.95 * smoothstep(0.02, 0.12, total) * smoothstep(0.045, 0.07, ln.r));
+		// territories: a dashed line, its strokes as long at any distance
+		vec2 tn = normalize((t1.xy - t2.xy) * bend + 1e-6);
+		float tgap = exp2(ceil(log2(px * 9.0 / 0.01))) * 0.01;
+		float dash = 1.0 - smoothstep(0.60, 0.68, abs(fract((abs(tn.y) > abs(tn.x) ? p.x : p.y) / tgap + wob * 0.15) - 0.5) * 2.0);
+		float tpx = clamp(length(vec2(dot(tn, dFdx(p)), dot(tn, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
+		ln.gb = mix(ln.gb, vec2(LINE_REACH), step(0.5, plan));       // roads and rails are left out
+		k = max(k, mix(1.0, 0.35, plan) * pen(to_terr, mix(OUTLINE, DETAIL, 0.3), tpx) * 0.85 * smoothstep(0.02, 0.12, total) * dash * smoothstep(0.02, 0.04, ln.r));
+		k = max(k, pen(to_edge, mix(OUTLINE, DETAIL, plan), epx) * mix(0.95, 0.42, plan) * smoothstep(0.02, 0.12, total) * smoothstep(0.045, 0.07, ln.r));
 		if (river > 0.0) {
 			c = mix(c, mix(vec3(0.62, 0.74, 0.79), vec3(0.50, 0.63, 0.71), smoothstep(0.4, 0.6, gn(p * 0.5))), river);
 			k *= 1.0 - river;
 			wet = max(wet, river);
 		}
-		k = max(k, pen(abs(ln.r - rw), OUTLINE, across_px(ln.r, px)) * 0.95 * step(ln.r, 0.12));
+		k = max(k, pen(abs(ln.r - rw), mix(OUTLINE, DETAIL, plan), across_px(ln.r, px)) * mix(0.95, 0.6, plan) * step(ln.r, 0.12));
+		if (plan > 0.0) {      // the frontier: a firm line in the darkened colour of the land it bounds
+			float line = 1.0 - smoothstep(2.2, 3.2, realm_e);
+			c = mix(c, tint.a > 0.0 ? tint.rgb * 0.58 : c, line * plan * 0.9);
+			k = max(k, (1.0 - smoothstep(0.5, 1.2, realm_e)) * plan * 0.9);
+		}
 		float road = 1.0 - smoothstep(roadw - px, roadw + px, ln.g);
 		c = mix(c, vec3(0.90, 0.83, 0.68), road * 0.9);
 		k *= 1.0 - road * 0.9;
@@ -326,7 +379,7 @@ void fragment() {
 void light() {
 	float nl = dot(NORMAL, LIGHT);
 	float t = clamp((nl - 0.60) * 1.35 + 0.64, 0.0, 1.0);
-	float form = mix(t, 0.70, wet);
+	float form = mix(mix(t, 0.70, wet), 0.76, plan * 0.9);
 	vec3 c = ink_wash(pig, form * mix(0.50, 1.0, ATTENUATION), wpos.xz * 0.23, mix(0.35, 0.85, max(wet, snow)));
 	c = mix(c, INK, strata * max(1.0 - smoothstep(0.26, 0.60, form), bluff * 0.5) * (1.0 - wet) * 0.8);
 	c = mix(c, INK, inkk * 0.85);

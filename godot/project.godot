@@ -26,7 +26,7 @@ window/stretch/mode="canvas_items"
 
 [gui]
 
-timers/tooltip_delay_sec=1.0
+timers/tooltip_delay_sec=100000.0
 
 [rendering]
 

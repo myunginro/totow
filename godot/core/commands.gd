@@ -41,7 +41,7 @@ const SHAPES := {
 	"march": {"army!": "I", "hex!": "C", "cover": ["C"], "storm": "B"},
 	"hold": {"army!": "I"}, "entrench": {"army!": "I"}, "burn": {"army!": "I"},
 	"raze": {"army!": "I", "id": "S"},
-	"priority": {"region": "S"},
+	"priority": {"region": "S"}, "rename": {"army!": "I", "name!": "S"},
 	"sail": {"fleet!": "I", "to!": "S"}, "mission": {"fleet!": "I", "mission!": "S"},
 	"embark": {"army!": "I", "fleet!": "I", "to!": "S"},
 	"declare": {"on!": "S|I"}, "break": {"treaty!": "I"},

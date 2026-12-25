@@ -365,6 +365,32 @@ static func layout(state, mh, territory_id: String) -> Array:
 	return out
 
 
+## What development `id` would add to a territory if it stood there: layout() items, [] when there is no room for more.
+static func preview(state, mh, tid: String, id: String) -> Array:
+	var then := Planned.new()
+	then.real = state
+	then.devs = _marks(state, "devs").duplicate()
+	var here: Array = then.devs.get(tid, []).duplicate()
+	for job in state.projects:         # these keep their places, before the new one
+		if job["tid"] == tid:
+			here.append({"id": "", "ruin": false, "from": state.turn + 1})
+	here.append({"id": id, "ruin": false, "from": state.turn})
+	then.devs[tid] = here
+	then.projects = state.projects.filter(func(job): return job["tid"] != tid)
+	var now := layout(state, mh, tid)
+	return layout(then, mh, tid).filter(func(it): return not now.has(it))
+
+
+## The state as it stands, but for its developments and projects.
+class Planned extends RefCounted:
+	var real
+	var devs := {}
+	var projects: Array = []
+
+	func _get(key: StringName) -> Variant:
+		return real.get(key)
+
+
 ## The slots that can hold a coastal piece, in the order they take the shore sites.
 const SHORE_ORDER := [S_MAIN, S_DEV, S_CHARTER, S_DEV_2, S_DEV_3]
 const DEV_SLOTS := [S_DEV, S_DEV_2, S_DEV_3]

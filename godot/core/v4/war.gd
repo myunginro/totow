@@ -137,6 +137,9 @@ func add_score(pid: int, other: Variant, points: int, battle := false) -> void:
 
 
 # ================================================================== armies and generals
+const NEW_ARMY := -1           # a Muster's "army": the units form one of their own
+
+
 func army(id: int) -> Dictionary:
 	for a in s.armies:
 		if a["id"] == id:
@@ -215,7 +218,12 @@ func new_army(pid: int, tid: String) -> Dictionary:
 ## Three specialties for a new general (or a veteran's second one). A person picks; a computer picks by its plan.
 func offer_general(a: Dictionary, vet: bool) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([s.secret_seed, a["owner"], a["id"], vet, "general"])
+	# counted for each nation: an army's id in a plan is not its id at resolution, and the offer must be the same
+	if not vet:
+		var key := "generals|%d" % a["owner"]
+		s.stats[key] = int(s.stats.get(key, 0)) + 1
+		a["general"]["nth"] = s.stats[key]
+	rng.seed = hash([s.secret_seed, a["owner"], int(a["general"].get("nth", a["id"])), vet, "general"])
 	var pool: Array = Content.table("GENERALS4").keys()
 	pool.erase(a["general"]["spec"])
 	var offer: Array = []
@@ -228,6 +236,8 @@ func offer_general(a: Dictionary, vet: bool) -> void:
 			pick = g
 			break
 	a["general"]["vet" if vet else "spec"] = pick
+	if not vet:
+		a["general"]["name"] = general_name(a["owner"], int(a["general"]["nth"]), pick)
 	if not p.is_cpu:
 		p.pending.append({"kind": "general", "options": offer, "ctx": {"army": a["id"], "vet": vet}})
 
@@ -237,6 +247,31 @@ func choose_general(_p: PlayerState, ctx: Dictionary, opt: Variant) -> void:
 	var a := army(int(ctx["army"]))
 	if not a.is_empty() and opt != null:
 		a["general"]["vet" if ctx.get("vet", false) else "spec"] = String(opt)
+		if not ctx.get("vet", false):
+			a["general"]["name"] = general_name(a["owner"], int(a["general"].get("nth", 0)), String(opt))
+
+
+## The name of the general offered with this specialty: the same in a plan and at resolution.
+func general_name(pid: int, nth: int, spec: String) -> String:
+	var names: Dictionary = Content.table("GENERAL_NAMES")
+	var pool: Dictionary = names.get(s.players[pid].civ, names["default"])
+	var h: int = absi(hash([s.world_seed, pid, nth, spec, "name"]))
+	return "%s %s" % [pool["first"][h % pool["first"].size()], pool["last"][(h / 1009) % pool["last"].size()]]
+
+
+const NAME_MOST := 24
+
+## The player's own name for a general. Other nations never see it.
+func rename_general(p: PlayerState, id: int, text: String) -> bool:
+	var a := army(id)
+	var clean := ""
+	for c in text.strip_edges().left(NAME_MOST):
+		if c.unicode_at(0) >= 32 and not c in "[]{}<>":
+			clean += c
+	if a.is_empty() or a["owner"] != p.pid or clean.strip_edges() == "":
+		return false
+	a["general"]["name"] = clean.strip_edges()
+	return true
 
 
 # ================================================================== mustering
@@ -283,7 +318,8 @@ func muster_cost(r: Dictionary, t: String, tid: String) -> Dictionary:
 	return out
 
 
-func _may_raise_at(p: PlayerState, r: Dictionary, t: String, tid: String) -> bool:
+## `room`: false leaves out whether there is space, for units that go straight into an army.
+func _may_raise_at(p: PlayerState, r: Dictionary, t: String, tid: String, room := true) -> bool:
 	if not s.T.has(tid) or s.occ.has(tid) or rules.owner_of(tid) != p.pid:
 		return false
 	if not r["terr"].has(tid):
@@ -293,7 +329,7 @@ func _may_raise_at(p: PlayerState, r: Dictionary, t: String, tid: String) -> boo
 			return false
 	if unit(t).get("sea", false):
 		return s.TTYPE.get(tid, "") == "Harbour" and not blockaded(tid) and not _navy().seas_of(tid).is_empty()
-	return _room(p.pid, tid) > 0
+	return not room or _room(p.pid, tid) > 0
 
 
 ## Where p would raise `t` with this region card: land that is not besieged, then the cheapest, then one with an
@@ -313,23 +349,87 @@ func muster_site(p: PlayerState, r: Dictionary, t: String) -> String:
 	return best
 
 
+## Armies of p standing in this region, which new units can join.
+func armies_in(p: PlayerState, region: String) -> Array:
+	return armies_of(p.pid).filter(func(a): return a["reg"] == region)
+
+
+## Where the land units of a Muster are raised when they are to form a new army (NEW_ARMY) or join one (its id):
+## {"tid", "why"}. All in one territory: not besieged, then the cheapest.
+func _army_site(p: PlayerState, r: Dictionary, land: Array, tid: String, into: int) -> Dictionary:
+	var a := {}
+	if into > 0:
+		a = army(into)
+		if a.is_empty() or a["owner"] != p.pid or a["reg"] != r["name"]:
+			return {"tid": "", "why": "That army is not in this region."}
+		if a["units"].size() + land.size() > army_cap(a):
+			return {"tid": "", "why": "That army has room for %d more." % maxi(0, army_cap(a) - a["units"].size())}
+	elif land.size() > int(num("army_cap")):
+		return {"tid": "", "why": "A new army holds %d units." % int(num("army_cap"))}
+	var tids: Array = [tid] if tid != "" else r["terr"].keys()
+	tids.sort()
+	var cut_off: bool = not a.is_empty() and rules.ppl.besieged(a["ter"])
+	var best := ""
+	var key: Array = []
+	for t in tids:
+		if not land.all(func(u): return _may_raise_at(p, r, u, t, false)):
+			continue
+		var shut: bool = rules.ppl.besieged(t)
+		if a.is_empty():
+			if free_hex(t) == Terrain.NO_HEX:
+				continue
+		elif (shut or cut_off) and t != a["ter"]:       # nobody passes a siege
+			continue
+		var works := 0
+		for u in land:
+			works += int(muster_cost(r, u, t)["works"])
+		var k := [int(shut), works]
+		if best == "" or k < key:
+			best = t
+			key = k
+	return {"tid": best, "why": "" if best != "" else "No open ground here for a new army." if a.is_empty() else "A siege keeps them from that army."}
+
+
+## The territory each unit of a Muster is raised in: {"at": [tids], "why"}. `into`: 0 = whatever army is at hand (the
+## computers), NEW_ARMY, or the id of an army in the region. Ships always lie at their Harbour.
+func muster_sites(p: PlayerState, r: Dictionary, units: Array, tid: String, into := 0) -> Dictionary:
+	var land: Array = units.filter(func(t): return not unit(t).get("sea", false))
+	var home := ""
+	if into != 0 and not land.is_empty():
+		var found := _army_site(p, r, land, tid, into)
+		if found["why"] != "":
+			return {"at": [], "why": found["why"]}
+		home = found["tid"]
+	var at: Array = []
+	for t in units:
+		if home != "" and not unit(t).get("sea", false):
+			at.append(home)
+			continue
+		var site := tid if tid != "" else muster_site(p, r, t)
+		if site == "" or not _may_raise_at(p, r, t, site):
+			return {"at": [], "why": "Nowhere here to raise it."}
+		at.append(site)
+	return {"at": at, "why": ""}
+
+
 ## How one Muster of these units would go: {"at": [territory per unit], "pay": {payer: cost}}, where the payer is ""
 ## for the nation or a besieged territory paying from its own output. {} if it can't raise them all.
-func _muster_plan(p: PlayerState, r: Dictionary, units: Array, tid: String) -> Dictionary:
+func _muster_plan(p: PlayerState, r: Dictionary, units: Array, tid: String, into := 0) -> Dictionary:
 	if units.is_empty() or units.size() > rules.ppl.muster_cap(p, r):
 		return {}
-	var at: Array = []
+	var found := muster_sites(p, r, units, tid, into)
+	if found["why"] != "":
+		return {}
+	var at: Array = found["at"]
 	var pay := {}
 	var land := {}
-	for t in units:
+	for i in units.size():
+		var t: String = units[i]
 		var sea: bool = unit(t).get("sea", false)
 		if not roster(p, sea).has(t):
 			return {}
-		var site := tid if tid != "" else muster_site(p, r, t)
-		if site == "" or not _may_raise_at(p, r, t, site):
-			return {}
-		at.append(site)
-		if not sea:
+		var site: String = at[i]
+		if not sea and into == 0:
 			land[site] = int(land.get(site, 0)) + 1
 		var payer: String = site if rules.ppl.besieged(site) else ""
 		var bill: Dictionary = pay.get(payer, {})
@@ -346,13 +446,13 @@ func _muster_plan(p: PlayerState, r: Dictionary, units: Array, tid: String) -> D
 	return {"at": at, "pay": pay}
 
 
-func can_muster(p: PlayerState, r: Dictionary, units: Array, tid := "") -> bool:
-	return not _muster_plan(p, r, units, tid).is_empty()
+func can_muster(p: PlayerState, r: Dictionary, units: Array, tid := "", into := 0) -> bool:
+	return not _muster_plan(p, r, units, tid, into).is_empty()
 
 
 ## Raise units (or build ships at a Harbour) with a region card: all of them, or none.
-func muster(p: PlayerState, r: Dictionary, units: Array, tid := "") -> bool:
-	var plan := _muster_plan(p, r, units, tid)
+func muster(p: PlayerState, r: Dictionary, units: Array, tid := "", into := 0) -> bool:
+	var plan := _muster_plan(p, r, units, tid, into)
 	if plan.is_empty():
 		return false
 	for payer in plan["pay"]:
@@ -361,6 +461,7 @@ func muster(p: PlayerState, r: Dictionary, units: Array, tid := "") -> bool:
 		else:
 			rules.ppl.pay_at(p, payer, plan["pay"][payer])
 	var home := ""
+	var host: Dictionary = army(into) if into > 0 else {}
 	var names: Array = []
 	for i in units.size():
 		var t: String = units[i]
@@ -373,13 +474,21 @@ func muster(p: PlayerState, r: Dictionary, units: Array, tid := "") -> bool:
 			if float(unit(t)["guns"]) > 0.0:
 				rules.event("warship_built", p.pid, {})
 		else:
-			_place(p.pid, site, t)
+			if into == NEW_ARMY and host.is_empty():
+				host = new_army(p.pid, site)
+			if host.is_empty():
+				_place(p.pid, site, t)
+			else:
+				host["units"].append({"t": t, "hp": 10.0})
 			home = home if home != "" else site
 		rules.event("mustered", p.pid, {"unit": t})
 		names.append(unit(t)["title"])
 	if home != "":
 		for extra in rules.dev.effects(r, "muster_extra"):
-			_place(p.pid, home, extra)
+			if not host.is_empty() and host["units"].size() < army_cap(host):
+				host["units"].append({"t": extra, "hp": 10.0})
+			else:
+				_place(p.pid, home, extra)
 	s.emit("muster", {"pid": p.pid, "private": true, "text": "%s raises %s in %s" % [p.civ, ", ".join(names), Names.place(r["name"])]})
 	return true
 

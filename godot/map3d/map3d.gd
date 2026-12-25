@@ -1,6 +1,7 @@
 ## The 3D map: organic puzzle-piece regions over the hex rules, cel-shaded, with props, armies and fleets.
 ## Drop-in for MapView: same signals, plus setup(state) and highlight(...).
-## Camera: wheel zooms, right or middle drag pans, Q/E (or drag with Alt) turns, WASD/arrows pan.
+## Camera: wheel zooms, right or middle drag pans, Q/E (or drag with Alt) turns, WASD/arrows pan. `bird` looks straight down.
+## From afar (plan01) the ink map turns into a plain political map, and plan_marks.gd draws crests and flags over it.
 class_name Map3D
 extends Control
 
@@ -21,6 +22,7 @@ const InkLook := preload("res://map3d/ink/ink_look.gd")
 const FlowTerrain := preload("res://map3d/ink/flow_terrain.gd")
 const Names := preload("res://ui/names.gd")
 const Icons := preload("res://ui/icons.gd")
+const PlanMarks := preload("res://map3d/plan_marks.gd")
 const Feedback := preload("res://map3d/fx/feedback.gd")
 const RoundPlay := preload("res://map3d/round_play.gd")
 const HexRes := preload("res://core/hex_resources.gd")
@@ -62,6 +64,10 @@ var yaw := 0.0
 var pitch := 58.0                 # follows the zoom arc while auto_pitch is on
 var auto_pitch := true
 var pitch_bias := 0.0             # Alt-drag tilt, added to the arc
+var bird := false                 # straight down at any zoom, instead of the slanting view
+var _bird01 := 0.0                # how far the camera has swung over
+var marks: PlanMarks
+var _plan := -1.0                 # plan01() as last given to the materials
 var zoom_goal := 0.0              # wheel target distance; 0 when not zooming
 var _zoom_anchor := Vector3.ZERO  # ground point the zoom closes in on
 var _press := Vector2.ZERO
@@ -85,6 +91,9 @@ const DIST_MAX := 45.0
 const ZOOM_STEP := 1.07           # distance ratio per wheel notch
 const PITCH_LOW := 24.0           # closest zoom: looking across the ground
 const PITCH_HIGH := 78.0          # farthest zoom: near bird's eye
+const PLAN_FROM := 17.0           # camera distance where the map begins to turn into a plan ...
+const TOWNS_GONE := 0.12          # share of the way at which the last roofs are under
+const PLAN_FULL := 25.0           # ... and where it is one
 var _last_sig := ""
 var _last_hit := Vector2.ZERO
 
@@ -135,11 +144,27 @@ func _draw() -> void:
 		draw_texture_rect(vp.get_texture(), Rect2(Vector2.ZERO, size), false)
 
 
+## The player's graphics settings (the App autoload, where there is one).
+func _msaa() -> Viewport.MSAA:
+	var app: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null("App")
+	var aa: int = 4 if app == null else int(app.settings.get("aa", 4))
+	return Viewport.MSAA_DISABLED if aa == 0 else (Viewport.MSAA_2X if aa == 2 else Viewport.MSAA_4X)
+
+
+## Take up changed graphics settings on a map that is already drawn.
+func apply_graphics() -> void:
+	vp.msaa_3d = _msaa()
+	if ink:
+		InkLook.update(_sun, dist)
+	else:
+		_sun.shadow_enabled = InkLook.shadows
+
+
 func setup(s: GameState) -> void:
 	state = s
 	Names.civs = s.players.map(func(q): return q.civ)
 	vp = SubViewport.new()
-	vp.msaa_3d = Viewport.MSAA_4X
+	vp.msaa_3d = _msaa()
 	vp.handle_input_locally = false
 	vp.size_2d_override_stretch = true
 	add_child(vp)
@@ -189,6 +214,9 @@ func setup(s: GameState) -> void:
 		_build_props()
 	elif ink:
 		_add_overlay()
+		marks = PlanMarks.new()
+		marks.map = self
+		add_child(marks)
 	else:
 		_build_sheet()
 	houses = MultiMeshInstance3D.new()
@@ -1268,6 +1296,7 @@ func _build_structures() -> void:
 	for c in structure_root.get_children():
 		if c is GeometryInstance3D and c.material_override == null:      # the outlines of plots bring their own
 			c.material_override = _structure_mat if ink else Materials.prop(Color.WHITE)
+	structure_root.visible = _plan < TOWNS_GONE
 	world.add_child(structure_root)
 
 
@@ -1776,7 +1805,7 @@ func _draw_signs() -> void:
 		if sight(k) < 1:
 			continue
 		var c: Vector2 = mh.centre[mh.index[k]]
-		var sp := _sprite(Icons.tex("s_unrest", 96), Vector3(c.x + 0.16, height_at(c) + 0.02, c.y + 0.12), 0.3)
+		var sp := _sprite(FM.icon("restless"), Vector3(c.x + 0.16, height_at(c) + 0.02, c.y + 0.12), 0.3)
 		sp.no_depth_test = true
 		sp.render_priority = 2
 		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
@@ -2054,21 +2083,53 @@ func _name_visibility() -> void:
 		l.visible = l.get_meta("known", true) and (_names_near or l.text.begins_with("★"))
 
 
+## 0 close by, 1 where the map is a plan: washes, borders and signs instead of country and models.
+func plan01() -> float:
+	return smoothstep(PLAN_FROM, PLAN_FULL, dist) if ink else 0.0
+
+
+func bird01() -> float:
+	return smoothstep(0.0, 1.0, _bird01)
+
+
+func _show_plan() -> void:
+	var k := plan01()
+	if k == _plan or flow == null:
+		return
+	_plan = k
+	flow.set_plan(k)
+	_structure_mat.set_shader_parameter("sink", smoothstep(0.0, TOWNS_GONE, k))
+	markers.visible = k < 0.6
+	if structure_root != null:
+		structure_root.visible = k < TOWNS_GONE
+
+
+## Swing to the view from straight above, or back.
+func set_bird(on: bool, at_once := false) -> void:
+	bird = on
+	pitch_bias = 0.0
+	if at_once:
+		_bird01 = float(on)
+		_place_camera()
+
+
 func _place_camera() -> void:
 	_declutter()
+	_show_plan()
 	if auto_pitch:
 		pitch = clampf(lerpf(PITCH_LOW, PITCH_HIGH, zoom01()) + pitch_bias, PITCH_LOW, 85.0)
+	pitch = lerpf(pitch, 90.0, bird01())
 	var pr := deg_to_rad(pitch)
 	var yr := deg_to_rad(yaw)
 	var off := Vector3(sin(yr) * cos(pr), sin(pr), cos(yr) * cos(pr)) * dist
 	cam.position = target + off
-	cam.look_at(target, Vector3.UP)
+	cam.look_at(target, Vector3(-sin(yr) * sin(pr), cos(pr), -cos(yr) * sin(pr)))      # holds straight down too
 	if ink:
 		InkLook.update(_sun, dist)
 	else:
 		Lighting.update(zoom01())
 	if labels:
-		labels.visible = dist < 30.0
+		labels.visible = plan01() < 0.5 if ink else dist < 30.0
 	if _people_root:
 		_people_root.visible = dist < PIPS_FROM
 
@@ -2089,6 +2150,9 @@ func _process(delta: float) -> void:
 		if dist < before:
 			target = target.lerp(_zoom_anchor, 1.0 - dist / before)
 			_clamp_target()
+		moved = true
+	if _bird01 != float(bird):
+		_bird01 = move_toward(_bird01, float(bird), delta * 2.2)
 		moved = true
 	var mv := Vector2.ZERO
 	if _key(KEY_A) or _key(KEY_LEFT): mv.x -= 1
@@ -2168,9 +2232,10 @@ func _gui_input(ev: InputEvent) -> void:
 				_held = true
 			else:
 				if _held and not _dragging:
-					if pick(ev.position) >= 0:
+					var at: Vector2 = marks.aim(ev.position) if marks != null else ev.position
+					if pick(at) >= 0:
 						hex_clicked.emit(hex_at(_last_hit))
-					_click(ev.position)
+					_click(at)
 				_held = false
 				mouse_default_cursor_shape = Control.CURSOR_ARROW
 	elif ev is InputEventMagnifyGesture:
@@ -2187,7 +2252,8 @@ func _gui_input(ev: InputEvent) -> void:
 			_hover(ev.position)
 		if other and ev.alt_pressed:
 			yaw -= ev.relative.x * 0.3
-			pitch_bias = clampf(pitch_bias + ev.relative.y * 0.2, -30.0, 40.0)
+			if not bird:
+				pitch_bias = clampf(pitch_bias + ev.relative.y * 0.2, -30.0, 40.0)
 			_place_camera()
 		elif (left and _dragging) or other:
 			_drag(ev.position - ev.relative, ev.position)
@@ -2313,7 +2379,7 @@ var _plan_spots := {}
 ## The hex whose planning tile lies under a point of the ground.
 func plan_hex(p: Vector2) -> int:
 	var best := mh.index_at(p)
-	if best < 0 or _range.is_empty():
+	if best < 0 or (_range.is_empty() and _sites.is_empty()):
 		return best
 	var near := INF
 	for k in [mh.keys[best]] + Array(MiniHex.neighbours(mh.keys[best])):
@@ -2340,6 +2406,71 @@ func _corner(k: Vector2i, n: int, at: Vector2) -> float:
 			count += 1
 	_corner_y[key] = maxf(sum / maxi(1, count), height_at(at)) + FLOAT
 	return _corner_y[key]
+
+
+# ------------------------------------------------------------------ choosing a place
+var _sites: Array = []            # territories on offer
+var _site_lit := ""
+var _site_mi: MeshInstance3D
+var _site_ghosts: Node3D
+var _site_sig := 0
+var _site_spots := {}             # the hexes where the development itself would stand
+var _ghost_mat: ShaderMaterial = InkLook.prop({"body": 0.35, "mute": 0.35, "lift": 0.35})
+
+
+## Floating tiles over every territory that can be chosen, the one under the pointer (`lit`) filled in. `dev`: the
+## development to be built, shown pale where it would stand. [] clears them.
+func show_sites(tids: Array, dev := "", lit := "") -> void:
+	if mh == null or (tids.is_empty() and _sites.is_empty()):
+		return
+	var sig := hash([tids, dev])
+	if sig == _site_sig and lit == _site_lit:
+		return
+	if _site_mi == null:
+		_site_mi = _pen_mesh(true, 1)
+	_site_mi.mesh = null
+	_site_lit = lit
+	_sites = tids
+	if sig != _site_sig:
+		_site_sig = sig
+		if _site_ghosts != null:
+			_site_ghosts.queue_free()
+			_site_ghosts = null
+		_site_spots = {}
+		if dev != "" and not tids.is_empty():
+			var items: Array = []
+			for tid in tids:
+				items += Structures.preview(state, mh, tid, dev)
+			for it in items:
+				_site_spots[mh.keys[it["hex_index"]]] = true
+			_site_ghosts = Structures.build(mh, items)
+			for c in _site_ghosts.get_children():
+				if c is GeometryInstance3D and c.material_override == null:
+					c.material_override = _ghost_mat if ink else Materials.prop(Color.WHITE)
+			world.add_child(_site_ghosts)
+	if tids.is_empty():
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for on in [false, true]:             # the lit one last, so that its rim lies on top
+		for tid in tids:
+			if (tid == lit) != on:
+				continue
+			for i in mh.hexes_of.get(tid, []):
+				var spot: bool = _site_spots.has(mh.keys[i])
+				if on:
+					_tile(st, mh.keys[i], TILE, Color(0.64, 0.16, 0.11, 0.34), Color("#a3281c"), 0.034 if spot else 0.018, 0.012)
+				else:
+					_tile(st, mh.keys[i], TILE, Color(0.40, 0.55, 0.76, 0.42 if spot else 0.18), Color("#2f4f7f"), 0.030 if spot else 0.011)
+	_site_mi.mesh = st.commit()
+
+
+## Are any of these territories in the middle part of the screen?
+func in_view(tids: Array) -> bool:
+	var inner := Rect2(Vector2.ZERO, size).grow_individual(-size.x * 0.1, -size.y * 0.16, -size.x * 0.27, -size.y * 0.24)
+	return tids.any(func(tid): return mh.hexes_of.get(tid, []).any(func(i):
+		var at := Vector3(mh.centre[i].x, height_at(mh.centre[i]), mh.centre[i].y)
+		return not cam.is_position_behind(at) and inner.has_point(cam.unproject_position(at))))
 
 
 ## The hexes an army is to cover (grid keys), ruled round in red, with a cross on each it could still take in.
@@ -2490,7 +2621,7 @@ func set_style(i: int) -> void:
 ## Field-manual look: pieces turn into muted, paper-toned painted miniatures.
 func _inkify(n: Node) -> void:
 	for c in n.get_children():
-		if c is GeometryInstance3D and c.material_override is StandardMaterial3D and c != self:
+		if c is GeometryInstance3D and c.material_override is StandardMaterial3D and c != self and c.material_override.albedo_color.a > 0.0:
 			var m: StandardMaterial3D = c.material_override.duplicate()
 			var a := m.albedo_color
 			var g := (a.r + a.g + a.b) / 3.0

@@ -37,14 +37,14 @@
  "cpu_generals": {"War": ["Marshal", "Cavalier"], "Build": ["Stalwart", "Sapper"], "Trade": ["Quartermaster", "Stalwart"], "Explore": ["Pathfinder", "Drillmaster"]}
 },
 "GENERALS4": {
- "Cavalier": {"text": "Cavalry +1 move, and +1 power when attacking."},
- "Drillmaster": {"text": "Never caught on the march; deploying costs no extra move."},
- "Quartermaster": {"text": "The army eats half Grain."},
- "Sapper": {"text": "+1 siege progress; builds a road where the army ends."},
- "Stalwart": {"text": "+1 edge when Holding or Entrenched."},
- "Pathfinder": {"text": "+1 sight; forest and hills cost 1."},
- "Marshal": {"text": "The army holds 12 units."},
- "Admiral": {"text": "Leads your largest fleet: +1 gun per ship."}
+ "Cavalier": {"icon": "cavalry", "text": "Cavalry +1 move, and +1 power when attacking."},
+ "Drillmaster": {"icon": "move", "text": "Never caught on the march; deploying costs no extra move."},
+ "Quartermaster": {"icon": "grain", "text": "The army eats half Grain."},
+ "Sapper": {"icon": "siege", "text": "+1 siege progress; builds a road where the army ends."},
+ "Stalwart": {"icon": "dig", "text": "+1 edge when Holding or Entrenched."},
+ "Pathfinder": {"icon": "sight", "text": "+1 sight; forest and hills cost 1."},
+ "Marshal": {"icon": "men", "text": "The army holds 12 units."},
+ "Admiral": {"icon": "guns", "text": "Leads your largest fleet: +1 gun per ship."}
 },
 "UNITS4": {
  "Levy": {"title": "Militia", "works": 1, "goods": {}, "power": 1, "move": 4, "role": "Militia", "gate": 1, "tags": ["infantry", "light"], "note": "Cheap local defenders."},

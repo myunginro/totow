@@ -617,7 +617,7 @@ func _check_develop(p: PlayerState, r: Dictionary, arg: Dictionary, extra: int, 
 	out["bills"] = [[tid, {}]]
 
 
-## Muster: {"units": [names], "tid"}. Every unit is paid for and takes one place, ships too.
+## Muster: {"units": [names], "tid", "army"}; army: -1 a new one, an id to join, none = whichever is at hand. Every unit is paid for and takes one place, ships too.
 func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictionary) -> void:
 	if war == null:
 		out["why"] = "No units to raise."
@@ -632,16 +632,19 @@ func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictiona
 		return
 	# a besieged territory pays for its own men
 	var bills := {}
-	for t in units:
+	var into := int(arg.get("army", 0))
+	var sites := {}
+	for i in units.size():
+		var t: String = units[i]
 		if not war.roster(p, war.unit(t).get("sea", false)).has(t):
 			out["why"] = "Your nation can't raise that now."
 			return
-		var tid: String = arg.get("tid", "")
-		if tid == "":
-			tid = war.muster_site(p, r, t)
-		if tid == "":
-			out["why"] = "Nowhere here to raise it."
-			return
+		if i == 0:
+			sites = war.muster_sites(p, r, units, arg.get("tid", ""), into)
+			if sites["why"] != "":
+				out["why"] = sites["why"]
+				return
+		var tid: String = sites["at"][i]
 		var cost: Dictionary = war.muster_cost(r, t, tid)
 		var at: String = tid if ppl.besieged(tid) else ""
 		var bill: Dictionary = bills.get(at, {})
@@ -650,7 +653,7 @@ func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictiona
 			bill[k] = bill.get(k, 0) + cost[k]
 		bills[at] = bill
 	out["bills"] = bills.keys().map(func(at): return [at, bills[at]])
-	if out["bills"].all(func(b): return ppl.can_pay_at(p, b[0], b[1])) and not war.can_muster(p, r, units, arg.get("tid", "")):
+	if out["bills"].all(func(b): return ppl.can_pay_at(p, b[0], b[1])) and not war.can_muster(p, r, units, arg.get("tid", ""), into):
 		out["why"] = "No room here for that many."
 
 
@@ -821,7 +824,7 @@ func _perform(p: PlayerState, card: String, action: String, arg: Dictionary) -> 
 			_levy(p, r)
 			return true
 		"muster":
-			return war.muster(p, r, arg["units"], arg.get("tid", ""))
+			return war.muster(p, r, arg["units"], arg.get("tid", ""), int(arg.get("army", 0)))
 		"expand":
 			if not settle.expand(p, r, arg.get("target", ""), expand_bonus(p, r)):
 				return false
@@ -1064,17 +1067,21 @@ func order(p: PlayerState, kind: String, args: Dictionary = {}) -> bool:
 	if settle != null:
 		settle.forget()
 	# telling an army where to go moves nobody yet, so what is seen stays the same
-	var moves: bool = war != null and not kind in ["march", "hold", "entrench"]
+	var moves: bool = war != null and not kind in ["march", "hold", "entrench", "rename"]
 	if moves:
 		war.seen.clear()
 	var entry := {"kind": kind, "pid": p.pid, "args": args.duplicate(true)}
 	_drawn = []
+	var first: int = s.next_id
 	var ok := _do(p, kind, args.duplicate(true))
 	if moves:
 		war.seen.clear()          # the order itself may have looked before it changed something
 	if planning and ok:
 		if not _drawn.is_empty():
 			entry["drew"] = _drawn.duplicate()
+		var made := _made(p.pid, first)
+		if not made.is_empty():
+			entry["made"] = made
 		# a choice answers something this plan set off, so it replays no earlier than what came before it
 		if kind == "choice":
 			for e in plan_log:
@@ -1104,6 +1111,8 @@ func _do(p: PlayerState, kind: String, args: Dictionary) -> bool:
 			return _dealing(func(): return dip != null and dip.propose(p, args.get("offer", {})) > 0)
 		"answer":
 			return _dealing(func(): return dip != null and dip.answer(p, int(args["id"]), bool(args["yes"]), args.get("counter", {})))
+		"rename":
+			return war != null and war.rename_general(p, int(args["army"]), String(args["name"]))
 		"priority":
 			return _set_priority(p, args.get("region", ""))
 		"declare":
@@ -1159,7 +1168,34 @@ static func step_of(e: Dictionary) -> int:
 
 ## Replay a logged order on this (real) state. false = the order failed (its target is gone or illegal).
 func replay(e: Dictionary) -> bool:
-	return order(s.players[e["pid"]], e["kind"], e["args"])
+	var pid: int = e["pid"]
+	var args: Dictionary = e["args"].duplicate(true)
+	for d in [args, args.get("arg", {}), args.get("arg", {}).get("then", {}).get("arg", {})]:
+		for k in ["army", "fleet"]:
+			if d.has(k):
+				d[k] = alias.get("%d|%d" % [pid, int(d[k])], d[k])
+	var first: int = s.next_id
+	var ok := order(s.players[pid], e["kind"], args)
+	var now := _made(pid, first)
+	var then: Array = e.get("made", [])
+	if ok and now.size() == then.size():
+		for i in now.size():
+			alias["%d|%d" % [pid, int(then[i])]] = now[i]
+	return ok
+
+
+## Armies and fleets formed in a plan have other ids where the plan is replayed: "pid|id in the plan" -> id here.
+var alias := {}
+
+
+func _made(pid: int, first: int) -> Array:
+	var out: Array = []
+	if s.next_id > first:
+		for x in s.armies + s.fleets:
+			if x["owner"] == pid and int(x["id"]) >= first:
+				out.append(int(x["id"]))
+		out.sort()
+	return out
 
 
 # ================================================================== choices
@@ -1216,6 +1252,7 @@ func _bring_drawn(plans: Dictionary) -> void:
 ## Resolve every seat's plan together, step by step; then Upkeep and the Dispatch.
 func resolve_round(plans: Dictionary) -> void:
 	s.playback = []
+	alias = {}
 	ppl.drop_supply_choices()                  # an unanswered one lapses with the Plan
 	_bring_drawn(plans)
 	var kingdom_land: Array = _kingdom_land()

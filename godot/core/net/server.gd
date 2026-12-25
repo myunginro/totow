@@ -699,7 +699,7 @@ func _rebuild(pid: int) -> void:
 	plan[pid].dispose()
 	var r := _copy()
 	for e in log:
-		if not r.order(r.s.players[pid], e["kind"], e["args"]):
+		if not r.replay(e):
 			_send(seats[pid]["cid"], {"type": "notice", "kind": "order_dropped", "order": {"kind": e["kind"], "args": e["args"]},
 				"text": "An order no longer works and was struck out: %s." % _describe(r, e)})
 	plan[pid] = r

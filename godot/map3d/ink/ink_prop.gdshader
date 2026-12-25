@@ -9,6 +9,8 @@ render_mode cull_back, specular_disabled, ambient_light_disabled, fog_disabled;
 
 uniform float on_map = 0.0;        // 1: INSTANCE_CUSTOM.xy = hex-space position; hidden in unexplored land, on roads and cleared hexes
 
+uniform float plan = 0.0;          // on_map: trees shrink away as the map turns into a plan
+uniform float sink = 0.0;          // buildings, whose vertices are in map space, go down into the ground
 uniform float march = 0.0;
 uniform float foliage = 0.0;       // 1: ragged leafy outline and scribbled shade
 uniform float mute : hint_range(0.0, 1.0) = 0.0;    // pull strong colours toward a watercolour range
@@ -38,7 +40,9 @@ void vertex() {
 		stale = 1.0 - fog.y;
 		vec3 ln = line_dist(MODEL_MATRIX[3].xz);
 		if (fog.x < 0.55 || (cell_ids(cell_of(q)).a & 4) != 0 || min(ln.r, min(ln.g, ln.b)) < 0.045) VERTEX = vec3(0.0);
+		VERTEX *= 1.0 - smoothstep(0.0, 0.9, plan);
 	}
+	VERTEX.y -= sink * 0.45;
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec4 o = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0));
 	anchor = o.xy / o.w;

@@ -1,0 +1,36 @@
+JOB 19: buildings-2
+Save as: context/art_out/buildings-2.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/main_resource_bar.png
+  Image 3: context/reference/c98eb9a7-image.png
+
+----- PROMPT -----
+Asset: buildings sheet 2 of 2.
+Input images: Image 1 (Calden plate) sets the line, wash and colour; match its city and windmill. Image 2 shows how simple small objects should be. Image 3 (older buildings sheet) shows the kind of subjects only: do not copy its dense hatching, violet striped skies, bright yellow or modern radio dish.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a building picture on a small tile (about 64 to 96 pixels) and on cards (about 300 pixels).
+Building rules: three-quarter view from slightly above, all from the same angle and at the same scale; one main building with one or two telling details; a clear outline that reads small; a small irregular patch of ground whose edge fades out; no sky, no distant scenery. Tiny figures only where listed. More detail than an icon, but much calmer than Image 3.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Botanical Garden: a domed glasshouse with palms inside and flower beds in front.
+2. Exchange: a columned trading hall with a clock and a crowd of tiny top-hatted figures.
+3. Charcoal Kilns: three earth-covered domed kilns leaking thin smoke, stacked logs.
+4. Drydock: a stone dry dock with a wooden hull on props and a hand crane.
+5. Proving Ground: a long gun on a test carriage facing an earth bank with a shattered target.
+6. Steam Hammer: a huge arch-shaped steam hammer over a glowing block, under an iron roof.
+7. Public School: a red-brick schoolhouse with a bell tower and a fenced yard.
+8. Coastal Battery: a low stone battery with three heavy guns facing the sea.
+9. Observatory: a stone tower with an open copper dome and a brass telescope.
+10. Governor's Palace: an elegant colonial-era palace with arcades, a balcony and a flag.
+11. Rail Junction: a signal box beside crossing railway tracks and semaphore signals.
+12. Grand Terminus: a grand railway station front with a great glass arch and a locomotive.
+13. Assembly Hall: a public hall with wide steps, tall windows and banners.
+14. Free Port: a busy quay with warehouses, two ships and flags in many plain colours.
+15. Arsenal: a fortified brick arsenal with rows of cannon barrels and pyramids of shot.
+16. Botanic Archive: a tall library-greenhouse with shelves of plant drawers and climbing vines.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

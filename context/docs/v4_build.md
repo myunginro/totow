@@ -88,6 +88,10 @@ Each is `extends RefCounted`, no `class_name` (load with `preload`), `var s: Gam
 | `ppl` | `core/v4/people.gd` | people, food, growth, staffing, Fuel, projects, besieged land | section 13 |
 | `settle` | `core/v4/settle.gd` | Expand by land and sea, border disputes, first landings | `range_of(p, r, target) -> [lo, hi]`, `expand(p, r, target)`, `headings(p, r)`, `voyage(p, r, heading)`, `upkeep()` |
 
+Not a module on `rules`: `core/v4/foresight.gd` (static, read-only) predicts what a play or order would raise and what the estates would say to it, for the notes under their portraits: `of_play(rules, p, card, action, arg)`, `of_order(rules, p, kind, args)`, `reactions(rules, p, deeds)`. A new event, objective check or order that estates care about needs a line there too.
+
+**What the estates say** is data: `data/v4/estate_lines.json` (table `ESTATE_LINES`), read by `core/v4/estate_voice.gd` (`line`, `vars_of`, `after_key`, `mood_key`, `salt`). To add lines, fill the lists under `estates.<name>.lines`, following the file's `_guide`; `moments` says what each key means and which `{slots}` it has; an empty list falls back to `defaults`. After estates or objectives change, run `godot --headless --path . -s tools/sync_estate_lines.gd` (`-- --check` only reports, exit 1 on problems): it adds and removes slots and sets written lines that no longer apply aside under `unused`. A new event that `foresight.gd` predicts also needs a line in the tool's `FORETOLD` and `OF_EVENT` tables.
+
 **Helpers on `rules`:** `gain(p, key, n)` for every resource change (`gold`, `works`, `energy`, `renown`, or a good; never below 0,
 no upper limit but Renown 10), `can_pay(p, {key: n})`, `pay(p, {key: n})`, `event(kind, pid, data)`, `at_war(a, b)`,
 `owner_of(tid) -> int`, `holder_name(tid)`, `territories_of(pid) -> Array` of tids.
@@ -161,6 +165,8 @@ offer to a person stays open until the end of their next Plan (hot-seat players 
 ## 8. Movement, for the war module and the map
 
 An army is `{"id", "owner", "reg", "ter", "hex", "cover", "units": [{"t","hp"}], "general", "order", "dug": 0..3}`.
+`general` holds `spec`, `vet`, `name` and `nth` (the how-manieth general of the nation: it seeds the offer and the name, since an army's id in a plan
+is not its id at resolution). Names: `data/v4/general_names.json`; order `rename` {army, name}.
 Planning never moves it: `march` stores `a["order"] = {"kind": "march", "hex", "cover", "path", "storm"}`, and the map draws it as an arrow and
 a ghost frontage. A new order replaces the old one; no order means Hold.
 
@@ -269,7 +275,7 @@ number + bar. Use it wherever a unit or army is described; don't write its numbe
 `base_out(tid)` (base output with base Works and coal). `territory_output(tid)` is base + staffed, fuelled Yields, and {} for occupied, Restless or besieged land; `raw_output(tid)` ignores the siege.
 
 - `check_play()` and `check_build(p, what, tid, into) -> {"price", "why", "project": bool}`: `project` is true when it can only be started as a project. The order is the same either way.
-- **Muster:** `arg = {"units": [names], "tid"}`; every unit is paid for and takes one place, ships too.
+- **Muster:** `arg = {"units": [names], "tid", "army"}`; every unit is paid for and takes one place, ships too. `army`: `War.NEW_ARMY` (-1), or the id of an army in the region; left out (computers), the units join whatever army is at hand, else form one. Mercenaries, rewards and rites still place their units that way. Armies and fleets formed in a plan get other ids at resolution: the log entry lists them under `made`, and `Rules.alias` translates later orders.
 - **Armies** gain `morale` 0..3 (missing = 3) and `hungry` (rounds unfed). A unit that went without its running cost, `u["cold"] = true`, has half power and move. `war.running(t)`: its `upkeep`; `war.burns(t)`: whether that has Fuel in it.
 - **Old kingdoms'** land starts at its base capacity and stays there. Wild land has no people; a territory newly owned by a nation has at least 1.
 

@@ -49,16 +49,22 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `map3d/map3d.gd`: 3D map, camera, fog, labels.
 - `map3d/ink/`: the default map look (`Map3D.ink`, set before `setup()`; false = the old stepped tiles).
   `flow_terrain.gd` turns hexes into flowing ground, `ink_look.gd` holds the ink-and-watercolour materials and outlines.
+- `map3d/plan_marks.gd`: the zoomed-out map (`Map3D.plan01()`, camera distance 17 to 25): crests, names, army and fleet flags; the ground shader's `plan` turns the country into washes and borders. `Map3D.set_bird()`: the view from straight above.
 - `map3d/round_play.gd`: acts out `state.playback` on the map after a round. `map3d/pieces/`: unit and ship models.
 - `map3d/minihex.gd`: MiniHex grid: territory per small hex, height levels, fog.
 - `map3d/relief.gd`: smooth-elevation prototype, visual only.
 - `map3d/tiles/`: modular tile parts (`terrain_tiles.gd`), road/river ribbons (`road_ribbons.gd`).
 - `ui/game.gd`: main game screen.
-- `ui/fm.gd`: palette, fonts, theme, frames. `ui/ink_box.gd`: hand-ruled ink frame.
+- `ui/fm.gd`: palette, fonts, theme, frames. `ui/ink_box.gd`: hand-ruled ink frame; `ui/paint_box.gd`: painted frames, plates and slips stretched to size.
+- `ui/bits.gd`: the shared icon pieces (counts, prices, act buttons, odds bars, marks): use them instead of sentences. Icons: `FM.icon(name)`, meanings in `context/docs/icon_audit.md`.
+- `ui/tips.gd`: every tooltip (reads `tooltip_text`, short first line = title; an icon's meaning from `data/v4/icon_tips.json`). Godot's own are off.
+- `ui/choices.gd`, `ui/choice_box.gd`: choices as rows of picture boxes, select then confirm. `ui/game_menu.gd`, `ui/settings_pages.gd`: the game menu.
+- `tools/cut_sheets.gd`: cuts the painted sheets in `context/art_out` into `art/fm/` (icons, places, buildings, generals, ui); then `--import` with mipmaps on.
 - `ui/feel.gd`: how buttons, popups and numbers move; `ui/fm_hand.gd`: the card springs; `ui/sfx.gd`: sounds, made by `tools/make_sounds.py` into `audio/`.
 - `ui/lobby.gd`, `ui/online_bar.gd`: the online table, and who has sealed; `ui/world_options.gd`: world settings, shared with `ui/setup.gd`.
+- `ui/estates_bar.gd`: the estates across the top and their speech notes. `core/v4/foresight.gd` works out what an order would mean to them; their lines are in `data/v4/estate_lines.json`, looked up by `core/v4/estate_voice.gd`, slots kept in step by `tools/sync_estate_lines.gd`.
 - `ui/alerts.gd`: what needs the player's attention each turn (`alert_slips.gd` draws it).
-- `ui/unit_card.gd`: unit, army and fleet cards. `ui/panels/`: the menu popups.
+- `ui/unit_card.gd`: unit, army and fleet cards. `ui/panels/`: the menu popups; `region.gd` (with `ui/region_map.gd`, the true shapes) and `supply.gd` (with `supply_map.gd`).
 - `ui/names.gd`: display names for internal ids. Region ids ("P0 Capital") never change; players see `Names.place(id)`,
   and log lines go through `Names.prose()`.
 - `ui/app.gd`: `App` autoload; the UI submits actions through `App.submit()`.

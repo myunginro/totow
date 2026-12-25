@@ -1,8 +1,8 @@
-## The Score popup: the race to the target, where every nation's points come from, the awards and our plan.
+## The Score popup: our points by source, every nation's race to the target, the awards and our plan.
 extends RefCounted
 
 const Names := preload("res://ui/names.gd")
-const Cards := preload("res://ui/unit_card.gd")
+const Bits := preload("res://ui/bits.gd")
 
 ## source -> what earns it, in the rulebook's order
 const SOURCES := {
@@ -22,149 +22,220 @@ const SOURCES := {
 	"Plan bonus": "1 per 2 points from your plan's sources, up to 3.",
 	"Debt": "-1 per Debt Due you carry.",
 }
+## source -> [icon, colour of its stretch of a bar]; one not listed gets a crown
+const LOOK := {"Realm": ["land", "6e7d45"], "Development": ["people", "8a6648"], "Commerce": ["trade", "c8972f"],
+	"Conquest": ["occupied", "b4453a"], "Honours": ["honours", "d9b65c"], "Wonders": ["wonders", "72589a"],
+	"Estates": ["estates", "4d7c74"], "Discovery": ["voyage", "3f5f86"], "Rifts": ["veil", "9a6fb0"], "Renown": ["renown", "93a865"],
+	"Grand Army": ["infantry", "7d3b32"], "Grand Fleet": ["ship", "2c4560"], "Grand Railway": ["railway", "55504a"],
+	"Plan bonus": ["upgrade", "b7794a"], "Debt": ["debt", "1c1a19"]}
+const OTHER := ["vp", "8c929c"]
 ## award -> what it counts, and its icon
-const AWARD_UNIT := {"Grand Army": ["units", "infantry"], "Grand Fleet": ["warships", "ship"], "Grand Railway": ["rail", "m_road"]}
+const AWARD_UNIT := {"Grand Army": ["units", "infantry"], "Grand Fleet": ["warships", "ship"], "Grand Railway": ["rail", "railway"]}
 
 
 static func fill(g, box: Control, p: PlayerState) -> void:
-	# keeps the right edge clear of the popup's scroll bar
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(margin)
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 8)
-	margin.add_child(page)
-	var s: GameState = g.m.state
-	var nations: Array = s.players.duplicate()
+	box.add_child(page)
+	var nations: Array = g.m.state.players.duplicate()
 	nations.sort_custom(func(a, b): return [a.vp, a.renown, b.pid] > [b.vp, b.renown, a.pid])
+	_ours(g, page, p)
 	_race(g, page, p, nations)
-	_sources(g, page, p, nations)
 	_awards(g, page, p)
-	_plan(g, page, p)
 
 
 static func _target(g) -> int:
 	return int(g.m.rules.q["targets"].get(str(g.m.state.seats), 18))
 
 
-static func _race(g, box: Control, p: PlayerState, nations: Array) -> void:
+static func _keys(sources: Dictionary) -> Array:
+	var out: Array = SOURCES.keys().filter(func(k): return int(sources.get(k, 0)) != 0)
+	out.append_array(sources.keys().filter(func(k): return not SOURCES.has(k) and int(sources[k]) != 0))
+	return out
+
+
+static func _stack(q: PlayerState, full: int, target: int, height: float) -> Stack:
+	var bar := Stack.new()
+	for k in _keys(q.vp_src):
+		if int(q.vp_src[k]) > 0:
+			bar.parts.append([int(q.vp_src[k]), Color(LOOK.get(k, OTHER)[1])])
+	if bar.parts.is_empty() and q.vp > 0:      # points with no source noted
+		bar.parts.append([q.vp, q.color])
+	bar.full = full
+	bar.target = target
+	bar.custom_minimum_size = Vector2(200, height)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return bar
+
+
+static func _said(q: PlayerState) -> String:
+	var parts: Array = _keys(q.vp_src).map(func(k): return "%s %d" % [k, q.vp_src[k]])
+	return "%s: %d points\n%s" % [q.civ, q.vp, " · ".join(parts)]
+
+
+static func _scale(g) -> int:
+	var most := _target(g)
+	for q in g.m.state.players:
+		var sum := 0
+		for k in q.vp_src:
+			sum += maxi(0, int(q.vp_src[k]))
+		most = maxi(most, maxi(q.vp, sum))
+	return most
+
+
+## Our points: the total, one bar by source, and each source as a swatch with its icon and number. The plan bonus beside.
+static func _ours(g, box: Control, p: PlayerState) -> void:
 	var s: GameState = g.m.state
 	var target := _target(g)
-	var line := "Round %d of %d" % [s.turn, s.rounds]
-	var colour := FM.INK
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	var total := FM.row([FM.icon_rect("vp", 34), FM.title("%d" % p.vp, 30)], 4)
+	var clock := FM.row([FM.icon_rect("timer", 24), Bits.figure_text("%d/%d" % [s.turn, s.rounds], 16)], 4)
+	var clock_tip := "Round %d of %d." % [s.turn, s.rounds]
 	if s.over:
-		line = "The game is over."
-		colour = FM.RED
+		clock_tip = "The game is over."
 	elif s.stats.has("countdown_from"):
 		var left: int = s.rounds - s.turn + 1
-		line = "Countdown: %d round%s left" % [left, "" if left == 1 else "s"]
-		colour = FM.RED
-	var head := FM.row([FM.icon_rect("timer", 24), FM.label(line, 17, colour, "strong"),
-		FM.icon_rect("vp", 24), FM.label("Race to %d" % target, 17, FM.INK, "strong")], 8)
-	Cards._tip(head, "The first nation to %d points starts a %d-round countdown. The highest score wins, ties going to Renown." % [target, g.m.rules.q["countdown"]])
-	box.add_child(head)
-	var list := FM.table(4)
-	box.add_child(list)
-	for q in nations:
-		list.add_child(FM.figure(g._emblem(q.civ), Vector2(30, 32)))
-		var nm := FM.label(q.civ + (" (us)" if q == p else ""), 15, FM.INK, "strong" if q == p else "body")
-		nm.custom_minimum_size.x = 230
-		list.add_child(nm)
-		var track := FM.meter(q.vp, target, q.color, Vector2(200, 16))
-		track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_child(track)
-		list.add_child(FM.label("%d of %d" % [q.vp, target], 16, FM.INK, "strong"))
+		clock = FM.row([FM.icon_rect("timer", 30), Bits.figure_text("%d" % left, 22, FM.RED)], 4)
+		clock_tip = "Countdown: %d round%s left" % [left, "" if left == 1 else "s"]
+	Bits.still(clock, clock_tip)
+	var race := FM.row([FM.icon_rect("score", 26), Bits.figure_text(str(target), 18)], 4)
+	Bits.still(race, "Race to %d. The first nation to %d points starts a %d-round countdown. The highest score wins, ties going to Renown." % [target, target, g.m.rules.q["countdown"]])
+	var bar := _stack(p, _scale(g), target, 28)
+	v.add_child(FM.row([Bits.still(total, _said(p)), Bits.still(FM.row([bar], 0), Bits.Box.wrapped(_said(p))), race, clock], 14))
+	v.get_child(0).get_child(1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var legend := Bits.flow([], 6)
+	for k in _keys(p.vp_src):
+		var look: Array = LOOK.get(k, OTHER)
+		var sw := ColorRect.new()
+		sw.color = Color(look[1])
+		sw.custom_minimum_size = Vector2(7, 24)
+		var n := int(p.vp_src[k])
+		legend.add_child(Bits.chip([sw, FM.icon_rect(look[0], 24), Bits.figure_text(str(n) if n > 0 else "−%d" % -n, 16, FM.RED if n < 0 else FM.INK)],
+			"%s: %d\n%s" % [k, n, SOURCES.get(k, "")]))
+	if legend.get_child_count() == 0:
+		legend.add_child(Bits.chip([FM.icon_rect("vp", 22), Bits.figure_text("0", 16, FM.INK_SOFT)], "No points yet."))
+	var plan := _plan(g, p)
+	var under := FM.row([legend], 10)
+	if plan != null:
+		under.add_child(plan)
+	v.add_child(under)
+	box.add_child(Bits.tile(v))
 
 
-static func _sources(g, box: Control, p: PlayerState, nations: Array) -> void:
-	g._h(box, "Where the points come from", 20)
-	var list := FM.table(1 + nations.size(), [], 8)
-	list.headed = true
-	box.add_child(list)
-	list.add_child(FM.label("SOURCE", 14, FM.INK_SOFT, "strong"))
-	for q in nations:
-		var head := FM.figure(g._emblem(q.civ), Vector2(30, 32))
-		head.tooltip_text = q.civ
-		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_child(head)
-	for source in SOURCES:
-		# a source nobody has scored from says nothing
-		if nations.all(func(q): return int(q.vp_src.get(source, 0)) == 0):
-			continue
-		var name := FM.label(source, 15)
-		name.tooltip_text = SOURCES[source]
-		name.mouse_filter = Control.MOUSE_FILTER_PASS
-		list.add_child(name)
-		for q in nations:
-			var n := int(q.vp_src.get(source, 0))
-			list.add_child(_number("·" if n == 0 else str(n), FM.INK if n != 0 else FM.INK_SOFT, q == p))
-	list.add_child(FM.label("Total", 15, FM.INK, "strong"))
-	for q in nations:
-		list.add_child(_number(str(q.vp), FM.INK, true))
-
-
-static func _number(text: String, colour: Color, strong: bool) -> Label:
-	var l := FM.label(text, 15, colour, "strong" if strong else "body")
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return l
-
-
-static func _awards(g, box: Control, p: PlayerState) -> void:
-	var s: GameState = g.m.state
-	var score = g.m.rules.score
-	g._h(box, "Awards", 20)
-	var cards := HBoxContainer.new()
-	cards.add_theme_constant_override("separation", 10)
-	box.add_child(cards)
-	for award in score.AWARDS:
-		var counts: Array = s.players.map(func(q): return [score.measure(q.pid, award), q])
-		counts.sort_custom(func(a, b): return a[0] > b[0])
-		var best: int = counts[0][0]
-		var leads := "Nobody yet"
-		if best > 0:
-			leads = "Tied: nobody scores" if counts[1][0] == best else ("We lead" if counts[0][1] == p else "%s leads" % Names.short(counts[0][1].civ))
-		var v: VBoxContainer = Cards._plate(award)
-		var plate: Control = v.get_meta("plate")
-		plate.custom_minimum_size.x = 250
-		plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		plate.size_flags_vertical = Control.SIZE_FILL
-		cards.add_child(plate)
-		Cards._count(v, AWARD_UNIT[award][1], leads, "%d points to the single leader in %s." % [g.m.rules.q["score"]["award"], AWARD_UNIT[award][0]],
-			"%d pts" % g.m.rules.q["score"]["award"])
-		# the three ahead, and us
-		var shown: Array = counts.filter(func(c): return c[0] > 0).slice(0, 3)
-		if not shown.any(func(c): return c[1] == p):
-			shown.append(counts.filter(func(c): return c[1] == p)[0])
-		for c in shown:
-			var bar := Cards.Bar.new()
-			bar.share = float(c[0]) / maxf(1.0, best)
-			bar.col = c[1].color
-			bar.custom_minimum_size = Vector2(0, 13)
-			bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			var num := FM.label(str(c[0]), 16, FM.INK, "strong")
-			num.custom_minimum_size.x = 26
-			num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			var row := FM.row([FM.figure(g._emblem(c[1].civ), Vector2(24, 26)), bar, num], 6)
-			row.tooltip_text = "%s: %d %s" % [c[1].civ, c[0], AWARD_UNIT[award][0]]
-			v.add_child(row)
-
-
-static func _plan(g, box: Control, p: PlayerState) -> void:
+static func _plan(g, p: PlayerState) -> Control:
 	var q: Dictionary = g.m.rules.q
 	var sources: Array = q["plan_sources"].get(p.focus, [])
-	g._h(box, "Our plan: %s" % p.focus.capitalize(), 20)
+	if sources.is_empty():
+		return null
 	var from := 0
 	for source in sources:
 		from += int(p.vp_src.get(source, 0))
 	var per := int(q["score"]["plan_per"])
 	var most := int(q["score"]["plan_max"])
 	var bonus := int(p.vp_src.get("Plan bonus", 0))
-	var bar := FM.meter(from, per * most, p.color, Vector2(260, 16))
+	var items: Array = [FM.icon_rect("upgrade", 26)]
+	for source in sources:
+		items.append(FM.icon_rect(LOOK.get(source, OTHER)[0], 22))
+	items.append(FM.meter(from, per * most, p.color, Vector2(90, 13)))
+	items.append(FM.icon_rect("vp", 20))
+	items.append(Bits.figure_text("%d/%d" % [bonus, most], 15))
 	var next := "full" if bonus >= most else "%d more for the next" % ((bonus + 1) * per - from)
-	var row := FM.row([FM.label(" + ".join(sources), 15, FM.INK, "strong"), bar,
-		FM.icon_rect("vp", 22), FM.label("+%d" % bonus, 17, FM.INK, "strong"), FM.italic(next, 14)], 8)
-	Cards._tip(row, "1 bonus point for every %d points from these, up to %d." % [per, most])
-	box.add_child(row)
+	var c := Bits.chip(items, "Our plan: %s. 1 bonus point for every %d points from %s, up to %d. %d so far, %s." % [
+		p.focus.capitalize(), per, " and ".join(sources), most, from, next])
+	c.name = "Plan"
+	return c
+
+
+## The nations as bars to the target line, each in its colour's crest, the stretches by source.
+static func _race(g, box: Control, p: PlayerState, nations: Array) -> void:
+	var target := _target(g)
+	var full := _scale(g)
+	var list := VBoxContainer.new()
+	list.name = "Race"
+	list.add_theme_constant_override("separation", 3)
+	box.add_child(list)
+	for q in nations:
+		var crest := FM.figure(g._emblem(q.civ), Vector2(30, 32))
+		var nm := FM.label(q.civ, 14, FM.INK, "strong" if q == p else "body")
+		nm.custom_minimum_size.x = 170
+		nm.clip_text = true
+		var mark := ColorRect.new()
+		mark.color = q.color
+		mark.custom_minimum_size = Vector2(5, 26)
+		var num := Bits.figure_text(str(q.vp), 18)
+		num.custom_minimum_size.x = 30
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var row := FM.row([mark, crest, nm, _stack(q, full, target, 20), num], 8)
+		list.add_child(Bits.still(row, Bits.Box.wrapped(_said(q) + ("\n(us)" if q == p else ""))))
+
+
+## Each award as a medal: its icon, who leads, their number against ours.
+static func _awards(g, box: Control, p: PlayerState) -> void:
+	var s: GameState = g.m.state
+	var score = g.m.rules.score
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 8)
+	box.add_child(cards)
+	var worth := int(g.m.rules.q["score"]["award"])
+	for award in score.AWARDS:
+		var unit: Array = AWARD_UNIT.get(award, ["", "honours"])
+		var counts: Array = s.players.map(func(q): return [score.measure(q.pid, award), q])
+		counts.sort_custom(func(a, b): return a[0] > b[0])
+		var best: int = counts[0][0]
+		var tied: bool = best > 0 and counts[1][0] == best
+		var leads := "Nobody yet"
+		if best > 0:
+			leads = "Tied: nobody scores" if tied else ("We lead" if counts[0][1] == p else "%s leads" % counts[0][1].civ)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 3)
+		var title := FM.title(award, 16)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(title)
+		var pic := FM.icon_rect(unit[1], 46)
+		var prize := FM.row([pic, FM.icon_rect("vp", 22), Bits.figure_text("+%d" % worth, 16)], 4)
+		prize.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(prize)
+		var who: Control
+		if best <= 0:
+			who = Bits.figure_text("—", 18, FM.INK_SOFT)
+		elif tied:
+			who = FM.icon_rect("cross", 24)
+		else:
+			who = FM.figure(g._emblem(counts[0][1].civ), Vector2(32, 34))
+		var ours: int = score.measure(p.pid, award)
+		var cmp := FM.row([who, Bits.figure_text(str(best), 22), FM.italic("/", 16), FM.figure(g._emblem(p.civ), Vector2(24, 26)),
+			Bits.figure_text(str(ours), 18, FM.GREEN.darkened(0.25) if best > 0 and ours == best and not tied else FM.INK)], 6)
+		cmp.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(cmp)
+		var said: Array = ["%s: %d points to the single leader in %s. %s." % [award, worth, unit[0], leads]]
+		for c in counts:
+			if c[0] > 0 or c[1] == p:
+				said.append("%s %d" % [c[1].civ, c[0]])
+		var tile := Bits.tile(v, best > 0 and not tied and counts[0][1] == p)
+		tile.name = award
+		Bits.still(tile, Bits.Box.wrapped("\n".join(said)))
+		cards.add_child(tile)
+
+
+## Stretches laid end to end on a scale of `full`, with a line at the target.
+class Stack extends Control:
+	var parts: Array = []        # [[points, colour]]
+	var full := 18
+	var target := 18
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(1, 1), size - Vector2(2, 2))
+		draw_rect(r, FM.SHADE)
+		var x := r.position.x
+		for part in parts:
+			var w: float = r.size.x * float(part[0]) / maxf(1.0, full)
+			draw_rect(Rect2(x, r.position.y, w, r.size.y), part[1])
+			draw_line(Vector2(x + w, r.position.y), Vector2(x + w, r.end.y), FM.PAPER, 1.5)
+			x += w
+		var pts := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
+		FM.Ink.poly(get_canvas_item(), pts, FM.INK, 1.2)
+		var at := r.position.x + r.size.x * float(target) / maxf(1.0, full)
+		draw_line(Vector2(at - 1.0, 0), Vector2(at - 1.0, size.y), FM.RED, 2.5)

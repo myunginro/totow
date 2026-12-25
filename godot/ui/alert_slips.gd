@@ -37,6 +37,11 @@ func _dismissed(a: Dictionary) -> bool:
 func fill(p: PlayerState, width: float, room: float) -> void:
 	var real = g.m._real_rules if g.m.planning_pid >= 0 else g.m.rules
 	all = Alerts.gather(g.m.rules, p, Array(real.s.log_lines)) if g._my_turn() else []
+	# what was put away and has since been settled is forgotten: should it come back, it is news again
+	var still: Array = all.map(func(a): return _id(a["key"]))
+	for id in (_gone.keys() if g._my_turn() else []):
+		if id.begins_with(_id("")) and not still.has(id):
+			_gone.erase(id)
 	shown = all.filter(func(a): return not _dismissed(a))
 	for c in get_children():
 		remove_child(c)
@@ -57,13 +62,12 @@ func fill(p: PlayerState, width: float, room: float) -> void:
 
 
 func _slip(a: Dictionary, width: float) -> Control:
-	var row := HBoxContainer.new()
-	row.name = a["key"]
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 2)
 	var urgent: bool = a["level"] == "urgent"
-	var b := FM.button(a["text"], func(): go(a), "btn", 14)
-	b.name = "Go"
+	var b := FM.button(a["text"], func():
+		if a["level"] == "news":      # read, and so done with
+			dismiss(a)
+		go(a), "btn", 14)
+	b.name = a["key"]
 	b.icon = FM.icon(a["icon"])
 	b.expand_icon = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -71,31 +75,37 @@ func _slip(a: Dictionary, width: float) -> Control:
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_constant_override("icon_max_width", 20)
-	b.add_theme_constant_override("h_separation", 7)
+	b.add_theme_constant_override("h_separation", 28)
 	b.add_theme_font_override("font", FM.font("strong" if urgent else "body"))
 	for state_name in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		var sb: StyleBox = g.theme.get_stylebox(state_name, "Button").duplicate()
-		sb.set_content_margin_all(5)
-		sb.content_margin_left = 12
+		var sb := paper(a["level"])
+		if state_name.contains("hover"):
+			sb.tint = Color(0.90, 0.94, 1.0)
 		b.add_theme_stylebox_override(state_name, sb)
 	for colour in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(colour, FM.RED if urgent else FM.INK if a["level"] == "notice" else FM.INK_SOFT)
-	b.custom_minimum_size = Vector2(width - 30.0, SLIP_H)
-	b.tooltip_text = tip_of(a)
-	if urgent:      # the red mark down its edge
-		b.draw.connect(func(): b.draw_rect(Rect2(3, 4, 4, b.size.y - 8), FM.RED))
-	row.add_child(b)
-	var x := FM.button("×", func(): dismiss(a), "btn", 14)
-	x.name = "Dismiss"
-	x.focus_mode = Control.FOCUS_NONE
-	x.custom_minimum_size = Vector2(28, SLIP_H)
-	x.tooltip_text = "Put away for this round"
-	for state_name in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		var sb: StyleBox = g.theme.get_stylebox(state_name, "Button").duplicate()
-		sb.set_content_margin_all(3)
-		x.add_theme_stylebox_override(state_name, sb)
-	row.add_child(x)
-	return row
+	b.custom_minimum_size = Vector2(width, SLIP_H)
+	b.tooltip_text = tip_of(a) + "\n\nRight click: put away for this round"
+	b.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
+			b.accept_event()
+			dismiss(a))
+	return b
+
+
+## The slip itself: a coloured tab for the icon (red urgent, yellow notice, blue the rest), then paper with a torn end.
+static func paper(level: String) -> StyleBox:
+	var kind: String = {"urgent": "slip_urgent", "notice": "slip_notice"}.get(level, "slip_note")
+	var t := ArtMap.tex("ui", kind)
+	var sb := FM.PaintBox.make(t, Vector2(60, 60))
+	var w := float(t.get_width())
+	var end := 40.0 if kind == "slip_note" else 170.0
+	sb.cols = [[0.0, 84.0, false], [190.0, 240.0, false], [240.0, w - end, true], [w - end, w, false]]
+	sb.set_content_margin_all(4)
+	sb.disc = Vector2(25, 12.5)      # paper under the icon
+	sb.content_margin_left = 15
+	sb.content_margin_right = end * 0.2
+	return sb
 
 
 static func tip_of(a: Dictionary) -> String:

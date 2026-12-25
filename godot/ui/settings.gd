@@ -1,58 +1,63 @@
-## Settings: audio, display, interface, gameplay defaults. Saved to user://settings.cfg.
+## Settings from the title page: the pages of the in-game menu (ui/settings_pages.gd) side by side, and what only
+## the title page offers. Saved to user://settings.cfg on the way out.
 extends Control
 
-var s := {}
+const Pages := preload("res://ui/settings_pages.gd")
 
 
 func _ready() -> void:
 	theme = UIKit.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	UIKit.backdrop(self)
-	s = App.settings.duplicate()
 	var centre := CenterContainer.new()
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centre)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", FM.box("panel", 26, 30))
-	panel.custom_minimum_size = Vector2(720, 0)
 	centre.add_child(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 7)
+	v.add_theme_constant_override("separation", 8)
 	panel.add_child(v)
 	v.add_child(FM.plate_head("Twilight of the Old World", "Settings"))
-	v.add_child(FM.heading("Audio", 20))
-	for k in [["master", "Master volume"], ["music", "Music"], ["sfx", "Effects"]]:
-		v.add_child(UIKit.row([_name(k[1]), UIKit.slider(0, 1, 0.05, s[k[0]], func(x): s[k[0]] = x)]))
-	v.add_child(FM.heading("Display", 20))
-	var fs := CheckBox.new()
-	fs.text = "Fullscreen"
-	fs.button_pressed = s["fullscreen"]
-	fs.toggled.connect(func(on): s["fullscreen"] = on)
-	v.add_child(fs)
-	v.add_child(UIKit.row([_name("Interface scale"), UIKit.slider(0.75, 1.5, 0.05, s["ui_scale"], func(x): s["ui_scale"] = x)]))
-	v.add_child(UIKit.row([_name("Map view"), UIKit.option(["3D (organic regions)", "2D (hexes)"], 0 if s["map_view"] == "3d" else 1, func(i): s["map_view"] = "3d" if i == 0 else "2d")]))
-	v.add_child(UIKit.row([_name("Animation speed"), UIKit.slider(0.25, 3, 0.25, s["anim_speed"], func(x): s["anim_speed"] = x)]))
-	var rm := CheckBox.new()
-	rm.text = "Reduced motion (no springs, swings or shakes)"
-	rm.button_pressed = s["reduced_motion"]
-	rm.toggled.connect(func(on): s["reduced_motion"] = on)
-	v.add_child(rm)
-	v.add_child(FM.heading("Gameplay", 20))
-	var diffs := ["easy", "normal", "hard"]
-	v.add_child(UIKit.row([_name("Default CPU difficulty"), UIKit.option(["Easy", "Normal", "Hard"], diffs.find(s["difficulty"]), func(i): s["difficulty"] = diffs[i])]))
-	for k in [["autosave", "Autosave every round"], ["confirm_end_turn", "Confirm before ending a turn with Energy left"], ["confirm_alerts", "Ask before sealing while something urgent is open"]]:
-		var c := CheckBox.new()
-		c.text = k[1]
-		c.button_pressed = s[k[0]]
-		c.toggled.connect(func(on): s[k[0]] = on)
-		v.add_child(c)
-	v.add_child(UIKit.row([UIKit.button("Save", func():
-		App.settings = s
-		App.save_settings()
-		App.goto("res://ui/landing.tscn")), UIKit.button("Back", func(): App.goto("res://ui/landing.tscn"))]))
+	var columns := FM.row([], 16)
+	v.add_child(columns)
+	var left := _column(columns)
+	columns.add_child(FM.pillar())
+	var right := _column(columns)
+	var opts := {"label_w": 210, "control_w": 190}
+	_section(left, "audio", opts)
+	_section(left, "graphics", opts)
+	_section(right, "gameplay", opts)
+	right.add_child(FM.heading("New games", 20))
+	Pages.build_title_only(right, opts)
+	var back := FM.button("Back", _leave, "btn_red", 18)
+	back.name = "Back"
+	back.custom_minimum_size = Vector2(220, 44)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.icon = FM.icon("tri_left")
+	back.add_theme_constant_override("icon_max_width", 24)
+	v.add_child(back)
 
 
-func _name(text: String) -> Label:
-	var l := UIKit.label(text)
-	l.custom_minimum_size = Vector2(240, 0)
-	return l
+func _column(row: HBoxContainer) -> VBoxContainer:
+	var c := VBoxContainer.new()
+	c.add_theme_constant_override("separation", 4)
+	c.custom_minimum_size = Vector2(500, 0)
+	row.add_child(c)
+	return c
+
+
+func _section(box: VBoxContainer, page: String, opts: Dictionary) -> void:
+	box.add_child(FM.heading(Pages.PAGES[page][0], 20))
+	Pages.build(page, box, Callable(), opts)
+
+
+func _leave() -> void:
+	App.store_settings()
+	App.goto("res://ui/landing.tscn")
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_leave()

@@ -194,15 +194,9 @@ func _draw_lines(c: Control) -> void:
 	c.draw_string(f, Vector2((c.size.x - w) * 0.5, 434.0 * k + tag * 0.34), String(kind[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, tag, FM.INK_SOFT)
 	if cost >= 0:      # the wax cost seal
 		var at := Vector2(42, 42) * k
-		var blob := PackedVector2Array()
-		for i in 18:
-			blob.append(at + Vector2.from_angle(TAU * i / 18.0) * (31.0 + Ink.jit(i, cost) * 7.0) * k)
 		var poor := why != "" and not disabled
-		c.draw_colored_polygon(blob, FM.LIGHT if poor else FM.RED)
-		blob.append(blob[0])
-		c.draw_polyline(blob, FM.RED if poor else FM.INK, 2.0 if poor else 1.0, true)
-		c.draw_arc(at, 22.0 * k, 0.0, TAU, 20, Color(FM.RED if poor else FM.LIGHT, 0.55), 1.0, true)
-
+		var wax := 40.0 * k
+		c.draw_texture_rect(ArtMap.tex("ui", "seal_dear" if poor else "seal"), Rect2(at - Vector2(wax, wax), Vector2(wax, wax) * 2.0), false)
 
 func _restyle() -> void:
 	if face == null:

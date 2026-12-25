@@ -1,0 +1,21 @@
+JOB 31: card-court
+Save as: context/art_out/card-court.png
+Size: portrait 1024×1536
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/main_resource_bar.png
+  Image 3: context/reference/2d139d15-image.png
+
+----- PROMPT -----
+Asset: court card frame.
+Input images: Image 1 (Calden plate) shows the frames, corner scrolls and rules to match. Image 2 (resource bar) shows a finished strip with an ink-dark label, thorny ends and thin dividers. Style only; copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a piece of game interface that a program cuts up and stretches.
+Interface rules: flat, seen exactly straight on, no perspective, perfectly level; left and right halves mirror each other; ornament only at corners and ends; long straight stretches stay plain and even so they can be repeated; ink line about the same weight throughout; anything called "empty" holds nothing at all.
+Subject: one empty playing-card frame, upright, proportions exactly 16 wide to 23 tall, centred with a small margin. Cream paper card, double ink border, slate-blue wash; corner ornament of scrolls and a small quill, used sparingly.
+Parts from top to bottom, as shares of the card's height: from 4% to 46%, a see-through rectangular picture window across 90% of the width; from 47% to 58%, an empty name band with the coloured wash; at 59%, a thin rule; from 60% to 92%, an empty cream text area; at 94%, a thin rule with a gap in its middle.
+The same layout is used for five card kinds, so keep these positions exact and all ornament small.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

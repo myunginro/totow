@@ -4,6 +4,7 @@ class_name FM
 extends RefCounted
 
 const InkBox := preload("res://ui/ink_box.gd")
+const PaintBox := preload("res://ui/paint_box.gd")
 const Ink := preload("res://ui/ink.gd")
 const Icons := preload("res://ui/icons.gd")
 const Feel := preload("res://ui/feel.gd")
@@ -25,6 +26,12 @@ const DIM := Color(0.11, 0.16, 0.25, 0.42)      # ink-blue shade behind overlays
 const FRAMES := {"panel": [PAPER, true, 1.6], "panel_single": [PAPER, false, 1.2], "bar": [PAPER, true, 1.4],
 	"btn": [PAPER, false, 1.2], "btn_red": [RED, false, 1.6], "btn_slate": [SLATE, false, 1.6]}
 
+## Painted frames: name -> [picture, ends left and right, ends top and bottom (none: one row, whose ends grow with it)]
+const PAINTED := {"panel": ["frame_main", Vector2(135, 135), Vector2(120, 120)], "btn_red": ["plate_red", Vector2(84, 84), Vector2.ZERO],
+	"btn_slate": ["plate_blue", Vector2(84, 84), Vector2.ZERO], "plate": ["plate_plain", Vector2(84, 84), Vector2.ZERO],
+	"plate_over": ["plate_over", Vector2(84, 84), Vector2.ZERO], "plate_down": ["plate_down", Vector2(84, 84), Vector2.ZERO],
+	"plate_shut": ["plate_shut", Vector2(84, 84), Vector2.ZERO], "light": ["frame_light", Vector2(24, 24), Vector2(24, 24)]}
+
 static var _tex := {}
 static var _fonts := {}
 
@@ -36,8 +43,50 @@ static func tex(name: String) -> Texture2D:
 	return _tex[name]
 
 
+## An icon by name: the painted one (art/fm/icons, art/fm/ui, cut from the sheets by tools/cut_sheets.gd), else the one drawn
+## in ui/icons.gd, else the old i_*.png. One icon, one meaning: context/docs/icon_audit.md lists what each stands for.
 static func icon(name: String) -> Texture2D:
+	var painted := painted_icon(name)
+	if painted != null:
+		return painted
 	return Icons.tex(name) if Icons.has(name) else tex("i_" + name)
+
+
+## Names used before the painted set, and what they are now.
+const ICON_NOW := {"str": "strength", "spies": "agent", "mages": "mage", "landship": "engine", "artillery": "guns",
+	"m_goods": "goods", "m_nations": "nations", "m_estates": "estates", "m_veil": "veil", "m_score": "score", "m_log": "log",
+	"m_fog": "fog", "m_yield": "land", "m_relief": "develop", "m_war": "war", "m_ally": "alliance", "m_spy": "agent",
+	"m_road": "railway", "s_men": "men", "s_power": "strength", "s_move": "move", "s_sight": "sight", "s_siege": "siege",
+	"s_width": "front", "s_dug": "dig", "s_guns": "guns", "s_hull": "hull", "s_carry": "carry", "s_unrest": "restless",
+	"s_cards": "card", "s_eat": "grain", "c_on": "tick_on", "c_off": "tick_off", "m_menu": "options"}
+
+
+static func painted_icon(name: String) -> Texture2D:
+	if ICON_NOW.has(name):
+		name = ICON_NOW[name]
+	var t := ArtMap.tex("icons", name)
+	return t if t != null else ArtMap.tex("ui", name)
+
+
+## A painted control at the size a theme shows it (theme icons are drawn as large as they are); sharp on fine screens too.
+static func small(name: String, px: int) -> Texture2D:
+	var key := "%s@%d" % [name, px]
+	if not _tex.has(key):
+		var img := ArtMap.tex("ui", name).get_image()
+		img.decompress()
+		img.clear_mipmaps()
+		img.resize(px * 3, px * 3, Image.INTERPOLATE_LANCZOS)
+		img.generate_mipmaps()
+		var t := ImageTexture.create_from_image(img)
+		t.set_size_override(Vector2i(px, px))
+		_tex[key] = t
+	return _tex[key]
+
+
+## A kind of territory ("Mine", "Harbour", also "Circle" and "Rift").
+static func place(type: String) -> Texture2D:
+	var t := ArtMap.tex("places", type)
+	return t if t != null else icon("land")
 
 
 static func font(kind: String = "body") -> Font:
@@ -56,6 +105,12 @@ static func font(kind: String = "body") -> Font:
 
 
 static func box(name: String, margin: int, content: int = -1, modulate := Color.WHITE) -> StyleBox:
+	if PAINTED.has(name):
+		var pb: StyleBox = PaintBox.make(ArtMap.tex("ui", PAINTED[name][0]), PAINTED[name][1], PAINTED[name][2])
+		pb.tint = modulate
+		pb.fill = Color(0, 0, 0, 0) if pb.fit else PAPER * modulate
+		pb.set_content_margin_all(content if content >= 0 else margin)
+		return pb
 	if FRAMES.has(name):
 		var ink := InkBox.new()
 		ink.fill = FRAMES[name][0] * modulate
@@ -143,14 +198,14 @@ static func theme() -> Theme:
 	t.set_color("font_placeholder_color", "LineEdit", Color("#9a9a98"))
 	t.set_color("caret_color", "LineEdit", INK)
 	for k in ["checked", "checked_disabled"]:
-		t.set_icon(k, "CheckBox", Icons.tex("c_on", 20))
-		t.set_icon("radio_" + k, "PopupMenu", Icons.tex("c_on", 16))
+		t.set_icon(k, "CheckBox", small("tick_on", 20))
+		t.set_icon("radio_" + k, "PopupMenu", small("tick_on", 16))
 	for k in ["unchecked", "unchecked_disabled"]:
-		t.set_icon(k, "CheckBox", Icons.tex("c_off", 20))
-		t.set_icon("radio_" + k, "PopupMenu", Icons.tex("c_off", 16))
+		t.set_icon(k, "CheckBox", small("tick_off", 20))
+		t.set_icon("radio_" + k, "PopupMenu", small("tick_off", 16))
 	t.set_constant("h_separation", "CheckBox", 8)
 	t.set_color("font_disabled_color", "CheckBox", INK_SOFT)
-	t.set_icon("arrow", "OptionButton", Icons.tex("c_down", 16))
+	t.set_icon("arrow", "OptionButton", small("tri_down", 14))
 	t.set_constant("arrow_margin", "OptionButton", 8)
 	t.set_icon("updown", "SpinBox", Icons.tex("c_updown", 20))
 	for k in ["up", "down"]:
@@ -167,9 +222,9 @@ static func theme() -> Theme:
 	t.set_stylebox("slider", "HSlider", groove)
 	t.set_stylebox("grabber_area", "HSlider", filled)
 	t.set_stylebox("grabber_area_highlight", "HSlider", filled)
-	t.set_icon("grabber", "HSlider", Icons.tex("c_knob", 20))
-	t.set_icon("grabber_highlight", "HSlider", Icons.tex("c_knob", 22))
-	t.set_icon("grabber_disabled", "HSlider", Icons.tex("c_knob", 20))
+	t.set_icon("grabber", "HSlider", small("knob", 22))
+	t.set_icon("grabber_highlight", "HSlider", small("knob", 25))
+	t.set_icon("grabber_disabled", "HSlider", small("knob", 22))
 	var trough := StyleBoxFlat.new()
 	trough.bg_color = PAPER
 	trough.border_color = INK
@@ -264,8 +319,8 @@ static func button(text: String, cb: Callable, style: String = "btn", size: int 
 		for st in ["normal", "hover", "pressed", "disabled"]:
 			var m: Color = {"normal": Color.WHITE, "hover": Color(1.12, 1.08, 1.04), "pressed": Color(0.85, 0.85, 0.85), "disabled": Color(1, 1, 1, 0.5)}[st]
 			var sb := box(style, 16, 8, m)
-			sb.content_margin_left = 18
-			sb.content_margin_right = 18
+			sb.content_margin_left = 24
+			sb.content_margin_right = 24
 			b.add_theme_stylebox_override(st, sb)
 		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 			b.add_theme_color_override(k, LIGHT)
@@ -274,11 +329,13 @@ static func button(text: String, cb: Callable, style: String = "btn", size: int 
 
 static func icon_rect(name: String, px: int) -> TextureRect:
 	var r := TextureRect.new()
-	r.texture = Icons.tex(name, px * 2) if px > 64 and Icons.has(name) else icon(name)
+	r.texture = Icons.tex(name, px * 2) if px > 64 and Icons.has(name) and painted_icon(name) == null else icon(name)
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.custom_minimum_size = Vector2(px, px)
 	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	r.set_meta("icon", ICON_NOW.get(name, name))      # ui/tips.gd says what it means
 	return r
 
 
@@ -445,7 +502,7 @@ class Heading extends Control:
 		var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		var mid := roundf(size.y * 0.5)
 		var x := (size.x - w) * 0.5
-		FM.Ink.wash(ci, Rect2(x - 16, 2, w + 32, size.y - 4), Color(tint, 0.6), text.hash())
+		draw_texture_rect(ArtMap.tex("ui", "wash_%d" % (1 + absi(text.hash()) % 6)), Rect2(x - 26, -3, w + 52, size.y + 6), false, Color(tint, 0.85))
 		draw_string(f, Vector2(x, mid + px * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, FM.INK)
 		for side in [[13.0, x - 14.0, x - 10.0], [x + w + 14.0, size.x - 13.0, x + w + 10.0]]:
 			if side[1] - side[0] < 6.0:
@@ -607,6 +664,7 @@ static func figure(t: Texture2D, sz: Vector2) -> TextureRect:
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.custom_minimum_size = sz
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	r.mouse_filter = Control.MOUSE_FILTER_PASS
 	return r
 

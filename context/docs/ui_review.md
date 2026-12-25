@@ -272,3 +272,12 @@ Code drawing gets the layout, rules, scratchy double frames, simple scrolls and 
 | G | Icon sheet | the section 3 icons as inked watercolour objects, like the reference's resource list | 128x128 cells on a 1024 grid | transparent | by grid |
 | H | Paper | seamless grain | 1024x1024 | opaque | tiled |
 | I | Re-exports with alpha | 8 wonders, 5 landmarks, 16 lands, alchemist, partisan | current sizes or larger | transparent | one file each |
+
+## When a click asks "Sure?"
+One rule, so that the extra click stays rare (setting: Confirm big choices, `confirm_choices`; code: `Bits.asked`, `Bits.act` with `sure`):
+- **Asks:** what spends something or can't be taken back in ONE click: sealing (online only for the last nation to seal, the others can
+  unseal), build, court, restore, claim, annex, declare war, break a treaty, operations, answering an offer, declining or skipping a reward.
+- **Choice popups:** a click selects, one button at the bottom confirms; a double click does both.
+- **Never asks:** what can be changed until sealing (army and fleet orders, priority), selecting, opening, composing, playing a card (picking
+  the card up and dropping it, or choosing its use, is already two steps), a map click that already has its own confirm (march).
+A question goes away by itself after 4 seconds; a double click does not count as yes.

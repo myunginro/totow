@@ -154,6 +154,7 @@ var rect := Rect2()
 var root: Node3D
 var ground_mat: ShaderMaterial
 var _prop_mats := {}
+var _props_on := true                # trees and rocks, which the plan leaves out
 var _chunks := {}                    # Vector2i -> Node3D
 var _tint_tex: ImageTexture
 var _id_tex: ImageTexture
@@ -190,6 +191,21 @@ func setup(mh_, state, heights: PackedFloat32Array, map_rect: Rect2, level_hexes
 	paint({}, PackedByteArray(), {}, {}, {})
 	build_chunks()
 	draw_ridges()
+
+
+## 0: the painted country, 1: the plain political map seen from afar.
+func set_plan(k: float) -> void:
+	for m in _map_mats():
+		m.set_shader_parameter("plan", k)
+	if (k < 1.0) != _props_on:
+		_props_on = k < 1.0
+		for node in _chunks.values():
+			_show_props(node)
+
+
+func _show_props(node: Node3D) -> void:
+	for i in range(1, node.get_child_count()):
+		node.get_child(i).visible = _props_on
 
 
 func _map_mats() -> Array:
@@ -717,6 +733,7 @@ func build_chunks(only: Array = []) -> void:
 				node.add_child(pi)
 		root.add_child(node)
 		_chunks[keys[n]] = node
+		_show_props(node)
 	tallies = {"chunks": keys.size(), "ground_tris": tris, "props": props, "ms": Time.get_ticks_msec() - t0}
 
 

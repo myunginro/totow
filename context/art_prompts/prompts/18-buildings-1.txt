@@ -1,0 +1,36 @@
+JOB 18: buildings-1
+Save as: context/art_out/buildings-1.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/main_resource_bar.png
+  Image 3: context/reference/c98eb9a7-image.png
+
+----- PROMPT -----
+Asset: buildings sheet 1 of 2.
+Input images: Image 1 (Calden plate) sets the line, wash and colour; match its city and windmill. Image 2 shows how simple small objects should be. Image 3 (older buildings sheet) shows the kind of subjects only: do not copy its dense hatching, violet striped skies, bright yellow or modern radio dish.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a building picture on a small tile (about 64 to 96 pixels) and on cards (about 300 pixels).
+Building rules: three-quarter view from slightly above, all from the same angle and at the same scale; one main building with one or two telling details; a clear outline that reads small; a small irregular patch of ground whose edge fades out; no sky, no distant scenery. Tiny figures only where listed. More detail than an icon, but much calmer than Image 3.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Granary: a tall timber granary on stone footings, sacks at the door.
+2. Seed Drills: a horse-drawn iron seed drill in front of a small farm shed, neat sown rows.
+3. Watermill: a stone watermill with a big wooden wheel in a stream.
+4. Steam Mill: a brick mill of three floors with a side boiler house and one smoking chimney.
+5. Deep Shaft: a tall timber and iron pithead with a winding wheel and an ore cart.
+6. Sawmill: an open-sided sawmill with a round saw blade and stacked planks.
+7. Drying Sheds: long low sheds with open slatted sides, leaves hanging to dry.
+8. Counting House: a narrow, prosperous stone house with a heavy door and a hanging sign showing a coin.
+9. Tenements: a crowded block of tall brick tenements with washing lines between them.
+10. Stud Farm: stables around a small yard with one fine horse at the rail.
+11. Barracks: a long plain barracks with a flagpole and stacked rifles outside.
+12. Telegraph Office: a small brick office with a telegraph pole and many wires on its roof; no dish or radio mast.
+13. Customs House: a dignified quayside building with a barrier pole and crates.
+14. Settlers' Hall: a big log hall with a loaded settlers' wagon outside.
+15. Chapel: a small whitewashed chapel with a bell gable and a yew tree.
+16. Blast Furnace: a tall iron blast furnace with a charging ramp, glowing tap hole and heavy smoke.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

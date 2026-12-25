@@ -62,8 +62,9 @@ func effect(p: PlayerState, key: String) -> int:
 	return n
 
 
-## A rise at the top still counts against neglect.
-func rise(p: PlayerState, e: String) -> void:
+## A rise at the top still counts against neglect. `why`: the event, "goal" or "neglect", for what the estate then says.
+func rise(p: PlayerState, e: String, why := "") -> void:
+	p.estate_log[e]["why"] = why
 	p.estate_log[e]["rose"] = s.turn
 	if has_patronage(p, e):
 		return
@@ -75,7 +76,8 @@ func rise(p: PlayerState, e: String) -> void:
 		s.emit("estate", {"pid": p.pid, "text": "The %s of %s are Devoted: %d points" % [e, p.civ, _t()["own_points"]]})
 
 
-func fall(p: PlayerState, e: String) -> void:
+func fall(p: PlayerState, e: String, why := "") -> void:
+	p.estate_log[e]["why"] = why
 	if p.favour[e] <= 0:
 		return
 	p.favour[e] -= 1
@@ -96,10 +98,10 @@ func on_event(kind: String, pid: int, info: Dictionary) -> void:
 			return
 		var d := data(e)
 		if _hears(d["hate"], kind, info):
-			fall(p, e)
+			fall(p, e, kind)
 		if _hears(d["like"], kind, info) and p.estate_log[e]["liked"] != s.turn:
 			p.estate_log[e]["liked"] = s.turn
-			rise(p, e)
+			rise(p, e, kind)
 		var obj: Dictionary = p.objectives[e]
 		if obj["id"] != "":
 			var need: Dictionary = d["tree"]["nodes"][obj["id"]]["need"]
@@ -205,7 +207,7 @@ func _complete(p: PlayerState, e: String, node: Dictionary) -> void:
 	# nothing counts toward the next objective until a reward has named it
 	p.objectives[e] = {"id": "", "progress": 0}
 	s.emit("estate", {"pid": p.pid, "private": true, "text": "%s: objective met for the %s (%s)" % [p.civ, e, node["text"]]})
-	rise(p, e)
+	rise(p, e, "goal")
 	var options := _offers(p, e, node)
 	if p.is_cpu:
 		_take(p, e, _cpu_pick(options))
@@ -402,7 +404,7 @@ func upkeep(p: PlayerState) -> void:
 		return
 	for e in p.estates:
 		if p.estate_log[e]["rose"] <= s.turn - every:
-			fall(p, e)
+			fall(p, e, "neglect")
 	for e in p.estates:
 		if p.favour[e] == 0:
 			rules.iss.add(p, "Estate Grievance", e)

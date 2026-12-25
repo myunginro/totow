@@ -319,6 +319,9 @@ static func _no_orders(c: Dictionary, out: Array) -> void:
 static func _standing_idle(c: Dictionary, out: Array) -> void:
 	var rules = c["rules"]
 	var p: PlayerState = c["p"]
+	var costs := _running(c)
+	if costs.values().all(func(x): return int(x.get("short", 0)) <= 0):
+		return                   # the goods are there now: all of it runs again at Upkeep
 	var tids: Array = []
 	var n := 0
 	var names: Array = []

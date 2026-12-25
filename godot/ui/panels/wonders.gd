@@ -1,10 +1,9 @@
-## The Wonders popup: the Veil, wonders, circles, relics and Rifts as stat cards, and the old kingdoms as a table.
+## The Wonders popup: the Veil and Rifts, wonders, circles, relics and the old kingdoms, as picture tiles.
 extends RefCounted
 
 const Names := preload("res://ui/names.gd")
-const Cards := preload("res://ui/unit_card.gd")
+const Bits := preload("res://ui/bits.gd")
 
-const CARD_W := 270.0
 ## name -> [art set, picture]
 const PICTURES := {
 	"The Ancient Wall": ["landmarks", "The Ancient Wall"], "The Geometric Sealed Door": ["landmarks", "The Door"],
@@ -12,20 +11,30 @@ const PICTURES := {
 	"The Kaleidoscopic Refractions": ["landmarks", "Crystal Spires"], "The Drowned Observatory": ["works", "observatory"],
 	"The Imperial Mint": ["works", "foundry"], "The Bridge of Olt": ["works", "bridge"],
 	"The Veil Gate": ["wonders", "Mirror of the Fey Court"], "The Granaries of Aio": ["works", "mill"],
-	"Sorcerer's Tower": ["wonders", "Lightning Tower"], "Druid Circle": ["events", "stone circle"],
-	"Storm-Callers' Conclave": ["events", "veil storm"], "Clerics' Order": ["events", "ritual"],
-	"Wizard University": ["works", "university"], "Alchemists' Guild": ["works", "foundry"],
-	"Hedge-Wizards' Lodge": ["events", "ritual"], "Fey-Touched Grove": ["events", "veil mist"],
-	"Necromancers' Crypt": ["events", "ritual"], "Crow Witches' Coven": ["events", "veil mist"],
-	"Astrologers' Observatory": ["works", "observatory"], "Runecarvers' Hall": ["events", "stone circle"],
 }
-## what a price is paid in -> icon
-const PAY_ICON := {"energy": "energy", "gold": "gold", "Grain": "grain", "Materiel": "steel", "Luxuries": "lux", "Fuel": "fuel",
-	"renown": "renown", "disorder": "morale", "unit": "infantry"}
+## what a wonder, relic or rite does -> [icons, how its number is written: "+" signed, "n" plain, "" not at all]
+const EFFECTS := {
+	"no_column_entry": [["locked", "move"], ""], "walls": [["walls"], "+"], "works": [["works"], "+"], "gold": [["gold"], "+"],
+	"Grain": [["grain"], "+"], "relic_on_restore": [["honours"], "+"], "draw": [["card"], "+"], "strain": [["veil", "up"], ""],
+	"sight": [["sight"], "n"], "voyage_choice": [["voyage"], ""], "levy_gold": [["levy", "gold"], "+"], "bridge": [["route"], ""],
+	"random_good": [["goods"], "+"], "renown_every": [["renown", "timer"], "n"], "strain_less": [["veil", "down"], ""],
+	"rift_edge": [["veil", "edge"], "+"], "no_hunger": [["hungry", "cross"], ""], "army_edge": [["men", "edge"], "+"],
+	"blight": [["restless"], ""], "fleet_move": [["ship", "move"], "+"], "storm": [["ship", "locked"], ""],
+	"resolve_issue": [["resolve"], ""], "close_rift": [["veil", "cross"], ""], "calm": [["restless", "cross"], "n"],
+	"heal": [["veil", "down"], "n"], "raise": [["militia"], "n"], "wreck": [["raze"], ""], "see": [["sight"], ""],
+	"reveal_wonder": [["wonders"], ""]}
+## what a circle asks that is not a good -> icon
+const DEMAND_ICON := {"disorder": "restless", "unit": "infantry"}
+
+
+static func art(name: String) -> Texture2D:
+	return ArtMap.tex(PICTURES[name][0], PICTURES[name][1]) if PICTURES.has(name) else null
 
 
 static func fill(g, box: Control, p: PlayerState) -> void:
-	var page := _margin(box)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 8)
+	box.add_child(page)
 	_veil(g, page)
 	_rifts(g, page)
 	_wonders(g, page, p)
@@ -39,44 +48,38 @@ static func _veil(g, box: Control) -> void:
 	var s: GameState = g.m.state
 	var q: Dictionary = Content.table("MAGIC")
 	var full := float(q["reserve"]) + float(q["reserve_per_player"]) * s.seats
-	g._h(box, "The Veil Reserve", 20)
-	var tip := "Shared by the whole world and never refilled. At 0 there are no more rites, magic units or Rifts, and open Rifts fall shut."
-	var meter := FM.meter(s.veil, full, FM.VIOLET, Vector2(0, 18))
-	meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := FM.row([FM.icon_rect("m_veil", 26), meter, FM.label("%d of %d" % [int(s.veil), int(full)], 17, FM.INK, "strong")], 8)
-	_tip(row, tip)
-	box.add_child(row)
-	if s.veil <= 0.0:
-		g._line(box, "The Veil has failed.", 15, FM.RED)
+	var bar := VeilBar.new()
+	bar.share = clampf(s.veil / maxf(full, 1.0), 0.0, 1.0)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var row := FM.row([FM.icon_rect("veil", 34), FM.icon_rect("broken", 20), bar, Bits.figure_text("%d/%d" % [int(maxf(s.veil, 0)), int(full)], 18)], 8)
+	box.add_child(Bits.still(row, "The Veil Reserve: %d of %d. Shared by the whole world and never refilled. At 0 (the broken end) there are no more rites, magic units or Rifts, and open Rifts fall shut.%s%s" % [
+		int(maxf(s.veil, 0)), int(full), " The Veil has failed." if s.veil <= 0.0 else "", "\nNo Rift is open." if g.m.rules.veil.rifts().is_empty() else ""]))
 
 
 static func _rifts(g, box: Control) -> void:
 	var s: GameState = g.m.state
 	var rifts: Array = g.m.rules.veil.rifts()
-	g._h(box, "Rifts", 20)
 	if rifts.is_empty():
-		g._line(box, "No Rift is open.", 14, FM.INK_SOFT, "italic")
 		return
+	g._h(box, "Rifts", 18)
 	var every := int(Content.table("MAGIC")["strike_every"])
 	var flow := _flow(box)
 	for tid in rifts:
 		var rift: Dictionary = s.T[tid]["rift"]
-		var v := _card(flow, _place(s, tid))
-		_picture(v, ArtMap.tex("events", "rift"))
-		Cards._stat(v, "s_power", "Horror", rift["strength"], Cards.FULL["strength"] * 0.5, "Its strength. It grows each Upkeep; any army may march in against it.", true)
+		var v := _tile(flow, _place(s, tid), 250)
+		_picture(v, ArtMap.tex("events", "rift"), 84)
 		var target: String = rift["target"]
-		if target == "":
-			v.add_child(Cards._note("Target not shown yet"))
-		else:
-			var left: int = every - int(rift["age"]) % every
-			_mark(v, Cards.Mark.new(), false, "Strikes %s" % _place(s, target), "The land it strikes.", true)
-			_fact(v, "timer", "It strikes in %d round%s" % [left, "" if left == 1 else "s"], "Counting this round's Upkeep.")
-		var foot := _foot(v)
-		foot.add_child(_show(g, tid))
+		var left: int = every - int(rift["age"]) % every
+		var nums := _centre_row([_num("strength", int(rift["strength"])), _num("timer", left)])
+		v.add_child(Bits.still(nums, "Horror of strength %d. It grows each Upkeep; any army may march in against it.\n%s" % [rift["strength"],
+			"It strikes %s in %d round%s, counting this round's Upkeep." % [_place(s, target), left, "" if left == 1 else "s"] if target != "" else "Target not shown yet."]))
+		var foot := _centre_row([_pin(g, tid)])
 		if target != "":
-			var to := _show(g, target)
-			to.text = "Target"
+			var to := _pin(g, target)
+			foot.add_child(FM.icon_rect("tri_right", 16))
 			foot.add_child(to)
+			to.tooltip_text = "Show its target, %s, on the map" % _place(s, target)
+		v.add_child(foot)
 
 
 # ------------------------------------------------------------------ wonders
@@ -85,7 +88,7 @@ static func _wonders(g, box: Control, p: PlayerState) -> void:
 	var rules = g.m.rules
 	var table: Dictionary = Content.table("WONDERS4")
 	var cost: Dictionary = Content.table("WONDER_RULES")["cost"]
-	g._h(box, "Wonders", 20)
+	g._h(box, "Wonders", 18)
 	var hidden := 0
 	var flow := _flow(box)
 	var tids: Array = s.wonders.keys()
@@ -97,23 +100,60 @@ static func _wonders(g, box: Control, p: PlayerState) -> void:
 			continue
 		var def: Dictionary = table[w["name"]]
 		var restored: bool = w["restored"]
-		var v := _card(flow, w["name"])
-		_art(v, w["name"])
+		var v := _tile(flow, w["name"], 232)
+		var pic := _picture(v, art(w["name"]), 86)
+		if s.occ.has(tid) and pic != null:
+			Bits.marked(pic, "occupied", "Occupied: it gives nothing to anyone.", 26)
 		_holder_row(g, v, tid)
-		if s.occ.has(tid):
-			_mark(v, Cards.Mark.new(), false, "Occupied: no power", "It gives nothing to anyone while occupied.", true)
-		Cards._rule(v)
-		_mark(v, Cards.Mark.new(), true, def["held_short"], "Held: " + def["held_text"], not restored)
-		_mark(v, Gold.new(), true, def["restored_short"], "Restored: " + def["restored_text"], restored)
+		v.add_child(_power("hold", def["held"], "Held: " + def["held_text"], not restored, def["held_short"]))
+		v.add_child(_power("upgrade", def["restored"], "Restored: " + def["restored_text"], restored, def["restored_short"]))
+		_gap(v)
+		var foot := _centre_row([_pin(g, tid)])
 		if not restored:
-			Cards._price(v, cost)
-			v.get_child(v.get_child_count() - 1).tooltip_text = "What restoring costs."
-		var foot := _foot(v)
-		foot.add_child(_show(g, tid))
-		if not restored and rules.won.holder(tid) == p.pid:
-			var check: Dictionary = rules.won.check_restore(p, tid)
-			_action(g, foot, v, "Start the project" if check["project"] else "Restore", check["why"], {"type": "restore", "tid": tid})
-	_hidden(g, box, hidden, "wonder")
+			if rules.won.holder(tid) == p.pid:
+				var check: Dictionary = rules.won.check_restore(p, tid)
+				var word := "Project" if check["project"] else "Restore"
+				foot.add_child(_act(g, "develop", word, check["why"], {"type": "restore", "tid": tid},
+					{"price": cost, "tip": "Start the project" if check["project"] else "Restore it"}))
+			else:
+				var price := Bits.goods(cost, false, 18)
+				price.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				price.custom_minimum_size.x = 120
+				price.tooltip_text = "What restoring costs."
+				foot.add_child(price)
+		v.add_child(foot)
+	_hidden(flow, hidden, "wonder")
+
+
+## One state of a wonder: a shield (held) or an upgrade (restored), then what it gives; faint while it doesn't apply.
+static func _power(mark: String, effect: Dictionary, tip: String, live: bool, short: String) -> Control:
+	var row := _centre_row([FM.icon_rect(mark, 20)])
+	_effects(row, effect, short)
+	var c := Bits.chip([row], tip, FM.SKY.lightened(0.55) if live else Color.WHITE)
+	if not live:
+		row.modulate.a = 0.55
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return c
+
+
+static func _effects(row: Control, effect: Dictionary, short: String) -> void:
+	for k in effect:
+		var v: Variant = effect[k]
+		if k == "gain":
+			for good in v:
+				row.add_child(FM.icon_rect(Bits.Box.GOODS.get(good, good), 22))
+				row.add_child(Bits.figure_text("+%d" % int(v[good]), 14))
+			continue
+		if not EFFECTS.has(k):
+			row.add_child(Bits.figure_text(short, 12))
+			return
+		var how: Array = EFFECTS[k]
+		for i in how[0]:
+			row.add_child(FM.icon_rect(i, 22))
+		if how[1] != "":
+			var n := int(v)
+			var said := "all" if n >= 99 else str(n) if how[1] == "n" else "+%d" % n
+			row.add_child(Bits.figure_text(said, 14))
 
 
 # ------------------------------------------------------------------ circles
@@ -121,9 +161,10 @@ static func _circles(g, box: Control, p: PlayerState) -> void:
 	var s: GameState = g.m.state
 	var veil = g.m.rules.veil
 	var q: Dictionary = Content.table("MAGIC")
-	g._h(box, "Magic circles", 20)
-	if not q["may_cast"].has(veil.stance(p)):
-		g._line(box, "Our nation does not court circles.", 14, FM.INK_SOFT, "italic")
+	g._h(box, "Magic circles", 18)
+	var may: bool = q["may_cast"].has(veil.stance(p))
+	if not may:
+		box.add_child(Bits.still(FM.row([FM.icon_rect("locked", 22), FM.italic("Our nation does not court circles.", 14)], 6), ""))
 	var hidden := 0
 	var flow := _flow(box)
 	var tids: Array = veil.circles()
@@ -135,60 +176,85 @@ static func _circles(g, box: Control, p: PlayerState) -> void:
 			continue
 		var def: Dictionary = Content.table("CIRCLES4")[c["name"]]
 		var allied: bool = veil.allied_circles(p).has(tid)
-		var v := _card(flow, c["name"])
-		_art(v, c["name"])
-		_holder_row(g, v, tid)
-		var favour := FM.row([FM.label("Favour", 16), _pips(int(c["favour"].get(p.pid, 0)), int(q["allied_at"]))], 8)
+		var v := _tile(flow, c["name"], 306)
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 8)
+		var pic := FM.figure(FM.place("Circle"), Vector2(62, 62))
 		if allied:
-			favour.add_child(FM.label("Allied", 16, FM.GREEN.darkened(0.25), "strong"))
-		_tip(favour, "Court it %d times and its Rite card is ours." % q["allied_at"])
-		v.add_child(favour)
-		Cards._stat(v, "m_veil", "Strain", int(s.T[tid].get("strain", 0)), q["rift_at"], "At %d the land tears into a Rift." % q["rift_at"], true)
-		Cards._rule(v)
-		_rite(v, veil.rite_veil(false), def["rite_short"], "Rite (%d Energy): %s" % [q["court_energy"], def["text"]])
-		_rite(v, veil.rite_veil(true), def["over_short"], "Overcast: %s" % def["over_text"])
+			Bits.marked(pic, "alliance", "Allied: its Rite card is ours.", 24)
+		head.add_child(pic)
+		var side := VBoxContainer.new()
+		side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_holder_row(g, side, tid)
+		var favour := FM.row([Bits.pips("favour", int(c["favour"].get(p.pid, 0)), int(q["allied_at"]), "", 22)], 4)
+		side.add_child(Bits.still(favour, "Favour %d of %d%s. Court it %d times and its Rite card is ours." % [int(c["favour"].get(p.pid, 0)),
+			q["allied_at"], " · Allied" if allied else "", q["allied_at"]]))
+		var strain := int(s.T[tid].get("strain", 0))
+		var load_ := FM.row([FM.icon_rect("veil", 20), FM.meter(strain, q["rift_at"], FM.RED, Vector2(80, 11)), Bits.figure_text("%d/%d" % [strain, q["rift_at"]], 14)], 4)
+		side.add_child(Bits.still(load_, "Strain %d. At %d the land tears into a Rift." % [strain, q["rift_at"]]))
+		head.add_child(side)
+		v.add_child(head)
+		var rites := HBoxContainer.new()
+		rites.add_theme_constant_override("separation", 6)
+		rites.add_child(_rite(veil.rite_veil(false), false, def["rite"], def["rite_short"], "Rite (%d Energy, %d Veil): %s" % [q["court_energy"], veil.rite_veil(false), def["text"]]))
+		rites.add_child(_rite(veil.rite_veil(true), true, def["over"], def["over_short"], "Overcast (%d Veil): %s" % [veil.rite_veil(true), def["over_text"]]))
+		v.add_child(rites)
+		_gap(v)
+		var foot := _centre_row([_pin(g, tid)])
 		if not allied:
-			var price := {"energy": int(q["court_energy"])}
-			price.merge(def["demand"])
-			_pay(v, price, "Courting costs %d Energy and %s." % [q["court_energy"], def["demand_text"]])
-		var foot := _foot(v)
-		foot.add_child(_show(g, tid))
-		if not allied:
-			_action(g, foot, v, "Court", veil.why_court(p, tid), {"type": "court", "tid": tid})
-	_hidden(g, box, hidden, "circle")
+			var price: Dictionary = {}
+			var other := FM.row([], 3)
+			for k in def["demand"]:
+				if Bits.Box.GOODS.has(k):
+					price[k] = def["demand"][k]
+				else:
+					other.add_child(FM.icon_rect(DEMAND_ICON.get(k, "short"), 24))
+					other.add_child(Bits.figure_text(str(int(def["demand"][k])), 15))
+			if other.get_child_count() > 0:
+				foot.add_child(Bits.still(other, "The circle asks: " + def["demand_text"]))
+			else:
+				other.free()
+			foot.add_child(_act(g, "favour", "Court", veil.why_court(p, tid), {"type": "court", "tid": tid},
+				{"price": price, "cost": int(q["court_energy"]), "tip": "Courting costs %d Energy and %s." % [q["court_energy"], def["demand_text"]]}))
+		v.add_child(foot)
+	_hidden(flow, hidden, "circle")
 
 
-static func _rite(v: Control, spent: int, label: String, tip: String) -> void:
-	var num := FM.label(str(spent), 17, FM.VIOLET, "strong")
-	num.custom_minimum_size.x = 14
-	var row := FM.row([FM.icon_rect("m_veil", 22), num, FM.label(label, 15)], 6)
-	_tip(row, tip)
+static func _rite(spent: int, over: bool, effect: Dictionary, short: String, tip: String) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 1)
+	var head := _centre_row([FM.icon_rect("rite", 30)])
+	if over:
+		head.add_child(FM.icon_rect("up", 16))
+	head.add_child(FM.icon_rect("veil", 18))
+	head.add_child(Bits.figure_text("−%d" % spent, 14, FM.VIOLET))
+	v.add_child(head)
+	var row := Bits.flow([], 3)
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	for k in effect:
+		var one := FM.row([], 1)
+		_effects(one, {k: effect[k]}, short)
+		row.add_child(one)
 	v.add_child(row)
-
-
-static func _pay(v: Control, price: Dictionary, tip: String) -> void:
-	Cards._rule(v)
-	var row := FM.row([], 4)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	for k in price:
-		row.add_child(FM.icon_rect(PAY_ICON[k], 22))
-		row.add_child(FM.label("%d  " % int(price[k]), 16, FM.INK, "strong"))
-	_tip(row, tip)
-	v.add_child(row)
+	var t := Bits.tile(v)
+	Bits.still(t, Bits.Box.wrapped(tip))
+	return t
 
 
 # ------------------------------------------------------------------ relics
 static func _relics(g, box: Control, p: PlayerState) -> void:
-	g._h(box, "Our relics", 20)
 	if p.relics.is_empty():
-		g._line(box, "None held.", 14, FM.INK_SOFT, "italic")
 		return
+	g._h(box, "Our relics", 18)
 	var flow := _flow(box)
 	for name in p.relics:
 		var def: Dictionary = Content.table("RELICS4")[name]
-		var v := _card(flow, name)
-		_mark(v, Gold.new(), true, def["short"], def["text"], true)
-		_fact(v, "vp", "1 point", "Each relic held is worth 1 point.")
+		var v := _tile(flow, name, 232)
+		var row := _centre_row([FM.icon_rect("honours", 30)])
+		_effects(row, def["effect"], def["short"])
+		row.add_child(FM.icon_rect("vp", 22))
+		row.add_child(Bits.figure_text("1", 14))
+		v.add_child(Bits.still(row, "%s\nEach relic held is worth 1 point." % def["text"]))
 
 
 # ------------------------------------------------------------------ old kingdoms
@@ -196,21 +262,16 @@ static func _kingdoms(g, box: Control, p: PlayerState) -> void:
 	var s: GameState = g.m.state
 	var king = g.m.rules.king
 	var q: Dictionary = Content.table("KINGDOMS")
-	g._h(box, "The old kingdoms", 20)
 	if s.minors.is_empty():
-		g._line(box, "None are left.", 15, FM.INK_SOFT, "italic")
 		return
-	var list := FM.table(7, [], 8)
-	box.add_child(list)
-	var heads := [["", ""], ["Kingdom", ""],
-		["Standing", "%d Gold of arrears buys +%d standing and +%d Renown." % [q["arrears_gold"], q["arrears_relation"], q["arrears_renown"]]],
-		["Patron", "The highest standing of %d or more." % q["patron_at"]], ["Lands", "Territories it holds."], ["", ""],
-		["", "A Patron at %d for %d rounds may annex a kingdom of %d territories or fewer." % [q["annex_at"], q["annex_rounds"], q["annex_max"]]]]
-	for h in heads:
-		var head := FM.label(h[0].to_upper(), 13, FM.INK_SOFT, "strong")
-		head.tooltip_text = h[1]
-		head.mouse_filter = Control.MOUSE_FILTER_PASS
-		list.add_child(head)
+	g._h(box, "The old kingdoms", 18)
+	var grid := GridContainer.new()
+	grid.name = "Kingdoms"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 4)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(grid)
 	var names: Array = s.minors.duplicate()
 	# the ones we deal with first, then the ones we have seen
 	names.sort_custom(func(a, b):
@@ -218,39 +279,60 @@ static func _kingdoms(g, box: Control, p: PlayerState) -> void:
 	for k in names:
 		var seen := _seen(s, p, k)
 		var lands: Array = king.territories(k) if seen else []
-		list.add_child(_crest(k))
-		var name := FM.label(Names.kingdom(k), 15, FM.INK, "strong")
-		name.custom_minimum_size.x = 180
+		var name := FM.label(Names.kingdom(k), 13, FM.INK, "strong")
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_child(name)
-		var standing := FM.row([_pips(s.get_rel(p.pid, k), 10, 11.0)], 0)
-		_tip(standing, "Standing %d of 10" % s.get_rel(p.pid, k))
-		list.add_child(standing)
+		name.clip_text = true
+		name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name.tooltip_text = Names.kingdom(k)
+		name.mouse_filter = Control.MOUSE_FILTER_PASS
+		var row := FM.row([_crest(k), name], 3)
 		var patron: int = king.patron(k)
-		if patron < 0:
-			list.add_child(FM.label("—", 15, FM.INK_SOFT))
-		else:
+		if patron >= 0:
 			var c := _crest(s.players[patron].civ)
-			c.tooltip_text = "Us" if patron == p.pid else s.players[patron].civ
-			list.add_child(c)
-		var land := FM.row([FM.label(str(lands.size()) if seen else "?", 15, FM.INK, "strong")], 6)
+			c.tooltip_text = "Its patron: %s (standing %d or more)" % ["us" if patron == p.pid else s.players[patron].civ, q["patron_at"]]
+			row.add_child(c)
+		var standing := FM.row([FM.icon_rect("favour", 18), FM.meter(s.get_rel(p.pid, k), 10, FM.SLATE, Vector2(24, 10)), Bits.figure_text(str(s.get_rel(p.pid, k)), 13)], 2)
+		row.add_child(Bits.still(standing, "Standing %d of 10. The highest standing of %d or more is its Patron." % [s.get_rel(p.pid, k), q["patron_at"]]))
+		var land := FM.row([FM.icon_rect("land", 18), Bits.figure_text(str(lands.size()) if seen else "?", 13)], 2)
+		land.custom_minimum_size.x = 36
+		row.add_child(Bits.still(land, "Territories it holds." if seen else "Lands not found yet."))
 		if not lands.is_empty():
-			var to := _show(g, lands[0])
-			to.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			land.add_child(to)
-		if not seen:
-			_tip(land, "Lands not found yet.")
-		list.add_child(land)
-		var pay := VBoxContainer.new()
-		pay.alignment = BoxContainer.ALIGNMENT_CENTER
-		list.add_child(pay)
-		_action(g, pay, null, "Pay %d Gold" % q["arrears_gold"], king.why_arrears(p, k), {"type": "arrears", "kingdom": k})
-		var take := VBoxContainer.new()
-		take.custom_minimum_size.x = 170
-		list.add_child(take)
-		# the reason is written out only for our own clients; elsewhere it waits in the tooltip
-		_action(g, take, take if patron == p.pid else null, "Annex (%d Gold)" % king.annex_cost(k) if seen else "Annex",
-			king.why_annex(p, k), {"type": "annex", "kingdom": k})
+			var to := _pin(g, lands[0])
+			to.custom_minimum_size = Vector2(30, 30)
+			row.add_child(to)
+		else:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 30
+			row.add_child(gap)
+		row.add_child(_small(g, "gold", "Pay", "Pay %d" % q["arrears_gold"], king.why_arrears(p, k), {"type": "arrears", "kingdom": k},
+			"%d Gold of arrears buys +%d standing and +%d Renown." % [q["arrears_gold"], q["arrears_relation"], q["arrears_renown"]]))
+		row.add_child(_small(g, "kingdom", "Annex", "Annex %d" % king.annex_cost(k) if seen else "Annex", king.why_annex(p, k), {"type": "annex", "kingdom": k},
+			"A Patron at %d for %d rounds may annex a kingdom of %d territories or fewer.%s" % [q["annex_at"], q["annex_rounds"], q["annex_max"],
+			" It costs %d Gold." % king.annex_cost(k) if seen else ""]))
+		var tile := Bits.tile(row)
+		tile.add_theme_stylebox_override("panel", FM.box("panel_single", 8, 3))
+		grid.add_child(tile)
+
+
+## A small order in one line: icon, word and price; a padlock and the reason in the tooltip when it can't be done.
+static func _small(g, icon: String, key: String, text: String, why: String, cmd: Dictionary, tip: String) -> Button:
+	if not g._my_turn():
+		why = "Wait for your turn to plan."
+	elif why == "" and g.host_busy([cmd["type"]]) != "":
+		why = g.host_busy([cmd["type"]])
+	var b := FM.button(text, func(): pass, "btn", 12)
+	b.pressed.connect(func():
+		if Bits.asked(b):
+			g.send(cmd))
+	b.name = key + " " + String(cmd["kingdom"]).validate_node_name()
+	b.icon = FM.icon("locked" if why != "" else icon)
+	b.add_theme_constant_override("icon_max_width", 18)
+	b.add_theme_constant_override("h_separation", 3)
+	b.custom_minimum_size = Vector2(56 if key == "Pay" else 78, 30)
+	b.disabled = why != ""
+	b.tooltip_text = Bits.Box.wrapped(tip + ("\n" + why if why != "" else ""))
+	g.foresee_cmd(b, cmd)
+	return b
 
 
 static func _seen(s: GameState, p: PlayerState, k: String) -> bool:
@@ -269,76 +351,67 @@ static func _place(s: GameState, tid: String) -> String:
 	return Names.place(s.T[tid]["h"])
 
 
-static func _margin(box: Control) -> VBoxContainer:
-	# keeps the right edge clear of the popup's scroll bar
-	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_right", 18)
-	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_child(m)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	m.add_child(v)
-	return v
-
-
 static func _flow(box: Control) -> HFlowContainer:
 	var f := HFlowContainer.new()
 	f.alignment = FlowContainer.ALIGNMENT_CENTER
-	f.add_theme_constant_override("h_separation", 10)
-	f.add_theme_constant_override("v_separation", 10)
+	f.add_theme_constant_override("h_separation", 8)
+	f.add_theme_constant_override("v_separation", 8)
 	box.add_child(f)
 	return f
 
 
-## A plate in the unit cards' style, as tall as its neighbours in the row.
-static func _card(flow: Control, title: String) -> VBoxContainer:
-	var v: VBoxContainer = Cards._plate(title)
-	var plate: Control = v.get_meta("plate")
-	plate.custom_minimum_size.x = CARD_W
-	plate.size_flags_vertical = Control.SIZE_FILL
-	flow.add_child(plate)
+## A tile with a name over it, as tall as its neighbours in the row.
+static func _tile(flow: Control, title: String, width: float) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var pc := Bits.tile(v)
+	pc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	pc.size_flags_vertical = Control.SIZE_FILL
+	pc.custom_minimum_size.x = width
+	if title != "":
+		var l := FM.title(title, 16)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+	flow.add_child(pc)
 	return v
 
 
-## One line of icon and words.
-static func _fact(v: Control, icon: String, text: String, tip: String) -> void:
-	var row := FM.row([FM.icon_rect(icon, 22), FM.label(text, 16, FM.INK, "strong")], 6)
-	_tip(row, tip)
-	v.add_child(row)
+static func _centre_row(items: Array) -> HBoxContainer:
+	var r := FM.row(items, 4)
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	return r
 
 
-static func _picture(v: Control, t: Texture2D) -> void:
-	if t != null:
-		v.add_child(Cards._art(t, 84))
+static func _num(icon: String, n: int) -> Control:
+	return FM.row([FM.icon_rect(icon, 24), Bits.figure_text(str(n), 17)], 3)
 
 
-static func _art(v: Control, name: String) -> void:
-	if PICTURES.has(name):
-		_picture(v, ArtMap.tex(PICTURES[name][0], PICTURES[name][1]))
-
-
-## Buttons sit at the bottom of the card, however much is above them.
-static func _foot(v: Control) -> HBoxContainer:
+static func _gap(v: Control) -> void:
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(gap)
-	Cards._rule(v)
-	var h := FM.row([], 8)
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(h)
-	return h
 
 
-## A crest, or the nations' medal for a realm without one.
+static func _picture(v: Control, t: Texture2D, h: float) -> Control:
+	if t == null:
+		return null
+	var r := FM.figure(t, Vector2(h, h))
+	r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(r)
+	return r
+
+
+## A crest, or the kingdom mark for a realm without one.
 static func _crest(civ: String) -> Control:
 	var t := ArtMap.crest(civ)
-	var c: Control = FM.figure(t, Vector2(28, 30)) if t != null else Cards._medal("m_nations")
+	var c: Control = FM.figure(t, Vector2(30, 32)) if t != null else FM.icon_rect("kingdom", 28)
 	c.tooltip_text = Names.kingdom(civ)
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	return c
 
 
-## Who holds the land: crest and name, and where it is.
+## Who holds the land: crest and where it is.
 static func _holder_row(g, v: Control, tid: String) -> void:
 	var s: GameState = g.m.state
 	var o: int = g.m.rules.owner_of(tid)
@@ -351,34 +424,10 @@ static func _holder_row(g, v: Control, tid: String) -> void:
 	elif k != "":
 		who = Names.kingdom(k)
 		crest = _crest(k)
-	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", -2)
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for l in [FM.label(who, 15, FM.INK, "strong"), FM.italic(_place(s, tid), 14)]:
-		l.clip_text = true
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		words.add_child(l)
-	var row := FM.row([words], 8)
-	if crest != null:
-		row.add_child(crest)
-		row.move_child(crest, 0)
-	row.tooltip_text = "%s, in %s" % [who, _place(s, tid)]
-	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	v.add_child(row)
-
-
-## A mark and a short label; dimmed while it doesn't apply.
-static func _mark(v: Control, mark: Control, good: bool, text: String, tip: String, live: bool) -> void:
-	mark.good = good
-	mark.custom_minimum_size = Vector2(16, 18)
-	var row := FM.row([mark, FM.label(text, 15, FM.INK, "strong" if live else "body")], 6)
-	row.modulate.a = 1.0 if live else 0.6
-	_tip(row, tip)
-	v.add_child(row)
-
-
-static func _tip(c: Control, text: String) -> void:
-	Cards._tip(c, text)
+	var row := _centre_row([] if crest == null else [crest])
+	var place := FM.italic(_place(s, tid), 13)
+	row.add_child(place)
+	v.add_child(Bits.still(row, "%s, in %s" % [who, _place(s, tid)]))
 
 
 static func _pips(filled: int, count: int, d := 14.0) -> Control:
@@ -392,41 +441,55 @@ static func _pips(filled: int, count: int, d := 14.0) -> Control:
 	return c
 
 
-static func _hidden(g, box: Control, n: int, what: String) -> void:
-	if n > 0:
-		g._line(box, "%d %s%s not found yet." % [n, what, "" if n == 1 else "s"], 15, FM.INK_SOFT, "italic")
+## Those not found yet, as one faint tile with a number.
+static func _hidden(flow: Control, n: int, what: String) -> void:
+	if n <= 0:
+		return
+	var row := FM.row([FM.icon_rect("fog", 40), Bits.figure_text("×%d" % n, 18)], 4)
+	var c := Bits.chip([row], "%d %s%s not found yet." % [n, what, "" if n == 1 else "s"])
+	c.custom_minimum_size = Vector2(96, 0)
+	c.size_flags_vertical = Control.SIZE_FILL
+	flow.add_child(c)
 
 
-static func _show(g, tid: String) -> Button:
-	var b := FM.button("Map", func(): g.show_place(tid), "btn", 14)
-	b.tooltip_text = "Show on the map"
+static func _pin(g, tid: String) -> Button:
+	var b := Bits.act("pin", "", func(): g.show_place(tid), {"tip": "Show on the map", "px": 26, "width": 38.0})
+	b.name = "Map " + tid.validate_node_name()
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return b
 
 
-## A button that sends cmd, greyed when it can't be done; the reason goes under `note`, if given, and in the tooltip.
-static func _action(g, at: Control, note: Control, text: String, why: String, cmd: Dictionary) -> void:
+## An order that sends cmd, shut with a padlock when it can't be done; the reason is in the tooltip.
+static func _act(g, icon: String, word: String, why: String, cmd: Dictionary, d: Dictionary) -> Button:
 	if not g._my_turn():
 		why = "Wait for your turn to plan."
 	elif why == "" and g.host_busy([cmd["type"]]) != "":
 		why = g.host_busy([cmd["type"]])
-	var b := FM.button(text, func(): g.send(cmd), "btn", 14)
-	b.disabled = why != ""
-	b.tooltip_text = why
-	at.add_child(b)
-	if why != "" and note != null:
-		var l := FM.wrap(FM.italic(why, 13), 0 if note != at else 100)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		note.add_child(l)
+	d["why"] = why
+	d["sure"] = true
+	d["px"] = d.get("px", 30)
+	var b := Bits.act(icon, word, func(): g.send(cmd), d)
+	g.foresee_cmd(b, cmd)
+	return b
 
 
-## The restored power's mark: the same triangle in gold.
-class Gold extends Cards.Mark:
+class VeilBar extends Control:
+	var share := 1.0
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(200, 22)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
 	func _draw() -> void:
-		var m := size * 0.5
-		var pts := PackedVector2Array([m + Vector2(0, -5), m + Vector2(6, 4), m + Vector2(-6, 4)])
-		draw_colored_polygon(pts, FM.GOLD)
-		pts.append(pts[0])
-		draw_polyline(pts, FM.INK, 1.2, true)
+		var r := Rect2(Vector2(1, 3), size - Vector2(2, 6))
+		draw_rect(r, FM.SHADE)
+		draw_rect(Rect2(r.position, Vector2(r.size.x * share, r.size.y)), FM.VIOLET)
+		for i in range(1, 4):
+			var x := r.position.x + r.size.x * i / 4.0
+			draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(FM.INK, 0.35), 1.0)
+		draw_line(Vector2(1.5, 0), Vector2(1.5, size.y), FM.RED, 3.0)       # where it fails
+		var pts := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
+		FM.Ink.poly(get_canvas_item(), pts, FM.INK, 1.3)
 
 
 ## Inked dots, filled up to `filled`.

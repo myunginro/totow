@@ -12,7 +12,8 @@ var g                               # the game screen
 var c                               # core/net/client.gd
 var _said := ""                     # a reason already shown on the card
 var net: Net
-var bar: PanelContainer
+var bar: PanelContainer             # who has sealed
+var buttons: HBoxContainer          # Host and Leave, beside the map toggles
 var crests: HBoxContainer
 var host_btn: Button
 var leave_btn: Button
@@ -40,23 +41,23 @@ func _init(game) -> void:
 func _ready() -> void:
 	bar = PanelContainer.new()
 	bar.add_theme_stylebox_override("panel", FM.box("panel", 16, 6))
-	bar.position = Vector2(g.title_w + 124, 74)
+	bar.position = Vector2(12, g.TOGGLES_Y + 46)
 	add_child(bar)
-	var row := FM.row([], 6)
-	bar.add_child(row)
 	crests = FM.row([], 2)
-	row.add_child(crests)
-	row.add_child(FM.divider(26))
+	bar.add_child(crests)
+	buttons = FM.row([], 4)
+	buttons.position = Vector2(150, g.TOGGLES_Y + 2)
+	add_child(buttons)
 	if c.is_host:
 		host_btn = FM.button("Host", toggle_menu, "btn", 14)
 		host_btn.focus_mode = Control.FOCUS_NONE
-		row.add_child(host_btn)
+		buttons.add_child(host_btn)
 	leave_btn = FM.button("Leave", ask_leave, "btn", 14)
 	leave_btn.focus_mode = Control.FOCUS_NONE
-	row.add_child(leave_btn)
+	buttons.add_child(leave_btn)
 	note = PanelContainer.new()
 	note.add_theme_stylebox_override("panel", FM.box("panel_single", 12, 5))
-	note.position = Vector2(g.title_w + 124, 122)
+	note.position = Vector2(12, g.TOGGLES_Y + 94)
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note.visible = false
 	add_child(note)
@@ -64,7 +65,7 @@ func _ready() -> void:
 	note.add_child(note_lbl)
 	slips = VBoxContainer.new()
 	slips.add_theme_constant_override("separation", 4)
-	slips.position = Vector2(g.title_w + 124, 158)
+	slips.position = Vector2(12, g.TOGGLES_Y + 130)
 	slips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(slips)
 	c.status_changed.connect(_refresh)
@@ -95,6 +96,12 @@ func _notification(what: int) -> void:
 	else:
 		net.leave()
 		get_tree().quit()
+
+
+## How far down the left column it reaches, for the alert slips to start under.
+func bottom() -> float:
+	var last: Control = note if note.visible else bar
+	return last.position.y + last.size.y
 
 
 ## Nothing under this may be used.
@@ -286,7 +293,7 @@ func toggle_menu() -> void:
 		return
 	menu = PanelContainer.new()
 	menu.add_theme_stylebox_override("panel", FM.box("panel", 20, 14))
-	menu.position = Vector2(g.title_w + 124, 122)
+	menu.position = Vector2(12, g.TOGGLES_Y + 94)
 	add_child(menu)
 	_fill_menu()
 

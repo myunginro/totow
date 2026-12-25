@@ -116,6 +116,8 @@ static func army(rules, a: Dictionary, full := true, title := "") -> Control:
 	side.add_theme_constant_override("separation", 1)
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if g.get("name", "") != "":
+		side.add_child(FM.wrap(FM.label("Gen. " + g["name"], 16, FM.INK, "strong"), 0))
 	_trait_rows(side, traits)
 	v.add_child(FM.row([Portrait.make(g.get("spec", ""), int(a["id"]), who.color, Vector2(82, 98)), side], 10))
 	var cap: int = rules.war.army_cap(a)
