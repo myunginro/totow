@@ -2,10 +2,12 @@
 ## it, as icons; from further off the same for each region as a whole. Drawn flat over the picture, always the same size.
 extends Control
 
+const Bits := preload("res://ui/bits.gd")
+
 const INK := Color("#241f1d")
 const PAPER := Color("#f7f3e8")
 const JOIN := Vector2(9.5, 12.0)       # camera distances between which the territories give way to their region
-const GOODS := [["gold", "gold"], ["works", "works"], ["Grain", "grain"], ["Materiel", "steel"], ["Luxuries", "lux"], ["Fuel", "fuel"], ["renown", "renown"]]
+const GOODS := [["gold", "gold"], ["works", "works"], ["Grain", "grain"], ["Materiel", "steel"], ["Luxuries", "lux"], ["Fuel", "fuel"], ["reputation", "reputation"]]
 const PX := 19.0                       # height of an icon
 const PAD := 5.0
 
@@ -162,7 +164,10 @@ func _write(p: Array, taken: Array) -> void:
 		if n != 0:
 			bits.append([FM.icon(g[1]), str(n)])
 	for m in what["marks"]:
-		bits.append([FM.icon(m) if not m.begins_with("place:") else FM.place(m.trim_prefix("place:")), ""])
+		if m.begins_with("mood:"):      # a sullen or mutinous region: its flag, drawn below
+			bits.append([int(m.trim_prefix("mood:")), ""])
+		else:
+			bits.append([FM.icon(m) if not m.begins_with("place:") else FM.place(m.trim_prefix("place:")), ""])
 	var pic: Texture2D = what["pic"]
 	if bits.is_empty() and pic == null:
 		return
@@ -190,7 +195,10 @@ func _write(p: Array, taken: Array) -> void:
 		draw_texture_rect(pic, Rect2(x, mid - tall * 0.5, tall, tall), false, tint)
 		x += tall + 3.0
 	for b in bits:
-		draw_texture_rect(b[0], Rect2(x, mid - PX * 0.5, PX, PX), false, tint)
+		if b[0] is int:
+			Bits.draw_mood(self, Rect2(x, mid - PX * 0.5, PX, PX), b[0], a)
+		else:
+			draw_texture_rect(b[0], Rect2(x, mid - PX * 0.5, PX, PX), false, tint)
 		x += PX
 		if b[1] != "":
 			draw_string(font, Vector2(x + 1.0, mid + 5.0), b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(FM.RED if b[1].begins_with("-") else INK, a))

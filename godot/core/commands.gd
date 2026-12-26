@@ -27,10 +27,9 @@ static func apply(m: Match, pid: int, cmd: Dictionary) -> bool:
 # ------------------------------------------------------------------ shapes
 ## What each order's args may hold, for orders that come from outside: "S" string, "I" int, "B" bool, "C" a hex,
 ## [shape] a list, {key: shape} a dictionary; a key ending in "!" must be there; "S|I" either.
-const _TERMS := {"gold": "I", "Grain": "I", "Materiel": "I", "Luxuries": "I", "rounds": "I", "cede": ["S"],
-	"spare": "B", "settle": "S", "merchant": "I", "dossier": "I", "honours": "I|B", "reparations": "I|B", "embargo": "I"}
-const _OFFER := {"from": "I", "to!": "I", "give": _TERMS, "get": _TERMS,
-	"treaty": {"kind": "S", "rounds": "I", "public": "B", "against": "I"}, "surety": {"from": _TERMS, "to": _TERMS}}
+const _PEACE := {"p!": "S", "tid": "S", "against": "I", "good": "S"}
+const _TERM := {"t!": "S", "good": "S", "n": "I", "rounds": "I", "tid": "S", "region": "S", "id": "I", "peace": [_PEACE]}
+const _OFFER := {"from": "I", "to!": "I", "give": [_TERM], "get": [_TERM], "threat": "S"}
 const _ARG := {"units": ["S"], "tid": "S", "target": "S|I", "heading": "S", "id": "S", "region": "S", "unit": "S",
 	"issue": "S", "op": "S", "what": "S", "pid": "I", "army": "I", "over": "B", "call": "B",
 	"dest": {"to!": "S", "sea!": "B"}}
@@ -44,11 +43,11 @@ const SHAPES := {
 	"priority": {"region": "S"}, "rename": {"army!": "I", "name!": "S"},
 	"sail": {"fleet!": "I", "to!": "S"}, "mission": {"fleet!": "I", "mission!": "S"},
 	"embark": {"army!": "I", "fleet!": "I", "to!": "S"},
-	"declare": {"on!": "S|I"}, "break": {"treaty!": "I"},
-	"arrears": {"kingdom!": "S"}, "annex": {"kingdom": "S", "tid": "S"},
-	"court": {"tid!": "S"}, "restore": {"tid!": "S"}, "claim_rebel": {"tid!": "S"},
+	"claim": {"army!": "I"},
+	"arrears": {"kingdom!": "S"}, "annex": {"kingdom!": "S"},
+	"court": {"tid!": "S"}, "restore": {"tid!": "S"},
 	"choice": {"index!": "I", "picks": ["S"]},
-	"offer": {"offer!": _OFFER}, "answer": {"id!": "I", "yes!": "B", "counter": _OFFER},
+	"offer": {"offer!": _OFFER}, "answer": {"id!": "I", "yes!": "B"},
 }
 
 

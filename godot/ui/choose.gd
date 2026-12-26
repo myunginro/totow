@@ -13,7 +13,7 @@ const ABOUT := [["veil", ["magic", "rite", "veil", "spell", "cast"]], ["agent", 
 	["morale", ["morale", "desert"]], ["cavalry", ["cavalry", "horse", "rider", "lancer"]], ["guns", ["artillery", "gun"]],
 	["restless", ["unrest", "revolt", "rebel", "quarrel", "squabble"]], ["move", ["march", "slow", "fast", "mobil"]],
 	["infantry", ["infantry"]], ["men", ["army", "armies", "troops", "soldier", "levy", "levies"]],
-	["renown", ["renown", "honour", "prestige"]], ["alliance", ["ally", "allies", "diplom", "treat"]],
+	["reputation", ["reputation", "honour", "prestige"]], ["alliance", ["ally", "allies", "diplom", "treat"]],
 	["land", ["land", "interior", "province", "expan", "settle"]]]
 const PLAN_ICONS := {"build": "develop", "war": "war", "trade": "trade", "explore": "voyage"}
 const SHORT := 46             # a strength longer than this is cut to its first words; the whole line is in the tooltip

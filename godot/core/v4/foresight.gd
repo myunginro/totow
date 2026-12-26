@@ -4,7 +4,7 @@
 ## A deed is {"event", "info", "n", "sure", "later"}. `sure` is false when it hangs on a battle, a roll or another
 ## nation's consent; `later` when it comes in a later round (or, for Works flowing into a project, at Upkeep).
 ## Some events here are not the rules' own, only a change in something an objective counts: "gained" {key, n},
-## "units_added" and "ships_added" {n}, "agent_placed", "wilds_made" {tid, type}, "route_standing".
+## "units_added" and "ships_added" {n}, "wilds_made" {tid, type}, "route_standing".
 extends RefCounted
 
 const Voice := preload("res://core/v4/estate_voice.gd")
@@ -21,11 +21,6 @@ static func of_play(rules, p: PlayerState, card: String, action: String, arg: Di
 		"resolve":
 			_paid(out, c["price"])
 			_add(out, "issue_resolved", {"name": rules.iss.parts(card)[0]})
-		"treaty":
-			var t: Dictionary = rules.dip.treaty_by_id(int(card.substr(2)))
-			if t["a"] == p.pid or t["b"] == p.pid:
-				var gives: Dictionary = Content.table("DIPLOMACY")["treaties"][t["kind"]]["card"]
-				_gained(out, "gold", int(gives.get("gold", 0)))
 		"card":
 			if card.begins_with(RITE):
 				_rite(out, rules, p, card.trim_prefix(RITE), arg)
@@ -137,19 +132,17 @@ static func _court_card(out: Array, rules, p: PlayerState, name: String, arg: Di
 		var r: Dictionary = rules.s.regions.get(arg.get("region", ""), {})
 		_develop(out, rules, p, r, arg.get("id", ""), arg.get("tid", ""), c["price"], c["project"])
 		return
-	if e.has("op") or (e.has("spymaster") and arg.has("op")):
+	if e.has("op"):
 		# only what success would bring: how it goes is not known
-		_add(out, "operation_won", {"op": e.get("op", arg.get("op", "")), "rival": arg.get("pid", -1)}, false)
-		if e.get("op", arg.get("op", "")) == "Steal":
+		_add(out, "operation_won", {"op": e["op"], "rival": arg.get("pid", -1)}, false)
+		if e["op"] == "Steal":
 			_add(out, "gained", {"key": arg.get("what", ""), "n": int(Content.table("OPERATIONS")["steal"])}, false)
-	elif e.has("spymaster"):
-		_add(out, "agent_placed", {"pid": arg.get("pid", -1)})
 	_paid(out, e.get("cost", {}))
 	for k in e.get("gain", {}):
 		_gained(out, k, int(e["gain"][k]))
 	for k in e.get("per_route", {}):
 		_gained(out, k, int(e["per_route"][k]) * rules.active_routes(p).size())
-	_gained(out, "renown", int(e.get("renown", 0)))
+	_gained(out, "reputation", int(e.get("reputation", 0)))
 	var units: int = e.get("units", []).size() + int(e.get("merc", 0))
 	if units > 0:
 		_add(out, "units_added", {"n": units})
@@ -202,29 +195,24 @@ static func of_order(rules, p: PlayerState, kind: String, args: Dictionary) -> A
 			_march(out, rules, p, args)
 		"embark":
 			_embark(out, rules, p, args)
-		"declare":
-			_declare(out, rules, p, args.get("on"), true)
-		"break":
-			_break(out, rules, p, int(args.get("treaty", -1)))
+		"claim":
+			var army: Dictionary = rules.war.army(int(args.get("army", -1)))
+			if not army.is_empty() and army["owner"] == p.pid and rules.war.claim_check(p, army) == "":
+				var at: String = army["ter"]
+				_add(out, "territory_gained", {"tid": at, "how": "claim"}, false, true)
+				_add(out, "claimed", {"tid": at}, false, true)
 		"offer":
 			_offer(out, rules, p, args.get("offer", {}))
 		"answer":
 			_answer(out, rules, p, args)
 		"annex":
 			_annex(out, rules, p, args)
-		"claim_rebel":
-			var tid: String = args.get("tid", "")
-			var cost := {"gold": int(Content.table("OPERATIONS")["annex_rebel_gold"])}
-			if rules.claimable(p).has(tid) and rules.spy.inciter(tid) == p.pid and not rules.ter.holder(tid) is int \
-					and rules.can_pay(p, cost):
-				_paid(out, cost)
-				_add(out, "territory_gained", {"tid": tid, "how": "annex"})
 		"arrears":
 			var k: String = args.get("kingdom", "")
 			if rules.king != null and rules.king.why_arrears(p, k) == "":
 				var q: Dictionary = rules.king._q()
 				_paid(out, {"gold": int(q["arrears_gold"])})
-				_gained(out, "renown", int(q["arrears_renown"]))
+				_gained(out, "reputation", int(q["arrears_reputation"]))
 		"court":
 			var at: String = args.get("tid", "")
 			if rules.veil != null and rules.veil.why_court(p, at) == "":
@@ -257,7 +245,7 @@ static func _build(out: Array, rules, p: PlayerState, what: String, tid: String,
 		_add(out, "wilds_made", {"tid": tid, "type": into}, true, later)
 
 
-## An army ordered across a border declares war on the way; ending on a foe's land means a fight.
+## Ending on another nation's land occupies it; ending on an enemy army means a fight. Either is a hostile act.
 static func _march(out: Array, rules, p: PlayerState, args: Dictionary) -> void:
 	var a: Dictionary = rules.war.army(int(args.get("army", -1)))
 	var at: Variant = args.get("hex")
@@ -270,60 +258,53 @@ static func _march(out: Array, rules, p: PlayerState, args: Dictionary) -> void:
 		return
 	var sight: PackedByteArray = rules.war.sight(p.pid)
 	var known: Dictionary = rules.s.explored.get(p.pid, {})
-	var met := {}
 	for i in range(1, path.size()):
 		var k: Vector2i = path[i]
 		if not mh.index.has(k) or not (known.has(k) or sight[mh.index[k]] == 2):
 			continue
-		var tid: String = mh.tid[mh.index[k]]
-		if rules.veil != null and rules.veil.is_rift(tid):
-			continue
-		var h: Variant = rules.ter.holder(tid)
-		if h == null or rules.war.allied(p.pid, h) or met.has(h):
-			continue
-		if not rules.war.hostile(p.pid, h):
-			if h is int and not rules.dip.treaty(p.pid, h, "Peace").is_empty():
-				return          # a peace stops the march at the border
-			_declare(out, rules, p, h, false)
-		met[h] = true
+		var h: Variant = rules.ter.holder(mh.tid[mh.index[k]])
+		if h is int and h != p.pid and not rules.dip.treaty(p.pid, h, "Peace").is_empty():
+			return          # a peace stops the march at the border
 	var last: String = mh.tid[mh.index[to]]
 	var holder: Variant = rules.ter.holder(last) if known.has(to) or sight[mh.index[to]] == 2 else null
-	var foe: bool = holder != null and not rules.war.allied(p.pid, holder) and (rules.war.hostile(p.pid, holder) or met.has(holder))
+	var foe: bool = holder != null and not (holder is int and (holder == p.pid or rules.dip.open_border(holder, p.pid)))
 	# or an enemy army in plain sight stands there
-	var seen: Array = rules.s.armies.filter(func(b): return rules.war.hostile(p.pid, b["owner"]) \
+	var seen: Array = rules.s.armies.filter(func(b): return b["owner"] != p.pid and rules.war.hostile(p.pid, b["owner"]) \
 		and rules.ter.army_seen(p.pid, sight, b) and mh.footprint(b).has(to))
 	if foe or not seen.is_empty():
-		_add(out, "battle_won", {"against": holder if foe else seen[0]["owner"]}, false)
+		var other: Variant = holder if foe else seen[0]["owner"]
+		_hostile(out, rules, p, other, false)
+		if not seen.is_empty() or rules.war.hostile(p.pid, other):
+			_add(out, "battle_won", {"against": other}, false)
 	if foe and holder is String:
 		_add(out, "territory_gained", {"tid": last, "how": "conquest"}, false)
 
 
-## A landing on another's land declares war and is fought.
+## A landing on another's land is a hostile act and is fought.
 static func _embark(out: Array, rules, p: PlayerState, args: Dictionary) -> void:
 	var a: Dictionary = rules.war.army(int(args.get("army", -1)))
 	var tid: String = args.get("to", "")
 	if a.is_empty() or a["owner"] != p.pid or not rules.s.T.has(tid):
 		return
 	var h: Variant = rules.ter.holder(tid)
-	if h == null or rules.war.allied(p.pid, h):
+	if h == null or (h is int and (h == p.pid or rules.dip.open_border(h, p.pid) or not rules.dip.treaty(p.pid, h, "Peace").is_empty())):
 		return
-	if not rules.war.hostile(p.pid, h):
-		if h is int and not rules.dip.treaty(p.pid, h, "Peace").is_empty():
-			return
-		_declare(out, rules, p, h, false)
+	_hostile(out, rules, p, h, false)
 	_add(out, "battle_won", {"against": h}, false)
 	if h is String:
 		_add(out, "territory_gained", {"tid": tid, "how": "conquest"}, false)
 
 
-static func _declare(out: Array, rules, p: PlayerState, q: Variant, sure: bool) -> void:
+## What beginning a hostile act would set off, as Diplomacy.hostile_act does it.
+static func _hostile(out: Array, rules, p: PlayerState, q: Variant, sure: bool) -> void:
 	if q == null or rules.s.wars.has(rules.war.war_key(p.pid, q)) or (q is int and (q == p.pid or q < 0)):
 		return
+	_add(out, "hostile", {"on": q, "what": "battle"}, sure)
 	if not q is int:
 		return
-	for t in rules.dip._pacts(p.pid, q):
-		_broken(out, rules, p, t, sure)
-	if rules.dip._trades_with(p.pid, q):
+	if not rules.dip.attack_cost(p.pid, q)["breaks"].is_empty():
+		_add(out, "word_broken", {"against": q}, sure)
+	if rules.dip._routes_between(p.pid, q) > 0:
 		_add(out, "war_with_partner", {"on": q}, sure)
 	# merchants on their way across the new enemy's land are taken
 	for r in rules.s.trade:
@@ -331,77 +312,62 @@ static func _declare(out: Array, rules, p: PlayerState, q: Variant, sure: bool) 
 			_add(out, "route_cut", {}, sure)
 
 
-## Tearing up a treaty: the word broken, and whatever was pledged.
-static func _broken(out: Array, rules, p: PlayerState, t: Dictionary, sure: bool) -> void:
-	var bond: Dictionary = t["surety"].get(p.pid, {})
-	for k in Content.table("DIPLOMACY")["goods"]:
-		var n := mini(int(bond.get(k, 0)), int(rules._have(p, k)))
-		if n > 0:
-			_add(out, "paid", {"key": k, "n": n}, sure)
-	for tid in bond.get("cede", []):
-		if rules.owner_of(tid) == p.pid:
-			_add(out, "territory_lost", {"tid": tid, "how": "ceded"}, sure)
-	_add(out, "word_broken", {"against": t["b"] if t["a"] == p.pid else t["a"]}, sure)
-
-
-static func _break(out: Array, rules, p: PlayerState, id: int) -> void:
-	var t: Dictionary = rules.dip.treaty_by_id(id)
-	if t.is_empty() or (t["a"] != p.pid and t["b"] != p.pid) or (not rules.dip._has_card(t["kind"]) and t["kind"] != "Embargo"):
-		return
-	_broken(out, rules, p, t, true)
-
-
 ## An offer of our own: all of it waits on the other side.
 static func _offer(out: Array, rules, p: PlayerState, offer: Dictionary) -> void:
 	var o := offer.duplicate(true)
 	o["from"] = p.pid
 	if o.has("to") and rules.dip.check(o) == "":
-		_deal(out, rules, o, o.get("give", {}), o.get("get", {}), false, int(o["to"]))
+		out.append_array(deal_deeds(rules, p, o.get("give", []), o.get("get", []), int(o["to"]), false))
 
 
 static func _answer(out: Array, rules, p: PlayerState, args: Dictionary) -> void:
 	var o: Dictionary = rules.dip.offer_by_id(int(args.get("id", -1)))
-	if o.is_empty() or o["to"] != p.pid or o["state"] != "open":
-		return
-	var counter: Dictionary = args.get("counter", {})
-	if not counter.is_empty():
-		var back := counter.duplicate(true)
-		back["to"] = o["from"]
-		_offer(out, rules, p, back)
+	if o.is_empty() or o["to"] != p.pid or o["state"] != "open" or not args.get("yes", false):
 		return
 	# only our own purse is looked at: the other side's stores are secret
-	var mine: Dictionary = o.get("get", {})
-	if args.get("yes", false) and (int(mine.get("rounds", 0)) > 0 or rules.can_pay(p, rules.dip._goods(mine))):
-		_deal(out, rules, o, mine, o.get("give", {}), true, int(o["from"]))
+	if rules.can_pay(p, rules.dip.goods(o.get("get", []))):
+		out.append_array(deal_deeds(rules, p, o.get("get", []), o.get("give", []), int(o["from"]), true))
 
 
-## A deal carried out: `mine` is what we give, `theirs` what we get.
-static func _deal(out: Array, rules, o: Dictionary, mine: Dictionary, theirs: Dictionary, sure: bool,
-		rival: int) -> void:
-	var goods: Dictionary = rules.dip._goods(mine)
-	for k in goods:
-		_add(out, "paid", {"key": k, "n": int(goods[k])}, sure, int(mine.get("rounds", 0)) > 0)
-	goods = rules.dip._goods(theirs)
-	for k in goods:
-		_add(out, "gained", {"key": k, "n": int(goods[k])}, sure, int(theirs.get("rounds", 0)) > 0)
-	for tid in mine.get("cede", []):
-		_add(out, "territory_lost", {"tid": tid, "how": "ceded"}, sure)
-	for tid in theirs.get("cede", []):
-		_add(out, "territory_gained", {"tid": tid, "how": "ceded"}, sure)
-	if theirs.has("settle"):
-		_add(out, "territory_gained", {"tid": theirs["settle"], "how": "expand"}, false)
-	var kind: String = o.get("treaty", {}).get("kind", "")
-	if kind == "Peace":
+## The events a deal would raise for p: `gives` are p's terms, `takes` the other's.
+static func deal_deeds(rules, p: PlayerState, gives: Array, takes: Array, rival: int, sure := false) -> Array:
+	var out: Array = []
+	for held in [false, true]:
+		var goods: Dictionary = rules.dip.goods(gives, held)
+		for k in goods:
+			_add(out, "paid", {"key": k, "n": int(goods[k])}, sure, held)
+		goods = rules.dip.goods(takes, held)
+		for k in goods:
+			_add(out, "gained", {"key": k, "n": int(goods[k])}, sure, held)
+	var ended := false
+	var signed := {}
+	for side in [[gives, "territory_lost"], [takes, "territory_gained"]]:
+		for x in side[0]:
+			match x.get("t", ""):
+				"land":
+					_add(out, side[1], {"tid": x["tid"], "how": "gift"}, sure)
+				"end_war":
+					ended = true
+					for y in x.get("peace", []):
+						if y["p"] == "claim":
+							_add(out, side[1], {"tid": y["tid"], "how": "claim"}, sure)
+							if side[1] == "territory_gained":
+								_add(out, "claimed", {"tid": y["tid"]}, sure)
+						elif y["p"] == "settle" and side[1] == "territory_gained":
+							_add(out, "territory_gained", {"tid": y["tid"], "how": "expand"}, false)
+				"nap", "border":
+					var spec: Dictionary = Content.table("DIPLOMACY")["treaties"][x["t"]]
+					signed[spec["name"]] = maxi(int(signed.get(spec["name"], 0)), rules.dip.rounds_of(x))
+	if ended:
 		_add(out, "peace_signed", {"rival": rival}, sure)
-	elif kind != "":
-		_add(out, "treaty_signed", {"kind": kind, "rival": rival}, sure)
+	for kind in signed:
+		_add(out, "treaty_signed", {"kind": kind, "rounds": signed[kind], "rival": rival}, sure)
+	if rules.dip.hated(rival) and not rules.dip.army_at_border(rival, p.pid):
+		_add(out, "deal_with_hated", {"with": rival}, sure)
+	return out
 
 
 static func _annex(out: Array, rules, p: PlayerState, args: Dictionary) -> void:
-	if args.has("tid"):
-		if rules.dip.annex_check(p, args["tid"]) == "":
-			_add(out, "territory_gained", {"tid": args["tid"], "how": "ceded"})
-		return
 	var k: String = args.get("kingdom", "")
 	if rules.king == null or rules.king.why_annex(p, k) != "":
 		return
@@ -598,10 +564,7 @@ static func _moved(rules, p: PlayerState, need: Dictionary, have: int, deeds: Ar
 			"routes":
 				add = 1 if kind == "route_standing" else 0
 			"treaties":
-				add = 1 if kind == "treaty_signed" and info.get("kind", "") in ["Trade Pact", "Defensive Alliance",
-					"Non-Aggression Pact", "Embargo"] else 0
-			"agents":
-				add = 1 if kind == "agent_placed" else 0
+				add = 1 if kind == "treaty_signed" else 0
 			"units":
 				add = int(info["n"]) if kind == "units_added" else 0
 			"ships":
@@ -613,11 +576,11 @@ static func _moved(rules, p: PlayerState, need: Dictionary, have: int, deeds: Ar
 		n += add
 		if add > 0 and not x["sure"]:
 			sure = false
-	# stores are kept in fractions, and Renown has a ceiling
+	# stores are kept in fractions, and Reputation has a ceiling
 	if need["check"] == "have" and n > 0:
 		var key: String = need["key"]
 		var after: float = float(rules._have(p, key)) + n
-		if key == "renown":
-			after = minf(after, float(rules.q["renown_max"]))
+		if key == "reputation":
+			after = minf(after, float(rules.q["reputation_max"]))
 		n = int(after) - have
 	return [n, sure]

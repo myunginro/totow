@@ -5,8 +5,8 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_dis
 stencil_mode read, compare_not_equal, 7;
 
 uniform vec3 pigment : source_color = vec3(0.7, 0.2, 0.2);
-uniform float wide = 0.021;      // on the map
-uniform float least = 3.0;       // in pixels of a 900-line picture, for when the map is small
+uniform float wide = 0.0105;      // on the map
+uniform float least = 1.5;       // in pixels of a 900-line picture, for when the map is small
 uniform float march = 0.0;
 
 void vertex() {

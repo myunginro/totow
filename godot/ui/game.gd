@@ -18,6 +18,7 @@ const UnitCard := preload("res://ui/unit_card.gd")
 const MoveBar := preload("res://ui/move_bar.gd")
 const PeopleView := preload("res://ui/people_view.gd")
 const AlertSlips := preload("res://ui/alert_slips.gd")
+const Diplomat := preload("res://ui/diplomat.gd")
 const EstatesBar := preload("res://ui/estates_bar.gd")
 const Bits := preload("res://ui/bits.gd")
 const War := preload("res://core/v4/war.gd")
@@ -37,12 +38,14 @@ const POPUPS := {"Units": ["The army list", 1116], "Goods": ["The goods ledger",
 	"Estates": ["The estates", 1116], "Wonders": ["Wonders and the Veil", 1040], "Score": ["The race", 920], "Alerts": ["Alerts", 720], "Log": ["Dispatches", 760]}
 ## the goods in the head plate: [key, icon]. Energy has its seal, the score its own plate, Works its gauge.
 const RESOURCES := [["gold", "gold"], ["Grain", "grain"], ["Materiel", "steel"], ["Luxuries", "lux"],
-	["Fuel", "fuel"], ["renown", "renown"]]
-const RES_HELP := {"gold": "buys cards at a Market, settles debts and pays for agents and mercenaries.",
+	["Fuel", "fuel"]]
+const RES_HELP := {"gold": "buys cards at a Market, settles debts and pays for intrigue and mercenaries.",
 	"Grain": "feeds your people, armies and settlers.", "Materiel": "arms, ships and heavy building.",
 	"Luxuries": "courts, wonders and the Market.", "Fuel": "burnt at Upkeep by rail, engines and industry."}
-const UPGRADES := {"draw": "Draws a card", "cheaper": "Costs 1 less", "plus": "Improved (+)"}
+const UPGRADES := {"draw": "Draw 1", "cheaper": "Costs 1 less", "plus": "Improved (+)"}
 const Feel := preload("res://ui/feel.gd")
+const IconText := preload("res://ui/icon_text.gd")
+const ChoiceBox := preload("res://ui/choice_box.gd")
 const FRAMES := {"intrigue": "card_intrigue", "law": "card_law", "war": "card_war"}
 const WARES := {"card": "Buy the card", "upgrade": "Improve a card", "dev": "A development, built at once", "merc": "Hire mercenaries", "remove": "Remove a card from your deck"}
 const HEADING_NAMES := {"E": "east", "NE": "north-east", "NW": "north-west", "W": "west", "SW": "south-west", "SE": "south-east"}
@@ -111,6 +114,7 @@ var picked_i := -1
 var card_group := ""             # the picked card's open choice: "muster", "develop", ... or "court"
 var muster_shown := ""           # the unit whose full card the muster list shows
 var muster_picks: Array = []      # units gathered to be raised with one card
+var budget := {}                  # the picked card's own choice: its X, payment, discards, region or project
 var muster_into := 0              # the army they join: an id, War.NEW_ARMY, or 0 while the player has not said
 var picking := {}                # a territory is being chosen on the map: {hint, allowed, then}
 var sel_region := ""
@@ -125,13 +129,16 @@ var _click_hex := Terrain.NO_HEX  # the mini-hex of the map click being handled
 var march_plate: PanelContainer   # the move bar (and the confirm button) under the selected army
 var plate_bar: MoveBar
 var plate_points: Label
-var plate_note: Label
-var plate_cover: Label            # "Covers 3 of 5 hexes"
+var plate_cover: Control          # the hexes it covers, of those it may
+var plate_cover_n: Label
+var plate_fight: VBoxContainer    # odds, edges, the cost of starting a war
+var _fight_sig := ""
 var plate_hint: Label
 var plate_btn: Button
 var overlay: Control             # draft / choices
 var choices := Choices.new(self)  # what fills it, and the developments popup
 var alerts: AlertSlips            # the slips under the nation plate
+var diplomat                      # his report slip (ui/diplomat.gd)
 var nation_plate: PanelContainer
 var confirm_box: Control          # "seal anyway?"
 var _confirm_seat := -1
@@ -277,7 +284,7 @@ func _ready() -> void:
 		bird_btn.set_pressed_no_signal(App.settings["bird_eye"])
 		map3d.set_bird(App.settings["bird_eye"], true)
 		map3d.marks.relation = func(q: int) -> String:
-			return "" if q == me else ("m_war" if m.rules.at_war(me, q) else ("m_ally" if m.rules.allied(me, q) else ""))
+			return "" if q == me else ("m_war" if m.rules.at_war(me, q) else ("m_ally" if m.rules.dip.open_border(q, me) else ""))
 		toggles.add_child(bird_btn)
 		yield_btn = _icon_button("land", "What the land gives (Y)\nGoods and troubles of every territory; from further off, of every region.", func(): pass)
 		yield_btn.name = "Yields"
@@ -333,6 +340,8 @@ func _ready() -> void:
 	_build_status_slip()
 	alerts = AlertSlips.new(self)
 	add_child(alerts)
+	diplomat = Diplomat.new(self)
+	add_child(diplomat)
 	# ---- bottom: the hand, across the screen between the piles, resting half below the edge
 	hand = FMHand.new()
 	hand.position = Vector2(HAND_SIDE, vp.y - HAND_H)
@@ -480,6 +489,18 @@ func _draw_energy() -> void:
 	var text := "%d/%d" % [p.energy, m.rules.energy_max(p)]
 	Feel.pips(energy_seal, "%d|%d" % [m.get_instance_id(), me], p.energy, m.rules.energy_max(p))
 	energy_seal.draw_string(FM.font("title"), Vector2(0, at.y + 11), text, HORIZONTAL_ALIGNMENT_CENTER, energy_seal.size.x, 32, FM.LIGHT)
+	var next := _energy_next(p)
+	if next != 0:       # a tag on the seal: kept or owed for the next round
+		var tag := at + Vector2(31, -30)
+		energy_seal.draw_circle(tag, 15.0, FM.PAPER)
+		energy_seal.draw_arc(tag, 15.0, 0.0, TAU, 24, FM.INK, 1.4, true)
+		energy_seal.draw_string(FM.font("strong"), tag + Vector2(-15, 6), "%+d" % next, HORIZONTAL_ALIGNMENT_CENTER, 30, 16,
+			FM.RED if next < 0 else FM.GREEN.darkened(0.2))
+
+## What the next round's Energy gains or loses from what is done now: kept over, lent or owed.
+func _energy_next(p: PlayerState) -> int:
+	var kept := p.energy if m.rules.won != null and m.rules.won.effect(p.pid, "energy_keep") > 0 else mini(p.energy, int(p.boons.get("store", 0)))
+	return kept + p.energy_next
 
 func _open_menu(nm: String) -> void:
 	_close_pile()
@@ -512,6 +533,7 @@ func _deselect() -> void:
 	card_group = ""
 	muster_picks = []
 	muster_into = 0
+	budget = {}
 	picking = {}
 	sel_region = ""
 	sel_territory = ""
@@ -545,6 +567,9 @@ func _land_gives(tid: String) -> Dictionary:
 		marks.append("wonders")
 	if s.T[tid].get("circle", {}).get("found", false):
 		marks.append("place:Circle")
+	var region: String = s.T[tid]["h"]
+	if seen == 2 and m.rules.morale.of(region) <= 1:
+		marks.append("mood:%d" % m.rules.morale.of(region))
 	var goods: Dictionary = m.rules.dev.territory_output(tid) if seen == 2 else {}
 	return {"goods": goods, "pic": FM.place(s.TTYPE.get(tid, "Land")), "marks": marks, "mine": m.rules.owner_of(tid) == me}
 
@@ -563,7 +588,7 @@ func refresh() -> void:
 	var wars: Array = m.rules.wars_of(me).map(func(q): return s.players[q].civ if q is int else Names.kingdom(q))
 	nation_lbl.text = p.civ
 	round_lbl.text = "Round %d of %d" % [min(s.turn, s.rounds), s.rounds]
-	nation_plate.tooltip_text = ("At peace" if wars.is_empty() else "At war with " + ", ".join(wars)) + "\nClick for the log"
+	nation_plate.tooltip_text = ("At peace" if wars.is_empty() else "Hostile with " + ", ".join(wars)) + "\nClick for the log"
 	if s.over:
 		phase_lbl.text = "The game is over"
 	elif not _my_turn():
@@ -586,6 +611,7 @@ func refresh() -> void:
 	_draw_march()                # after the panel, which has just made a new move bar
 	_refresh_piles(p)
 	_refresh_alerts(p)           # before the menu, which may list them
+	_refresh_diplomat()
 	_refresh_menu(p)
 	_refresh_foresight(p)
 	Feel.heard(self)
@@ -624,6 +650,7 @@ func _process(delta: float) -> void:
 	_place_menu()
 	if alerts != null:
 		alerts.visible = _alerts_allowed()
+	_show_diplomat()
 	if online != null:          # the host keeps the clocks
 		online.clock()
 		_place_status()
@@ -676,6 +703,15 @@ func _refresh_alerts(p: PlayerState) -> void:
 	var room := energy_seal.position.y - 8.0 - top      # down to the Energy seal
 	alerts.fill(p, title_w, room)
 	alerts.visible = _alerts_allowed()
+
+## The diplomat's slip hangs under the head plate, out of the way of menus.
+func _refresh_diplomat() -> void:
+	diplomat.fill(Vector2((get_viewport_rect().size.x - right_w) * 0.5 + 60.0, head_plate.position.y + head_plate.size.y + 10.0))
+	_show_diplomat()
+
+func _show_diplomat() -> void:
+	if diplomat != null:
+		diplomat.visible = diplomat.get_meta("on", false) and menu == "" and picking.is_empty() and _alerts_allowed()
 
 ## The seal button: a last word while something urgent is still open.
 func _seal() -> void:
@@ -738,8 +774,9 @@ func _res(icon: String, value: String, tip: String) -> void:
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.tooltip_text = tip
 	h.mouse_filter = Control.MOUSE_FILTER_STOP
-	h.add_child(FM.icon_rect(icon, 22 if get_viewport_rect().size.x >= 1500 else 19))
-	h.add_child(FM.label(value, 17))
+	var wide := get_viewport_rect().size.x >= 1500
+	h.add_child(FM.icon_rect(icon, 21 if wide else 17))
+	h.add_child(FM.label(value, 16 if wide else 14))
 	Feel.tick(h.get_child(1), "%d|%d|%s" % [m.get_instance_id(), me, icon], value)
 	for c in h.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -753,9 +790,9 @@ func _refresh_resources(p: PlayerState) -> void:
 		var value := ""
 		match k:
 			"gold": value = FM.thousands(int(p.gold))
-			"renown": value = str(p.renown)
 			_: value = str(int(p.stock[k]))
 		_res(key[1], value, _res_tip(k, p, led))
+	_standing(p)
 	works_gauge.show_for(p)
 
 func _refresh_score(p: PlayerState) -> void:
@@ -769,16 +806,63 @@ func _refresh_score(p: PlayerState) -> void:
 func _target() -> int:
 	return int(m.rules.q["targets"].get(str(m.state.seats), 18))
 
+## Beside the goods: our Reputation (its gauge in the tooltip), and the nation's mood as a flag.
+func _standing(p: PlayerState) -> void:
+	_res("reputation", str(p.reputation), _res_tip("reputation", p, {}))
+	var rep := res_box.get_child(res_box.get_child_count() - 1)
+	rep.name = "Reputation"
+	var tip: String = rep.tooltip_text
+	rep.set_meta("tip_card", func(_at: Vector2) -> Dictionary:
+		return {"key": "reputation|%d" % p.reputation, "wait": 0.14, "make": func() -> Control: return _rep_card(p.reputation, tip)})
+	var mood: float = m.rules.morale.national(p)
+	var said: String = "National morale %s of 4 (%s): the mood of our regions, weighted by their people." % [_num(mood), m.rules.morale.num("names")[roundi(mood)]]
+	if m.rules.morale.low(p):
+		said += "\nLow: War Weariness while Hostile, and our foes gain war score."
+	for r in m.state.owned(me):
+		if m.rules.morale.of(r) <= 1:
+			said += "\n%s is %s." % [nice(r["name"]), m.rules.morale.mood(r)]
+	var flag := Bits.morale(0 if m.rules.morale.low(p) else maxi(1, roundi(mood)), said, 21 if get_viewport_rect().size.x >= 1500 else 19)
+	flag.name = "Morale"
+	flag.mouse_filter = Control.MOUSE_FILTER_STOP
+	var room := MarginContainer.new()      # clear of the frame's corner
+	room.add_theme_constant_override("margin_left", 4)
+	room.add_theme_constant_override("margin_right", 6)
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	room.add_child(flag)
+	res_box.add_child(room)
+
+func _rep_card(rep: int, tip: String) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.add_child(Bits.reputation(rep, "", Vector2(180, 14)))
+	var l := FM.wrap(FM.label(tip, 14), 0)
+	l.custom_minimum_size.x = 300
+	v.add_child(l)
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", FM.box("panel_single", 14, 10))
+	pc.add_child(v)
+	return pc
+
 ## What a resource is for, and what the next Upkeep is sure to do to it.
 func _res_tip(key: String, p: PlayerState, led: Dictionary) -> String:
 	var t: Array[String] = []
 	match key:
-		"renown":
-			t.append("Renown %d of %d" % [p.renown, 10])
-			t.append("Your name in the world: it scores when high, sways kingdoms and breaks final ties.")
+		"reputation":
+			t.append("Reputation %d of %d" % [p.reputation, 10])
+			t.append("It scores 1 at 7, 2 at 9, and breaks ties.")
+			t.append("At 3 or less anyone may act against us at no cost, and our trade pays less.")
+			for title in p.titles:
+				t.append("Called %s: %s." % [title, m.rules.titles.data(title)["text"]])
 		"energy":
 			t.append("Energy %d of %d" % [p.energy, m.rules.energy_max(p)])
 			t.append("Cards cost Energy to play. It refills each round.")
+			t.append("Spent this round: %d of at most %d." % [p.energy_spent, int(m.rules.q["energy_max_spent"])])
+			var next := _energy_next(p)
+			if next > 0:
+				t.append("Next round: %d more." % next)
+			elif next < 0:
+				t.append("Next round: %d less." % -next)
+			t.append("Drawn %d/%d this round." % [p.drawn, int(m.rules.q["draw_max"])])
 		"vp":
 			t.append("Score %d, first to %d starts the last two rounds" % [p.vp, _target()])
 			for source in p.vp_src:
@@ -856,8 +940,6 @@ func _card_frame(c: String) -> String:
 			return "card_land"
 		"I:":
 			return "card_issue"
-		"T:":
-			return "card_sig"
 	if c.begins_with("C:" + Rules.RITE):
 		return "card_rite"
 	return FRAMES.get(Content.table("CARDS4").get(c.substr(2), {}).get("kind", ""), "card_court")
@@ -865,13 +947,10 @@ func _card_frame(c: String) -> String:
 func make_card(c: String, k: float = 0.5, cost := -2) -> FMCard:
 	var p: PlayerState = m.state.players[me]
 	var cv: int = cost if cost != -2 else m.rules.card_cost(p, c, "resolve" if c.begins_with("I:") else "")
+	if c.begins_with("C:") and Content.table("CARDS4").get(c.substr(2), {}).get("unplayable", false):
+		cv = -1
 	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k)
 	fc.key = c
-	if c.begins_with("I:") and m.rules.iss != null:       # what playing an Issue costs, beside it (ui/card_tips.gd)
-		var price: Dictionary = m.rules.iss.price(p, c)
-		var owed: Dictionary = {"energy": price["energy"]}
-		owed.merge(price["cost"])
-		fc.set_meta("notes", [["To resolve", "Play it and pay %s." % _price(owed) if _price(owed) != "" else "Play it: nothing to pay."]])
 	return fc
 
 ## The hand as shown: online, a card whose play the host has not answered is already gone from it.
@@ -908,8 +987,12 @@ func _refresh_hand(p: PlayerState) -> void:
 		fc.draggable = true
 		fc.selected = i == picked_i and c == picked
 		fc.disabled = not my
-		if my and fc.cost > p.energy:
-			fc.why = "Not enough Energy: this takes %d and you have %d." % [fc.cost, p.energy]
+		if my:
+			var need: int = 1 if fc.cost == m.rules.X_CARD else fc.cost
+			if need > p.energy:
+				fc.why = "Not enough Energy: this takes %d and you have %d." % [need, p.energy]
+			else:
+				fc.why = m.rules.why_no_energy(p, need)
 		if my:
 			fc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		fc._restyle()
@@ -973,10 +1056,14 @@ func _card_options(p: PlayerState, c: String) -> Array:
 		return []
 	if c.begins_with("I:"):
 		return [_entry(p, c, "Resolve it", "resolve", {}, "morale", "Pay its price and the card is gone.")]
-	if c.begins_with("T:"):
-		return [_entry(p, c, "Call on the treaty", "treaty", {}, "peace", "Use what the treaty gives.")]
 	if c.begins_with("R:"):
 		return _region_options(p, c)
+	if _budget_kind(c) != "":
+		return [{"label": "Choose…", "help": Describe.card(m.rules, p, c)["text"], "cost": -1, "price": {}, "why": "", "icon": "energy", "act": func():
+			picked = c
+			picked_i = _held_cards(m.state.players[me]).find(c)
+			card_group = "court"
+			refresh()}]
 	var subs := _court_options(p, c)
 	if subs.size() <= 1:
 		return subs
@@ -1018,12 +1105,6 @@ func _court_options(p: PlayerState, c: String) -> Array:
 	if e.has("op"):
 		for q in rivals:
 			out.append_array(_op_entries(p, c, e["op"], q, q.civ))
-	elif e.has("spymaster"):
-		for q in rivals:
-			out.append(_entry(p, c, "Place an agent in %s" % Names.short(q.civ), "card", {"pid": q.pid}, "m_spy", help))
-			if int(p.agents.get(q.pid, 0)) > 0:
-				for op in Content.table("OPERATIONS")["ops"]:
-					out.append_array(_op_entries(p, c, op, q, "%s, %s" % [op, Names.short(q.civ)], true))
 	elif name == "Embargo":
 		for q in rivals:
 			out.append(_entry(p, c, "Embargo %s" % Names.short(q.civ), "card", {"pid": q.pid}, "war", help))
@@ -1042,11 +1123,10 @@ func _court_options(p: PlayerState, c: String) -> Array:
 	return out
 
 ## One operation against rival q: Steal asks what, Sabotage and Incite ask where.
-func _op_entries(p: PlayerState, c: String, op: String, q: PlayerState, label: String, named := false) -> Array:
+func _op_entries(p: PlayerState, c: String, op: String, q: PlayerState, label: String) -> Array:
 	var base := {"pid": q.pid}
-	if named:
-		base["op"] = op
 	var help: String = Content.table("CARDS4").get(op, {}).get("text", "")
+	label = "%s · %d%%" % [label, m.rules.spy.odds(p, op, {"pid": q.pid})]      # the chance it works
 	if op == "Steal":
 		return Content.table("DIPLOMACY")["goods"].map(func(g):
 			var arg := base.merged({"what": g})
@@ -1168,11 +1248,16 @@ func _refresh_foresight(p: PlayerState) -> void:
 # ------------------------------------------------------------------ the card in the side panel
 func _card_view(p: PlayerState) -> void:
 	army_box.add_child(FM.heading(_card_title(picked), 24))
+	if _budget_kind(picked) != "":
+		_card_words(army_box, picked)
+		if _my_turn() and m.active().pid == me:
+			_budget_view(p, picked)
+		return
 	if card_group not in ["", "court", "develop"]:      # developments are a popup
 		_group_view(p, picked)
 		return
 	var opts := _court_options(p, picked) if card_group == "court" else _card_options(p, picked)
-	_line(army_box, _card_body(picked), 15, FM.INK_SOFT, "italic")
+	_card_words(army_box, picked)
 	if opts.is_empty():
 		_line(army_box, "This card can't be played right now.", 15)
 	for o in opts:
@@ -1180,6 +1265,149 @@ func _card_view(p: PlayerState) -> void:
 	if picked.begins_with("R:") and m.state.regions.has(picked.substr(2)):
 		army_box.add_child(FM.rule())
 		_region_view(picked.substr(2), false)      # the card's own heading names it
+
+## A card's own words in the side panel.
+func _card_words(box: Control, c: String) -> void:
+	var words := IconText.make(_card_body(c), 15, 0.0, FM.INK_SOFT)
+	words.marks = c.begins_with("I:")
+	box.add_child(words)
+
+# ------------------------------------------------------------------ cards with a choice of their own
+## "" for an ordinary card, else what has to be chosen: "pay", "refund", "cycle", "muster_x", "works_x", "ally".
+func _budget_kind(c: String) -> String:
+	if not c.begins_with("C:") or c.begins_with("C:" + Rules.RITE):
+		return ""
+	var e: Dictionary = m.rules.card_effect(m.state.players[me], c.substr(2))
+	for key in [["refund", "refund"], ["cycle", "cycle"], ["muster_x", "muster_x"], ["works_x", "works_x"], ["ally_energy", "ally"]]:
+		if e.has(key[0]):
+			return key[1]
+	return "pay" if Content.table("CARDS4").get(c.substr(2), {}).has("or") else ""
+
+## A row of picture boxes; `key` of `budget` holds what is chosen. Picking clears what hangs on it.
+func _budget_boxes(key: String, items: Array, clears := []) -> void:
+	var flow := _chip_flow()
+	for it in items:
+		var d: Dictionary = it[1]
+		d.merge({"width": 128.0, "height": 60.0})
+		var b: Button = ChoiceBox.make(d)
+		var value: Variant = it[0]
+		b.set_chosen(budget.has(key) and (value in budget[key] if key == "discards" else budget[key] == value))
+		b.pressed.connect(func():
+			if key == "discards":
+				var picks: Array = budget.get(key, []).duplicate()
+				if value in picks:
+					picks.erase(value)
+				else:
+					picks.append(value)
+				budget[key] = picks
+			else:
+				budget[key] = value
+				for other in clears:
+					budget.erase(other)
+			refresh())
+		flow.add_child(b)
+
+## The hand's cards a card may throw away, as [index in hand, box]: copies of one card stay apart.
+func _discardable(p: PlayerState, c: String) -> Array:
+	var out: Array = []
+	var own_seen := false
+	for i in p.hand.size():
+		var card: String = p.hand[i]
+		if card.begins_with("I:") or (card == c and not own_seen):
+			own_seen = own_seen or card == c
+			continue
+		var worth: int = maxi(0, m.rules.card_cost(p, card, ""))
+		var d := {"text": _card_title(card)}
+		if _budget_kind(c) == "refund":
+			d["chips"] = [ChoiceBox.chip(["energy"], "+%d" % worth)]
+		out.append([i, d])
+	return out
+
+func _budget_view(p: PlayerState, c: String) -> void:
+	var kind := _budget_kind(c)
+	var arg := {}
+	var ready := false
+	match kind:
+		"pay":
+			var d: Dictionary = Content.table("CARDS4")[c.substr(2)]
+			_budget_boxes("pay", [["", {"chips": [ChoiceBox.chip(["energy"], str(int(d["energy"])))]}],
+				["goods", {"chips": [ChoiceBox.chip(["energy"], str(int(d["or"]["energy"]))),
+					ChoiceBox.chip(["gold"], str(int(d["or"]["cost"]["gold"])))]}]])
+			ready = budget.has("pay")
+			if budget.get("pay", "") != "":
+				arg = {"pay": budget["pay"]}
+		"refund":
+			_line(army_box, "Discard which card?", 15, FM.INK, "strong")
+			_budget_boxes("discard", _discardable(p, c))
+			ready = budget.has("discard") and budget["discard"] < p.hand.size()
+			if ready:
+				arg = {"discard": p.hand[budget["discard"]]}
+		"cycle":
+			_line(army_box, "Discard which cards?", 15, FM.INK, "strong")
+			_budget_boxes("discards", _discardable(p, c))
+			var picks: Array = budget.get("discards", []).filter(func(i): return i < p.hand.size())
+			ready = not picks.is_empty()
+			arg = {"discards": picks.map(func(i): return p.hand[i])}
+		"ally":
+			var open: Array = m.state.players.filter(func(q): return q.pid != me and m.rules.dip.open_border(q.pid, me))
+			if open.is_empty():
+				_line(army_box, "No nation's border is open to you.", 14, FM.RED, "italic")
+			_budget_boxes("pid", open.map(func(q): return [q.pid, {"title": Names.short(q.civ), "chips": [ChoiceBox.chip(["energy"], "+1")]}]))
+			ready = budget.has("pid")
+			if ready:
+				arg = {"pid": budget["pid"]}
+		"muster_x", "works_x":
+			var most: int = mini(p.energy, int(m.rules.q["energy_max_spent"]) - p.energy_spent)
+			if most < 1:
+				_line(army_box, "No Energy left to spend.", 14, FM.RED, "italic")
+				return
+			_line(army_box, "Spend how much?", 15, FM.INK, "strong")
+			_budget_boxes("x", range(1, most + 1).map(func(n): return [n, {"chips": [ChoiceBox.chip(["energy"], str(n))]}]))
+			if not budget.has("x"):
+				return
+			var x: int = mini(budget["x"], most)
+			arg = {"x": x}
+			if kind == "works_x":
+				_line(army_box, "Into which project?", 15, FM.INK, "strong")
+				var mine: Array = m.rules.ppl.projects(p)
+				if mine.is_empty():
+					_line(army_box, "You have no open project.", 14, FM.RED, "italic")
+				_budget_boxes("project", mine.map(func(j): return [m.rules.project_key(j), {
+					"title": String(j["what"]).capitalize() if j["what"] != "" else String(j["kind"]).capitalize(),
+					"chips": [ChoiceBox.chip(["works"], "%d left" % j["left"])]}]))
+				ready = budget.has("project")
+				if ready:
+					arg["project"] = budget["project"]
+			else:
+				ready = _muster_x_view(p, c, x, arg)
+	if ready:
+		_option_row(army_box, _entry(p, c, "Play", "card", arg, "energy"))
+
+## General Mobilisation: a region, then up to X units; true when there is something to raise.
+func _muster_x_view(p: PlayerState, c: String, x: int, arg: Dictionary) -> bool:
+	_line(army_box, "Raise where?", 15, FM.INK, "strong")
+	_budget_boxes("region", m.state.owned(me).map(func(r): return [r["name"], {"title": nice(r["name"])}]), ["units"])
+	if not budget.has("region") or not m.state.regions.has(budget["region"]):
+		return false
+	var r: Dictionary = m.state.regions[budget["region"]]
+	var picks: Array = budget.get("units", []).slice(0, x)
+	_line(army_box, "%d of %d units. Click a unit to add it." % [picks.size(), x], 14, FM.INK_SOFT, "italic")
+	var chips := _chip_flow()
+	for t in m.rules.war.roster(p, false) + m.rules.war.roster(p, true):
+		if m.rules.war.why_not_raise(p, r, t) != "":
+			continue
+		chips.add_child(_unit_chip(t, func():
+			if picks.size() < x:
+				budget["units"] = picks + [t]
+				refresh()))
+	var chosen := _chip_flow()
+	for i in picks.size():
+		chosen.add_child(_unit_chip(picks[i], func():
+			picks.remove_at(i)
+			budget["units"] = picks
+			refresh()))
+	arg.merge({"region": r["name"], "units": picks})
+	return not picks.is_empty()
 
 ## One option as a button; greyed with the reason under it when it can't be done.
 func _option_row(box: Control, o: Dictionary, help := false) -> Button:
@@ -1534,10 +1762,13 @@ func _drop_box(label: String, help: String, cost: String, act: Callable, icon :=
 	var pic := FM.icon_rect(icon, 52)
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(pic)
-	for row in [[FM.title(label, 20), label], [FM.italic(help, 14, FM.INK_SOFT), help], [FM.title(cost, 16, FM.RED), cost]]:
-		var l: Label = row[0]
+	for row in [[FM.title(label, 20), label], [null, help], [FM.title(cost, 16, FM.RED), cost]]:
 		if row[1] == "":
 			continue
+		if row[0] == null:
+			v.add_child(IconText.make(help, 14, 188.0, FM.INK_SOFT))
+			continue
+		var l: Label = row[0]
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 188
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1727,9 +1958,6 @@ func _refresh_context(p: PlayerState) -> void:
 		_army_view(p, sel_army)
 	elif sel_region != "" and m.state.regions.has(sel_region):
 		_region_view(sel_region)
-	elif _my_turn() and not m.rules.claimable(p).is_empty():
-		army_box.add_child(FM.heading("In revolt", 20))
-		Region.claims(self, army_box, p)
 	else:
 		ctx_panel.visible = false
 	terr_pop.refresh(p)
@@ -2044,6 +2272,11 @@ func _confirm_pin() -> void:
 		return
 	if _march_route()["path"].is_empty() or _march_idle():
 		return
+	var foes := str(_provoked())
+	if App.settings.get("confirm_choices", true) and not _provoked().is_empty() and march_pin.get("asked", "") != foes:
+		march_pin["asked"] = foes       # the first press only shows what it costs
+		refresh()
+		return
 	var cmd := _pin_cmd()
 	march_pin = {}
 	_cover_note = ""
@@ -2066,6 +2299,65 @@ func _refresh_march(_p: PlayerState) -> void:
 	else:
 		march_pin = {}
 		_cover_note = ""
+
+## Would ending a move on this territory start a war? [its holder] or [].
+func _wronged(tid: String) -> Array:
+	var war = m.rules.war
+	var h: Variant = m.rules.ter.holder(tid)
+	if h == null or (m.rules.veil != null and m.rules.veil.is_rift(tid)):
+		return []
+	if h is String:
+		return [] if war.hostile(me, h) else [h]
+	return [] if war.passes(me, h) or war.hostile(me, h) or war.shut_out(me, h) else [h]
+
+## Those the pinned march would make Hostile with us: it ends on their land, or on their army.
+func _provoked() -> Array:
+	var out: Array = []
+	if march_pin.is_empty() or sel_army.is_empty() or m.state.mhex == null or march_field.is_empty() or march_pin["hex"] == march_field["from"]:
+		return out
+	var war = m.rules.war
+	var mh: MiniHex = m.state.mhex
+	out = _wronged(mh.tid[mh.index[march_pin["hex"]]])
+	var sight: PackedByteArray = war.sight(me)
+	for b in m.state.armies:
+		var q: int = b["owner"]
+		if q == me or q < 0 or out.any(func(x): return x is int and x == q) or b["units"].is_empty() or war.hostile(me, q) or war.shut_out(me, q):
+			continue
+		if m.rules.ter.army_seen(me, sight, b) and mh.footprint(b).any(func(k): return march_pin["cover"].has(k)):
+			out.append(q)
+	return out
+
+## What starting on q would cost, as one strip: reputation, the regions that mind, the treaties broken. An old
+## kingdom asks none of these: its crest and the swords.
+func _cost_strip(q: Variant) -> Control:
+	var row := FM.row([], 8)
+	var said: Array = []
+	if q is String:
+		row.add_child(FM.icon_rect("kingdom", 28))
+		row.add_child(FM.icon_rect("war", 26))
+		said.append("This makes us Hostile with %s." % Names.kingdom(q))
+	else:
+		var cost: Dictionary = m.rules.dip.attack_cost(me, q)
+		row.add_child(FM.figure(_emblem(m.state.players[q].civ), Vector2(28, 30)))
+		row.add_child(FM.icon_rect("war", 26))
+		said.append("This makes us Hostile with %s." % m.state.players[q].civ)
+		var rep := int(cost["reputation"])
+		row.add_child(Bits.count("reputation", str(rep), "", FM.RED if rep < 0 else FM.GREEN, 22))
+		said.append("Reputation %d." % rep if rep < 0 else "No reputation lost.")
+		var regions: Array = cost["regions"]
+		if not regions.is_empty():
+			row.add_child(FM.row([Bits.morale(1, "", 22), Bits.figure_text("−1 ×%d" % regions.size(), 15, FM.RED)], 3))
+			said.append("−1 morale in %s: they are tied to them." % ", ".join(regions.map(func(n): return nice(n))))
+		for t in cost["breaks"]:
+			row.add_child(FM.row([FM.icon_rect("broken", 22), Bits.figure_text(t["kind"], 14, FM.RED)], 3))
+			said.append("Breaks our %s." % t["kind"])
+		if cost["cause"] != "":
+			row.add_child(FM.row([FM.icon_rect("offer", 20), Bits.figure_text("cause", 14, FM.GREEN.darkened(0.2))], 3))
+			said.append("We have cause: %s." % cost["cause"])
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var tile := Bits.tile(row)
+	tile.name = "Cost"
+	return Bits.still(tile, ChoiceBox.wrapped("\n".join(said)))
 
 ## The march already ordered for the selected army, or {}.
 func _ordered() -> Dictionary:
@@ -2147,27 +2439,77 @@ func _draw_march() -> void:
 	if route["reach"] > 0:
 		takes = minf(route["cost"][-1], full)
 	plate_bar.set_points(full, full, takes)
-	plate_points.text = "%s of %s" % [_num(takes), _num(full)]
-	var odds := _odds()
-	plate_note.text = "Odds %d%%" % roundi(float(odds["chance"]) * 100.0) if not odds.is_empty() else ""
-	plate_note.visible = plate_note.text != ""
+	plate_points.text = "%s/%s" % [_num(takes), _num(full)]
 	var most := MiniHex.cover_max(a)
-	var thin: bool = _hex_march() and most > 1 and m.rules.ter.thin(a, shown["n"])
-	plate_cover.text = "Covers %d of %d hexes%s" % [shown["n"], most, " · thin: −1 in battle" if thin else ""] if _hex_march() and most > 1 else ""
-	plate_cover.visible = plate_cover.text != ""
-	plate_cover.add_theme_color_override("font_color", FM.RED if thin else FM.INK)
-	var hint_text := ""
+	var wide: bool = _hex_march() and most > 1
+	var thin: bool = wide and m.rules.ter.thin(a, shown["n"])
+	plate_cover.visible = wide
+	plate_cover_n.text = "%d/%d" % [shown["n"], most]
+	plate_cover_n.add_theme_color_override("font_color", FM.RED if thin else FM.INK)
+	plate_cover.tooltip_text = "Covers %d of %d hexes%s" % [shown["n"], most, "\nThin: −1 in battle." if thin else ""]
+	plate_hint.text = _cover_note if not march_pin.is_empty() else ""
+	plate_hint.visible = plate_hint.text != ""
+	var help := "Shaded: how far it can go\nClick a hex there, then click it again to order the march." if _hex_march() else "Click a region, then confirm."
 	if not march_pin.is_empty() and most > 1:
-		hint_text = _cover_note if _cover_note != "" else ("Click hexes to add or drop" if shown["n"] < most else "")
-	plate_hint.text = hint_text
-	plate_hint.visible = hint_text != ""
-	plate_hint.add_theme_color_override("font_color", FM.RED if _cover_note != "" else FM.INK_SOFT)
+		help += " Click hexes to add or drop them from its front."
+	march_plate.tooltip_text = ChoiceBox.wrapped(help)
+	_fill_fight()
 	plate_btn.visible = not march_pin.is_empty()
 	plate_btn.text = _march_word()
 	plate_btn.disabled = _march_idle()
 
+## An edge of battle -> the icon on its chip.
+const EDGE_ICONS := {"Two sides": "front", "Enveloped": "front", "Home ground": "house", "Holding": "hold", "Higher ground": "up",
+	"Forest or hills": "place:Forest", "Walls": "walls", "Entrenched": "dig", "Stalwart": "honours", "Caught on the march": "move",
+	"Cards": "card", "Hungry": "hungry", "Landing": "voyage", "Balloons": "sight"}
+
+## The fight in the floating box: the odds as one bar, each edge as a chip, what starting it costs, storming.
+func _fill_fight() -> void:
+	var odds := _odds()
+	var foes: Array = _provoked()
+	var walled := _walled()
+	var sig := str([odds, foes, walled, march_pin.get("storm", false)])
+	if sig == _fight_sig:
+		return
+	_fight_sig = sig
+	_clear(plate_fight)
+	if not odds.is_empty():
+		var chance := float(odds["chance"])
+		var bar := Bits.odds(chance, 1.0 - chance, 0.0, Vector2(220, 20))
+		bar.name = "Odds"
+		bar.tooltip_text = "Odds of winning %d%%\nStrength %s against %s." % [roundi(chance * 100.0), _num(odds["att"]), _num(odds["def"])]
+		bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		plate_fight.add_child(bar)
+		var edges := HFlowContainer.new()
+		edges.name = "Edges"
+		edges.alignment = FlowContainer.ALIGNMENT_CENTER
+		edges.custom_minimum_size.x = 220
+		for why in odds["why"]:
+			var n := int(why[1])
+			var icon: String = EDGE_ICONS.get(why[0], "edge")
+			var pic: Control = FM.figure(FM.place(icon.trim_prefix("place:")), Vector2(20, 20)) if icon.begins_with("place:") else FM.icon_rect(icon, 20)
+			edges.add_child(Bits.chip([pic, Bits.figure_text("%+d" % n, 14, FM.GREEN.darkened(0.2) if n > 0 else FM.RED)],
+				"%s\n%+d edge %s." % [why[0], n, "for us" if n > 0 else "against us"]))
+		if edges.get_child_count() > 0:
+			plate_fight.add_child(edges)
+		else:
+			edges.free()
+	for q in foes:
+		plate_fight.add_child(_cost_strip(q))
+	if walled:
+		var on: bool = march_pin.get("storm", false)
+		var storm := Bits.act("storm", "", func():
+			march_pin["storm"] = not march_pin.get("storm", false)
+			refresh(), {"px": 26, "width": 42.0, "chosen": on,
+			"tip": "Storm the walls%s\nAssault at once, at a cost, instead of laying siege." % (" (chosen)" if on else "")})
+		storm.name = "Storm"
+		storm.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		plate_fight.add_child(storm)
+
 ## What the confirm button says.
 func _march_word() -> String:
+	if not march_pin.is_empty() and march_pin.get("asked", "") == str(_provoked()) and not _provoked().is_empty():
+		return "Sure? Attack"
 	if not march_pin.is_empty():
 		if not march_field.is_empty() and march_pin["hex"] == march_field["from"]:
 			return "Draw in" if march_pin["cover"].size() < m.state.mhex.footprint(sel_army).size() else "Spread out"
@@ -2205,12 +2547,20 @@ func _build_march_plate() -> void:
 	row.add_child(plate_bar)
 	plate_points = FM.italic("", 14, FM.INK)
 	row.add_child(plate_points)
-	plate_note = FM.italic("", 14, FM.RED)
-	plate_cover = FM.label("", 14)
-	plate_hint = FM.italic("", 13)
-	for l in [plate_note, plate_cover, plate_hint]:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(l)
+	plate_cover_n = FM.label("", 14, FM.INK, "strong")
+	plate_cover = FM.row([FM.icon_rect("s_width", 18), plate_cover_n], 3)
+	plate_cover.name = "Cover"
+	plate_cover.mouse_filter = Control.MOUSE_FILTER_PASS
+	for c in plate_cover.get_children():
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(plate_cover)
+	plate_hint = FM.italic("", 13, FM.RED)
+	plate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(plate_hint)
+	plate_fight = VBoxContainer.new()
+	plate_fight.add_theme_constant_override("separation", 4)
+	v.add_child(plate_fight)
+	_fight_sig = ""
 	plate_btn = FM.button("March", _confirm_pin, "btn_red", 16)
 	plate_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate_btn.focus_mode = Control.FOCUS_NONE
@@ -2235,7 +2585,11 @@ func _place_march_plate() -> void:
 
 ## Under the piece if that hides none of the hexes in question; else below, beside or above them.
 func _plate_spot(at: Vector2, sz: Vector2) -> Vector2:
-	var under := at + Vector2(-sz.x * 0.5, 14)
+	var vp := get_viewport_rect().size
+	var room := Rect2(8, 140, vp.x - 16, vp.y - 140 - FMHand.PEEK * hand_k - 8)     # above the cards
+	if ctx_panel.visible:
+		room.size.x = ctx_panel.position.x - 16
+	var under := (at + Vector2(-sz.x * 0.5, 14)).clamp(room.position, (room.end - sz).max(room.position))
 	if not _hex_march():
 		return under
 	var mh: MiniHex = m.state.mhex
@@ -2253,10 +2607,6 @@ func _plate_spot(at: Vector2, sz: Vector2) -> Vector2:
 		keep = keep.merge(_hex_on_screen(march_pin["hex"], 2.6))
 	if first or not Rect2(under, sz).intersects(keep):
 		return under
-	var vp := get_viewport_rect().size
-	var room := Rect2(8, 140, vp.x - 16, vp.y - 140 - FMHand.PEEK * hand_k - 8)
-	if ctx_panel.visible:
-		room.size.x = ctx_panel.position.x - 16
 	var mid := keep.get_center()
 	for spot in [Vector2(mid.x - sz.x * 0.5, keep.end.y + 4), Vector2(keep.end.x + 8, mid.y - sz.y * 0.5),
 			Vector2(keep.position.x - sz.x - 8, mid.y - sz.y * 0.5), Vector2(mid.x - sz.x * 0.5, keep.position.y - sz.y - 4)]:
@@ -2307,127 +2657,253 @@ func _close_btn() -> Button:
 	b.tooltip_text = "Close"
 	return b
 
+## The panel's cards are smaller on a low screen.
+func _tight() -> int:
+	return 2 if get_viewport_rect().size.y < 800.0 else 1
+
+## One row of square orders over the card: everything on one screen.
 func _army_view(p: PlayerState, a: Dictionary) -> void:
 	var own: bool = a["owner"] == me
-	var card: Control = UnitCard.army(m.rules, a, own, _army_name(a))
-	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var card: Control = UnitCard.army(m.rules, a, own, _army_name(a), _tight())
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if own and _my_turn():
+		_army_row(a)
+		if map3d == null:       # no floating box on the flat map
+			for q in _provoked():
+				army_box.add_child(_cost_strip(q))
+			if not march_pin.is_empty():
+				var go := FM.button(_march_word(), _confirm_pin, "btn_red", 18)
+				go.disabled = _march_idle()
+				army_box.add_child(go)
 	army_box.add_child(card)
-	_line(army_box, nice(a["reg"]), 14, FM.INK_SOFT, "italic")
-	if not own or not _my_turn():
-		return
+	var inside: Control = card.get_child(0)
+	var where := FM.label(nice(a["reg"]), 13, FM.INK_SOFT, "italic")
+	where.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	where.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	where.clip_text = true
+	if own:
+		var row := _supply_row(a)
+		row.add_child(where)
+		inside.add_child(row)
+		var name_row: Control = inside.find_child("NameRow", true, false)
+		if name_row != null and _my_turn():
+			_rename_pen(a, name_row)
+	else:
+		inside.add_child(where)
+
+func _army_row(a: Dictionary) -> void:
 	var order: Dictionary = a.get("order", {})
 	var kind: String = order.get("kind", "")
-	if kind != "":
-		var said := {"march": "Ordered to march%s." % (", storming the walls" if order.get("storm", false) else ""), "hold": "Ordered to hold.",
-			"entrench": "Ordered to dig in.", "raze": "Ordered to raze.", "burn": "Ordered to burn the land.",
-			"embark": "Ordered to take ship."}
-		_line(army_box, said.get(kind, kind), 15, FM.INK, "strong")
-	if not march_pin.is_empty():
-		if _walled():
-			var storm := FM.button("Storm the walls: %s" % ("yes" if march_pin.get("storm", false) else "no"), func():
-				march_pin["storm"] = not march_pin.get("storm", false)
-				refresh(), "btn_slate" if march_pin.get("storm", false) else "btn", 14)
-			storm.tooltip_text = "Assault at once, at a cost, instead of laying siege."
-			army_box.add_child(storm)
-		var go := FM.button(_march_word(), _confirm_pin, "btn_red", 18)
-		go.disabled = _march_idle()
-		foresee(go, func(): return [] if march_pin.is_empty() else _cmd_deeds(_pin_cmd()))
-		army_box.add_child(go)
-	var odds := _odds()
-	if not odds.is_empty():
-		_line(army_box, "Odds of winning: %d%% (%s against %s)" % [roundi(float(odds["chance"]) * 100.0), _num(odds["att"]), _num(odds["def"])], 15, FM.RED)
-		for why in odds["why"]:
-			_line(army_box, "    %s  %+d" % [why[0], int(why[1])], 13, FM.INK_SOFT)
 	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 6)
+	row.name = "Orders"
+	row.add_theme_constant_override("h_separation", 3)
+	row.add_theme_constant_override("v_separation", 3)
 	army_box.add_child(row)
-	row.add_child(_rename_button(a))
 	for o in _army_orders(a):
 		var cmd: Dictionary = o[1]
 		var chosen: bool = kind == cmd["type"] and order.get("id", "") == cmd.get("id", order.get("id", ""))
-		var b := FM.button(o[0], func():
+		var b := _square(o[3], o[0], "%s\n%s" % [o[0], o[2]], chosen, func():
 			march_pin = {}
 			send(cmd)
-			refresh(), "btn_slate" if chosen else "btn", 14)
-		b.tooltip_text = o[2]
+			refresh(), o[4] if o.size() > 4 else "")
+		if cmd["type"] == "claim":
+			_claim_price_on(b, a)
 		foresee_cmd(b, cmd)
 		row.add_child(b)
-	if kind == "march":
-		row.add_child(FM.button("Cancel the march", func():
-			send({"type": "hold", "army": a["id"]})
-			refresh(), "btn", 14))
 	var others: Array = m.rules.war.armies_of(me)
 	if others.size() > 1:
 		var next: Dictionary = others[(others.find(a) + 1) % others.size()]
-		row.add_child(FM.button("Next army ›", _go_to_army.bind(next), "btn", 14))
-	var how := "Shaded on the map: how far it can go. Click a hex there, add or drop the hexes to cover, then click it again to order the march." \
-		if _hex_march() else "Click a region, then confirm."
-	army_box.add_child(FM.wrap(FM.italic(how, 14, FM.GREEN), 0))
+		var go := FM.button("›", _go_to_army.bind(next), "btn", 22)
+		go.name = "Next army"
+		go.tooltip_text = "Next army"
+		go.custom_minimum_size = Vector2(SQUARE, SQUARE)
+		row.add_child(go)
 
-## "Rename" turns into a field with the general's name; Enter keeps it.
-func _rename_button(a: Dictionary) -> Button:
-	var b := FM.button("Rename", func(): pass, "btn", 14)
-	b.name = "Rename"
-	b.tooltip_text = "Give the general another name."
-	b.pressed.connect(func():
+const SQUARE := 46.0
+
+## An order as a square with its icon; the words are its tooltip.
+func _square(icon: String, id: String, tip: String, chosen: bool, run: Callable, why := "") -> Button:
+	var b := Bits.act(icon, "", run, {"tip": tip, "px": 28, "width": SQUARE, "chosen": chosen, "why": why})
+	b.name = id
+	b.custom_minimum_size = Vector2(SQUARE, SQUARE)
+	return b
+
+## A small pen beside the general's name; it, or a double click on the name, turns the name into a field.
+func _rename_pen(a: Dictionary, line: Control) -> void:
+	var name_l: Label = line.get_node("GeneralLabel")
+	var pen := FM.button("", func(): pass, "btn", 12)
+	pen.name = "Rename"
+	pen.tooltip_text = "Rename\nGive the general another name."
+	pen.custom_minimum_size = Vector2(26, 24)
+	var quill := Quill.new()
+	quill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	quill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pen.add_child(quill)
+	line.add_child(pen)
+	var edit := func():
 		var f := LineEdit.new()
 		f.name = "GeneralName"
 		f.max_length = War.NAME_MOST
 		f.text = a["general"].get("name", "")
-		f.custom_minimum_size.x = 210
-		b.add_sibling(f)
-		b.hide()
+		f.custom_minimum_size.x = 180
+		line.add_child(f)
+		name_l.hide()
+		pen.hide()
 		f.grab_focus()
 		f.select_all()
 		f.text_submitted.connect(func(text):
 			send({"type": "rename", "army": a["id"], "name": text})
-			refresh()))
-	return b
+			refresh())
+	pen.pressed.connect(edit)
+	name_l.mouse_filter = Control.MOUSE_FILTER_STOP
+	name_l.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.double_click and ev.button_index == MOUSE_BUTTON_LEFT:
+			edit.call())
 
-## The orders that keep an army where it is: [label, command, tooltip].
+## A steel pen, inked.
+class Quill extends Control:
+	func _draw() -> void:
+		var c := size * 0.5
+		var tip := c + Vector2(-7, 7)
+		var pts := PackedVector2Array([tip, c + Vector2(-4, 0), c + Vector2(5, -8), c + Vector2(8, -5), c + Vector2(0, 4)])
+		draw_colored_polygon(pts, FM.STRAW)
+		pts.append(pts[0])
+		draw_polyline(pts, FM.INK, 1.2, true)
+		draw_line(tip, c + Vector2(1, -1), FM.INK, 1.0, true)
+
+## How far the army is from what feeds it, what that costs a round, and the home edge.
+func _supply_row(a: Dictionary) -> Control:
+	var war = m.rules.war
+	var d: Dictionary = war.supply(a)
+	var far := int(War.num("supply_far"))
+	var n: int = d["distance"]
+	var tip := "Supply: %s%d territor%s from home (our land, rail, open borders, or land occupied a full round)." % ["" if n < far else "at least ", n, "y" if n == 1 else "ies"]
+	tip += "\n%d to %d costs +%d Gold a round; %d or more +%d Gold and −%d morale." % [int(War.num("supply_near")), far - 1,
+		int(War.num("supply_near_gold")), far, int(War.num("supply_far_gold")), int(War.num("supply_far_morale"))]
+	var row := FM.row([Bits.supply(n, d["gold"], tip, d["morale"])], 12)
+	row.name = "Supply"
+	if war.home_ground(a["owner"], a["ter"]):
+		row.add_child(Bits.count("edge", "+1", "Home ground: our army fights +1 better in our own land.", FM.GREEN.darkened(0.25), 20))
+	return row
+
+## On the Claim button: the war score it takes, a pip each, filled as far as we have it.
+func _claim_price_on(b: Button, a: Dictionary) -> void:
+	var owner: Variant = m.rules.ter.holder(a["ter"])
+	var price: int = m.rules.war.claim_price(a["ter"])
+	var have: int = m.rules.dip.war_score(me, owner)
+	var pips := Price.new()
+	pips.name = "Price"
+	pips.have = mini(have, price)
+	pips.price = price
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	pips.offset_top = -10.0
+	b.add_child(pips)
+	var v: Control = b.get_child(0)
+	v.offset_bottom = -12.0
+
+class Price extends Control:
+	var have := 0
+	var price := 3
+
+	func _draw() -> void:
+		var step := minf(8.0, (size.x - 6.0) / price)
+		var x := (size.x - step * (price - 1)) * 0.5
+		for i in price:
+			var at := Vector2(x + i * step, size.y * 0.5 - 1.0)
+			draw_circle(at, step * 0.38, FM.RED if i < have else FM.PAPER)
+			draw_arc(at, step * 0.38, 0.0, TAU, 12, FM.INK, 1.0, true)
+
+## The orders where an army stands: [label, command, tooltip, icon, why it is shut].
 func _army_orders(a: Dictionary) -> Array:
 	var id: int = a["id"]
-	var out: Array = [["Hold", {"type": "hold", "army": id}, "Stay put and stand ready."],
-		["Entrench", {"type": "entrench", "army": id}, "Stay put and dig in: a better defence each round."]]
+	var out: Array = [["Hold", {"type": "hold", "army": id}, "Stay put and stand ready. Calls off a march.", "hold"],
+		["Entrench", {"type": "entrench", "army": id}, "Stay put and dig in: a better defence each round.", "dig"]]
+	var holder: Variant = m.rules.ter.holder(a["ter"])
+	var nation: bool = holder is int and holder != me
+	if nation and m.state.occ.get(a["ter"], -1) == me:
+		var price: int = m.rules.war.claim_price(a["ter"])
+		out.append(["Claim", {"type": "claim", "army": id}, "Claim %s instead of moving, for %d war score (we have %d). It is ours at the next Upkeep if the army still stands there, and takes a Disorder." % [
+			_tname(a["ter"]), price, m.rules.dip.war_score(me, holder)], "land", m.rules.war.claim_check(m.state.players[me], a)])
 	if m.rules.war.may_raze(a):
 		var built: Array = m.rules.dev.built(a["ter"])
-		var share := "Wreck it and carry off a share."
+		var share := "Wreck it and carry off a share." + (" +1 war score, −1 reputation." if nation else "")
 		if built.size() < 2:
-			out.append(["Raze", {"type": "raze", "army": id}, share])
+			out.append(["Raze", {"type": "raze", "army": id}, share, "raze"])
 		else:
 			for d in built:
-				out.append(["Raze %s" % d["id"], {"type": "raze", "army": id, "id": d["id"]}, share])
+				out.append(["Raze %s" % d["id"], {"type": "raze", "army": id, "id": d["id"]}, share, "raze"])
 	if m.rules.war.may_burn(a):
-		out.append(["Burn the land", {"type": "burn", "army": id}, "2 people are lost, the army loots 2 Grain and gains 1 war score."])
+		out.append(["Burn the land", {"type": "burn", "army": id}, "2 people are lost, the army loots 2 Grain and gains 1 war score%s." % (", at 1 reputation" if nation else ""), "burn"])
 	return out
 
 func _fleet_panel(p: PlayerState, f: Dictionary) -> void:
 	var own: bool = f["owner"] == me
-	var card: Control = UnitCard.fleet(m.rules, f, own)
-	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var card: Control = UnitCard.fleet(m.rules, f, own, _tight())
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if own and _my_turn():
+		var order: Dictionary = f.get("order", {})
+		var row := HFlowContainer.new()
+		row.name = "Orders"
+		row.add_theme_constant_override("h_separation", 3)
+		army_box.add_child(row)
+		for o in [["patrol", "Patrol", "Guard the sea it lies in."], ["escort", "Escort", "Protect your trade through these waters."],
+				["raid", "Raid", "Prey on the trade of others."]]:
+			row.add_child(_square(o[0], o[1], "%s\n%s\nClick a lit sea on the map to sail there." % [o[1], o[2]], f.get("mission", "") == o[0], func():
+				send({"type": "mission", "fleet": f["id"], "mission": o[0]})
+				refresh()))
+		for a in m.rules.war.armies_of(me):
+			var coasts := _landings(f, a)
+			if coasts.is_empty():
+				continue
+			var who := _army_name(a)
+			var going: bool = a.get("order", {}).get("kind", "") == "embark"
+			var b := _square("embark", "Embark " + who, "Embark %s\nChoose the coast where it goes ashore." % who, going, func():
+				pick_place("Choose where %s goes ashore" % who, func(t): return coasts.has(t), func(t): _embark(a["id"], f["id"], t)))
+			var tag := FM.label(who.get_slice(".", 0), 11, FM.INK, "strong")
+			tag.position = Vector2(4, 1)
+			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(tag)
+			row.add_child(b)
 	army_box.add_child(card)
-	if not own or not _my_turn():
+
+## Send an army ashore from a fleet; if that starts a war, the cost is shown and asked about first.
+func _embark(army: int, fleet: int, tid: String) -> void:
+	var cmd := {"type": "embark", "army": army, "fleet": fleet, "to": tid}
+	var foes := _wronged(tid)
+	if foes.is_empty() or not App.settings.get("confirm_choices", true):
+		send(cmd)
 		return
-	if f.has("order") and not f["order"].is_empty():
-		_line(army_box, "Ordered to %s." % nice(f["order"]["to"]), 15, FM.INK, "strong")
-	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 6)
-	army_box.add_child(row)
-	for o in [["patrol", "Patrol", "Guard the sea it lies in."], ["escort", "Escort", "Protect your trade through these waters."],
-			["raid", "Raid", "Prey on the trade of others."]]:
-		var b := FM.button(o[1], func():
-			send({"type": "mission", "fleet": f["id"], "mission": o[0]})
-			refresh(), "btn_slate" if f.get("mission", "") == o[0] else "btn", 14)
-		b.tooltip_text = o[2]
-		row.add_child(b)
-	for a in m.rules.war.armies_of(me):
-		var coasts := _landings(f, a)
-		if coasts.is_empty():
-			continue
-		army_box.add_child(FM.button("Embark %s…" % _army_name(a), func():
-			pick_place("Choose where %s goes ashore" % _army_name(a), func(t): return coasts.has(t), func(t):
-				send({"type": "embark", "army": a["id"], "fleet": f["id"], "to": t})), "btn", 14))
-	_line(army_box, "Click a highlighted sea to sail there.", 14, FM.GREEN, "italic")
+	_close_confirm()
+	_confirm_seat = me
+	confirm_box = Control.new()
+	confirm_box.name = "Landing"
+	confirm_box.z_index = 210
+	confirm_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(confirm_box)
+	var dim := ColorRect.new()
+	dim.color = FM.DIM
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	confirm_box.add_child(dim)
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", FM.box("panel", 26, 24))
+	confirm_box.add_child(pc)
+	Feel.popup(confirm_box, pc, "seal")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	pc.add_child(v)
+	_centred(v, FM.title(nice(m.state.T[tid]["h"]), 22), 320)
+	for q in foes:
+		v.add_child(_cost_strip(q))
+	var back := FM.button("Go back", _close_confirm, "btn", 17)
+	var go := FM.button("Land", func():
+		_close_confirm()
+		send(cmd)
+		refresh(), "btn_red", 17)
+	var row := FM.row([back, go], 16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(row)
+	pc.resized.connect(func(): pc.position = ((get_viewport_rect().size - pc.size) / 2.0).round())
 
 ## Where fleet f could land army a this round; empty if it can't take them aboard.
 func _landings(f: Dictionary, a: Dictionary) -> Array:
@@ -2677,7 +3153,7 @@ func _show_results() -> void:
 	pc.add_child(v)
 	v.add_child(FM.plate_head("Twilight of the Old World — Vol. I: The Reckoning", "Pl. %s" % FM.roman(maxi(1, min(m.state.turn, m.state.rounds)))))
 	var ps: Array = m.state.players.duplicate()
-	ps.sort_custom(func(a, b): return [a.vp, a.renown] > [b.vp, b.renown])
+	ps.sort_custom(func(a, b): return [a.vp, a.reputation] > [b.vp, b.reputation])
 	var won: PlayerState = m.state.players[int(m.state.stats.get("winner", ps[0].pid))]
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER

@@ -131,16 +131,16 @@
   "The Forgotten City": {
    "model": "forgotten_city",
    "held": {
-    "renown_every": 3
+    "reputation_every": 3
    },
-   "held_text": "+1 Renown every third round.",
+   "held_text": "+1 Reputation every third round.",
    "restored": {
-    "renown_every": 2,
+    "reputation_every": 2,
     "gold": 1
    },
-   "restored_text": "+1 Renown every second round and +1 Gold each Upkeep.",
-   "held_short": "Renown every 3rd round",
-   "restored_short": "Renown every 2nd, +1 Gold"
+   "restored_text": "+1 Reputation every second round and +1 Gold each Upkeep.",
+   "held_short": "Reputation every 3rd round",
+   "restored_short": "Reputation every 2nd, +1 Gold"
   },
   "The Veil Gate": {
    "model": "veil_gate",
@@ -215,11 +215,11 @@
    "short": "Rites: 1 less strain"
   },
   "The Imperial Regalia": {
-   "text": "+1 Renown every fourth round.",
+   "text": "+1 Reputation every fourth round.",
    "effect": {
-    "renown_every": 4
+    "reputation_every": 4
    },
-   "short": "Renown every 4th round"
+   "short": "Reputation every 4th round"
   },
   "The Court Mask": {
    "text": "No power; it is simply priceless.",
@@ -237,6 +237,43 @@
     "strain_less": 1
    },
    "short": "Rites: 1 less strain"
+  },
+  "Iron Crown of Aio": {
+   "text": "+1 Energy a round. Your estates lose favour twice as fast.",
+   "effect": {
+    "energy": 1,
+    "favour_fast": 1
+   },
+   "short": "+1 Energy, fickle estates"
+  },
+  "Treasury Seal": {
+   "text": "Unspent Energy carries over.",
+   "effect": {
+    "energy_keep": 1
+   },
+   "short": "Energy carries over"
+  },
+  "Clockwork Calendar": {
+   "text": "Every third round, +1 Energy.",
+   "effect": {
+    "energy_every": 3
+   },
+   "short": "+1 Energy every 3rd round"
+  },
+  "Archive Vault": {
+   "text": "You keep your hand at the end of the round.",
+   "effect": {
+    "retain_hand": 1
+   },
+   "short": "Keep your hand"
+  },
+  "Iron Discipline": {
+   "text": "+1 Energy a round. Play at most 4 cards a round.",
+   "effect": {
+    "energy": 1,
+    "card_limit": 4
+   },
+   "short": "+1 Energy, 4 cards"
   }
  },
  "MAGIC": {
@@ -255,7 +292,7 @@
   "horror_strength": 4,
   "horror_growth": 1,
   "strike_every": 2,
-  "rift_renown": 2,
+  "rift_reputation": 2,
   "may_cast": [
    "casts",
    "sparing",
@@ -308,9 +345,9 @@
   },
   "Storm-Callers' Conclave": {
    "demand": {
-    "renown": 1
+    "reputation": 1
    },
-   "demand_text": "1 Renown",
+   "demand_text": "1 Reputation",
    "rite": {
     "fleet_move": 3
    },
@@ -436,9 +473,9 @@
   },
   "Crow Witches' Coven": {
    "demand": {
-    "renown": 1
+    "reputation": 1
    },
-   "demand_text": "1 Renown",
+   "demand_text": "1 Reputation",
    "rite": {
     "wreck": 1
    },
@@ -512,7 +549,7 @@
   "start_relation": 4,
   "arrears_gold": 3,
   "arrears_relation": 2,
-  "arrears_renown": 1,
+  "arrears_reputation": 1,
   "patron_at": 6,
   "annex_at": 8,
   "annex_rounds": 3,

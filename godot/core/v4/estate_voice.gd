@@ -7,7 +7,7 @@ extends RefCounted
 
 const Names := preload("res://ui/names.gd")
 ## Words that are only internal keys.
-const GOODS := {"gold": "Gold", "works": "Works", "renown": "Renown"}
+const GOODS := {"gold": "Gold", "works": "Works", "reputation": "Reputation"}
 
 
 ## The salt a caller passes: the same all round for one seat.

@@ -12,7 +12,7 @@ const EVENT_ICONS := {"treaty_signed": ["peace"], "peace_signed": ["peace"], "tr
 	"warship_built": ["ship"], "sea_battle_won": ["patrol"], "harbour_blockaded": ["embargo"], "route_opened": ["route"],
 	"route_cut": ["cutoff"], "war_with_partner": ["war", "trade"], "built": ["develop"], "paid": ["gold"], "grain_spare": ["grain"],
 	"hunger": ["hungry"], "turned_restless": ["restless"], "occupied": ["occupied"], "razed": ["raze"], "operation_won": ["agent"],
-	"agent_exposed": ["sight", "agent"], "rail_built": ["railway"], "mustered": ["muster"], "coast_landed": ["voyage"]}
+	"intrigue_exposed": ["sight", "agent"], "rail_built": ["railway"], "mustered": ["muster"], "coast_landed": ["voyage"]}
 const UNKNOWN_EVENT := ["estates"]
 ## what patronage or rebellion changes -> [icons, how its number is written: "+" as it is, "-" turned round, "x2"]
 const EFFECTS := {"security": [["hold", "agent"], "+"], "upkeep_gold": [["timer", "gold"], "+"], "upkeep_works": [["timer", "works"], "+"],

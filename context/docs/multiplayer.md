@@ -53,7 +53,7 @@ projects on land out of sight; secret treaties and offers between others; relics
 Own draws: the client gets its own hand and what is in its deck, sorted, but not the order.
 
 `view.gd` lists what is sent. A new variable of `GameState` or `PlayerState` must be put in one of its lists, or the test fails. A rival's units in sight are counted, not named: they arrive as "Levy", and the odds use
-`unseen_power` a unit, as they do offline. Still visible to all: who owns what land, roads and rail, estate favour, laws other than Watch, Renown, score, relics.
+`unseen_power` a unit, as they do offline. Still visible to all: who owns what land, roads and rail, estate favour, laws, reputation, titles, score, relics.
 
 ## Staying up
 

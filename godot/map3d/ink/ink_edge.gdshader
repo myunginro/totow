@@ -15,10 +15,10 @@ void vertex() {
 	vec4 b = PROJECTION_MATRIX * w;
 	vec2 run = (b.xy / b.w - a.xy / a.w) * VIEWPORT_SIZE;
 	vec2 side = length(run) > 1e-5 ? normalize(vec2(-run.y, run.x)) : vec2(0.0, 1.0);
-	a.xy += side * UV.x * OUTLINE * width * VIEWPORT_SIZE.y / 900.0 / VIEWPORT_SIZE * a.w;
+	a.xy += side * UV.x * EDGEW * min(1.0, 3.4 / length(v.xyz)) * width * VIEWPORT_SIZE.y / 900.0 / VIEWPORT_SIZE * a.w;
 	POSITION = a;
 }
 
 void fragment() {
-	ALBEDO = ink_lin(INK);
+	ALBEDO = ink_lin(mix(INK, PAPER, 0.12));
 }

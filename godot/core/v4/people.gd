@@ -526,10 +526,10 @@ func _hunger(p: PlayerState, out: Dictionary) -> void:
 		p.hunger = 0
 		return
 	p.hunger += 1
-	rules.event("hunger", p.pid, {})
 	var hit := {}
 	for tid in out["hungry"]:
 		hit[tid] = int(hit.get(tid, 0)) + 1
+	rules.event("hunger", p.pid, {"tids": hit.keys()})
 	if p.hunger < 2 or hit.is_empty():
 		return
 	var worst: String = hit.keys()[0]
@@ -550,7 +550,8 @@ func _feed_armies(p: PlayerState, grain: int) -> void:
 		wanted += a["units"].size() * (0.5 if Terrain.has_spec(a, "Quartermaster") else 1.0) / 2.0
 		if ceili(wanted) <= supply:
 			a["hungry"] = 0
-			a["morale"] = mini(3, int(a.get("morale", 3)) + 1)
+			var heart := 2 if rules.titles != null and rules.titles.has(p.pid, "Militarist") else 1
+			a["morale"] = mini(3, int(a.get("morale", 3)) + heart)
 			continue
 		a["hungry"] = int(a.get("hungry", 0)) + 1
 		tally("hungry_armies")

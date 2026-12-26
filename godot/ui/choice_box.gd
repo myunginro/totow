@@ -3,6 +3,7 @@
 extends Button
 
 const Feel := preload("res://ui/feel.gd")
+const IconText := preload("res://ui/icon_text.gd")
 const W := 200.0
 const H := 240.0
 const PIC_H := 150.0
@@ -10,20 +11,20 @@ const PAD := 12
 const PER_ROW := 4
 ## goods and counts that have a plain icon: key in the data -> icon
 const GOODS := {"gold": "gold", "works": "works", "Grain": "grain", "Materiel": "steel", "Luxuries": "lux", "Fuel": "fuel",
-	"renown": "renown", "energy": "energy"}
+	"reputation": "reputation", "energy": "energy"}
 const MUSTER_TAGS := {"": "infantry", "cavalry": "cavalry", "guns": "guns"}
 ## roles a building lets a region raise -> the arm's icon
 const ARMS := {"Scout": "cavalry", "Horse": "cavalry", "Gun": "guns", "Guard": "infantry", "Marine": "marine",
 	"Engineer": "engineer", "Engine": "engine"}
 ## a sentence of an effect text that only repeats what the chips already say
-const SAID := "^(([+−-]\\d+ (Grain|Works|Gold|Materiel|Luxuries|Fuel|Renown|room|route slot)s?(: capacity \\+\\d+ in all)?(, )?)+|Burns \\d+ Fuel|Walls \\d+)[.;]?$"
+const SAID := "^(([+−-]\\d+ (Grain|Works|Gold|Materiel|Luxuries|Fuel|Reputation|room|route slot)s?(: capacity \\+\\d+ in all)?(, )?)+|Burns \\d+ Fuel|Walls \\d+)[.;]?$"
 
 var chosen := false                   # picked, waiting for the confirm button
 var _body: Control
 var _pad: Control
 
 
-## d: {title, pic: Control, chips: [], note, why, badge: Control, tip, width, height, pic_h, bare (no paper under pic)}. `why` shuts the box and is shown.
+## d: {title, pic: Control, chips: [], text (a card's own words, drawn with icons), note, why, badge: Control, tip, width, height, pic_h, bare (no paper under pic)}. `why` shuts the box and is shown.
 static func make(d: Dictionary) -> Button:
 	Feel.install()
 	var b: Button = load("res://ui/choice_box.gd").new()
@@ -99,6 +100,8 @@ func _build(d: Dictionary) -> void:
 	var list: Array = d.get("chips", [])
 	if not list.is_empty():
 		_body.add_child(chip_row(list, inner))
+	if d.get("text", "") != "":
+		_body.add_child(IconText.make(d["text"], 14, inner))
 	if d.get("note", "") != "":
 		_body.add_child(_text(FM.italic(d["note"], 14, FM.INK_SOFT), inner))
 	if why != "":

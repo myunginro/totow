@@ -81,7 +81,7 @@ func pay_arrears(p: PlayerState, k: String) -> bool:
 	rules.pay(p, {"gold": int(_q()["arrears_gold"])})
 	s.minor_info[k]["paid"][p.pid] = s.turn
 	_shift(p.pid, k, int(_q()["arrears_relation"]))
-	rules.dip.renown(p, int(_q()["arrears_renown"]), "paid the arrears of %s" % Names.kingdom(k))
+	rules.dip.reputation(p, int(_q()["arrears_reputation"]), "paid the arrears of %s" % Names.kingdom(k))
 	rules.event("kingdom_paid", p.pid, {"kingdom": k})
 	return true
 

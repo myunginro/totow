@@ -280,9 +280,6 @@ func _on_refused(o: Dictionary, why: String) -> void:
 			g.play_refused(o["args"].get("card", ""), why)
 		"offer":
 			Offer.returned(c.seat, o["args"]["offer"])
-		"answer":
-			if o["args"].has("counter"):
-				Offer.returned(c.seat, o["args"]["counter"])
 
 
 # ------------------------------------------------------------------ the host's menu

@@ -10,8 +10,10 @@ const Feel := preload("res://ui/feel.gd")
 const BASE := Vector2(320, 460)      # card size; it draws at `scale_k`
 const Ink := preload("res://ui/ink.gd")
 const Shape := preload("res://ui/card_shape.gd")
+const IconText := preload("res://ui/icon_text.gd")
+const X_COST := -3                   # the seal of a card that takes X Energy (Rules.X_CARD)
 ## frame name -> [kind shown on the card, wash colour]
-const KINDS := {"card_land": ["Land", "6e7d45"], "card_court": ["Court", "3f5f86"], "card_sig": ["Treaty", "c8972f"],
+const KINDS := {"card_land": ["Land", "6e7d45"], "card_court": ["Court", "3f5f86"],
 	"card_intrigue": ["Intrigue", "72589a"], "card_issue": ["Issue", "b4453a"], "card_law": ["Law", "8a6a3c"],
 	"card_war": ["War", "8c4a2f"], "card_rite": ["Rite", "4b7f86"]}
 
@@ -139,23 +141,12 @@ func build() -> void:
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.add_child(tl)
 	var box: Rect2 = lay["body"]
-	var body_px := maxi(int(25 * k), 9)
-	while body_px > maxi(int(20 * k), 9) and not _body_fits(body_px, box.size * k):
-		body_px -= 1
-	var bl := FM.label(body_text, body_px, FM.INK)
-	bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bl.add_theme_constant_override("line_spacing", -3)
+	var bl := IconText.fitted(body_text, box.size * k, maxi(int(25 * k), 9), FM.INK, frame == "card_issue")
 	bl.position = box.position * k
-	bl.size = box.size * k
-	bl.clip_text = true
-	bl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	bl.max_lines_visible = 5
-	bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	face.add_child(bl)
-	if cost >= 0:
-		var cl := FM.title(str(cost), int(32 * k), FM.LIGHT)
+	if cost >= 0 or cost == X_COST:
+		var cl := FM.title("X" if cost == X_COST else str(cost), int(32 * k), FM.LIGHT)
 		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cl.size = Vector2(60, 60) * k
@@ -165,14 +156,6 @@ func build() -> void:
 		_cost_label = cl
 	back = null
 	_restyle()
-
-
-## Whether the body text, wrapped at this size, stays within five lines and its box.
-func _body_fits(px: int, box: Vector2) -> bool:
-	var f := FM.font("body")
-	var h := f.get_multiline_string_size(body_text, HORIZONTAL_ALIGNMENT_CENTER, box.x, px).y
-	var lines := roundi(h / f.get_height(px))
-	return lines <= 5 and h - 3.0 * (lines - 1) <= box.y
 
 
 func _colour() -> Color:
@@ -236,7 +219,7 @@ func _draw_lines(c: Control) -> void:
 		Ink.line(ci, Vector2(near, tag_y * k), Vector2(far, tag_y * k), Color(FM.INK, 0.55), 1.0, int(side) + 7)
 		Ink.diamond(ci, Vector2(far + side * 5.0 * k, tag_y * k), 4.0 * k, col)
 	c.draw_string(f, Vector2((c.size.x - w) * 0.5, tag_y * k + tag * 0.34), String(kind[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, tag, FM.INK_SOFT)
-	if cost >= 0:      # the wax cost seal
+	if cost >= 0 or cost == X_COST:      # the wax cost seal
 		var at := Vector2(42, 42) * k
 		var poor := why != "" and not disabled
 		var wax := 40.0 * k

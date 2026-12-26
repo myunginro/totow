@@ -143,7 +143,7 @@ static func court(name: String, e: Dictionary) -> Texture2D:
 		[["envoy", "peace", "treaty"], "actions", "treaty"], [["spies", "covert"], "actions", "letters"],
 		[["college", "expedition", "discovery"], "actions", "academy"], [["seek_circle", "mages", "rite"], "events", "ritual"],
 		[["route", "route_slot", "market", "subs", "gold_per_route"], "actions", "port"], [["gold"], "actions", "gold"],
-		[["renown"], "actions", "summit"], [["calm", "purge", "cure", "policy"], "actions", "decree"]]
+		[["reputation"], "actions", "summit"], [["calm", "purge", "cure", "policy"], "actions", "decree"]]
 	for row in by:
 		for k in row[0]:
 			if e.has(k):

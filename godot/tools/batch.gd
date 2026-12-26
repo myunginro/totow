@@ -35,8 +35,8 @@ func _init() -> void:
 		var seen := {"first_war": 0, "events": stats}
 		m.state.event.connect(func(e):
 			var kind: String = e["kind"]
-			if kind == "war" and String(e.get("text", "")).contains(" declares war "):
-				kind = "declaration"
+			if kind == "war" and String(e.get("text", "")).contains(" are now Hostile"):
+				kind = "hostile_pair"
 				if seen["first_war"] == 0:
 					seen["first_war"] = e["turn"]
 			seen["events"][kind] = seen["events"].get(kind, 0.0) + 1.0)

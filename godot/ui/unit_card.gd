@@ -83,12 +83,13 @@ static func unit(t: String, hp := 10.0, merc := false) -> Control:
 
 
 ## An army. `full` = false for a rival's: only its size shows, never what is in it.
-static func army(rules, a: Dictionary, full := true, title := "") -> Control:
+## `tight` 1 or 2: the card for the side panel, on one screen (2 on a low one).
+static func army(rules, a: Dictionary, full := true, title := "", tight := 0) -> Control:
 	var s: GameState = rules.s
 	var who: PlayerState = s.players[a["owner"]]
 	var units: Array = a["units"]
 	var g: Dictionary = a.get("general", {})
-	var v := _plate(title if title != "" else ("Army of %s" % Names.place(a["reg"])))
+	var v := _plate(title if title != "" else ("Army of %s" % Names.place(a["reg"])), tight)
 	if not full:
 		_kind(v, "infantry", who.civ)
 		_count(v, "s_men", "%d unit%s" % [units.size(), "" if units.size() == 1 else "s"], "")
@@ -111,6 +112,9 @@ static func army(rules, a: Dictionary, full := true, title := "") -> Control:
 		traits.append([false, "%d idle: no %s" % [cold.size(), lack], "Half power and move until their running costs are paid."])
 	if units.any(func(u): return u.get("merc", false)):
 		traits.append([false, "Mercenaries", "1 Gold each at Upkeep; they desert if unpaid."])
+	if tight > 0:
+		_army_tight(rules, v, a, traits, tight)
+		return v.get_meta("plate")
 	# the general, with what the army can do beside the portrait
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 1)
@@ -139,13 +143,89 @@ static func army(rules, a: Dictionary, full := true, title := "") -> Control:
 	return v.get_meta("plate")
 
 
-static func fleet(rules, f: Dictionary, full := true) -> Control:
+## The army on one screen: portrait beside name, strength of numbers and traits; the numbers in two columns.
+static func _army_tight(rules, v: Control, a: Dictionary, traits: Array, tight: int) -> void:
+	var units: Array = a["units"]
+	var g: Dictionary = a.get("general", {})
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 1)
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if g.get("name", "") != "":
+		var name := FM.label("Gen. " + g["name"], 16 if tight == 1 else 14, FM.INK, "strong")
+		name.name = "GeneralLabel"
+		var line := FM.row([name], 6)
+		line.name = "NameRow"
+		side.add_child(line)
+	_trait_rows(side, traits)
+	var cap: int = rules.war.army_cap(a)
+	var bar := Bar.new()
+	bar.share = units.size() / float(cap)
+	bar.col = FM.GREEN if bar.share > 0.6 else (FM.GOLD if bar.share > 0.3 else FM.RED)
+	bar.custom_minimum_size = Vector2(60, 11)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var count := FM.row([FM.icon_rect("s_men", 20), FM.label("%d/%d" % [units.size(), cap], 15, FM.INK, "strong"), bar], 6)
+	_tip(count, "%d of %d units\nUnits in the army, and the most it can hold. Battles won: %d." % [units.size(), cap, int(g.get("wins", 0))])
+	side.add_child(count)
+	var colour: Color = rules.s.players[a["owner"]].color
+	var face := Vector2(64, 76) if tight == 1 else Vector2(46, 55)
+	v.add_child(FM.row([Portrait.make(g.get("spec", ""), int(a["id"]), colour, face), side], 8))
+	_morale(v, a)
+	var help := int(Terrain.has_spec(a, "Sapper"))
+	for u in units:
+		help += int(Terrain.has_tag(u["t"], "artillery") or Terrain.has_tag(u["t"], "sapper"))
+	var grid := _stats_grid(v)
+	_cell(grid, "s_power", "Strength", rules.war.strength(units), FULL["strength"], "The power of all its units.")
+	_cell(grid, "s_move", "Move", rules.ter.army_mp(a), FULL["move"], "Set by its slowest unit.")
+	_cell(grid, "s_sight", "Sight", MiniHex.sight_of(a), FULL["sight"], "Hexes seen around it, one more from high ground.")
+	_cell(grid, "s_siege", "Siege", 1 + mini(help, int(Content.table("WAR")["siege_bonus_max"])), FULL["siege"], "Walls brought down each round.")
+	_cell(grid, "s_width", "Frontage", rules.s.mhex.footprint(a).size(), FULL["width"], "Hexes it stands on.")
+	_cell(grid, "s_dug", "Entrenched", int(a.get("dug", 0)), FULL["dug"], "Edge in defence, one for each round dug in.")
+	_cell(grid, "s_eat", "Grain eaten", units.size() * (0.25 if Terrain.has_spec(a, "Quartermaster") else 0.5), FULL["eats"], "Each Upkeep; the total for all your armies is rounded up.", true)
+	_needs(grid, units)
+	_roster(v, units, 58 if tight == 1 else 46)
+
+
+static func _stats_grid(v: Control) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 2)
+	v.add_child(grid)
+	return grid
+
+
+## One number in a narrow column: icon, number, bar; the word is in the tooltip.
+static func _cell(grid: Control, icon: String, label: String, value, full: float, tip: String, bad := false) -> void:
+	_stat(grid, icon, "", value, full, "%s\n%s" % [label, tip], bad)
+	var row: Control = grid.get_child(grid.get_child_count() - 1)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.get_child(1).hide()
+	row.get_child(3).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+## The running costs as icons, in the grid's last place.
+static func _needs(grid: Control, units: Array) -> void:
+	var sum := _upkeep_of(units)
+	if sum.is_empty():
+		return
+	var row := FM.row([FM.icon_rect("timer", 20)], 4)
+	for k in sum:
+		row.add_child(FM.icon_rect(GOODS_ICON.get(k, "works"), 20))
+		row.add_child(FM.label("%d" % sum[k], 15, FM.INK, "strong"))
+	_tip(row, "Needs %s each Upkeep." % Words.goods(sum))
+	grid.add_child(row)
+
+
+static func fleet(rules, f: Dictionary, full := true, tight := 0) -> Control:
 	var s: GameState = rules.s
 	var ships: Array = f["ships"]
 	var who: String = "Pirates" if f["owner"] < 0 else s.players[f["owner"]].civ
-	var v := _plate("Fleet in %s" % Names.place(f["sea"]))
-	_kind(v, "ship", who if not full else "On %s" % f["mission"])
-	_count(v, "ship", "%d ship%s" % [ships.size(), "" if ships.size() == 1 else "s"], "")
+	var v := _plate("Fleet in %s" % Names.place(f["sea"]), tight)
+	if tight == 0 or not full:      # in the panel the lit order says the mission
+		_kind(v, "ship", who if not full else "On %s" % f["mission"])
+		_count(v, "ship", "%d ship%s" % [ships.size(), "" if ships.size() == 1 else "s"], "")
 	if not full:
 		v.add_child(_note("What they are, your lookouts can't tell."))
 		return v.get_meta("plate")
@@ -160,6 +240,15 @@ static func fleet(rules, f: Dictionary, full := true) -> Control:
 		sum["carry"] += int(d.get("carry", 0))
 		speed = mini(speed, int(d["speed"]))
 	_health(v, now / maxf(1.0, ships.size()), "%d%% afloat" % roundi(100.0 * now / maxf(1.0, ships.size())))
+	if tight > 0:
+		var grid := _stats_grid(v)
+		_cell(grid, "s_guns", "Guns", sum["guns"], FULL["all_guns"], "What the fleet hits with.")
+		_cell(grid, "s_hull", "Hull", sum["hull"], FULL["all_hull"], "The hits it takes to sink it all.")
+		_cell(grid, "ship", "Speed", (speed if speed < 9 else 0) + int(f.get("boost", 0)), FULL["speed"], "Seas crossed in a round, set by its slowest ship.")
+		_cell(grid, "s_carry", "Carries", sum["carry"], FULL["all_carry"], "Units it can land.")
+		_needs(grid, ships)
+		_roster(v, ships, 58 if tight == 1 else 46)
+		return v.get_meta("plate")
 	_stat(v, "s_guns", "Guns", sum["guns"], FULL["all_guns"], "What the fleet hits with.")
 	_stat(v, "s_hull", "Hull", sum["hull"], FULL["all_hull"], "The hits it takes to sink it all.")
 	_stat(v, "ship", "Speed", (speed if speed < 9 else 0) + int(f.get("boost", 0)), FULL["speed"], "Seas crossed in a round, set by its slowest ship.")
@@ -184,9 +273,13 @@ static func chip(t: String, hp := 10.0, merc := false, n := 1, cold := false) ->
 
 
 # ------------------------------------------------------------------ parts
-static func _plate(title: String) -> VBoxContainer:
+static func _plate(title: String, tight := 0) -> VBoxContainer:
 	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", FM.box("panel", 16, 16))
+	var frame: StyleBox = FM.box("panel", 16, [16, 10, 7][tight])
+	if tight > 0:       # the supply line keeps clear of the corners
+		frame = frame.duplicate()
+		frame.content_margin_bottom += 8
+	pc.add_theme_stylebox_override("panel", frame)
 	pc.custom_minimum_size.x = W
 	pc.set_meta("card", true)       # its icons' tips stand at its edge (ui/tips.gd)
 	pc.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -194,13 +287,14 @@ static func _plate(title: String) -> VBoxContainer:
 	v.add_theme_constant_override("separation", 3)
 	pc.add_child(v)
 	v.set_meta("plate", pc)
-	var l := FM.title(title, 23)
+	var l := FM.title(title, [23, 20, 18][tight])
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(l)
-	var o := Flourish.new()
-	o.custom_minimum_size.y = 9
-	v.add_child(o)
+	if tight == 0:
+		var o := Flourish.new()
+		o.custom_minimum_size.y = 9
+		v.add_child(o)
 	return v
 
 
@@ -341,7 +435,7 @@ static func _running(v: Control, units: Array) -> void:
 
 
 ## The units of an army or fleet: one chip for each kind, hurt ones on their own.
-static func _roster(v: Control, units: Array) -> void:
+static func _roster(v: Control, units: Array, px := 58) -> void:
 	_rule(v)
 	var kinds := {}
 	for u in units:
@@ -352,7 +446,9 @@ static func _roster(v: Control, units: Array) -> void:
 	flow.add_theme_constant_override("h_separation", 4)
 	flow.add_theme_constant_override("v_separation", 4)
 	for k in kinds:
-		flow.add_child(chip(k[0], k[1], k[2], kinds[k], k[3]))
+		var c := chip(k[0], k[1], k[2], kinds[k], k[3])
+		c.custom_minimum_size = Vector2(px, px)
+		flow.add_child(c)
 	v.add_child(flow)
 
 

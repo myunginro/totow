@@ -30,6 +30,10 @@ Cards, buildings and units are not final: no fine-tuning of single ones yet.
 - [ ] Fuel piles up (35 a nation at the end). Decided Dec 24: no new Fuel system; the user is rebalancing buildings so that some need goods at Upkeep (factories, trains and so on). Cards, buildings and units are not final, so hold off tuning them
 - [x] Four CPU games under the population rules (Dec 24; see implementation_audit.md)
 - [x] The first 2 people of a territory live off the land; computers farm when hungry and soak up spare Works; sim reports on people (Dec 24)
+- [x] Third pass (Dec 25): open war, Claims, supply distance, yes/no deals, causes, reputation, intrigue cards, region morale and ties, titles, Energy costs 0-3 and the cards that bend it, in the rules, the screens and the computers
+- [ ] Balance of the third pass: no CPU game has been played with it
+- [ ] Choosing 1 of 2 plans at setup
+- [x] Grievances fade after 6 rounds (`grievance_rounds`, Dec 26)
 - [ ] Watch the target of 18: reached in round 12 and 13 in two of four games
 - [x] Computers plan in the background while people plan (`core/plan_ahead.gd`), and sight and the map's redraw after a round are several times faster (Dec 24)
 - [x] Old v3 modules removed from `core/`; uncommitted edits to them are kept in `context/old_rules_v3_edits.patch`
@@ -43,7 +47,7 @@ Cards, buildings and units are not final: no fine-tuning of single ones yet.
 - [ ] One shared offer/accept/refuse system for loans, ship sales and contracts
 
 ### Fleshing out mechanics
-- [ ] Make alliances, border disputes and road destruction actually happen
+- [ ] Make border disputes and road destruction actually happen
 - [ ] Replace approximated nation perks and cloned special units with real ones
 - [ ] Settle which nation designs are current, and add Delavresse and Vask to the rulebook
 
@@ -60,7 +64,7 @@ Cards, buildings and units are not final: no fine-tuning of single ones yet.
 Design: [cpu_design.md](cpu_design.md). Feature gaps: [implementation_audit.md](implementation_audit.md).
 
 - [ ] Raise national units
-- [ ] Form alliances and use diplomacy and peace terms sensibly
+- [ ] Watch computers make war, claim, deal and sue for peace in full games (built Dec 25, checked on hand-made positions)
 - [ ] Play each new nation mechanic, built alongside the mechanic itself
 - [ ] Make difficulty levels meaningfully different
 
@@ -76,9 +80,11 @@ Design: [cpu_design.md](cpu_design.md). Feature gaps: [implementation_audit.md](
 - [x] Tooltips that come at once and explain every icon, and why an action is unavailable (`ui/tips.gd`, `data/v4/icon_tips.json`, Dec 25)
 - [x] Region panel with true territory shapes; choices as picture boxes with a confirm button; fuel shortage on a map; Estates, Goods, Wonders, Score, Log with icons (Dec 25)
 - [x] Side panel without scrolling, build popup on an empty slot, army tabs, territories named region + type; Works gauge; tip over a territory; keyword boxes beside cards; new card look; End turn (Dec 25)
-- [ ] Map look: six mock-ups made (Dec 25), the user to pick
-- [ ] Card texts that need their box to be understood: Mercenary Band (its Gold is never taken), Engineers' Survey, Estate Grievance, Rites, Debt Due, Broken Seal, Issues
-- [ ] River defence bonus: in the rulebook, not in the code
+- [x] Map look J, "colour where people rule": ruled land painted in full colour, the rest left as a pen drawing, on tiers like stacked paper with a pen line and light shade (picked and built Dec 26)
+- [x] Nations as a web of relations with reputation rings; deal sheet with two trays; a named diplomat who reports (Dec 25)
+- [x] Morale flags, titles, Claims, supply and the price of starting a war on the screens (Dec 25)
+- [ ] Art for: diplomats, title medals, morale flags, the marks of pact, open border, withdraw, threat, claim and frontier
+- [x] Card texts rewritten, with icons in place of the words for goods (`ui/icon_text.gd`, Dec 25)
 - [x] Loading screen, with the match and the map made on another thread; hex grid drawn as floating tiles; layer of goods over the map (Dec 25)
 - [ ] Art set 2: prompts written (`context/art_prompts/set2/`), pictures to be made in Codex, then cut and fitted
 - [x] Armies look like one body: massed men with one outline round them, counters as a setting (Dec 25)
@@ -123,7 +129,7 @@ Full findings, style guide, icons and art assets still to make: [ui_review.md](u
 - [x] Planned marches and sailings are drawn as arrows (`Map3D.show_orders`, Dec 24)
 - [x] Trade routes with their merchant, occupied land hatched, Restless land flagged (`Map3D._draw_signs`, Dec 24)
 - [x] Zoomed out, the map becomes a political plan with crests, names and flags (`map3d/plan_marks.gd`), and a button or V looks straight down (`Map3D.set_bird`, Dec 25)
-- [x] Choosing where to build (or settle, cede, annex) floats tiles over every territory on offer, with a heavy ring where the building would stand (`Map3D.show_sites`, `Game.pick_place`, Dec 25)
+- [x] Choosing where to build (or settle, cede) floats tiles over every territory on offer, with a heavy ring where the building would stand (`Map3D.show_sites`, `Game.pick_place`, Dec 25)
 - [x] New top of the screen: score plate, nation plate (opens the Log), estates strip with speech notes (`ui/estates_bar.gd`), goods and four menus at the right (Dec 25)
 - [ ] Write the estates' own lines in `data/v4/estate_lines.json` once the estates are final (all slots empty; neutral lines show meanwhile)
 - [ ] Battles: figures that attack and fall (now a ring, the winner's name, and the retreat)

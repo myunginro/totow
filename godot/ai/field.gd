@@ -9,6 +9,7 @@ static func plan(c: Dictionary, army_ids: Array, fleet_ids: Array) -> void:
 	var rules = c["rules"]
 	var mine: Array = army_ids.map(func(i): return rules.war.army(i)).filter(func(a): return not a.is_empty() and not a["units"].is_empty())
 	mine.sort_custom(func(a, b): return rules.war.strength(a["units"]) > rules.war.strength(b["units"]))
+	mine = _claim(c, mine)
 	var goals := _goals(c)
 	var claimed := {}
 	var aboard := _embark(c, mine, fleet_ids)
@@ -16,6 +17,26 @@ static func plan(c: Dictionary, army_ids: Array, fleet_ids: Array) -> void:
 		if not aboard["armies"].has(a["id"]):
 			_army(c, a, goals, claimed)
 	_fleets(c, fleet_ids.filter(func(i): return not aboard["fleets"].has(i)))
+
+
+## Claim what pays, the best first; returns the armies still free to move.
+static func _claim(c: Dictionary, mine: Array) -> Array:
+	var rules = c["rules"]
+	var p: PlayerState = c["p"]
+	var able: Array = mine.filter(func(a): return rules.war.claim_check(p, a) == "")
+	able.sort_custom(func(a, b): return Brain.land_value(c, a["ter"]) > Brain.land_value(c, b["ter"]))
+	var done := {}
+	for a in able:
+		if rules.war.claim_check(p, a) == "" and rules.order(p, "claim", {"army": a["id"]}):
+			done[a["id"]] = true
+	return mine.filter(func(a): return not done.has(a["id"]))
+
+
+## May this nation or kingdom be fought: at war already, or the one this turn's plan attacks?
+static func foe(c: Dictionary, h: Variant) -> bool:
+	if h == null:
+		return false
+	return c["rules"].war.hostile(c["p"].pid, h) or (h is int and h == c.get("target", -1))
 
 
 ## Territories worth marching on or back to: [tid, value].
@@ -33,8 +54,14 @@ static func _goals(c: Dictionary) -> Array:
 		elif c["threat"].has(tid) or (s.occ.has(tid) and h is int and h == p.pid):
 			# a garrison that can see off what is near needs less help
 			v = float(w["territory"]) * (0.6 if _holds_alone(c, tid) else 1.3)
-		elif h != null and rules.war.hostile(p.pid, h) and s.occ.get(tid, -1) != p.pid:
+		elif s.occ.get(tid, -1) == p.pid:
+			# hold it until it can be Claimed
+			v = float(w["territory"]) * 0.9 if _worth_holding(c, tid) else 0.0
+		elif foe(c, h):
 			v = float(w["territory"]) * (1.6 if s.TTYPE.get(tid, "") == "Capital" else 1.0) + _feeds(c, tid)
+		elif c["wary"].has(tid):
+			# a strange army at the door
+			v = float(w["territory"]) * 0.5
 		if v > 0.0:
 			out.append([tid, v])
 	# bring soldiers down to the coast where an empty transport waits for an enemy out of marching reach
@@ -47,6 +74,13 @@ static func _goals(c: Dictionary) -> Array:
 			if rules.war._navy().seas_of(tid).any(func(x): return waters.has(x)):
 				out.append([tid, float(w["territory"]) * 0.7])
 	return out
+
+
+## Is there, or nearly, the war score to Claim this occupied land?
+static func _worth_holding(c: Dictionary, tid: String) -> bool:
+	var rules = c["rules"]
+	var h: int = rules.owner_of(tid)
+	return h >= 0 and c["left"] > 1 and rules.dip.war_score(c["p"].pid, h) + 2 >= rules.war.claim_price(tid)
 
 
 ## Would the walls and the people of tid beat off the enemies beside it?
@@ -87,7 +121,7 @@ static func _keeping(c: Dictionary, tid: String) -> bool:
 	var h: Variant = rules.ter.holder(tid)
 	if not h is int or rules.dip.war_score(p.pid, h) < rules.dip.war_score(h, p.pid):
 		return false
-	return c["s"].T[tid]["adj"].keys().any(func(u): return rules.owner_of(u) == p.pid)
+	return _worth_holding(c, tid) or c["s"].T[tid]["adj"].keys().any(func(u): return rules.owner_of(u) == p.pid)
 
 
 ## Land we will not keep is stripped instead of marching on: burnt for its Grain and people, else a building razed.
@@ -101,6 +135,10 @@ static func _strip(c: Dictionary, a: Dictionary) -> bool:
 	if _foes_near(c, rules.ter.army_hex(a)).any(func(b): return rules.war.strength(b["units"]) > rules.war.strength(a["units"]) * 0.5):
 		return false
 	var hungry: bool = int(a.get("hungry", 0)) > 0 or c["food"]["short"] > 0
+	# it costs a name: only the hated, who have little to lose, or the starving
+	var hated: bool = rules.dip.free_to_attack(-1, p.pid)
+	if not hated and not hungry:
+		return false
 	if rules.war.may_burn(a) and (hungry or rules.ppl.count(tid) >= int(c["w"]["burn_people"])):
 		return rules.order(p, "burn", {"army": a["id"]})
 	return rules.war.may_raze(a) and rules.order(p, "raze", {"army": a["id"]})
@@ -126,13 +164,13 @@ static func _landings(c: Dictionary) -> Array:
 	var rules = c["rules"]
 	var s: GameState = c["s"]
 	var p: PlayerState = c["p"]
-	if c["wars"].is_empty():
+	if c["wars"].is_empty() and c.get("target", -1) < 0:
 		return []
 	var out: Array = []
 	var navy = rules.war._navy()
 	for tid in s.T:
 		var h: Variant = rules.ter.holder(tid)
-		if h != null and rules.war.hostile(p.pid, h) and s.occ.get(tid, -1) != p.pid \
+		if foe(c, h) and s.occ.get(tid, -1) != p.pid \
 				and not s.T[tid]["adj"].keys().any(func(u): return rules.owner_of(u) == p.pid) and not navy.seas_of(tid).is_empty():
 			out.append(tid)
 	out.sort()
@@ -187,12 +225,14 @@ static func _warships(c: Dictionary, sea: String) -> bool:
 	return c["s"].fleets.any(func(f): return f["sea"] == sea and navy.guns(f) > 0.0 and rules.war.hostile(c["p"].pid, f["owner"]))
 
 
-## May the army set foot here without starting a war nobody chose?
+## May the army end its march here without starting a war nobody chose?
 static func _open_to(c: Dictionary, tid: String) -> bool:
 	var rules = c["rules"]
 	var p: PlayerState = c["p"]
 	var h: Variant = rules.ter.holder(tid)
-	if h == null or rules.veil.is_rift(tid) or rules.war.hostile(p.pid, h) or rules.war.allied(p.pid, h):
+	if h is int and (rules.war.shut_out(p.pid, h) or rules.dip.barred(p.pid, c["s"].T[tid]["h"])):
+		return false
+	if h == null or rules.veil.is_rift(tid) or foe(c, h) or rules.war.passes(p.pid, h):
 		return true
 	# a soldier's nation, or anyone racing for points, will take on an old kingdom next door
 	return h is String and (p.focus == "war" or c["late"]) and c["wars"].is_empty() and Cpu.borders(rules, p, h)
@@ -203,8 +243,44 @@ static func _foes_near(c: Dictionary, hex: Vector2i) -> Array:
 	var s: GameState = c["s"]
 	var ring: Array = [hex]
 	ring.append_array(MiniHex.neighbours(hex))
-	return s.armies.filter(func(b): return not b["units"].is_empty() and rules.war.hostile(c["p"].pid, b["owner"]) \
+	return s.armies.filter(func(b): return not b["units"].is_empty() and b["owner"] != c["p"].pid \
+			and (rules.war.hostile(c["p"].pid, b["owner"]) or b["owner"] == c.get("target", -2)) \
 			and s.mhex.footprint(b).any(func(k): return ring.has(k)))
+
+
+## Is there an army here that marching on would turn into an enemy?
+static func _bystander(c: Dictionary, keys: Array) -> bool:
+	var rules = c["rules"]
+	var p: PlayerState = c["p"]
+	return c["s"].armies.any(func(b): return b["owner"] >= 0 and b["owner"] != p.pid and not b["units"].is_empty() \
+			and b["owner"] != c.get("target", -1) and not rules.war.hostile(p.pid, b["owner"]) \
+			and not rules.war.passes(p.pid, b["owner"]) and c["s"].mhex.footprint(b).any(func(k): return keys.has(k)))
+
+
+## The roads of the trade an army would cut by standing on them: nations it has no quarrel with.
+static func _peaceful_routes(c: Dictionary) -> Dictionary:
+	if not c.has("peaceful_routes"):
+		var rules = c["rules"]
+		var p: PlayerState = c["p"]
+		var out := {}
+		for r in c["s"].trade:
+			var q: int = r["owner"]
+			if q == p.pid or q == c.get("target", -1) or r["state"] == "captured" or rules.war.hostile(p.pid, q) \
+					or rules.war.passes(p.pid, q):
+				continue
+			for k in r["path"]:
+				out[Vector2i(k[0], k[1])] = true
+		c["peaceful_routes"] = out
+	return c["peaceful_routes"]
+
+
+## Gold-like cost of ending a round at tid, far from home.
+static func _supply_cost(c: Dictionary, tid: String) -> float:
+	var cache: Dictionary = c.get_or_add("supply_cost", {})
+	if not cache.has(tid):
+		var x: Dictionary = c["rules"].war.supply({"owner": c["p"].pid, "ter": tid})
+		cache[tid] = float(x["gold"]) * float(c["w"]["supply_gold"]) - float(x["morale"]) * float(c["w"]["supply_morale"])
+	return cache[tid]
 
 
 static func _distance(mh: MiniHex, a: Vector2i, b: Vector2i) -> float:
@@ -226,7 +302,7 @@ static func _rate(c: Dictionary, a: Dictionary, from: Vector2i, hex: Vector2i, g
 	var score := 0.0
 	var storm := false
 	var foes := _foes_near(c, hex)
-	var foreign: bool = h != null and not rules.war.allied(p.pid, h) and s.occ.get(tid, -1) != p.pid
+	var foreign: bool = h != null and not rules.war.passes(p.pid, h) and s.occ.get(tid, -1) != p.pid
 	if faltering(c, a) and (not foes.is_empty() or foreign):
 		# hold back until fed and fuelled
 		score -= float(w["territory"])
@@ -244,7 +320,10 @@ static func _rate(c: Dictionary, a: Dictionary, from: Vector2i, hex: Vector2i, g
 	elif foreign:
 		var odds: Dictionary = rules.war.odds(a, hex, [])
 		var chance := float(odds.get("chance", 0.0))
-		var need := float(t["kingdom_odds"] if h is String and not rules.war.hostile(p.pid, h) else t["attack_odds"])
+		# the first blow of a war should be a good one
+		var need := float(t["attack_odds"])
+		if not rules.war.hostile(p.pid, h):
+			need = float(t["kingdom_odds"] if h is String else t["open_odds"])
 		var prize: float = float(w["territory"]) + Needs.yearly(c, rules.dev.base_out(tid)) + _feeds(c, tid)
 		if rules.war.walls_left(tid) > 0:
 			storm = chance >= float(t["storm_odds"])
@@ -253,6 +332,11 @@ static func _rate(c: Dictionary, a: Dictionary, from: Vector2i, hex: Vector2i, g
 			score += prize * chance if chance >= need else -prize * (1.0 - chance)
 	if c["threat"].has(tid):
 		score += float(w["territory"]) * 0.8
+	if s.occ.get(tid, -1) == p.pid and _worth_holding(c, tid):
+		score += float(w["territory"]) * 0.8
+	score -= _supply_cost(c, tid)
+	if rules.owner_of(tid) != p.pid and _peaceful_routes(c).has(hex):
+		score -= float(w["territory"])
 	# otherwise, get closer to something worth having
 	var pull := 0.0
 	for goal in goals:
@@ -295,6 +379,8 @@ static func _army(c: Dictionary, a: Dictionary, goals: Array, claimed: Dictionar
 		if claimed.has(k):
 			continue
 		var tid: String = mh.tid[mh.index[k]]
+		if not _open_to(c, tid) or _bystander(c, [k]):
+			continue
 		var key: Variant = k if not _foes_near(c, k).is_empty() else tid
 		if not spots.has(key) or field["cost"].get(k, 99.0) < field["cost"].get(spots[key], 99.0):
 			spots[key] = k
@@ -306,7 +392,7 @@ static func _army(c: Dictionary, a: Dictionary, goals: Array, claimed: Dictionar
 	for key in spots:
 		var hex: Vector2i = spots[key]
 		var path: Array = ter.march_path(field, hex)["path"]
-		if path.is_empty() or not path.slice(1).all(func(k): return _open_to(c, mh.tid[mh.index[k]])):
+		if path.is_empty():
 			continue
 		var rate := _rate(c, a, from, hex, goals)
 		var v: float = rate[0] - float(field["cost"].get(hex, 0.0)) * 0.01
@@ -317,9 +403,21 @@ static func _army(c: Dictionary, a: Dictionary, goals: Array, claimed: Dictionar
 			storm = rate[1]
 	claimed[best] = true
 	if best != from:
-		rules.order(p, "march", {"army": id, "hex": [best.x, best.y], "storm": storm})
+		var args := {"army": id, "hex": [best.x, best.y], "storm": storm}
+		# a wide line must not lap over a stranger's army
+		if _bystander(c, ter.cover_default(a, field, best)):
+			args["cover"] = [[best.x, best.y]]
+		rules.order(p, "march", args)
 	elif not c["wars"].is_empty() or not c["threat"].is_empty():
 		rules.order(p, "entrench", {"army": id})
+
+
+static func _strangers(c: Dictionary, sea: String) -> bool:
+	var rules = c["rules"]
+	var p: PlayerState = c["p"]
+	return c["s"].fleets.any(func(f): return f["sea"] == sea and f["owner"] >= 0 and f["owner"] != p.pid and not f["ships"].is_empty() \
+			and not rules.war.hostile(p.pid, f["owner"]) and not rules.war.passes(p.pid, f["owner"]) \
+			and not rules.war.passes(f["owner"], p.pid))
 
 
 ## In war, raid and lie off an enemy harbour; in peace, guard the trade.
@@ -331,16 +429,13 @@ static func _fleets(c: Dictionary, ids: Array) -> void:
 	var targets: Array = []
 	for tid in s.T:
 		var h: Variant = rules.ter.holder(tid)
-		if h != null and s.TTYPE.get(tid, "") == "Harbour" and rules.war.hostile(p.pid, h):
+		if s.TTYPE.get(tid, "") == "Harbour" and foe(c, h):
 			targets.append(tid)
 	targets.sort()
 	var trades: bool = s.trade.any(func(r): return r["owner"] == p.pid and r["sea"])
 	for f in s.fleets:
 		if f["owner"] != p.pid or not ids.has(f["id"]) or f["ships"].is_empty():
 			continue
-		var mission := "raid" if not c["wars"].is_empty() else ("escort" if trades else "patrol")
-		if f.get("mission", "") != mission:
-			rules.order(p, "mission", {"fleet": f["id"], "mission": mission})
 		var way: Array = []
 		var aims: Array = targets
 		if _capacity(c, f) > 0 and navy.guns(f) == 0.0:
@@ -351,5 +446,12 @@ static func _fleets(c: Dictionary, ids: Array) -> void:
 				var path: Array = navy.route(f["sea"], sea)
 				if not path.is_empty() and (way.is_empty() or path.size() < way.size()):
 					way = path
+		var to: String = way[mini(navy.speed(f), way.size() - 1)] if way.size() > 1 else f["sea"]
+		# a raider goes for every foreign warship it meets, so not where strangers lie
+		var mission := "escort" if trades else "patrol"
+		if not c["wars"].is_empty() and not _strangers(c, to):
+			mission = "raid"
+		if f.get("mission", "") != mission:
+			rules.order(p, "mission", {"fleet": f["id"], "mission": mission})
 		if way.size() > 1:
-			rules.order(p, "sail", {"fleet": f["id"], "to": way[mini(navy.speed(f), way.size() - 1)]})
+			rules.order(p, "sail", {"fleet": f["id"], "to": to})

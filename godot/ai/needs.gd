@@ -80,7 +80,7 @@ static func running(c: Dictionary, key: String) -> int:
 static func due(c: Dictionary, key: String) -> int:
 	match key:
 		"gold":
-			return c["costs"]["land"] + c["costs"]["mercs"] + running(c, key)
+			return c["costs"]["land"] + c["costs"]["mercs"] + c["costs"]["supply"] + running(c, key)
 		"Grain":
 			return c["food"]["people"] + c["food"]["armies"] + running(c, key)
 	return running(c, key)

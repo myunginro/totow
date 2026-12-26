@@ -42,12 +42,27 @@ each mechanic is used. A mechanic that CPUs never use is a CPU bug or a design b
 
 Influence map, then goals and needs, then whole-turn search, then tuning.
 
-## Gaps to close now
+## What the CPU does about war, deals and Energy
 
-The CPU now values mini-hex resources (Produce, expansion and voyage sites, tier building, enhancement picks), uses
-spy networks, watchers and sweeps, and builds storage and land works. These were checked only by calling the decision
-functions directly: no CPU games have been run, so their weights are untuned. It still has not been run in full games
-since roads changed. CPUs also now keep more spies (2 in wartime, 1 when there is a rival worth an agent).
+Weights are in `data/v4/ai.json` (`war`, `diplomacy`, `card`, `weight`); how it judges a deal offered to it is the `cpu`
+table of `data/v4/diplomacy.json`.
+
+- **War** (`ai/brain.gd` `war_value`): a target in reach is scored from the land it would take (yield, people, wonder,
+  Conquest points) against strength near the border, distance, the cost in reputation and tied regions
+  (`dip.attack_cost`) and the trade lost. It never breaks a Non-aggression. The war starts when an army marches in
+  (`ai/field.gd`), which wants better odds for that first blow, counts supply cost, and keeps off peaceful nations'
+  armies, routes and fleets. It Claims whatever it can, holds occupied land until it can, and burns or razes only
+  when already hated or starving. Strange armies at the border draw it back to defend.
+- **Peace:** offers End War when losing, weary, out of war score, or low in morale; names Claims, reparations and
+  Honours when ahead.
+- **Deals:** at most two offers a round: barter, Non-aggression with strong neighbours, Open Border with trade
+  partners, demands of the weak.
+- **Energy** (`ai/plan.gd`): the set of plays is searched within the round's budget, the spending cap and the card
+  limit. Energy cards go first; Requisition and Cabinet Reshuffle give up the cards they discard; stored Energy and
+  Austerity are priced on what is left over; X cards are offered at every X that can be paid.
+
+The weights have only been checked in hand-made positions, never in full games. Not weighed: the Merchant Prince and
+Militarist titles.
 
 ## Sources
 

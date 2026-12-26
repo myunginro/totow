@@ -273,8 +273,7 @@ func _retire(old: Dictionary, into: Dictionary) -> void:
 func _settled(tid: String, holdings: Array) -> void:
 	s.occ.erase(tid)
 	s.restless.erase(tid)
-	s.T[tid].erase("ceded_to")        # a peace's marks go with the owner who got them
-	s.T[tid].erase("fresh")
+	s.T[tid].erase("claimed")         # a Claim goes with the owner who made it
 	var owner: int = rules.owner_of(tid)
 	s.projects = s.projects.filter(func(j): return j["tid"] != tid or j["pid"] == owner)
 	if rules.dev != null:

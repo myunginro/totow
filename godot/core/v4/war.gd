@@ -97,45 +97,164 @@ func hostile(pid: int, other: Variant) -> bool:
 	return rules.at_war(pid, other)
 
 
-func allied(pid: int, other: Variant) -> bool:
-	var dip: Variant = rules.get("dip")
-	return other is int and (other == pid or (dip != null and dip.allied(pid, other)))
-
-
-## Marching or landing on another's land without leave declares war. False: a peace keeps the army out.
-func enter(pid: int, other: Variant) -> bool:
-	if other == null or allied(pid, other) or hostile(pid, other):
-		return true
-	var dip: Variant = rules.get("dip")
-	if dip == null or (other is int and not dip.treaty(pid, other, "Peace").is_empty()):
+## May pid's army stand on host's land: its own, or under an Open Border?
+func passes(pid: int, host: Variant) -> bool:
+	if not host is int or host < 0 or pid < 0:
 		return false
-	dip.declare(s.players[pid], other)
-	return hostile(pid, other)
+	return host == pid or (rules.get("dip") != null and rules.dip.open_border(host, pid))
 
 
-## A battle won against a nation is worth 1 Renown, once a round.
-func renown_for_win(pid: int) -> void:
-	var key := "renown_win_%d" % pid
-	if int(s.stats.get(key, -1)) == s.turn:
-		return
-	s.stats[key] = s.turn
+## Does pid see what `other` sees (other's land is open to it)?
+func sees(pid: int, other: Variant) -> bool:
+	if not other is int or other < 0 or pid < 0:
+		return false
+	return other == pid or (rules.get("dip") != null and rules.dip.sees(pid, other))
+
+
+## Has an End War signed this round closed `other`'s border to pid?
+func shut_out(pid: int, other: Variant) -> bool:
 	var dip: Variant = rules.get("dip")
-	if dip != null:
-		dip.renown(s.players[pid], 1, "Won a battle")
-	else:
-		rules.gain(s.players[pid], "renown", 1)
+	return dip != null and other is int and other >= 0 and pid >= 0 and other != pid and not dip.treaty(pid, other, "Peace").is_empty()
 
 
-## War score for pid in its war with `other`; a battle also counts toward the two a peace conquest needs.
-func add_score(pid: int, other: Variant, points: int, battle := false) -> void:
-	if pid < 0 or (other is int and other < 0):
+## Has pid's army agreed by deal to stay out of this territory's region (Withdraw)?
+func barred(pid: int, tid: String) -> bool:
+	return pid >= 0 and rules.get("dip") != null and rules.dip.barred(pid, s.T[tid]["h"])
+
+
+## A hostile act against a nation or an old kingdom. Pirates are nobody's war.
+func act(pid: int, other: Variant, what: String, tid := "") -> void:
+	if rules.get("dip") == null or other == null or pid < 0 or (other is int and (other < 0 or other == pid)):
 		return
-	var w: Dictionary = s.wars.get(war_key(pid, other), {})
-	if w.is_empty():
+	rules.dip.hostile_act(pid, other, what, tid)
+
+
+## War score for pid against another nation, for a row of WAR_SCORE (its own number of points, if given).
+func score(pid: int, other: Variant, row: String, points := -1) -> void:
+	if pid < 0 or not other is int or other < 0 or rules.get("dip") == null:
 		return
-	w["score"][str(pid)] = int(w["score"].get(str(pid), 0)) + points
-	if battle:
+	var t: Dictionary = Content.table("WAR_SCORE")
+	var n: int = points if points >= 0 else int(t[row])
+	if n > 0:
+		rules.dip.add_score(pid, other, n, t["why"][row])
+
+
+## A battle won: nothing against a loser with one unit and no walls, else 1 and 1 per 2 more units they lost
+## than the winner.
+func score_battle(pid: int, other: Variant, had: int, lost: int, own_lost: int, walled := false) -> void:
+	var t: Dictionary = Content.table("WAR_SCORE")
+	if had >= int(t["battle_least"]) or walled:
+		score(pid, other, "battle", int(t["battle"]) + maxi(0, lost - own_lost) / int(t["battle_per_units"]))
+
+
+## A battle fought between two nations: a war's peace may ask for Honours after enough of them.
+func fought(pid: int, other: Variant) -> void:
+	var w: Dictionary = s.wars.get(war_key(pid, other), {}) if other is int and other >= 0 else {}
+	if not w.is_empty():
 		w["battles"] = int(w.get("battles", 0)) + 1
+
+
+# ================================================================== home, supply and claims
+## Is this the nation's own territory, where its armies fight harder?
+func home_ground(pid: int, tid: String) -> bool:
+	return pid >= 0 and rules.owner_of(tid) == pid
+
+
+## Has pid held this occupation for a full round?
+func _held(pid: int, tid: String) -> bool:
+	return s.occ.get(tid, -1) == pid and int(s.occ_since.get(tid, s.turn)) < s.turn
+
+
+func _supplies(pid: int, tid: String) -> bool:
+	return passes(pid, rules.owner_of(tid)) or _held(pid, tid)
+
+
+## Territories from army a to the nearest that supplies it, counted no further than `supply_far` (also the
+## answer when no land leads there).
+func _from_home(a: Dictionary) -> int:
+	var far := int(num("supply_far"))
+	var been := {a["ter"]: true}
+	var ring: Array = [a["ter"]]
+	for d in far:
+		if ring.any(func(t): return _supplies(a["owner"], t)):
+			return d
+		var next: Array = []
+		for t in ring:
+			for u in s.T[t]["adj"]:
+				if not been.has(u):
+					been[u] = true
+					next.append(u)
+		ring = next
+	return far
+
+
+## What army a's distance from home costs it each Upkeep: {"distance", "gold", "morale"}.
+func supply(a: Dictionary) -> Dictionary:
+	var d := _from_home(a)
+	var far: bool = d >= int(num("supply_far"))
+	var gold := int(num("supply_far_gold")) if far else int(num("supply_near_gold")) if d >= int(num("supply_near")) else 0
+	return {"distance": d, "gold": gold, "morale": -int(num("supply_far_morale")) if far else 0}
+
+
+## The Gold all of pid's armies cost in supply.
+func supply_of(pid: int) -> int:
+	var total := 0
+	for a in armies_of(pid):
+		total += int(supply(a)["gold"])
+	return total
+
+
+## The war score a Claim of this territory takes.
+func claim_price(tid: String) -> int:
+	var t: Dictionary = Content.table("CLAIM")
+	if s.TTYPE.get(tid, "") == "Capital":
+		return int(t["capital"])
+	return int(t["wonder"] if s.wonders.has(tid) else t["territory"])
+
+
+## Why this army can't Claim where it stands ("" = it can). Its owner's other Claims this round count.
+func claim_check(p: PlayerState, a: Dictionary) -> String:
+	if a.is_empty() or a["owner"] != p.pid or a["units"].is_empty():
+		return "Choose one of your armies"
+	var tid: String = a["ter"]
+	var owner: Variant = rules.ter.holder(tid)
+	if not owner is int or owner == p.pid or s.occ.get(tid, -1) != p.pid:
+		return "You don't occupy it"
+	if not _held(p.pid, tid):
+		return "Occupy it for a round first"
+	var price := claim_price(tid)
+	var claims := 0
+	for b in armies_of(p.pid):
+		if b["id"] == a["id"] or b["order"].get("kind", "") != "claim" or rules.ter.holder(b["ter"]) != owner:
+			continue
+		if b["ter"] == tid:
+			return "Already claimed this round"
+		price += claim_price(b["ter"])
+		claims += 1
+	if rules.territories_of(owner).size() - claims <= int(Content.table("CLAIM")["floor"]):
+		return "Their last lands can't be claimed"
+	if rules.dip.war_score(p.pid, owner) < price:
+		return "Needs war score %d" % price
+	return ""
+
+
+## Claims whose army still stands there, with the score still to pay, change hands.
+func _settle_claims() -> void:
+	var claims: Array = s.claims.duplicate()
+	s.claims.clear()
+	claims.sort_custom(func(x, y): return [x["pid"], x["army"]] < [y["pid"], y["army"]])
+	for c in claims:
+		var pid: int = c["pid"]
+		var tid: String = c["tid"]
+		var a := army(int(c["army"]))
+		var owner: Variant = rules.ter.holder(tid)
+		if a.is_empty() or a["ter"] != tid or s.occ.get(tid, -1) != pid or not owner is int or not hostile(pid, owner):
+			continue
+		var price := claim_price(tid)
+		if rules.dip.war_score(pid, owner) < price or rules.territories_of(owner).size() <= int(Content.table("CLAIM")["floor"]):
+			continue
+		rules.dip.spend_score(pid, owner, price, "Claim of %s" % Names.territory(s, tid))
+		rules.dip.transfer(s.players[owner], s.players[pid], tid, "claim")
 
 
 # ================================================================== armies and generals
@@ -442,8 +561,8 @@ func muster_sites(p: PlayerState, r: Dictionary, units: Array, tid: String, into
 
 ## How one Muster of these units would go: {"at": [territory per unit], "pay": {payer: cost}}, where the payer is ""
 ## for the nation or a besieged territory paying from its own output. {} if it can't raise them all.
-func _muster_plan(p: PlayerState, r: Dictionary, units: Array, tid: String, into := 0) -> Dictionary:
-	if units.is_empty() or units.size() > rules.ppl.muster_cap(p, r):
+func _muster_plan(p: PlayerState, r: Dictionary, units: Array, tid: String, into := 0, most := 0) -> Dictionary:
+	if units.is_empty() or units.size() > (most if most > 0 else rules.ppl.muster_cap(p, r)):
 		return {}
 	var found := muster_sites(p, r, units, tid, into)
 	if found["why"] != "":
@@ -474,13 +593,13 @@ func _muster_plan(p: PlayerState, r: Dictionary, units: Array, tid: String, into
 	return {"at": at, "pay": pay}
 
 
-func can_muster(p: PlayerState, r: Dictionary, units: Array, tid := "", into := 0) -> bool:
-	return not _muster_plan(p, r, units, tid, into).is_empty()
+func can_muster(p: PlayerState, r: Dictionary, units: Array, tid := "", into := 0, most := 0) -> bool:
+	return not _muster_plan(p, r, units, tid, into, most).is_empty()
 
 
-## Raise units (or build ships at a Harbour) with a region card: all of them, or none.
-func muster(p: PlayerState, r: Dictionary, units: Array, tid := "", into := 0) -> bool:
-	var plan := _muster_plan(p, r, units, tid, into)
+## Raise units (or build ships at a Harbour) with a card: all of them, or none. `most` lifts the region's cap (an X card).
+func muster(p: PlayerState, r: Dictionary, units: Array, tid := "", into := 0, most := 0) -> bool:
+	var plan := _muster_plan(p, r, units, tid, into, most)
 	if plan.is_empty():
 		return false
 	for payer in plan["pay"]:
@@ -614,7 +733,8 @@ func burn(a: Dictionary) -> void:
 	s.stats["burned|" + tid] = s.turn
 	rules.ppl.lose(tid, int(t["people"]))
 	rules.gain(s.players[pid], "Grain", int(t["grain"]))
-	add_score(pid, owner, int(num("score")["burn"]))
+	act(pid, owner, "burn", tid)
+	score(pid, owner, "burn")
 	s.playback.append({"t": "burn", "tid": tid, "army": a["id"]})
 	if owner is int:
 		rules.event("burned", owner, {"tid": tid})
@@ -637,6 +757,10 @@ func set_order(p: PlayerState, kind: String, args: Dictionary) -> bool:
 			return _order_march(a, args)
 		"hold", "entrench":
 			a["order"] = {"kind": kind}
+		"claim":
+			if claim_check(p, a) != "":
+				return false
+			a["order"] = {"kind": "claim"}
 		"raze":
 			var id: String = args.get("id", "")
 			if not may_raze(a, id):
@@ -661,8 +785,27 @@ func _order_march(a: Dictionary, args: Dictionary) -> bool:
 	var cover: Array = args.get("cover", []).map(_cell)
 	var held := ter.cover_default(a, field, to) if cover.is_empty() else ter.cover_clean(a, field, to, cover)
 	a["order"] = {"kind": "march", "hex": to, "cover": held, "path": route["path"], "cost": route["cost"],
-		"storm": bool(args.get("storm", false))}
+		"storm": bool(args.get("storm", false)), "attack": _aimed_at(a, held)}
 	return true
+
+
+## The armies of nations at peace with its owner that this march is ordered onto, as far as it sees them:
+## marching there attacks them.
+func _aimed_at(a: Dictionary, cover: Array) -> Array:
+	var mh: MiniHex = s.mhex
+	var pid: int = a["owner"]
+	var out: Array = []
+	var look := PackedByteArray()
+	for b in s.armies:
+		if b["owner"] == pid or b["owner"] < 0 or b["units"].is_empty() or hostile(pid, b["owner"]):
+			continue
+		if not mh.footprint(b).any(func(k): return cover.has(k)):
+			continue
+		if look.is_empty():
+			look = sight(pid)
+		if rules.ter.army_seen(pid, look, b):
+			out.append(b["id"])
+	return out
 
 
 ## Move everyone at once: the sea first (landings), then the armies, then battles and what they win.
@@ -691,16 +834,25 @@ func fight_strength(a: Dictionary, foe: float, edge: float) -> bool:
 
 # ================================================================== garrisons, walls and land
 ## The defenders of a territory with no army in it.
-## `people` -1 counts who lives there; a player who can't see the land passes 0.
-func garrison(tid: String, people: int = -1) -> Array:
-	if rules.ter.holder(tid) == null:
+## `people` -1 counts who lives there; a player who can't see the land passes 0. `foe` is the attacker.
+func garrison(tid: String, people: int = -1, foe: int = -1) -> Array:
+	var h: Variant = rules.ter.holder(tid)
+	if h == null:
 		return []
 	var out: Array = []
 	for i in maxi(1, (rules.ppl.count(tid) if people < 0 else people) / int(rules.ppl.num("garrison_per"))):
 		out.append({"t": "Levy", "hp": 10.0})
 	if s.regions[s.T[tid]["h"]]["imps"].has("Fort") or s.TTYPE.get(tid, "") in ["Garrison Town", "Capital"]:
 		out.append({"t": "Conscripts", "hp": 10.0})
+	# the neighbours of a Conqueror arm against them
+	var titles: Variant = rules.get("titles")
+	if titles != null and foe >= 0 and h is int and h != foe and titles.has(foe, "Conqueror") and _neighbours(h, foe):
+		out.append({"t": "Levy", "hp": 10.0})
 	return out
+
+
+func _neighbours(a: int, b: int) -> bool:
+	return rules.territories_of(a).any(func(t): return s.T[t]["adj"].keys().any(func(u): return rules.owner_of(u) == b))
 
 
 ## A territory's walls when whole. Without `developments`, what one who can't see the land would know of.
@@ -744,6 +896,7 @@ func conquer(pid: int, tid: String) -> void:
 		s.emit("war", {"pid": pid, "text": "%s takes %s from %s" % [s.players[pid].civ, Names.territory(s, tid), Names.kingdom(h)]})
 	elif h is int and h != pid and s.occ.get(tid, -1) != pid:
 		s.occ[tid] = pid
+		s.occ_since[tid] = s.turn
 		rules.event("occupied", h, {"tid": tid, "type": s.TTYPE.get(tid, ""), "by": pid})
 		var iss: Variant = rules.get("iss")
 		if iss != null:
@@ -760,6 +913,7 @@ func check_occupation() -> void:
 		var near := armies_of(pid).any(func(a): return mh.footprint(a).any(func(k): return _touches(k, tid)))
 		if not near or not hostile(pid, rules.ter.holder(tid)):
 			s.occ.erase(tid)
+			s.occ_since.erase(tid)
 
 
 func _touches(k: Vector2i, tid: String) -> bool:
@@ -780,6 +934,7 @@ func _siege_round(a: Dictionary, starved: Dictionary) -> void:
 	for u in a["units"]:
 		var tags: Array = unit(u["t"]).get("tags", [])
 		help += int("artillery" in tags or "sapper" in tags)
+	act(a["owner"], h, "occupy", tid)
 	a["siege"]["progress"] = int(a["siege"]["progress"]) + 1 + mini(help, int(num("siege_bonus_max")))
 	if walls(tid) > 0 and not starved.has(tid):
 		starved[tid] = true
@@ -795,7 +950,7 @@ func danger(pid: int) -> Dictionary:
 	var mh: MiniHex = s.mhex
 	var hexes := {}
 	for a in s.armies:
-		if a["units"].is_empty() or a["owner"] == pid or allied(pid, a["owner"]):
+		if a["units"].is_empty() or a["owner"] == pid or passes(pid, a["owner"]) or passes(a["owner"], pid):
 			continue
 		for k in mh.footprint(a):
 			hexes[k] = true
@@ -818,13 +973,62 @@ func upkeep() -> void:
 		a.erase("edge")
 		a.erase("boost")
 	check_occupation()
-	for tid in s.occ:
-		var wonder: bool = s.wonders.has(tid)
-		add_score(s.occ[tid], rules.ter.holder(tid), int(num("score")["wonder" if wonder else "occupy"]))
+	_settle_claims()
+	_war_scores()
 	var navy := _navy()
 	navy.blockade_round()
 	_weariness()
 	navy.pirates()
+	# after the armies have eaten: a long supply line costs heart
+	for a in s.armies:
+		if a["owner"] >= 0 and not a["units"].is_empty():
+			var lost := int(supply(a)["morale"])
+			if lost != 0:
+				a["morale"] = maxi(0, int(a.get("morale", num("morale_max"))) + lost)
+
+
+## What each side of every war earns at Upkeep: land occupied, armies on the other's soil, might and morale.
+func _war_scores() -> void:
+	var t: Dictionary = Content.table("WAR_SCORE")
+	for tid in s.occ:
+		var owner: Variant = rules.ter.holder(tid)
+		score(s.occ[tid], owner, "occupy", int(t["occupy"]) + rules.ppl.count(tid) / int(t["occupy_per_people"]))
+		if s.wonders.has(tid):
+			score(s.occ[tid], owner, "wonder")
+	var mor: Variant = rules.get("morale")
+	for key in s.wars:
+		var w: Dictionary = s.wars[key]
+		if not (w["b"] is int or w["b"] is float):
+			continue
+		for pair in [[int(w["a"]), int(w["b"])], [int(w["b"]), int(w["a"])]]:
+			var pid: int = pair[0]
+			var other: int = pair[1]
+			var abroad := armies_of(pid).filter(func(a): return rules.owner_of(a["ter"]) == other).size()
+			score(pid, other, "army", mini(abroad, int(t["army_max"])) * int(t["army"]))
+			var mine := _army_strength(pid)
+			if mine > 0.0 and mine >= float(t["might_ratio"]) * _army_strength(other):
+				score(pid, other, "might_army")
+			var earns := _earnings(pid)
+			if earns > 0 and earns >= float(t["might_ratio"]) * _earnings(other):
+				score(pid, other, "might_income")
+			if mor != null and mor.low(s.players[other]):
+				score(pid, other, "low_morale")
+
+
+func _army_strength(pid: int) -> float:
+	var out := 0.0
+	for a in armies_of(pid):
+		out += strength(a["units"])
+	return out
+
+
+## Everything a nation's land, developments and wonders pay at an Upkeep, added up.
+func _earnings(pid: int) -> int:
+	var out := 0
+	var inc: Dictionary = rules.income(s.players[pid])
+	for k in inc:
+		out += int(inc[k])
+	return out
 
 
 ## Every third round of a war wears on both sides.

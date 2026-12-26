@@ -68,7 +68,7 @@ static func _shared(color: Color) -> Array:
 static func _materials(color: Color) -> Array:
 	var strong := Color.from_hsv(color.h, minf(1.0, color.s * 1.1), clampf(color.v * 1.12, 0.35, 0.92))
 	var out := [InkLook.make(MEN, {"mute": 0.0, "lift": 0.25, "body": 1.0})]
-	for ring in [[Color("#fbf7ea"), 0.033, 5.0, 1], [strong, 0.021, 3.0, 2]]:
+	for ring in [[Color("#fbf7ea"), 0.0165, 2.5, 1], [strong, 0.0105, 1.5, 2]]:
 		var mat := ShaderMaterial.new()
 		mat.shader = RING
 		mat.set_shader_parameter("pigment", ring[0])

@@ -51,7 +51,7 @@ func _process(d: float) -> bool:
 		return false
 	if frame % 20 == 0 and c.can_order():
 		var p = c.state.players[c.seat]
-		var plays: Array = c.rules.legal_plays(p).filter(func(x): return x["ok"] and x["action"] != "treaty")
+		var plays: Array = c.rules.legal_plays(p).filter(func(x): return x["ok"])
 		ordered += 1
 		if not p.pending.is_empty():
 			c.send({"type": "choice", "index": 0 if p.pending[0]["kind"] != "market" else -1})

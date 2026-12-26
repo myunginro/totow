@@ -9,7 +9,7 @@ const FROM := "res://../context/art_out/"
 const PINNED := {"icon-a-counters": "icon-a-counters-v2"}      # where the newest is not the best
 ## sheet -> [folder, columns, rows, size, names in reading order ("" = leave out)]
 const SHEETS := {
-	"icon-a-counters": ["icons", 4, 4, 160, ["gold", "works", "grain", "steel", "lux", "fuel", "people", "energy", "vp", "renown", "veil", "timer", "men", "card", "favour", "agent"]],
+	"icon-a-counters": ["icons", 4, 4, 160, ["gold", "works", "grain", "steel", "lux", "fuel", "people", "energy", "vp", "reputation", "veil", "timer", "men", "card", "favour", "agent"]],
 	"icon-b-marks": ["icons", 4, 4, 128, ["up", "down", "short", "idle", "locked", "building", "occupied", "besieged", "restless", "hungry", "cutoff", "secret"]],
 	"icon-c-card-actions": ["icons", 4, 4, 192, ["levy", "muster", "expand", "develop", "voyage", "caravan", "resolve", "rite"]],
 	"icon-d-orders": ["icons", 4, 4, 160, ["hold", "dig", "storm", "raze", "burn", "embark", "patrol", "escort", "raid"]],

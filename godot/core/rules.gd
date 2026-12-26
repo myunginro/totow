@@ -9,12 +9,15 @@ const GOODS := ["Grain", "Materiel", "Luxuries", "Fuel"]
 const RITE := "Rite: "            # an allied circle's card: "C:Rite: <circle>"
 const MODULES := {"dev": "developments", "iss": "issues", "disp": "dispatch", "score": "score", "est": "estates",
 	"dip": "diplomacy", "spy": "spies", "trade": "trade", "war": "war", "con": "contest", "won": "wonders",
-	"veil": "veil", "king": "kingdoms", "settle": "settle", "ppl": "people"}
+	"veil": "veil", "king": "kingdoms", "settle": "settle", "ppl": "people",
+	"morale": "morale", "titles": "titles"}
 const CHOICE_MODULE := {"general": "war", "reward": "est", "dispatch": "disp", "market": "disp", "card": "disp"}
-const WAR_ORDERS := ["march", "hold", "entrench", "raze", "sail", "mission", "embark", "burn"]
+const NO_ENERGY := "Not enough Energy."
+const X_CARD := -3                 # an X card's cost before X is chosen (FMCard shows "X")
+const WAR_ORDERS := ["march", "hold", "entrench", "raze", "sail", "mission", "embark", "burn", "claim"]
 ## The resolve step of each order kind; anything else is Home (1).
-const STEP_OF := {"claim_rebel": 1, "march": 5, "hold": 5, "entrench": 5, "raze": 5, "sail": 5, "mission": 5, "embark": 5, "burn": 5,
-	"declare": 4, "break": 4, "annex": 4, "arrears": 4}
+const STEP_OF := {"march": 5, "hold": 5, "entrench": 5, "raze": 5, "sail": 5, "mission": 5, "embark": 5, "burn": 5, "claim": 5,
+	"annex": 4, "arrears": 4}
 
 var s: GameState
 var q: Dictionary                # RULES with V4 over it; a game may override settings (setup "rules")
@@ -35,6 +38,8 @@ var veil
 var king
 var settle
 var ppl
+var morale
+var titles
 var cpu_decider: Callable        # (rules, p, kind, options, ctx) -> chosen option (or null)
 var planning := false            # true on a planner's snapshot: orders are logged, not yet resolved
 var replaying := false
@@ -86,7 +91,7 @@ func setup(civs_override: Array = [], foci_override: Array = [], human_seats: Ar
 	if s.rounds <= 0:
 		s.rounds = int(q["max_round"])
 	s.veil = -1.0
-	for key in ["won", "king", "veil", "dev", "ppl", "est"]:
+	for key in ["won", "king", "veil", "dev", "ppl", "morale", "est"]:
 		var m = get(key)
 		if m != null and m.has_method("setup"):
 			m.setup()
@@ -132,7 +137,7 @@ func _setup_players(civs_override: Array, foci_override: Array, human_seats: Arr
 		p.is_cpu = not human_seats.has(i)
 		p.color = GameState.NATION_COLORS[i % GameState.NATION_COLORS.size()]
 		p.gold = float(q["start_gold"])
-		p.renown = int(q["start_renown"])
+		p.reputation = int(q["start_reputation"])
 		for g in GOODS:
 			p.stock[g] = float(q["start_goods"])
 		s.players.append(p)
@@ -269,10 +274,6 @@ func wars_of(pid: int) -> Array:
 	return out
 
 
-func allied(a: int, b: int) -> bool:
-	return dip != null and dip.allied(a, b)
-
-
 func active_routes(p: PlayerState) -> Array:
 	return trade.active(p) if trade != null else []
 
@@ -286,12 +287,12 @@ func _have(p: PlayerState, key: String) -> float:
 			return p.works
 		"energy":
 			return p.energy
-		"renown":
-			return p.renown
+		"reputation":
+			return p.reputation
 	return p.stock.get(key, 0.0)
 
 
-## Every resource change goes through here: never below zero, Renown at most 10.
+## Every resource change goes through here: never below zero, Reputation at most 10.
 func gain(p: PlayerState, key: String, n) -> void:
 	match key:
 		"gold":
@@ -302,13 +303,15 @@ func gain(p: PlayerState, key: String, n) -> void:
 				ppl.tally("works_made", n)
 		"energy":
 			p.energy = maxi(0, p.energy + int(n))
-		"renown":
-			p.renown = clampi(p.renown + int(n), 0, int(q["renown_max"]))
+		"reputation":
+			p.reputation = clampi(p.reputation + int(n), 0, int(q["reputation_max"]))
 		_:
 			p.stock[key] = maxf(0.0, p.stock.get(key, 0.0) + n)
 
 
 func can_pay(p: PlayerState, cost: Dictionary) -> bool:
+	if cost.get("energy", 0) > 0 and why_no_energy(p, int(cost["energy"])) != "":
+		return false
 	return cost.keys().all(func(k): return _have(p, k) >= cost[k])
 
 
@@ -317,20 +320,20 @@ func pay(p: PlayerState, cost: Dictionary) -> bool:
 		return false
 	for k in cost:
 		if cost[k] > 0:
+			if k == "energy":
+				p.energy_spent += int(cost[k])
 			gain(p, k, -cost[k])
 			event("paid", p.pid, {"key": k, "n": int(cost[k])})
 	return true
 
 
-## Tell the systems that listen (estate likes and objectives, Renown) what happened to nation pid.
+## Tell the systems that listen (estate likes and objectives, Reputation) what happened to nation pid.
 func event(kind: String, pid: int, data: Dictionary = {}) -> void:
 	if pid < 0:
 		return
-	for m in [est, dip]:
+	for m in [est, dip, morale, titles]:
 		if m != null and m.has_method("on_event"):
 			m.on_event(kind, pid, data)
-	if kind == "war_declared" and data.get("on") is String and king != null:
-		king.attacked(s.players[pid], data["on"])
 
 
 ## The sum of effect `key` over p's laws.
@@ -353,17 +356,6 @@ func make_restless(tid: String) -> void:
 		return
 	s.restless[tid] = true
 	event("turned_restless", owner_of(tid), {"tid": tid})
-
-
-## Territories p incited that have just broken away: the round after, p may take one before anyone else can.
-func claimable(p: PlayerState) -> Array:
-	if spy == null:
-		return []
-	return s.T.keys().filter(func(t): return spy.inciter(t) == p.pid and _just_rebelled(t))
-
-
-func _just_rebelled(tid: String) -> bool:
-	return owner_of(tid) < 0 and s.turn - int(s.stats.get("rebelled|" + tid, -9)) <= 1
 
 
 ## A rebel territory goes to the first old kingdom bordering it, else it turns wild.
@@ -401,12 +393,14 @@ func _shuffle_cards(cards: Array, p: PlayerState, why: String) -> void:
 		cards[j] = t
 
 
-## Draw k cards, shuffling the discards in when the deck runs out. While orders replay, the planner's draws
-## have already been moved to the hand.
+## Draw k cards, shuffling the discards in when the deck runs out, at most draw_max a round. While orders replay,
+## the planner's draws have already been moved to the hand.
 func draw(p: PlayerState, k: int) -> void:
 	if replaying:
 		return
 	for i in k:
+		if p.drawn >= int(q["draw_max"]):
+			return
 		if p.deck.is_empty():
 			if p.discard.is_empty():
 				return
@@ -416,6 +410,14 @@ func draw(p: PlayerState, k: int) -> void:
 		var c: String = p.deck.pop_back()
 		p.hand.append(c)
 		_drawn.append(c)
+		_on_draw(p, c)
+
+
+## A card counts toward the round's draws; some Issues cost Energy as they arrive.
+func _on_draw(p: PlayerState, c: String) -> void:
+	p.drawn += 1
+	if c.begins_with("I:") and iss != null:
+		p.energy = maxi(0, p.energy - int(iss.info(c).get("on_draw", {}).get("energy", 0)))
 
 
 ## Take one copy of a card out of the game.
@@ -429,52 +431,109 @@ func remove_card(p: PlayerState, card: String) -> void:
 		p.upgrades.erase(card)
 
 
-## The upgrades a card can take.
+## The upgrades a card can take: a card that costs 0 never draws.
 func upgrades_for(card: String) -> Array:
 	if card.begins_with("R:"):
 		return ["draw", "cheaper", "plus"]
 	var d: Dictionary = Content.table("CARDS4").get(card.substr(2), {})
-	var out: Array = ["draw"]
-	if int(d.get("energy", 0)) > 0:
-		out.append("cheaper")
+	var out: Array = []
+	var energy := int(d.get("energy", 0))
+	if energy > 0:
+		out.append("draw")
+		var draws: bool = d["effect"].has("draw") or d["effect"].has("cycle")
+		if not d.get("x", false) and not (draws and energy <= 1):
+			out.append("cheaper")
 	if d.has("plus"):
 		out.append("plus")
 	return out
 
 
+## The round's budget: the base, a fourth Energy an estate has granted, and relics.
 func energy_max(p: PlayerState) -> int:
-	var fourth: bool = p.estate_log.values().any(func(e): return e.get("fourth", false))
-	return int(q["energy"]) + (1 if fourth else 0)
+	var n := int(q["energy"])
+	if p.estate_log.values().any(func(e): return e.get("fourth", false)):
+		n += 1
+	if won != null:
+		n += won.effect(p.pid, "energy")
+		var every: int = won.effect(p.pid, "energy_every")
+		if every > 0 and s.turn % every == 0:
+			n += 1
+	return n
 
 
-## The start of a round: draw up to five and refill Energy.
+## Why n Energy can't be spent now, or "".
+func why_no_energy(p: PlayerState, n: int) -> String:
+	if p.energy < n:
+		return NO_ENERGY
+	if n > 0 and p.energy_spent + n > int(q["energy_max_spent"]):
+		return "No more than %d Energy can be spent in a round." % int(q["energy_max_spent"])
+	return ""
+
+
+func spend_energy(p: PlayerState, n: int) -> void:
+	p.energy -= n
+	p.energy_spent += n
+
+
+## The start of a round: refill Energy, with what was kept or owed, and draw up to five.
 func start_turn(p: PlayerState) -> void:
 	if s.owned(p.pid).is_empty():
 		return
+	p.energy_spent = 0
+	p.drawn = 0
+	p.cards_played = 0
+	p.energy = maxi(0, energy_max(p) + p.stored + p.energy_next)
+	p.stored = 0
+	p.energy_next = 0
+	p.held = p.hand.duplicate()
+	_general_strike(p)
 	var n := int(q["hand"])
 	if won != null:
 		n += won.effect(p.pid, "draw")       # wonders and relics
 	draw(p, maxi(0, n - p.hand.size()))
-	p.energy = energy_max(p)
 
 
-## Discard the hand. Issues stay, as do cards whose order failed and a card a Botanic Archive holds.
+## Widespread unrest brings a General Strike, one at a time.
+func _general_strike(p: PlayerState) -> void:
+	if iss == null or p.all_cards().any(func(c): return c.begins_with("I:General Strike")):
+		return
+	if territories_of(p.pid).filter(func(t): return s.restless.has(t)).size() >= int(q["strike_restless"]):
+		iss.add(p, "General Strike")
+
+
+## Discard the hand and keep what Energy may be kept. Issues stay, as do cards whose order failed and a card a
+## Botanic Archive holds.
 func end_turn(p: PlayerState) -> void:
 	var keep: Array[String] = []
+	var all: bool = won != null and won.effect(p.pid, "retain_hand") > 0
 	for c in p.hand:
-		var held: bool = c.begins_with("I:") or p.keep_cards.has(c)
+		var held: bool = all or c.begins_with("I:") or p.keep_cards.has(c)
 		if not held and c.begins_with("R:") and dev != null:
 			var r: Dictionary = s.regions.get(c.substr(2), {})
 			held = not r.is_empty() and dev.total(r, "retain") > 0
 		if held:
 			keep.append(c)
 		else:
-			p.discard.append(c)
+			discard_card(p, c)
 	p.keep_cards.clear()
 	p.hand = keep
+	var carry: bool = won != null and won.effect(p.pid, "energy_keep") > 0
+	p.stored = maxi(0, p.energy if carry else mini(p.energy, int(p.boons.get("store", 0))))
+	if p.boons.has("austerity") and not p.boons.has("mustered"):
+		p.energy_next += 1
+	for key in ["store", "austerity", "mustered"]:
+		p.boons.erase(key)
 
 
-# ================================================================== cards
+## Put a card that wasn't played in the discards (the caller takes it from the hand); some pay as they go.
+func discard_card(p: PlayerState, card: String) -> void:
+	p.discard.append(card)
+	if card.begins_with("C:"):
+		var pays: Dictionary = card_effect(p, card.substr(2)).get("when_discarded", {})
+		for k in pays:
+			gain(p, k, pays[k])
+
+
 ## A court card's effect, its (+) version once upgraded.
 func card_effect(p: PlayerState, name: String) -> Dictionary:
 	var d: Dictionary = Content.table("CARDS4").get(name, {})
@@ -483,23 +542,56 @@ func card_effect(p: PlayerState, name: String) -> Dictionary:
 	return d.get("effect", {})
 
 
-## Energy to play this card for this action.
-func card_cost(p: PlayerState, card: String, action: String) -> int:
-	var cost := 1
-	if action == "resolve":
-		return iss.price(p, card)["energy"] if iss != null else 1
-	if card.begins_with("R:"):
-		var r: Dictionary = s.regions.get(card.substr(2), {})
-		cost = int(q["region_energy"])
-		if not r.is_empty() and r["terr"].keys().any(func(t): return s.restless.has(t)):
+## The one source of a region card's price in Energy; "" = its cheapest action.
+func region_cost(p: PlayerState, r: Dictionary, action: String = "") -> int:
+	var prices: Dictionary = q["region_energy"]
+	var cost := int(prices.get(action, prices.values().min()))
+	var draws: bool = p.upgrades.get("R:" + String(r.get("name", "")), "") == "draw"
+	if not r.is_empty():
+		if r["terr"].keys().any(func(t): return s.restless.has(t)):
 			cost += int(q["restless_energy"])
 			if dev != null:
 				cost -= dev.total(r, "cheaper")
-	elif card.begins_with("C:"):
-		cost = int(Content.table("CARDS4").get(card.substr(2), {}).get("energy", 1))
+		if dev != null:
+			draws = draws or dev.total(r, "draw") > 0 or (action in ["", "levy"] and dev.total(r, "levy_draw") > 0)
+	return _discounted(p, "R:" + String(r.get("name", "")), cost, draws)
+
+
+## Upgrades and laws take from a card's cost; one that draws never comes to nothing.
+func _discounted(p: PlayerState, card: String, cost: int, draws: bool) -> int:
 	if p.upgrades.get(card, "") == "cheaper":
 		cost -= 1
-	return maxi(0, cost)
+	if p.held.has(card):
+		cost -= law(p, "held_off")
+	return maxi(1 if draws else 0, cost)
+
+
+## Energy to play this card for this action. `arg` sets the X of an X card ({"x": n}), pays in goods
+## ({"pay": "goods"}) or names a second action ({"then": {...}}).
+func card_cost(p: PlayerState, card: String, action: String, arg: Dictionary = {}) -> int:
+	if action == "resolve":
+		return iss.price(p, card)["energy"] if iss != null else 1
+	if card.begins_with("I:"):
+		return iss.price(p, card)["energy"] if iss != null else 1
+	if card.begins_with("R:"):
+		var r: Dictionary = s.regions.get(card.substr(2), {})
+		var cost := region_cost(p, r, action)
+		var then: String = arg.get("then", {}).get("action", "")
+		if then != "" and dev != null and not r.is_empty() and dev.total(r, "two_actions") > 0:
+			cost = maxi(cost, region_cost(p, r, then))
+		return cost
+	var d: Dictionary = Content.table("CARDS4").get(card.substr(2), {})
+	if d.get("unplayable", false):
+		return 0
+	var cost := int(d.get("energy", 1))
+	if d.get("x", false):
+		if int(arg.get("x", 0)) < 1:
+			return X_CARD
+		cost = int(arg["x"])
+	elif arg.get("pay", "") == "goods" and d.has("or"):
+		cost = int(d["or"]["energy"])
+	var e := card_effect(p, card.substr(2))
+	return _discounted(p, card, cost, e.has("draw") or e.has("cycle") or p.upgrades.get(card, "") == "draw")
 
 
 ## What a pending Expand or voyage from r gets from riders and cards.
@@ -521,7 +613,7 @@ func _price_of(table: String, no_grain: bool) -> Dictionary:
 ## {"cost": energy, "price": {resource: n}, "why": "" or why it can't be played, "project": true when the price can
 ## only be paid as a project}. play() and legal_plays() agree because both ask this.
 func check_play(p: PlayerState, card: String, action: String, arg: Dictionary = {}) -> Dictionary:
-	var out := {"cost": card_cost(p, card, action), "price": {}, "why": "", "project": false}
+	var out := {"cost": card_cost(p, card, action, arg), "price": {}, "why": "", "project": false}
 	if not p.hand.has(card):
 		out["why"] = "Not in your hand."
 		return out
@@ -530,21 +622,23 @@ func check_play(p: PlayerState, card: String, action: String, arg: Dictionary = 
 			out["why"] = "Nothing to resolve."
 		else:
 			out["price"] = iss.price(p, card)["cost"]
-	elif card.begins_with("R:") and action != "card" and action != "treaty":
+	elif card.begins_with("R:") and action != "card":
 		_check_region(p, card.substr(2), action, arg, out)
 	elif card.begins_with("C:") and action == "card":
 		_check_court(p, card.substr(2), arg, out)
-	elif card.begins_with("T:") and action == "treaty":
-		if dip == null or dip.treaty_by_id(int(card.substr(2))).is_empty():
-			out["why"] = "That treaty has ended."
 	else:
 		out["why"] = "That card can't be used that way."
 	# bills: who pays what, where a territory may have to pay for itself
 	var bills: Array = out.get("bills", [["", out["price"]]])
 	out.erase("bills")
 	if out["why"] == "":
-		if p.energy < out["cost"]:
-			out["why"] = "Not enough Energy."
+		var limit: int = won.effect(p.pid, "card_limit") if won != null else 0
+		if out["cost"] == X_CARD:
+			out["why"] = "Choose how much Energy to spend."
+		elif limit > 0 and p.cards_played >= limit:
+			out["why"] = "You may play only %d cards a round." % limit
+		elif why_no_energy(p, out["cost"]) != "":
+			out["why"] = why_no_energy(p, out["cost"])
 		elif not out["project"] and not bills.all(func(b): return ppl.can_pay_at(p, b[0], b[1])):
 			out["why"] = "You can't pay: " + _spell(out["price"]) + "."
 	return out
@@ -618,7 +712,7 @@ func _check_develop(p: PlayerState, r: Dictionary, arg: Dictionary, extra: int, 
 
 
 ## Muster: {"units": [names], "tid", "army"}; army: -1 a new one, an id to join, none = whichever is at hand. Every unit is paid for and takes one place, ships too.
-func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictionary) -> void:
+func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictionary, most := 0) -> void:
 	if war == null:
 		out["why"] = "No units to raise."
 		return
@@ -626,7 +720,7 @@ func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictiona
 	if units.is_empty():
 		out["why"] = "Choose a unit."
 		return
-	var cap: int = ppl.muster_cap(p, r)
+	var cap: int = most if most > 0 else ppl.muster_cap(p, r)
 	if units.size() > cap:
 		out["why"] = "This region can raise %d unit%s at a time." % [cap, "" if cap == 1 else "s"]
 		return
@@ -658,7 +752,7 @@ func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictiona
 			bill[k] = bill.get(k, 0) + cost[k]
 		bills[at] = bill
 	out["bills"] = bills.keys().map(func(at): return [at, bills[at]])
-	if out["bills"].all(func(b): return ppl.can_pay_at(p, b[0], b[1])) and not war.can_muster(p, r, units, arg.get("tid", ""), into):
+	if out["bills"].all(func(b): return ppl.can_pay_at(p, b[0], b[1])) and not war.can_muster(p, r, units, arg.get("tid", ""), into, most):
 		out["why"] = "No room here for that many."
 
 
@@ -676,16 +770,38 @@ func _check_court(p: PlayerState, name: String, arg: Dictionary, out: Dictionary
 		out["why"] = "That card has no effect now."
 		return
 	var e := card_effect(p, name)
+	var d: Dictionary = Content.table("CARDS4")[name]
 	out["price"] = e.get("cost", {}).duplicate()
-	if (e.has("op") or e.has("spymaster") or e.has("sweep")) and spy == null:
+	if arg.get("pay", "") == "goods" and d.has("or"):
+		out["price"] = d["or"]["cost"].duplicate()
+	if d.get("unplayable", false):
+		out["why"] = "It pays when discarded; it can't be played."
+	elif e.has("refund"):
+		if not _may_discard(p, "C:" + name, [arg.get("discard", "")]):
+			out["why"] = "Choose a card to discard."
+	elif e.has("cycle"):
+		var out_of: Array = arg.get("discards", [])
+		if out_of.is_empty() or not _may_discard(p, "C:" + name, out_of):
+			out["why"] = "Choose the cards to discard."
+	elif e.has("muster_x"):
+		var r: Dictionary = s.regions.get(arg.get("region", ""), {})
+		if r.is_empty() or r["owner"] != p.pid:
+			out["why"] = "Choose one of your regions."
+		else:
+			_check_muster(p, r, arg, out, int(arg.get("x", 0)))
+	elif e.has("works_x"):
+		if _project_of(p, arg.get("project", [])).is_empty():
+			out["why"] = "Choose one of your open projects."
+	elif e.has("ally_energy"):
+		if not _rival(p, arg) or dip == null or not dip.open_border(int(arg["pid"]), p.pid):
+			out["why"] = "Choose a nation whose border is open to you."
+	elif e.has("op") and spy == null:
 		out["why"] = "Your spies are not ready."
-	elif (e.has("op") or e.has("spymaster") or name == "Embargo") and not _rival(p, arg):
+	elif (e.has("op") or name == "Embargo") and not _rival(p, arg):
 		out["why"] = "Name a rival nation."
-	elif e.has("op") or (e.has("spymaster") and arg.has("op")):
-		out["why"] = spy.check(p, e.get("op", arg.get("op", "")), arg)
-	elif e.has("spymaster") and not spy.can_place(p, int(arg["pid"])):
-		out["why"] = "You have as many agents there as you can."
-	elif e.has("law") and p.policies.has(name) and name != "Watch" and name != "Embargo":
+	elif e.has("op"):
+		out["why"] = spy.check(p, e["op"], arg)
+	elif e.has("law") and p.policies.has(name) and name != "Embargo":
 		out["why"] = "Already law."
 	elif e.has("survey"):
 		_check_develop(p, s.regions.get(arg.get("region", ""), {}), arg, int(e.get("gain", {}).get("works", 0)), out)
@@ -695,13 +811,34 @@ func _check_court(p: PlayerState, name: String, arg: Dictionary, out: Dictionary
 		out["why"] = "Choose one of your armies."
 	elif (e.has("units") or e.has("merc")) and (war == null or capital_territory(p) == ""):
 		out["why"] = "No place to raise them."
-	elif e.has("merc"):
-		if not war.roster(p, false).has(arg.get("unit", "")):
-			out["why"] = "Choose a unit to hire."
-		else:
-			out["price"] = {"gold": int(e["merc"]) * int(q["market_prices"]["merc"])}
+	elif e.has("merc") and not war.roster(p, false).has(arg.get("unit", "")):
+		out["why"] = "Choose a unit to hire."
 	elif e.has("cure") and _cure_target(p, e["cure"], arg) == "":
 		out["why"] = "You have no Issue it answers."
+
+
+## Can these be discarded from the hand while `playing` is played? Issues never.
+func _may_discard(p: PlayerState, playing: String, cards: Array) -> bool:
+	var left: Array = p.hand.duplicate()
+	left.erase(playing)
+	for c in cards:
+		var card := String(c)
+		if card.begins_with("I:") or not left.has(card):
+			return false
+		left.erase(card)
+	return true
+
+
+## An open project of p's by [kind, territory, what]: ids differ between a plan and its replay.
+func _project_of(p: PlayerState, key: Array) -> Dictionary:
+	for x in ppl.projects(p):
+		if key == project_key(x) and not (x["tid"] != "" and (s.occ.has(x["tid"]) or ppl.besieged(x["tid"]))):
+			return x
+	return {}
+
+
+static func project_key(x: Dictionary) -> Array:
+	return [x["kind"], x["tid"], x["what"]]
 
 
 func _cure_target(p: PlayerState, names: Array, arg: Dictionary) -> String:
@@ -737,13 +874,33 @@ func plays_for(p: PlayerState, card: String) -> Array:
 func _choices(p: PlayerState, card: String) -> Array:
 	if card.begins_with("I:"):
 		return [["resolve", {}]]
-	if card.begins_with("T:"):
-		return [["treaty", {}]]
 	if card.begins_with("R:"):
 		return _region_choices(p, s.regions.get(card.substr(2), {}))
 	var e := card_effect(p, card.substr(2))
+	var d: Dictionary = Content.table("CARDS4").get(card.substr(2), {})
 	var out: Array = []
-	if e.has("op") or e.has("spymaster") or card == "C:Embargo":
+	var others: Array = p.hand.filter(func(c): return not c.begins_with("I:") and c != card)
+	if e.has("refund"):
+		for c in others:
+			out.append(["card", {"discard": c}])
+	elif e.has("cycle"):
+		for c in others:
+			out.append(["card", {"discards": [c]}])
+	elif e.has("muster_x") and war != null:
+		for r in s.owned(p.pid):
+			for t in war.roster(p, false) + war.roster(p, true):
+				out.append(["card", {"x": 1, "region": r["name"], "units": [t]}])
+	elif e.has("works_x"):
+		for x in ppl.projects(p):
+			out.append(["card", {"x": 1, "project": project_key(x)}])
+	elif e.has("ally_energy"):
+		for x in s.players:
+			if x.pid != p.pid and dip != null and dip.open_border(x.pid, p.pid):
+				out.append(["card", {"pid": x.pid}])
+	elif d.has("or"):
+		out.append(["card", {}])
+		out.append(["card", {"pay": "goods"}])
+	elif e.has("op") or card == "C:Embargo":
 		for x in s.players:
 			if x.pid != p.pid:
 				out.append(["card", {"pid": x.pid}])
@@ -807,20 +964,25 @@ func _play(p: PlayerState, args: Dictionary) -> bool:
 	if c["why"] != "":
 		return false
 	if action == "resolve":
-		return iss.resolve(p, card)
+		if not iss.resolve(p, card):
+			return false
+		p.cards_played += 1
+		p.held.erase(card)
+		return true
 	p.hand.erase(card)
-	p.energy -= c["cost"]
+	spend_energy(p, c["cost"])
+	p.cards_played += 1
 	if not _perform(p, card, action, arg):
 		p.hand.append(card)
-		p.energy += c["cost"]
+		spend_energy(p, -c["cost"])
+		p.cards_played -= 1
 		return false
+	p.held.erase(card)
 	_after_play(p, card, action, arg)
 	return true
 
 
 func _perform(p: PlayerState, card: String, action: String, arg: Dictionary) -> bool:
-	if action == "treaty":
-		return dip.play_treaty(p, int(card.substr(2)), arg)
 	if action == "card":
 		return _court_card(p, card.substr(2), arg)
 	var r: Dictionary = s.regions[card.substr(2)]
@@ -829,7 +991,10 @@ func _perform(p: PlayerState, card: String, action: String, arg: Dictionary) -> 
 			_levy(p, r)
 			return true
 		"muster":
-			return war.muster(p, r, arg["units"], arg.get("tid", ""), int(arg.get("army", 0)))
+			if not war.muster(p, r, arg["units"], arg.get("tid", ""), int(arg.get("army", 0))):
+				return false
+			p.boons["mustered"] = 1
+			return true
 		"expand":
 			if not settle.expand(p, r, arg.get("target", ""), expand_bonus(p, r)):
 				return false
@@ -879,8 +1044,6 @@ func _after_play(p: PlayerState, card: String, action: String, arg: Dictionary) 
 			dev.on_play(p, r, action)
 			_second_action(p, card, r, action, arg.get("then", {}))
 		p.discard.append(card)
-	elif card.begins_with("T:"):
-		p.discard.append(card)
 	else:
 		var d: Dictionary = Content.table("CARDS4").get(card.substr(2), {})
 		if d.get("keep", false) or card.begins_with("C:" + RITE):
@@ -894,8 +1057,10 @@ func _second_action(p: PlayerState, card: String, r: Dictionary, first: String, 
 	p.hand.append(card)
 	var c := check_play(p, card, then["action"], then.get("arg", {}))
 	p.hand.erase(card)
-	# the second action shares the card's Energy
-	if c["why"] == "" or (c["why"] == "Not enough Energy." and (c["project"] or can_pay(p, c["price"]))):
+	# the second action shares the card's Energy and its place in the round's count
+	var limit: int = won.effect(p.pid, "card_limit") if won != null else 0
+	var spent_only: bool = c["why"] == why_no_energy(p, c["cost"]) or (limit > 0 and p.cards_played >= limit)
+	if c["why"] == "" or (spent_only and (c["project"] or can_pay(p, c["price"]))):
 		if _perform(p, card, then["action"], then.get("arg", {})):
 			dev.on_play(p, r, then["action"])
 
@@ -904,20 +1069,20 @@ func _court_card(p: PlayerState, name: String, arg: Dictionary) -> bool:
 	if name.begins_with(RITE):
 		return veil.rite(p, name.trim_prefix(RITE), arg.get("over", false), arg.get("target"))
 	var e := card_effect(p, name)
+	if e.has("muster_x"):
+		if not war.muster(p, s.regions[arg["region"]], arg["units"], arg.get("tid", ""), int(arg.get("army", 0)), int(arg["x"])):
+			return false
+		p.boons["mustered"] = 1
+		return true
 	if e.has("survey"):
 		# the Survey's own Works arrive before the development is paid for
 		for k in e.get("gain", {}):
 			_earn(p, k, e["gain"][k])
 		return dev.build(p, s.regions[arg["region"]], arg.get("id", ""), arg.get("tid", ""))
-	if e.has("op") or (e.has("spymaster") and arg.has("op")):
-		if spy.run(p, e.get("op", arg.get("op", "")), arg) == "":
-			return false
-	elif e.has("spymaster"):
-		if not spy.place(p, int(arg["pid"])):
-			return false
-	if e.has("sweep"):
-		spy.sweep(p)
-	pay(p, e.get("cost", {}))
+	if e.has("op") and spy.run(p, e["op"], arg) == "":
+		return false
+	var d: Dictionary = Content.table("CARDS4")[name]
+	pay(p, d["or"]["cost"] if arg.get("pay", "") == "goods" and d.has("or") else e.get("cost", {}))
 	for k in e.get("gain", {}):
 		_earn(p, k, e["gain"][k])
 	for k in e.get("per_route", {}):
@@ -926,16 +1091,43 @@ func _court_card(p: PlayerState, name: String, arg: Dictionary) -> bool:
 		p.policies[name] = arg.get("pid", arg.get("tid", true))
 	_court_land(p, e, arg)
 	_court_army(p, e, arg)
-	if e.has("renown"):
+	_court_budget(p, e, arg)
+	if e.has("reputation"):
 		if dip != null:
-			dip.renown(p, int(e["renown"]), name)
+			dip.reputation(p, int(e["reputation"]), name)
 		else:
-			gain(p, "renown", e["renown"])
+			gain(p, "reputation", e["reputation"])
 	if e.has("issue") and iss != null:
 		_card_issue(p, e["issue"])
 	gain(p, "energy", e.get("energy", 0))
 	draw(p, int(e.get("draw", 0)))
 	return true
+
+
+## Cards that bend Energy and the draw.
+func _court_budget(p: PlayerState, e: Dictionary, arg: Dictionary) -> void:
+	if e.has("refund"):
+		var gone := String(arg["discard"])
+		gain(p, "energy", maxi(0, card_cost(p, gone, "")))
+		p.hand.erase(gone)
+		discard_card(p, gone)
+	if e.has("cycle"):
+		for c in arg["discards"]:
+			p.hand.erase(c)
+			discard_card(p, c)
+		draw(p, arg["discards"].size())
+	if e.has("austerity"):
+		p.boons["austerity"] = 1
+	if e.has("store"):
+		p.boons["store"] = maxi(int(p.boons.get("store", 0)), int(e["store"]))
+	if e.has("works_x"):
+		var x := _project_of(p, arg["project"])
+		x["left"] -= int(e["works_x"]) * int(arg["x"])
+		if x["left"] <= 0:
+			s.projects.erase(x)
+			ppl._finish(p, x)
+	if e.has("ally_energy"):
+		s.players[int(arg["pid"])].energy_next += int(e["ally_energy"])
 
 
 func _court_land(p: PlayerState, e: Dictionary, arg: Dictionary) -> void:
@@ -1072,7 +1264,7 @@ func order(p: PlayerState, kind: String, args: Dictionary = {}) -> bool:
 	if settle != null:
 		settle.forget()
 	# telling an army where to go moves nobody yet, so what is seen stays the same
-	var moves: bool = war != null and not kind in ["march", "hold", "entrench", "rename"]
+	var moves: bool = war != null and not kind in ["march", "hold", "entrench", "claim", "rename"]
 	if moves:
 		war.seen.clear()
 	var entry := {"kind": kind, "pid": p.pid, "args": args.duplicate(true)}
@@ -1120,23 +1312,15 @@ func _do(p: PlayerState, kind: String, args: Dictionary) -> bool:
 		"offer":
 			return _dealing(func(): return dip != null and dip.propose(p, args.get("offer", {})) > 0)
 		"answer":
-			return _dealing(func(): return dip != null and dip.answer(p, int(args["id"]), bool(args["yes"]), args.get("counter", {})))
+			return _dealing(func(): return dip != null and dip.answer(p, int(args["id"]), bool(args["yes"])))
 		"rename":
 			return war != null and war.rename_general(p, int(args["army"]), String(args["name"]))
 		"priority":
 			return _set_priority(p, args.get("region", ""))
-		"declare":
-			return dip != null and dip.declare(p, args["on"])
-		"break":
-			return dip != null and dip.break_treaty(p, int(args["treaty"]))
 		"annex":
-			if args.has("tid"):
-				return dip != null and dip.annex(p, args["tid"])
 			return king != null and king.annex(p, args["kingdom"])
 		"arrears":
 			return king != null and king.pay_arrears(p, args["kingdom"])
-		"claim_rebel":
-			return claimable(p).has(args.get("tid", "")) and spy.claim_rebel(p, args["tid"])
 		"court":
 			return veil != null and veil.court(p, args.get("tid", ""))
 		"restore":
@@ -1256,7 +1440,11 @@ func _bring_drawn(plans: Dictionary) -> void:
 	for pid in plans:
 		for e in plans[pid]:
 			for c in e.get("drew", []):
-				_fetch(s.players[pid], c)
+				var p: PlayerState = s.players[pid]
+				var had := p.hand.size()
+				_fetch(p, c)
+				if p.hand.size() > had:
+					_on_draw(p, c)
 
 
 ## Resolve every seat's plan together, step by step; then Upkeep and the Dispatch.
@@ -1306,11 +1494,20 @@ func _replay_step(plans: Dictionary, seats: Array, step: int) -> void:
 			# a kept card played twice, after a reshuffle, is back in the piles for its second play
 			if e["kind"] == "play" and not s.players[pid].hand.has(e["args"]["card"]):
 				_fetch(s.players[pid], e["args"]["card"])
-			if not replay(e):
+			var ok := replay(e)
+			# a card drawn back by the very order that discarded it
+			if ok and e["kind"] == "play" and e["args"].get("arg", {}).has("discards"):
+				for c in e.get("drew", []):
+					if e["args"]["arg"]["discards"].has(c):
+						_fetch(s.players[pid], c)
+			if not ok:
 				s.stat("orders_failed")
 				s.stat("failed_" + String(e["kind"]))
-				if e["kind"] == "play":
-					s.players[pid].keep_cards.append(e["args"]["card"])
+				if e["kind"] == "play":         # the card comes back; its Energy is spent all the same
+					var a: Dictionary = e["args"]
+					var p: PlayerState = s.players[pid]
+					p.keep_cards.append(a["card"])
+					spend_energy(p, clampi(card_cost(p, a["card"], a["action"], a.get("arg", {})), 0, p.energy))
 
 
 func _kingdom_land() -> Array:
@@ -1325,17 +1522,43 @@ func _scan() -> void:
 
 
 # ================================================================== Upkeep
-## Base output and Yields of everything p owns, with what its wonders and relics pay.
+## Base output and Yields of everything p owns, with what its wonders and relics pay. Each region's output is
+## multiplied by its morale; the nation's total of each good is rounded once.
 func income(p: PlayerState) -> Dictionary:
 	var out := {}
 	if dev == null:
 		return out
-	var parts: Array = s.owned(p.pid).map(func(r): return dev.region_output(r))
-	if won != null:
-		parts.append(won.income(p.pid))
-	for part in parts:
+	var sum := {}
+	for r in s.owned(p.pid):
+		var part: Dictionary = dev.region_output(r)
+		var f: float = morale.factor(r) if morale != null else 1.0
 		for k in part:
-			out[k] = out.get(k, 0) + part[k]
+			sum[k] = sum.get(k, 0.0) + part[k] * (f if part[k] > 0 else 1.0)
+	for k in sum:
+		out[k] = roundi(sum[k])
+	if won != null:
+		var extra: Dictionary = won.income(p.pid)
+		for k in extra:
+			out[k] = out.get(k, 0) + extra[k]
+	return out
+
+
+## What morale adds to (or takes from) income(), for the ledger.
+func morale_share(p: PlayerState) -> Dictionary:
+	var plain := {}
+	for r in s.owned(p.pid):
+		var part: Dictionary = dev.region_output(r)
+		for k in part:
+			plain[k] = plain.get(k, 0) + part[k]
+	if won != null:
+		var extra: Dictionary = won.income(p.pid)
+		for k in extra:
+			plain[k] = plain.get(k, 0) + extra[k]
+	var inc := income(p)
+	var out := {}
+	for k in inc:
+		if inc[k] != plain.get(k, 0):
+			out[k] = inc[k] - plain.get(k, 0)
 	return out
 
 
@@ -1349,7 +1572,7 @@ func upkeep_costs(p: PlayerState) -> Dictionary:
 			if a["owner"] == p.pid:
 				mercs += a["units"].filter(func(u): return u.get("merc", false)).size()
 	var land: int = maxi(0, territories_of(p.pid).size() - int(q["free_territories"])) * int(q["gold_per_extra_territory"])
-	return {"Grain": grain, "land": land, "mercs": mercs * int(q["merc_wage"])}
+	return {"Grain": grain, "land": land, "mercs": mercs * int(q["merc_wage"]), "supply": war.supply_of(p.pid) if war != null else 0}
 
 
 func upkeep() -> void:
@@ -1370,6 +1593,8 @@ func upkeep() -> void:
 	for m in [war, settle, won, veil, king]:
 		if m != null and m.has_method("upkeep"):
 			m.upkeep()
+	if morale != null:
+		morale.upkeep()
 	for p in s.players:
 		p.peace_rounds = p.peace_rounds + 1 if wars_of(p.pid).is_empty() else 0
 		if p.peace_rounds > 0:
@@ -1379,6 +1604,9 @@ func upkeep() -> void:
 			est.upkeep(p)
 	s.sieged_spent.clear()
 	ppl.settle_new()
+	if titles != null:
+		for p in s.players:
+			titles.check(p)
 	if score != null:
 		score.check_race()
 	if s.over:
@@ -1399,7 +1627,7 @@ func _collect(p: PlayerState) -> void:
 ## Gold upkeep: what can't be paid becomes Debt, and unpaid mercenaries desert.
 func _pay_gold(p: PlayerState) -> void:
 	var cost := upkeep_costs(p)
-	var gold: int = cost["land"] + cost["mercs"]
+	var gold: int = cost["land"] + cost["mercs"] + cost["supply"]
 	# running costs still waiting for their owner's pick come before land and wages
 	var held := 0
 	for ch in p.pending:
@@ -1460,9 +1688,11 @@ func ledger(p: PlayerState) -> Dictionary:
 		_line(out, key[0], key[1], by_type[key])
 	var inc := income(p)
 	var wonders: Dictionary = won.income(p.pid) if won != null else {}
+	var mood := morale_share(p)
 	for k in out:
 		_line(out, k, "Wonders and relics", wonders.get(k, 0))
-		_line(out, k, "Developments", inc.get(k, 0) - base.get(k, 0) - wonders.get(k, 0))
+		_line(out, k, "Developments", inc.get(k, 0) - base.get(k, 0) - wonders.get(k, 0) - mood.get(k, 0))
+		_line(out, k, "Morale", mood.get(k, 0))
 	_ledger_deals(p, out)
 	var meals: Dictionary = ppl.food(p)
 	_line(out, "Grain", "People", -meals["people"])
@@ -1475,6 +1705,7 @@ func ledger(p: PlayerState) -> Dictionary:
 	var cost := upkeep_costs(p)
 	_line(out, "gold", "Wide realm", -cost["land"])
 	_line(out, "gold", "Mercenaries", -cost["mercs"])
+	_line(out, "gold", "Army supply", -cost["supply"])
 	for card in p.hand:
 		if card.begins_with("I:") and iss != null:
 			var pen: Dictionary = iss.info(card).get("penalty", {})

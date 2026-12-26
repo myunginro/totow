@@ -48,18 +48,24 @@ static func value(p: PlayerState, name: String) -> float:
 		v -= float(base.get(k, 1.0)) * float(e["cost"][k])
 	v += float(w["pick_draw"]) * float(e.get("draw", 0)) + 3.0 * float(e.get("units", []).size())
 	v += float(w["refugee"]) * float(e.get("refugees", 0))
+	# Energy, and what bends the budget and the draw
+	var pick: Dictionary = Cpu.ai("card")
+	for k in e:
+		if pick.has(k):
+			v += float(pick[k]) * (float(e[k]) if k == "energy" else 1.0)
+	for k in e.get("when_discarded", {}):
+		v += float(base.get(k, 1.0)) * float(e["when_discarded"][k])
 	if e.has("survey"):
 		v += float(w["development"])
-	if e.has("op"):
-		v += 3.0 if not p.agents.is_empty() else 1.0
-	if e.has("law") or e.has("calm") or e.has("cure") or e.has("sweep") or e.has("expand_bonus"):
+	if e.has("law") or e.has("calm") or e.has("cure") or e.has("expand_bonus"):
 		v += 3.0
 	if e.has("issue"):
 		v -= 2.0
 	var tags: Array = d.get("tags", [])
 	if tags.has({"war": "war", "explore": "expand", "build": "build", "trade": "routes"}.get(p.focus, "")):
 		v += 2.0
-	return v - float(d.get("energy", 1))
+	# a card nobody plays costs no Energy
+	return v - (0.0 if d.get("unplayable", false) else float(d.get("energy", 1)))
 
 
 static func _weakest(p: PlayerState) -> String:
@@ -76,7 +82,7 @@ static func _weakest(p: PlayerState) -> String:
 
 static func _spare(rules, p: PlayerState) -> float:
 	var cost: Dictionary = rules.upkeep_costs(p)
-	return p.gold - float(cost["land"] + cost["mercs"]) * 2.0 - float(Cpu.ai("weight")["gold_reserve"])
+	return p.gold - float(cost["land"] + cost["mercs"] + cost["supply"]) * 2.0 - float(Cpu.ai("weight")["gold_reserve"])
 
 
 ## The next ware to buy with Gold that upkeep won't want, or null.

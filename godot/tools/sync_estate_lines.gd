@@ -274,7 +274,7 @@ func _need_forms(need: Dictionary, goods: Array) -> Array:
 			return ["later"]
 		"treaties":
 			return ["", "maybe"]
-		"agents", "units", "ships":
+		"units", "ships":
 			return [""]
 		"have":
 			return ["", "maybe", "later"] if goods.has(need["key"]) else [""]

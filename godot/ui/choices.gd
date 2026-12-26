@@ -291,7 +291,7 @@ func _reward(p: PlayerState, o: Dictionary) -> Dictionary:
 	match o.get("type", ""):
 		"res":
 			var keys: Array = o["res"].keys()
-			var one: String = {"gold": "Gold", "works": "Works", "renown": "Renown"}.get(keys[0], keys[0])
+			var one: String = {"gold": "Gold", "works": "Works", "reputation": "Reputation"}.get(keys[0], keys[0])
 			return {"title": one if keys.size() == 1 else "Goods", "pic": Box.big_goods(o["res"]), "tip": tip}
 		"card":
 			var card := "C:" + String(o["card"])
@@ -367,7 +367,7 @@ func _upgrades(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 			"plus":
 				var better: Dictionary = Content.table("CARDS4").get(_card.substr(2), {}).get("plus", {})
 				var words: String = "One more support building on the card." if _card.begins_with("R:") else better.get("text", "")
-				d.merge({"pic": FM.icon_rect("upgrade", 110), "note": words, "tip": "%s\n%s" % [d["tip"], words]}, true)
+				d.merge({"pic": FM.icon_rect("upgrade", 110), "text": words, "tip": "%s\n%s" % [d["tip"], words]}, true)
 		boxes.append(_box(d, i, "Improve"))
 	v.add_child(Box.row(boxes, _room(200)))
 	_way_out(v, ch, "Improve", _turn.bind("", ""))

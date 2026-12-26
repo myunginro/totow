@@ -22,9 +22,9 @@ static func gather(rules, p: PlayerState, log: Array = []) -> Array:
 		return out
 	var checks: Array = [
 		# urgent
-		_hunger, _armies_unfed, _shortages, _debt, _offers, _besieged, _occupied, _enemy_near, _rival_winning, _estate_rebellious,
+		_hunger, _armies_unfed, _shortages, _debt, _offers, _besieged, _occupied, _enemy_near, _rival_winning, _estate_rebellious, _mutiny, _far_from_home,
 		# worth a look
-		_works_lost, _energy_left, _no_orders, _standing_idle, _issues, _restless, _estate_low, _wonder, _free_route, _no_room,
+		_sullen, _supply_cost, _works_lost, _energy_left, _no_orders, _standing_idle, _issues, _restless, _estate_low, _wonder, _free_route, _no_room,
 		# news
 		_news,
 	]
@@ -153,7 +153,7 @@ static func _offers(c: Dictionary, out: Array) -> void:
 		return
 	var from: Array = open.map(func(o): return s.players[o["from"]].civ)
 	_add(out, "offer", "urgent", "m_nations", "An offer awaits your answer" if open.size() == 1 else "%d offers await answers" % open.size(),
-		"From %s. Answer under Nations before your turn ends." % ", ".join(from), _menu("Nations"), open.size())
+		"From %s. Answer your diplomat, or under Nations, before the round ends." % ", ".join(from), _menu("Nations"), open.size())
 
 
 static func _besieged(c: Dictionary, out: Array) -> void:
@@ -168,6 +168,49 @@ static func _occupied(c: Dictionary, out: Array) -> void:
 	if not tids.is_empty():
 		_add(out, "occupied", "urgent", "m_war", "Occupied: %s" % (Words.land(c["s"], tids[0]) if tids.size() == 1 else "%d places" % tids.size()),
 			"%s. It gives you nothing while the enemy stays.\nDrive them out, or make peace." % _places(c["s"], tids), _go("territory", tids), tids.size())
+
+
+## Regions at 0: two rounds there bring a Disorder.
+static func _mutiny(c: Dictionary, out: Array) -> void:
+	var names: Array = c["s"].owned(c["p"].pid).filter(func(r): return c["rules"].morale.of(r) == 0).map(func(r): return r["name"])
+	if not names.is_empty():
+		_add(out, "mutiny", "urgent", "morale", "Mutiny in %s" % (Names.place(names[0]) if names.size() == 1 else "%d regions" % names.size()),
+			"%s: output halved, and a Disorder after 2 rounds at this.\nKeep the land free and unburnt; morale comes back with time." % ", ".join(names.map(func(n): return Names.place(n))),
+			_go("territory", _tids_of(c, names)), names.size())
+
+
+static func _sullen(c: Dictionary, out: Array) -> void:
+	var names: Array = c["s"].owned(c["p"].pid).filter(func(r): return c["rules"].morale.of(r) == 1).map(func(r): return r["name"])
+	if not names.is_empty():
+		var low: bool = c["rules"].morale.low(c["p"])
+		_add(out, "sullen", "notice", "morale", "%s sullen" % (Names.place(names[0]) if names.size() == 1 else "%d regions" % names.size()),
+			"%s: a quarter less output.%s" % [", ".join(names.map(func(n): return Names.place(n))),
+				"\nNational morale is Low: War Weariness while Hostile." if low else ""], _go("territory", _tids_of(c, names)), names.size())
+
+
+static func _tids_of(c: Dictionary, names: Array) -> Array:
+	var out: Array = []
+	for n in names:
+		out.append_array(c["s"].regions[n]["terr"].keys())
+	return out
+
+
+## An army so far from home that it loses heart.
+static func _far_from_home(c: Dictionary, out: Array) -> void:
+	var ids: Array = c["rules"].war.armies_of(c["p"].pid).filter(func(a):
+		return not a["units"].is_empty() and int(c["rules"].war.supply(a)["morale"]) != 0).map(func(a): return a["id"])
+	if not ids.is_empty():
+		_add(out, "far", "urgent", "infantry", "%s too far from home" % ("An army is" if ids.size() == 1 else "%d armies are" % ids.size()),
+			"Long supply lines: they lose morale each round.\nMarch nearer, or hold occupied land for a round so that it feeds them.", _go("army", ids), ids.size())
+
+
+static func _supply_cost(c: Dictionary, out: Array) -> void:
+	var ids: Array = c["rules"].war.armies_of(c["p"].pid).filter(func(a):
+		return not a["units"].is_empty() and int(c["rules"].war.supply(a)["gold"]) > 0 and int(c["rules"].war.supply(a)["morale"]) == 0).map(func(a): return a["id"])
+	var gold: int = c["rules"].war.supply_of(c["p"].pid)
+	if not ids.is_empty():
+		_add(out, "supply", "notice", "gold", "Supply costs %d Gold" % gold,
+			"Armies far from home are paid for at each Upkeep, %d Gold in all." % gold, _go("army", ids), ids.size())
 
 
 ## At war: an enemy army in sight next to your land, with no army of yours in or beside that land.
@@ -299,7 +342,7 @@ static func _energy_left(c: Dictionary, out: Array) -> void:
 	var cards: Array = p.hand.filter(func(card: String) -> bool:
 		if card.begins_with("I:"):
 			return rules.iss != null and rules.iss.can_resolve(p, card)
-		return p.energy >= rules.card_cost(p, card, "levy" if card.begins_with("R:") else "treaty" if card.begins_with("T:") else "card"))
+		return p.energy >= rules.card_cost(p, card, "levy" if card.begins_with("R:") else "card"))
 	if not cards.is_empty():
 		_add(out, "energy", "notice", "energy", "%d Energy unspent" % p.energy,
 			"%d card%s in hand can still be played. Energy doesn't keep." % [cards.size(), "" if cards.size() == 1 else "s"],
@@ -412,14 +455,14 @@ static func _no_room(c: Dictionary, out: Array) -> void:
 # ================================================================== news of the round just resolved
 ## The log tells it: lines of the last round that name this nation. {key, pattern with %s for the nation, ...}
 const NEWS := [
-	{"key": "war", "re": ["declares war on %s$"], "icon": "m_war", "one": "War declared on you", "many": "%d wars declared on you", "menu": "Nations"},
-	{"key": "peace", "re": ["^%s and .* make peace$", " and %s make peace$"], "icon": "m_ally", "one": "Peace is made", "many": "%d peaces made", "menu": "Nations"},
+	{"key": "war", "re": [" and %s are now Hostile$", "^%s and .* are now Hostile$"], "icon": "m_war", "one": "A war begins", "many": "%d wars begin", "menu": "Nations"},
+	{"key": "peace", "re": ["^%s and .* make peace$", " and %s make peace$", "^%s and .* are no longer Hostile$", " and %s are no longer Hostile$"], "icon": "m_ally", "one": "Peace is made", "many": "%d peaces made", "menu": "Nations"},
 	{"key": "broken", "re": ["breaks its .* with %s$"], "icon": "m_ally", "one": "A treaty is broken", "many": "%d treaties broken", "menu": "Nations"},
-	{"key": "lost_land", "re": ["^%s cedes ", " rebels against %s$"], "icon": "m_war", "one": "Territory lost", "many": "%d territories lost", "menu": "Log"},
-	{"key": "gained_land", "re": ["^%s (takes|annexes|occupies) ", "^%s is first to land ", " cedes .* to %s$"], "icon": "vp", "one": "Territory gained", "many": "%d gains of land", "menu": "Log"},
+	{"key": "lost_land", "re": ["^%s loses .* to ", " rebels against %s$"], "icon": "m_war", "one": "Territory lost", "many": "%d territories lost", "menu": "Log"},
+	{"key": "gained_land", "re": ["^%s (takes|annexes|occupies) ", "^%s is first to land ", " loses .* to %s$"], "icon": "vp", "one": "Territory gained", "many": "%d gains of land", "menu": "Log"},
 	{"key": "battle_lost", "re": [" beats %s at ", "^%s's army surrenders"], "icon": "infantry", "one": "A battle lost", "many": "%d battles lost", "menu": "Log"},
 	{"key": "battle_won", "re": ["^%s beats ", "^%s wins at sea"], "icon": "infantry", "one": "A battle won", "many": "%d battles won", "menu": "Log"},
-	{"key": "exposed", "re": ["agent is exposed in %s$", "^%s's agent is exposed"], "icon": "m_spy", "one": "An agent is exposed", "many": "%d agents exposed", "menu": "Nations"},
+	{"key": "exposed", "re": ["intrigue is exposed in %s$", "^%s's intrigue is exposed"], "icon": "m_spy", "one": "Intrigue is exposed", "many": "%d plots exposed", "menu": "Nations"},
 	{"key": "built", "re": ["^%s (builds a|restores) "], "icon": "works", "one": "Building finished", "many": "%d buildings finished", "menu": "Log"},
 	{"key": "merchants", "re": ["captures a merchant of %s$", "^A route of %s is cut$"], "icon": "gold", "one": "Trade disturbed", "many": "%d trade troubles", "menu": "Goods"},
 	{"key": "deserted", "re": ["deserts %s's "], "icon": "s_eat", "one": "Soldiers deserted", "many": "%d desertions", "menu": "Units"},

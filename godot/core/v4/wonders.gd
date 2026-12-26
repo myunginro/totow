@@ -192,13 +192,21 @@ func effect_in(pid: int, geo: String, key: String) -> int:
 
 ## Hand a nation a relic nobody holds yet; "" when none are left.
 func grant_relic(p: PlayerState) -> String:
-	var pool: Array = Content.table("RELICS4").keys().filter(func(n): return not s.players.any(func(x): return x.relics.has(n)))
+	var fed: bool = p.relics.any(func(n): return _energy_relic(n))
+	var pool: Array = Content.table("RELICS4").keys().filter(func(n): return not s.players.any(func(x): return x.relics.has(n)) \
+		and not (fed and _energy_relic(n)))
 	if pool.is_empty():
 		return ""
 	var name: String = pool[_rng([p.pid, p.relics.size(), "relic"]).randi_range(0, pool.size() - 1)]
 	p.relics.append(name)
 	s.emit("relic", {"pid": p.pid, "text": "%s recovers %s" % [p.civ, name]})
 	return name
+
+
+## One that grants Energy: a nation may hold only one.
+func _energy_relic(name: String) -> bool:
+	var e: Dictionary = Content.table("RELICS4")[name]["effect"]
+	return e.has("energy") or e.has("energy_every") or e.has("energy_keep")
 
 
 ## The fixed goods, Gold and labour a nation's wonders and relics pay with its income.
@@ -211,7 +219,7 @@ func income(pid: int) -> Dictionary:
 	return out
 
 
-## Each Upkeep: the chance boons, Renown and strain.
+## Each Upkeep: the chance boons, Reputation and strain.
 func upkeep() -> void:
 	scan()
 	for p in s.players:
@@ -220,16 +228,16 @@ func upkeep() -> void:
 			var good: String = ["Grain", "Materiel", "Luxuries"][rng.randi_range(0, 2)]
 			p.harvest += int(good == "Grain")
 			rules.gain(p, good, 1)
-		# each source of Renown keeps its own beat
+		# each source of Reputation keeps its own beat
 		var beats: Array = []
 		for tid in s.wonders:
 			if holder(tid) == p.pid:
-				beats.append(int(_powers(tid).get("renown_every", 0)))
+				beats.append(int(_powers(tid).get("reputation_every", 0)))
 		for name in p.relics:
-			beats.append(int(Content.table("RELICS4")[name]["effect"].get("renown_every", 0)))
+			beats.append(int(Content.table("RELICS4")[name]["effect"].get("reputation_every", 0)))
 		for every in beats:
 			if every > 0 and s.turn % every == 0:
-				rules.gain(p, "renown", 1)
+				rules.gain(p, "reputation", 1)
 	for tid in s.wonders:
 		if holder(tid) >= 0 and int(_powers(tid).get("strain", 0)) > 0:
 			rules.veil.add_strain(tid, int(_powers(tid)["strain"]))

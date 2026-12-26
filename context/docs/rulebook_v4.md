@@ -691,7 +691,7 @@ You can always attack. A **cause** only makes it easier on your own people.
 
 Where a cause comes from:
 
-- A **Grievance** against that nation. You gain one when it attacks you, breaks a treaty with you, is caught running intrigue against you, refuses your “or war” demand, or wins a border dispute against you.
+- A **Grievance** against that nation. You gain one when it attacks you, breaks a treaty with you, is caught running intrigue against you, refuses your “or war” demand, or wins a border dispute against you. It fades after **6 rounds**; a new wrong starts the count again.
 - **Propaganda**, an intrigue card that manufactures a cause over a round.
 - A **border dispute** you stir up by expanding into contested land (section on Expansion).
 
@@ -701,9 +701,9 @@ Where a cause comes from:
 
 | Raise | Lower |
 | --- | --- |
-| Keep a treaty to the end of its term: +1 | Break a treaty: −3 |
+| Keep a treaty of 4 or more rounds to the end of its term: +1 | Break a treaty: −3 |
 | End a war by deal: +1 | A hostile act without a cause: −2 |
-| Close a Rift: +2 | Intrigue of yours exposed: −2 |
+| Close a Rift outside your land: +2 | Intrigue of yours exposed: −2 |
 | Pay an old kingdom’s arrears: +1 | Burn the land, or raze a development: −1 |
 | 4 rounds without starting a hostile act: +1 |  |
 

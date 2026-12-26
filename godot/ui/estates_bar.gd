@@ -16,12 +16,12 @@ const UNKNOWN := ["m_estates", "Objective"]
 ## what a counted check asks for: [icon, caption]
 const CHECKS := {"territories": ["m_yield", "Gain land"], "regions": ["m_relief", "Regions"], "developed": ["works", "Develop"],
 	"coast": ["ship", "Coast"], "big_towns": ["s_men", "Big towns"], "routes": ["m_road", "Routes"], "treaties": ["peace", "Treaties"],
-	"agents": ["spies", "Agents"], "units": ["infantry", "Army"], "ships": ["ship", "Fleet"]}
+	"units": ["infantry", "Army"], "ships": ["ship", "Fleet"]}
 const EVENTS := {"treaty_signed": ["peace", "Treaty"], "battle_won": ["war", "Win battle"], "built": ["works", "Develop"],
 	"coast_landed": ["ship", "Voyage"], "issue_resolved": ["morale", "Issues"], "mustered": ["infantry", "Raise units"],
 	"operation_won": ["spies", "Spy work"], "rail_built": ["m_road", "Rail"], "route_opened": ["m_bazaar", "New route"],
 	"territory_gained": ["m_yield", "Gain land"], "warship_built": ["ship", "Warship"]}
-const GOOD_ICON := {"gold": "gold", "works": "works", "Grain": "grain", "Materiel": "steel", "Luxuries": "lux", "renown": "renown"}
+const GOOD_ICON := {"gold": "gold", "works": "works", "Grain": "grain", "Materiel": "steel", "Luxuries": "lux", "reputation": "reputation"}
 
 var g
 var plate: PanelContainer
@@ -79,7 +79,7 @@ static func want(need: Dictionary) -> Array:
 			return EVENTS.get(need["event"], UNKNOWN)
 		"have":
 			var key: String = need["key"]
-			return [GOOD_ICON.get(key, "gold"), {"gold": "Hold Gold", "Grain": "Hold Grain", "renown": "Renown"}.get(key, "Hold")]
+			return [GOOD_ICON.get(key, "gold"), {"gold": "Hold Gold", "Grain": "Hold Grain", "reputation": "Reputation"}.get(key, "Hold")]
 		"own_type":
 			var first: String = need["types"][0]
 			if first in ["Farmland", "Pasture"]:

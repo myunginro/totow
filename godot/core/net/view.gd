@@ -9,11 +9,11 @@ const Snapshot := preload("res://core/snapshot.gd")
 ## Sent as they are.
 const PUBLIC := ["world_seed", "seats", "W", "H", "turn", "rounds", "region_names", "wars", "minors", "minor_info", "epoch",
 	"firsts", "over", "gsize", "hown", "hclaim", "veil", "TTYPE", "road", "rail", "road_links", "rail_links", "hres",
-	"people", "coal", "prebuilt", "occ", "restless", "TT"]
+	"people", "coal", "prebuilt", "occ", "occ_since", "restless", "TT"]
 ## Sent cut down to what the seat may know (see for_seat). "people" is also named above: it is cut below.
-const FILTERED := ["regions", "players", "voyages", "armies", "fleets", "rel", "alliances", "stats", "log_lines", "T",
+const FILTERED := ["regions", "players", "voyages", "armies", "fleets", "rel", "stats", "log_lines", "T",
 	"devs", "people", "projects", "sieged_spent", "prebuilt_cold", "wonders", "trade", "treaties", "offers", "payments",
-	"grievances", "playback", "explored", "route_offers", "ledger_cache"]
+	"grievances", "claims", "playback", "explored", "route_offers", "ledger_cache"]
 ## Never sent.
 const SECRET := ["secret_seed", "rng", "next_id", "log_who", "stores", "wprog"]
 ## Never change after setup: sent once, at the start.
@@ -22,12 +22,12 @@ const STATIC := ["mhex", "orig_size", "elev", "blocked", "passes", "rivers", "ri
 const MHEX_SKIP := ["om", "flow"]
 
 # ------------------------------------------------------------------ PlayerState
-const P_PUBLIC := ["pid", "civ", "is_cpu", "color", "capital", "estates", "renown", "vp", "vp_src", "kept", "relics",
-	"wonders", "favour", "patronage", "routes", "networks"]
+const P_PUBLIC := ["pid", "civ", "is_cpu", "color", "capital", "estates", "reputation", "vp", "vp_src", "kept", "relics",
+	"wonders", "favour", "patronage", "routes", "networks", "titles", "deeds"]
 ## One's own only.
 const P_OWN := ["focus", "personality", "deck", "hand", "discard", "upgrades", "keep_cards", "policies", "boons",
-	"unlocked", "gold", "works", "energy", "stock", "works_penalty", "priority", "harvest", "hunger", "rail_cold",
-	"objectives", "estate_log", "peace_rounds", "agents", "dossiers", "pending", "ledger"]
+	"unlocked", "gold", "works", "energy", "energy_spent", "energy_next", "stored", "drawn", "cards_played", "held", "stock", "works_penalty", "priority", "harvest", "hunger", "rail_cold",
+	"objectives", "estate_log", "peace_rounds", "dossiers", "pending", "ledger"]
 ## A fresh Dossier adds these.
 const P_DOSSIER := ["hand", "gold", "stock", "works"]
 const P_NEVER := ["memory"]
@@ -35,6 +35,7 @@ const P_NEVER := ["memory"]
 const MASK_UNIT := "Levy"        # what a rival's unit looks like: it can be counted, not told apart
 const STATS := ["countdown_from", "winner"]
 const STAT_PREFIX := ["honours|", "rebelled|", "burned|", "fled|"]
+const DEALT := "dealt|"           # goods passed in a deal: known to the two
 
 
 static func script_vars(o: Object) -> Array:
@@ -106,12 +107,12 @@ static func in_sight(s: GameState, fog: PackedByteArray, at) -> bool:
 	return mh.sea_of.get(at, []).any(func(i): return fog[i] == 2)
 
 
-static func _team(s: GameState, pid: int) -> Dictionary:
+## Whose sight pid shares: its own, and that of nations with a border open to it.
+static func _team(s: GameState, pid: int, rules: Rules) -> Dictionary:
 	var team := {pid: true}
-	for t in s.treaties:
-		if t["kind"] == "Defensive Alliance" and (t["a"] == pid or t["b"] == pid):
-			team[t["a"]] = true
-			team[t["b"]] = true
+	for q in s.players.size():
+		if q != pid and rules.dip.sees(pid, q):
+			team[q] = true
 	return team
 
 
@@ -129,7 +130,7 @@ static func fresh_dossiers(s: GameState, pid: int) -> Dictionary:
 ## are the game's (a planning copy keeps none).
 static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, log_lines: Array, log_who: Array) -> Dictionary:
 	var fog := sight(s, pid, memory)
-	var team := _team(s, pid)
+	var team := _team(s, pid, rules)
 	var dossier := fresh_dossiers(s, pid)
 	var me: PlayerState = s.players[pid]
 	var seen := {}
@@ -204,12 +205,11 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 		elif team.has(f["owner"]) or in_sight(s, fog, f.get("sea", "")):
 			var g: Dictionary = f.duplicate(true)
 			g["order"] = {}
-			if not team.has(f["owner"]):
-				g.erase("boost")
-				if f["owner"] >= 0 and not rules.at_war(pid, f["owner"]):
-					g["mission"] = "patrol"
-				var ship := _mask_ship()
-				g["ships"] = f["ships"].map(func(_x): return {"t": ship, "hp": 10.0})
+			g.erase("boost")
+			if f["owner"] >= 0 and not rules.at_war(pid, f["owner"]):
+				g["mission"] = "patrol"
+			var ship := _mask_ship()
+			g["ships"] = f["ships"].map(func(_x): return {"t": ship, "hp": 10.0})
 			fleets.append(g)
 	out["fleets"] = fleets
 	out["voyages"] = s.voyages.filter(func(v): return v.get("pid", -1) == pid).map(_copy)
@@ -219,29 +219,15 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 			return true
 		return r["path"].any(func(c): return in_sight(s, fog, Vector2i(int(c[0]), int(c[1]))))).map(_copy)
 
-	var treaties: Array = []
-	for t in s.treaties:
-		if t["public"] or t["a"] == pid or t["b"] == pid or dossier.has(t["a"]) or dossier.has(t["b"]):
-			treaties.append(t.duplicate(true))
-		elif t["kind"] in ["Embargo", "Embargoed"] and int(t["data"].get("against", -1)) == pid:
-			# a secret embargo on us shows only as ships turned away: who will not deal with us, and nothing else
-			for q in ([t["a"], t["b"]] if t["kind"] == "Embargo" else [t["a"]]):
-				treaties.append({"id": -1, "kind": "Embargoed", "a": q, "b": q, "from": t["from"], "until": t["until"],
-					"public": false, "surety": {}, "data": {"against": pid}})
-	out["treaties"] = treaties
-	var offers: Array = []
-	for o in s.offers:
-		if o["from"] == pid or o["to"] == pid:
-			offers.append(o.duplicate(true))
-		elif dossier.has(o["from"]) and o["round"] == s.turn:      # a Dossier: to whom they wrote, not what
-			offers.append({"id": -1, "from": o["from"], "to": o["to"], "round": o["round"], "state": "seen",
-				"give": {}, "get": {}, "treaty": {}, "surety": {}})
-	out["offers"] = offers
+	out["treaties"] = s.treaties.map(_copy)
+	out["offers"] = s.offers.filter(func(o): return o["from"] == pid or o["to"] == pid).map(_copy)
+	out["claims"] = s.claims.filter(func(x): return x["pid"] == pid).map(_copy)
 	out["payments"] = s.payments.filter(func(x): return x["from"] == pid or x["to"] == pid).map(_copy)
 	var grievances := {}
 	for key in s.grievances:
 		var ab: PackedStringArray = key.split("|")
-		if int(ab[0]) == pid or int(ab[1]) == pid:
+		# a manufactured grievance is not known to its target before it counts
+		if int(ab[0]) == pid or (int(ab[1]) == pid and int(s.grievances[key]["round"]) <= s.turn):
 			grievances[key] = s.grievances[key].duplicate(true)
 	out["grievances"] = grievances
 	var rel := {}
@@ -250,15 +236,10 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 		if int(ab[0]) == pid or (not "|" in key and int(ab[1]) == pid):
 			rel[key] = s.rel[key]
 	out["rel"] = rel
-	var alliances := {}
-	for key in s.alliances:
-		if str(pid) in key.split("|"):
-			alliances[key] = _copy(s.alliances[key])
-	out["alliances"] = alliances
 	var stats := {}
 	for key in s.stats:
 		if key in STATS or STAT_PREFIX.any(func(x): return key.begins_with(x)) or key == "ops|%d" % pid \
-				or (key.begins_with("incited|") and int(s.stats[key]) == pid):
+				or key == "hated_deal|%d" % pid or (key.begins_with(DEALT) and str(pid) in key.split("|").slice(1, 3)):
 			stats[key] = s.stats[key]
 	out["stats"] = stats
 	out["playback"] = _playback(s, pid, fog, out["armies"], fleets)
@@ -295,7 +276,7 @@ static func _mask_ship() -> String:
 	return names[0] if not names.is_empty() else MASK_UNIT
 
 
-## Own armies whole; an ally's without its orders; a rival's, if in sight, as so many unknown units on its hexes.
+## Own armies whole; another's, if in sight, as so many unknown units on its hexes.
 static func _armies(s: GameState, pid: int, fog: PackedByteArray, team: Dictionary, seen: Dictionary) -> Array:
 	var out: Array = []
 	for a in s.armies:
@@ -306,15 +287,12 @@ static func _armies(s: GameState, pid: int, fog: PackedByteArray, team: Dictiona
 		if not team.has(o) and not seen.has(a.get("ter", "")) and not s.mhex.footprint(a).any(func(k): return in_sight(s, fog, k)):
 			continue
 		var b: Dictionary
-		if team.has(o):
-			b = a.duplicate(true)
-		else:
-			b = {}
-			for k in ["id", "owner", "reg", "ter", "hex", "cover", "formation", "dug", "siege"]:
-				if a.has(k):
-					b[k] = _copy(a[k])
-			b["units"] = a["units"].map(func(_u): return {"t": MASK_UNIT, "hp": 10.0})
-			b["general"] = {}
+		b = {}
+		for k in ["id", "owner", "reg", "ter", "hex", "cover", "formation", "dug", "siege"]:
+			if a.has(k):
+				b[k] = _copy(a[k])
+		b["units"] = a["units"].map(func(_u): return {"t": MASK_UNIT, "hp": 10.0})
+		b["general"] = {}
 		b["order"] = {}
 		out.append(b)
 	return out
@@ -374,22 +352,11 @@ static func _player(s: GameState, p: PlayerState, pid: int, dossier: Dictionary)
 			out[k] = _copy(p.get(k))
 		out["deck"].sort()          # what is in the deck, not the order
 		return out
-	# laws lie on the table; the Watch is hidden
-	var laws := p.policies.duplicate(true)
-	laws.erase("Watch")
-	out["policies"] = laws
+	# laws lie on the table
+	out["policies"] = p.policies.duplicate(true)
 	if dossier.has(p.pid):
 		for k in P_DOSSIER:
 			out[k] = _copy(p.get(k))
-	# that we host agents, and how many, but not whose: the count is put on the first other nation
-	var first := 0 if pid != 0 else 1
-	if p.pid == first:
-		var n := 0
-		for q in s.players:
-			if q.pid != pid:
-				n += int(q.agents.get(pid, 0))
-		if n > 0:
-			out["agents"] = {pid: n}
 	return out
 
 

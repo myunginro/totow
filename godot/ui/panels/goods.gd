@@ -11,7 +11,7 @@ const Wonders := preload("res://ui/panels/wonders.gd")
 
 ## a ledger line -> its icon; a territory type has its own picture, anything else is an Issue
 const LINE_ICONS := {"Wonders and relics": "wonders", "Developments": "develop", "Industry": "develop", "People": "people",
-	"Armies": "men", "Units": "men", "Rail": "railway", "Wide realm": "land", "Mercenaries": "infantry", "Trade routes": "route",
+	"Armies": "men", "Units": "men", "Rail": "railway", "Wide realm": "land", "Mercenaries": "infantry", "Army supply": "move", "Morale": "morale", "Trade routes": "route",
 	"Routes to you": "trade", "Owed to you": "offer", "You owe": "debt", "Customs Tariff": "embargo"}
 const PROJECT_ICONS := {"fort": "walls", "rail": "railway", "road": "route"}
 

@@ -457,12 +457,18 @@ func _enemy_wonder(pid: int, tid: String, wonder: String) -> bool:
 	for t in s.wonders:
 		if s.wonders[t]["name"] == wonder and s.T[t]["geo"] == geo:
 			var h: Variant = holder(t)
-			return h != null and rules.war.hostile(pid, h)
+			return h != null and not (h is int and rules.war.passes(pid, h))
 	return false
 
 
+## Is tid in the region of another's Ancient Wall, where no army marches in column?
+func walled_out(pid: int, tid: String) -> bool:
+	return _enemy_wonder(pid, tid, "The Ancient Wall")
+
+
+## The Bridge of Olt serves while somebody holds it.
 func _olt(tid: String) -> bool:
-	return s.wonders.get(tid, {}).get("name", "") == "The Bridge of Olt"
+	return s.wonders.get(tid, {}).get("name", "") == "The Bridge of Olt" and holder(tid) != null and not s.occ.has(tid)
 
 
 ## Does a road join mini-hexes i and j?
@@ -548,6 +554,10 @@ func march_field(a: Dictionary) -> Dictionary:
 		if not sight.is_empty() and b["owner"] != a["owner"] and not army_seen(a["owner"], sight, b):
 			continue
 		var foe: bool = b["owner"] != a["owner"] and rules.war.hostile(a["owner"], b["owner"])
+		# a march may be ordered onto the army of a nation at peace: that attacks it
+		if not foe and b["owner"] >= 0 and b["owner"] != a["owner"] and not rules.war.passes(a["owner"], b["owner"]) \
+				and not rules.war.passes(b["owner"], a["owner"]) and not rules.war.shut_out(a["owner"], b["owner"]):
+			continue
 		for k in mh.footprint(b):
 			if not foe:
 				taken[k] = true
@@ -570,6 +580,9 @@ func march_field(a: Dictionary) -> Dictionary:
 		for nb in MiniHex.neighbours(mh.keys[x]):
 			var j: int = mh.index.get(nb, -1)
 			if j < 0 or done.has(j) or not passable(a, x, j):
+				continue
+			# a region left by deal is not entered again
+			if s.T[mh.tid[j]]["h"] != s.T[mh.tid[x]]["h"] and rules.war.barred(a["owner"], mh.tid[j]):
 				continue
 			var nd: float = dist[x] + hex_step(a, x, j)
 			# this round only, but an army may always take one step
@@ -597,13 +610,13 @@ func march_field(a: Dictionary) -> Dictionary:
 func land_seen(pid: int, sight: PackedByteArray, tid: String) -> bool:
 	if not s.T.has(tid):
 		return false
-	return rules.war.allied(pid, rules.owner_of(tid)) or s.mhex.hexes_of.get(tid, []).any(func(i): return sight[i] == 2)
+	return rules.war.sees(pid, rules.owner_of(tid)) or s.mhex.hexes_of.get(tid, []).any(func(i): return sight[i] == 2)
 
 
 ## Does pid see army b? The same rule as the online view (core/net/view.gd).
 func army_seen(pid: int, sight: PackedByteArray, b: Dictionary) -> bool:
 	var mh: MiniHex = s.mhex
-	return rules.war.allied(pid, b["owner"]) or land_seen(pid, sight, b.get("ter", "")) \
+	return rules.war.sees(pid, b["owner"]) or land_seen(pid, sight, b.get("ter", "")) \
 		or mh.footprint(b).any(func(k): return mh.index.has(k) and sight[mh.index[k]] == 2)
 
 

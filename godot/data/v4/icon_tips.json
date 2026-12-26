@@ -37,9 +37,9 @@
    "Points",
    "Reach the target, or lead when the last round ends, to win."
   ],
-  "renown": [
-   "Renown",
-   "Your public reputation, up to 10. Breaking your word costs 3. At 2 or less you are a Pariah; at 6 and 9 it scores points."
+  "reputation": [
+     "Reputation",
+     "How the world sees you, 0 to 10. It scores at 7 and 9. At 3 or less anyone may attack you at no cost."
   ],
   "veil": [
    "The Veil",
@@ -62,8 +62,8 @@
    "How content an estate is, 0 to 5. Likes and objectives raise it, hates and neglect lower it."
   ],
   "agent": [
-   "Agents",
-   "Up to 3 in each rival nation. Each adds +1 strength to your operations there."
+     "Intrigue",
+     "An operation against another nation."
   ],
   "up": [
    "Rising",
@@ -90,8 +90,8 @@
    "A project: it takes Works each round until it is done. Two can be open at once."
   ],
   "occupied": [
-   "Occupied",
-   "A foreign army holds it. It produces for nobody, and changes hands only through a peace treaty."
+     "Occupied",
+     "A foreign army holds it. It produces for nobody until it is claimed, ceded or freed."
   ],
   "besieged": [
    "Besieged",
@@ -158,12 +158,12 @@
    "Attack the walls now. Each wall still standing gives the defenders +1 edge."
   ],
   "raze": [
-   "Raze",
-   "Tear it down."
+     "Raze",
+     "Wreck a development on occupied land: half its cost looted, +1 war score, -1 Reputation."
   ],
   "burn": [
-   "Burn",
-   "Burn the land."
+     "Burn",
+     "Burn occupied land: people lost, Grain looted, +1 war score, -1 Reputation."
   ],
   "embark": [
    "Embark",
@@ -202,8 +202,8 @@
    "How many small hexes the army covers, 1 to 5. Wide holds more ground, but is thin everywhere."
   ],
   "morale": [
-   "Morale",
-   "How ready they are to fight on."
+     "Morale",
+     "A region's mood multiplies what it gives. An army's morale sets its edge in battle."
   ],
   "edge": [
    "Edge",
@@ -262,24 +262,24 @@
    "An armoured steam warship. It burns Fuel."
   ],
   "war": [
-   "War",
-   "Fighting, or a declaration of war. Without a Grievance, declaring it costs 2 Renown."
+     "War",
+     "Hostility. Its score buys Claims and peace terms."
   ],
   "peace": [
-   "Peace",
-   "Ends a war. Occupied land only changes hands here."
+     "Peace",
+     "Ends a war. Claims and other terms are paid with war score."
   ],
   "alliance": [
-   "Alliance",
-   "Allies share sight and may enter each other's land."
+     "Open border",
+     "A friend's land is open to the other's armies and sight."
   ],
   "pact": [
    "Non-aggression",
-   "A promise not to attack. Breaking it costs 3 Renown."
+   "A promise not to attack. Breaking it costs 3 Reputation."
   ],
   "trade": [
-   "Trade Pact",
-   "An agreement to trade."
+   "Trade",
+   "Goods moving between nations."
   ],
   "embargo": [
    "Embargo",
@@ -313,13 +313,9 @@
    "Incite",
    "Put a Disorder in their deck."
   ],
-  "sweep": [
-   "Sweep",
-   "Expel every foreign agent, and learn whose they were."
-  ],
   "broken": [
-   "Broken word",
-   "A treaty torn up. It costs 3 Renown and gives the victim a Grievance."
+     "Broken word",
+     "A treaty torn up. It costs 3 Reputation and gives the victim a Grievance."
   ],
   "debt": [
    "Debt",

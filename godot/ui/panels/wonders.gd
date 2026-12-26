@@ -17,12 +17,14 @@ const EFFECTS := {
 	"no_column_entry": [["locked", "move"], ""], "walls": [["walls"], "+"], "works": [["works"], "+"], "gold": [["gold"], "+"],
 	"Grain": [["grain"], "+"], "relic_on_restore": [["honours"], "+"], "draw": [["card"], "+"], "strain": [["veil", "up"], ""],
 	"sight": [["sight"], "n"], "voyage_choice": [["voyage"], ""], "levy_gold": [["levy", "gold"], "+"], "bridge": [["route"], ""],
-	"random_good": [["goods"], "+"], "renown_every": [["renown", "timer"], "n"], "strain_less": [["veil", "down"], ""],
+	"random_good": [["goods"], "+"], "reputation_every": [["reputation", "timer"], "n"], "strain_less": [["veil", "down"], ""],
 	"rift_edge": [["veil", "edge"], "+"], "no_hunger": [["hungry", "cross"], ""], "army_edge": [["men", "edge"], "+"],
 	"blight": [["restless"], ""], "fleet_move": [["ship", "move"], "+"], "storm": [["ship", "locked"], ""],
 	"resolve_issue": [["resolve"], ""], "close_rift": [["veil", "cross"], ""], "calm": [["restless", "cross"], "n"],
 	"heal": [["veil", "down"], "n"], "raise": [["militia"], "n"], "wreck": [["raze"], ""], "see": [["sight"], ""],
-	"reveal_wonder": [["wonders"], ""]}
+	"reveal_wonder": [["wonders"], ""], "energy": [["energy"], "+"], "favour_fast": [["favour", "down"], ""],
+	"energy_keep": [["energy", "carry"], ""], "energy_every": [["energy", "timer"], "n"], "retain_hand": [["card", "carry"], ""],
+	"card_limit": [["card", "locked"], "n"]}
 ## what a circle asks that is not a good -> icon
 const DEMAND_ICON := {"disorder": "restless", "unit": "infantry"}
 
@@ -305,7 +307,7 @@ static func _kingdoms(g, box: Control, p: PlayerState) -> void:
 			gap.custom_minimum_size.x = 30
 			row.add_child(gap)
 		row.add_child(_small(g, "gold", "Pay", "Pay %d" % q["arrears_gold"], king.why_arrears(p, k), {"type": "arrears", "kingdom": k},
-			"%d Gold of arrears buys +%d standing and +%d Renown." % [q["arrears_gold"], q["arrears_relation"], q["arrears_renown"]]))
+			"%d Gold of arrears buys +%d standing and +%d Reputation." % [q["arrears_gold"], q["arrears_relation"], q["arrears_reputation"]]))
 		row.add_child(_small(g, "kingdom", "Annex", "Annex %d" % king.annex_cost(k) if seen else "Annex", king.why_annex(p, k), {"type": "annex", "kingdom": k},
 			"A Patron at %d for %d rounds may annex a kingdom of %d territories or fewer.%s" % [q["annex_at"], q["annex_rounds"], q["annex_max"],
 			" It costs %d Gold." % king.annex_cost(k) if seen else ""]))

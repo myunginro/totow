@@ -12,7 +12,12 @@ const Names := preload("res://ui/names.gd")
 const ModelPic := preload("res://ui/model_pic.gd")
 const BUILD_NAMES := {"fort": "Fort", "rail": "Railway", "road": "Road"}
 const BUILD_ICONS := {"fort": "walls", "rail": "railway", "road": "route"}
-const CLAIM_GOLD := 3
+## a region's tie -> [icon, what its people care about]
+const TIES := {"trade": ["trade", "Its people hate war with them: -1 morale when we strike without cause."],
+	"kin": ["people", "Its people hate an attack on their kin: -1 morale when we strike without cause."],
+	"frontier": ["front", "It likes Claims and victories nearby: +1 morale."],
+	"heartland": ["house", "It hates losing territory: -1 morale."],
+	"faith": ["rite", "It hates rites: -1 morale."]}
 const MAP_LOW := 52.0       # the region's map is never lower than this
 
 
@@ -29,16 +34,6 @@ static func view(g, box: Control, rn: String, headed := true) -> void:
 	var header := _header(g, box, p, rn, headed)
 	if s.mhex != null:
 		_linked(g, box, p, rn, tids, g.m.rules.ppl.forecast(p), header)
-
-
-## The territories that rose at your agents' word and may be taken first.
-static func claims(g, box: Control, p: PlayerState) -> void:
-	for tid in g.m.rules.claimable(p):
-		var name := FM.label(g._tname(tid), 14, FM.INK, "strong")
-		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var pic := FM.figure(FM.place(g.m.state.TTYPE.get(tid, "")), Vector2(34, 34))
-		box.add_child(Bits.tile(FM.row([pic, name, _claim_act(g, p, tid)], 8)))
 
 
 static func _header(g, box: Control, p: PlayerState, rn: String, headed: bool) -> Control:
@@ -62,6 +57,9 @@ static func _header(g, box: Control, p: PlayerState, rn: String, headed: bool) -
 		name.tooltip_text = "Held by nobody"
 		name.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(name)
+	if r.has("morale"):
+		for x in _mood(g, rn):
+			row.add_child(x)
 	if o < 0 and r["npc"] != "":
 		var rel: int = s.get_rel(g.me, r["npc"])
 		row.add_child(Bits.count("nations", str(rel), "%s: relations with you %d" % [Names.kingdom(r["npc"]), rel], FM.INK, 24))
@@ -72,6 +70,34 @@ static func _header(g, box: Control, p: PlayerState, rn: String, headed: bool) -
 	if row.get_child_count() > 1 or headed:
 		box.add_child(row)
 	return row
+
+
+## The region's mood as a flag, and beside it what its people care about.
+static func _mood(g, rn: String) -> Array:
+	var s: GameState = g.m.state
+	var morale = g.m.rules.morale
+	var step: int = morale.of(rn)
+	var flag := Bits.morale(step, "%s\nMorale %d of 4. It multiplies what the region gives at Upkeep." % [Bits.mood_said(g.m.rules, step), step], 26)
+	flag.name = "Morale"
+	var out: Array = [flag]
+	var said: Array = morale.ties_text(rn)
+	var ties: Array = s.regions[rn].get("ties", [])
+	for i in ties.size():
+		out.append(tie_mark(g, ties[i], said[i]))
+	return out
+
+
+## One tie: the other nation's crest with the kind on its corner, or the kind alone.
+static func tie_mark(g, tie: Dictionary, said: String, px := 26) -> Control:
+	var look: Array = TIES[tie["kind"]]
+	var with: int = tie["with"]
+	var pic: Control = FM.figure(g._emblem(g.m.state.players[with].civ), Vector2(px, px)) if with >= 0 else FM.icon_rect(look[0], px)
+	if with >= 0:
+		Bits.marked(pic, look[0], "", roundi(px * 0.55))
+	pic.name = "Tie " + String(tie["kind"])
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Bits.still(pic, Box.wrapped("%s\n%s" % [said, look[1]]))
+	return pic
 
 
 ## Where the first new person of each round goes.
@@ -373,6 +399,11 @@ static func _states(g, p: PlayerState, tid: String, seen: bool, forecast: Dictio
 	if g.m.rules.owner_of(tid) == g.me and forecast.get("leave", []).has(tid) and ppl.count(tid) <= ppl.capacity(tid) \
 			and int(ppl.food(p)["short"]) > 0:
 		out.append(["hungry", "Hungry: someone is expected to leave for want of Grain."])
+	var claimed: Dictionary = s.T[tid].get("claimed", {})
+	if not claimed.is_empty():
+		var after: int = int(claimed["round"]) + int(g.m.rules.q["score"]["conquest_after"])
+		out.append(["vp", "Claimed by %s: %s." % [s.players[claimed["by"]].civ,
+			"counts as Conquest" if s.turn >= after else "counts as Conquest from round %d" % after]])
 	if not seen:
 		out.append(["fog", "Out of sight: only what is known of the land."])
 	return out
@@ -589,11 +620,6 @@ static func detail(g, box: Control, p: PlayerState, tid: String) -> void:
 	if s.wonders.has(tid) and s.wonders[tid]["found"]:
 		_wonder(g, box, p, tid, mine)
 	var acts: Array = []
-	if g._my_turn() and s.occ.get(tid, -1) == g.me and rules.dip != null:
-		acts.append(_command(g, "land", "Annex", {"type": "annex", "tid": tid},
-			{"why": rules.dip.annex_check(p, tid), "tip": "Annex by force", "sure": true}))
-	if g._my_turn() and rules.claimable(p).has(tid):
-		acts.append(_claim_act(g, p, tid))
 	if mine:
 		acts.append_array(_build_acts(g, p, tid))
 	if not acts.is_empty():
@@ -779,14 +805,6 @@ static func _command(g, icon: String, word: String, cmd: Dictionary, d: Dictiona
 		g.send(cmd)
 		g.refresh(), d)
 	g.foresee_cmd(b, cmd)
-	return b
-
-
-static func _claim_act(g, p: PlayerState, tid: String) -> Button:
-	var b := _command(g, "expand", "Take", {"type": "claim_rebel", "tid": tid}, {"price": {"gold": CLAIM_GOLD}, "px": 30, "sure": true,
-		"have": {"gold": int(p.gold)}, "tip": "Take %s first (%d Gold)" % [g._tname(tid), CLAIM_GOLD],
-		"why": "" if p.gold >= CLAIM_GOLD else "You need %d Gold." % CLAIM_GOLD})
-	b.name = "Take " + tid.replace(" ", "_")
 	return b
 
 

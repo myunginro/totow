@@ -6,7 +6,7 @@ extends Control
 const Names := preload("res://ui/names.gd")
 const UnitCard := preload("res://ui/unit_card.gd")
 const PeopleView := preload("res://ui/people_view.gd")
-const TREATY_ICON := {"Trade Pact": "gold", "Defensive Alliance": "alliance", "Non-Aggression Pact": "peace", "Embargo": "fog"}
+const TREATY_ICON := {"Non-aggression": "peace", "Open Border": "alliance", "Spare": "raze", "Withdraw": "move", "Embargoed": "embargo", "Peace": "peace"}
 
 const SIM_DIR := "user://sims"
 const DIFFS := ["normal", "hard", "easy", "mixed"]
@@ -452,7 +452,7 @@ func _fill_nations(st: GameState) -> void:
 		box.add_child(_flow([
 			_chip("gold", str(int(p.gold)), "Gold"), _chip("works", str(int(p.works)), "Works"),
 			_chip("grain", str(int(p.stock.get("Grain", 0))), "Grain"), _chip("steel", str(int(p.stock.get("Materiel", 0))), "Materiel"),
-			_chip("lux", str(int(p.stock.get("Luxuries", 0))), "Luxuries"), _chip("fuel", str(int(p.stock.get("Fuel", 0))), "Fuel"), _chip("renown", str(p.renown), "Renown")]))
+			_chip("lux", str(int(p.stock.get("Luxuries", 0))), "Luxuries"), _chip("fuel", str(int(p.stock.get("Fuel", 0))), "Fuel"), _chip("reputation", str(p.reputation), "Reputation")]))
 		var armies: Array = st.armies.filter(func(a): return a["owner"] == p.pid)
 		var units := 0
 		var strength := 0.0
@@ -469,11 +469,10 @@ func _fill_nations(st: GameState) -> void:
 			_chip("infantry", "%d in %d · %d" % [units, armies.size(), roundi(strength)], "Units, armies, strength"),
 			_chip("ship", str(ships), "Ships"),
 			FM.italic("%d lands · %d routes · %d cards" % [rules.territories_of(p.pid).size(), rules.active_routes(p).size(), cards.size()], 13)]
-		var agents := 0
-		for n in p.agents.values():
-			agents += int(n)
-		if agents > 0:
-			forces.append(_chip("spies", str(agents), "Agents abroad"))
+		if not st.owned(p.pid).is_empty():
+			forces.append(_chip("morale", "%.1f" % rules.morale.national(p), "National morale, 0 to 4"))
+		for t in p.titles:
+			forces.append(_chip("favour", t, rules.titles.data(t)["text"]))
 		if issues > 0:
 			forces.append(UIKit.label("%d issues" % issues, 13, FM.RED))
 		box.add_child(_flow(forces))

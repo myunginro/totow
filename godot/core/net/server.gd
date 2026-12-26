@@ -574,9 +574,6 @@ func _do(pid: int, kind: String, args: Dictionary) -> String:
 		return "That order names something that isn't there."
 	var no := "That order isn't possible now."
 	match kind:
-		"annex":
-			if not args.has("tid") and not args.has("kingdom"):
-				return no
 		"play":
 			var card: String = args["card"]
 			var action: String = args["action"]
@@ -585,7 +582,7 @@ func _do(pid: int, kind: String, args: Dictionary) -> String:
 			if not p.hand.has(card):
 				return "You don't hold that card."
 			var fits: bool = (card.begins_with("R:") and action in REGION_ACTIONS) or (card.begins_with("C:") and action == "card") \
-				or (card.begins_with("I:") and action == "resolve") or (card.begins_with("T:") and action == "treaty")
+				or (card.begins_with("I:") and action == "resolve")
 			if not fits or not _sane_play(copy, p, card, action, arg):
 				return no
 			var why: String = copy.check_play(p, card, action, arg)["why"]
@@ -597,18 +594,33 @@ func _do(pid: int, kind: String, args: Dictionary) -> String:
 				return why
 		"offer":
 			args["offer"]["from"] = pid
-			var why: String = copy.dip.check(args["offer"])
+			var why: String = _locked("offer")
+			if why == "":
+				why = copy.dip.check(args["offer"])
 			if why != "":
 				return why
 		"answer":
-			if args.has("counter"):
-				args["counter"]["from"] = pid
+			var why: String = _locked("answer")
+			if why != "":
+				return why
 		"choice":
 			if p.pending.is_empty() or args["index"] < -1:
 				return no
 	if Commands.ANYTIME.has(kind):
 		return "" if _act(pid, kind, args) else no
 	return "" if copy.order(p, kind, args) else no
+
+
+## Offers and answers close before a running clock does.
+func _locked(kind: String) -> String:
+	var left := INF
+	if timer > 0:
+		left = timer_left
+	if last_left >= 0.0:
+		left = minf(left, last_left)
+	if left > float(Content.table("DIPLOMACY")[kind + "_lock"]):
+		return ""
+	return "Too late for a new offer." if kind == "offer" else "Too late to answer."
 
 
 ## Places and nations named in an order must exist.
@@ -622,18 +634,16 @@ func _sane(r: Rules, pid: int, v: Variant, key := "") -> bool:
 	if v is Array:
 		return v.all(func(x): return _sane(r, pid, x, key))
 	match key:
-		"tid", "cede", "settle":
+		"tid":
 			return v == "" or s.T.has(v)
 		"region":
 			return v == "" or s.regions.has(v)
-		"pid", "dossier", "embargo":
+		"pid":
 			return v >= 0 and v < s.players.size() and v != pid
-		"on":
-			return (v >= 0 and v < s.players.size() and v != pid) if v is int else (s.minor_info.has(v) or s.minors.has(v))
 		"kingdom":
 			return s.minor_info.has(v) or s.minors.has(v)
 		"against":
-			return v >= -1 and v < s.players.size()
+			return v >= 0 and v < s.players.size()
 		"from":
 			return v >= 0 and v < s.players.size()
 		"to":

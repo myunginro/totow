@@ -27,6 +27,8 @@ varying float dpr;
 varying float strata;     // pen strokes that follow the lie of the land, shown where it is in shade
 varying float snow;
 varying float bluff;
+varying float gpx;
+varying float under;      // shade at the foot of the next tier
 
 float gn(vec2 p) { return textureLod(grain_tex, p, 0.0).g; }
 float gf(vec2 p) { return textureLod(grain_tex, p, 0.0).r; }
@@ -296,6 +298,34 @@ void fragment() {
 		c *= mix(vec3(1.0), (1.0 + (th - 0.5) * 0.30) * (1.0 + vec3(0.09, 0.0, -0.12) * tw * 2.0), (1.0 - snow) * mix(1.0, 0.55, plan));
 		c *= 1.0 - 0.16 * pooled * (1.0 - snow) * mix(1.0, 0.4, plan);
 	}
+	// only land under a ruler is painted; the rest is left as a drawing, its neighbours' colour running over the line
+	float keep = tint.a > 0.0 ? 1.0 : 0.0;
+	float spill = 1.0 - smoothstep(0.02, 0.24, to_edge + wob * 0.30);
+	bool by_realm = false;
+	for (int i = 0; i < 7; i++) if (cell_tint(cell_near(home, i)).a > 0.0) by_realm = true;
+	if (keep < 0.5 && by_realm) keep = spill * 0.8;
+	c = sea ? mix(vec3(0.97), c, 0.60) : mix(vec3(1.0), c, mix(UNRULED, 1.0, keep));
+	under = 0.0;
+	{      // the land in tiers, like sheets of painted paper laid on one another: a pen line at each edge, a little shade below it
+		float on = 1.0 - plan * 0.9;
+		float fine = 1.0 - smoothstep(0.0040, 0.0075, px);      // from further off every second tier is left out
+		float gap = sea ? 0.022 : TIER;
+		float lv = sea ? depth / gap : (UV2.x + wob * 0.02) / gap;
+		float n = floor(lv), f = fract(lv);
+		float wide = gap / max(fwidth(UV2.x), 1e-6) / dpr;      // pixels from edge to edge
+		float room = smoothstep(3.0, 9.0, wide);                // on steep faces the lines close up
+		bool odd = mod(n, 2.0) > 0.5;
+		if (sea) {
+			if (lv < 4.0) {
+				c *= mix(vec3(1.0), vec3(0.91, 0.96, 0.99), n * on);
+				under = (1.0 - smoothstep(0.0, 9.0, f * wide)) * 0.5 * on;
+			} else c *= mix(vec3(1.0), vec3(0.66, 0.84, 0.95), on);
+		} else {
+			c = mix(c, mix(c * (0.92 + 0.10 * mod(n, 2.0) * fine), vec3(1.0), clamp((n - 3.0) * 0.045, 0.0, 0.30)), on);
+			under = (1.0 - smoothstep(0.0, 13.0, (1.0 - f) * wide)) * mix(0.55, 1.0, room) * on * (odd ? 1.0 : fine);
+			k = max(k, (1.0 - smoothstep(0.4, 1.3, f * wide)) * 0.75 * mix(0.4, 1.0, room) * on * (odd ? fine : 1.0));
+		}
+	}
 	vec3 base = c;
 	ln += (gn(p * 0.55) - 0.5) * 0.008;
 	float realm_e = 1.0;           // pixels from another nation's land
@@ -311,7 +341,7 @@ void fragment() {
 		// owner's wash: strong in a band along the border, a glaze inside
 		vec3 g = tint.rgb * (0.62 + 0.55 * dot(c, vec3(0.30, 0.55, 0.15)));
 		float band = 1.0 - smoothstep(0.018, 0.050, to_edge + wob * 0.02);
-		float inner = 0.27 + 0.25 * smoothstep(0.004, 0.012, px);      // read from afar by colour, from close by the band
+		float inner = INNER * 0.27 + INNER * 0.25 * smoothstep(0.004, 0.012, px);      // read from afar by colour, from close by the band
 		c = mix(c, g, clamp(tint.a * mix(inner * (1.0 - max(snow * 0.75, rocky * 0.45)), 0.92, band) * (1.0 + wob * 0.5), 0.0, 0.95));
 		k *= 1.0 - 0.35 * band * tint.a;
 		if (plan > 0.0) {      // one even wash that pools along the frontier
@@ -379,7 +409,8 @@ void fragment() {
 	}
 
 	pig = c;
-	inkk = k;
+	inkk = k * GROUNDPEN;
+	gpx = px;
 	ALBEDO = vec3(1.0);
 }
 
@@ -387,8 +418,20 @@ void light() {
 	float nl = dot(NORMAL, LIGHT);
 	float t = clamp((nl - 0.60) * 1.35 + 0.64, 0.0, 1.0);
 	float form = mix(mix(t, 0.70, wet), 0.76, plan * 0.9);
-	vec3 c = ink_wash(pig, form * mix(0.50, 1.0, ATTENUATION), wpos.xz * 0.23, mix(0.35, 0.85, max(wet, snow)));
-	c = mix(c, INK, strata * max(1.0 - smoothstep(0.26, 0.60, form), bluff * 0.5) * (1.0 - wet) * 0.8);
+	form = mix(form, 0.74, (1.0 - wet) * (1.0 - plan) * 0.82);      // each tier lies flat
+	vec3 c = ink_wash(pig, form * mix(0.50, 1.0, ATTENUATION), wpos.xz * 0.23, mix(0.0, 0.55, max(wet, snow)));
+	{      // strokes fixed to the ground, their spacing stepping with the distance
+		float unit = exp2(floor(log2(gpx / 0.001) + 0.5)) * 0.001;
+		vec2 q = wpos.xz / unit;
+		float shadow_ = 1.0 - ATTENUATION;
+		float slope_ = smoothstep(0.02, 0.16, 1.0 - dot(NORMAL, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz)));
+		float dark = clamp((1.0 - form) * 1.35 * mix(0.35, 1.0, slope_) + shadow_ * 0.22, 0.0, 1.0) * (1.0 - wet) * (1.0 - snow * 0.4);
+		float h = hatch(q, 1.95, HGAP * 1.15, smoothstep(0.30, 1.05, dark) * HATCH * 0.50);
+		h = max(h, hatch(q, 1.30, HGAP * 1.4, smoothstep(0.75, 1.1, dark) * HATCH * 0.45));
+		c = mix(c, INK, h * 0.68);
+	}
+	c *= mix(vec3(1.0), vec3(0.54, 0.55, 0.64), under * TIER_SHADE);
+	c = mix(c, INK, STRATA * strata * max(1.0 - smoothstep(0.26, 0.60, form), bluff * 0.5) * (1.0 - wet) * 0.8);
 	c = mix(c, INK, inkk * 0.85);
 	DIFFUSE_LIGHT += ink_lin(mix(mix(PAPER, INK, grid), c, fade));
 }

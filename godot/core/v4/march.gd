@@ -28,9 +28,11 @@ func _init(state: GameState, r) -> void:
 
 func resolve() -> void:
 	_form_up()
-	_declare()
+	_stop_at_peace()
+	_attacks()
 	_walk()
 	_settle()
+	_invade()
 	_battles()
 	_territory()
 	war.check_occupation()
@@ -93,32 +95,74 @@ func _stand(a: Dictionary, shape: Array) -> void:
 	a["reg"] = s.T[a["ter"]]["h"]
 
 
-# ------------------------------------------------------------------ declarations
+# ------------------------------------------------------------------ borders and hostility
+func _tid(k: Vector2i) -> String:
+	return mh.tid[mh.index[k]]
+
+
 func _holder_at(k: Vector2i) -> Variant:
-	return ter.holder(mh.tid[mh.index[k]])
+	return ter.holder(_tid(k))
 
 
-## May pid's army set foot on hex k? A Rift is everyone's to fight: going in declares nothing.
-func _enter(pid: int, k: Vector2i) -> bool:
+## A Rift is everyone's to fight: going in is no hostile act.
+func _rift(tid: String) -> bool:
 	var veil: Variant = rules.get("veil")
-	return (veil != null and veil.is_rift(mh.tid[mh.index[k]])) or war.enter(pid, _holder_at(k))
+	return veil != null and veil.is_rift(tid)
 
 
-## Marching onto another's land declares war; where a peace forbids it, the march stops at the border.
-func _declare() -> void:
+## Has a peace signed this round, or a Withdraw, closed hex k to pid coming from `from`? Armies already inside
+## can walk out.
+func _shut(pid: int, k: Vector2i, from: Vector2i) -> bool:
+	if war.barred(pid, _tid(k)) and s.T[_tid(from)]["h"] != s.T[_tid(k)]["h"]:
+		return true
+	return war.shut_out(pid, _holder_at(k)) and _holder_at(from) != _holder_at(k) and not _rift(_tid(k))
+
+
+## Marches stop at a border an End War signed this round, or a Withdraw, keeps them behind.
+func _stop_at_peace() -> void:
 	for u in _units:
 		if not u["active"]:
 			continue
 		var pid: int = u["a"]["owner"]
+		var start: Vector2i = u["path"][0]
 		for i in range(1, u["path"].size()):
-			if not _enter(pid, u["path"][i]):
+			if _shut(pid, u["path"][i], u["path"][i - 1]):
 				u["path"] = u["path"].slice(0, i)
 				u["cost"] = u["cost"].slice(0, i)
 				u["cover"] = [u["path"][-1]]
 				break
-		u["cover"] = u["cover"].filter(func(k): return _enter(pid, k))
+		u["cover"] = u["cover"].filter(func(k): return not _shut(pid, k, start))
 		if u["cover"].is_empty():
 			u["cover"] = [u["path"][-1]]
+
+
+## A march ordered onto the army of a nation at peace with it attacks it, if that army means to be there too.
+func _attacks() -> void:
+	for u in _units:
+		var a: Dictionary = u["a"]
+		if not u["active"] or a["order"].get("kind", "") != "march":
+			continue
+		for v in _units:
+			var b: Dictionary = v["a"]
+			if not a["order"].get("attack", []).has(b["id"]) or war.shut_out(a["owner"], b["owner"]):
+				continue
+			var at: Array = u["cover"].filter(func(k): return v["cover"].has(k))
+			if not at.is_empty():
+				war.act(a["owner"], b["owner"], "battle", _tid(at[0]))
+
+
+## Walking over land is nothing; ending a march or a landing on it starts the hostility, and the occupation.
+func _invade() -> void:
+	for u in _units:
+		var a: Dictionary = u["a"]
+		var pid: int = a["owner"]
+		var tid: String = a["ter"]
+		var h: Variant = ter.holder(tid)
+		var arrived: bool = u["path"].size() > 1 and u["at"] == u["path"].size() - 1
+		if not u["active"] or not (arrived or a.get("landed", -1) == s.turn) or h == null or _rift(tid):
+			continue
+		if not war.passes(pid, h) and not war.hostile(pid, h) and not war.shut_out(pid, h):
+			war.act(pid, h, "occupy", tid)
 
 
 # ================================================================== walking
@@ -183,7 +227,7 @@ func _step(t: int, touched: Dictionary) -> bool:
 		u["at"] += 1
 		var from: Vector2i = u["path"][u["at"] - 1]
 		u["facing"] = MiniHex.neighbours(from).find(u["path"][u["at"]])
-		u["column"] = _on_road(from, u["path"][u["at"]])
+		u["column"] = _column(u["a"], from, u["path"][u["at"]])
 		u["shape"] = next[i]
 	_trim()
 	_contacts(touched)
@@ -241,6 +285,11 @@ func _on_road(a: Vector2i, b: Vector2i) -> bool:
 	return ter.road_step(i, j) or ter.rail_step(i, j)
 
 
+## A march along a road goes in column, but not into the region of another's Ancient Wall.
+func _column(a: Dictionary, from: Vector2i, to: Vector2i) -> bool:
+	return _on_road(from, to) and not ter.walled_out(a["owner"], _tid(to))
+
+
 ## The hexes an army takes up after step i: its frontage on the last one, else a column on a road (1 wide, 1 long
 ## per 3 units) or a block off it (2 wide).
 func _shape_at(u: Dictionary, i: int) -> Array:
@@ -251,7 +300,7 @@ func _shape_at(u: Dictionary, i: int) -> Array:
 		return MiniHex.joined(head, u["cover"], MiniHex.cover_max(a))
 	var n: int = a["units"].size()
 	var out: Array = [head]
-	if _on_road(path[i - 1], head):
+	if _column(a, path[i - 1], head):
 		for k in range(i - 1, maxi(-1, i - ceili(n / float(war.num("column_units")))), -1):
 			out.append(path[k])
 		return out
@@ -438,6 +487,7 @@ func _edges(camp: Array, foes: Array, seen: Array = []) -> Array:
 		flank = maxi(flank, flank_edge(v, _sides(v, camp)))
 	if flank > 0:
 		out.append(["Two sides" if flank == 1 else "Enveloped", flank])
+	out.append_array(_home_edges(camp))
 	var standing := not _active(camp)
 	var front: Array = []
 	var theirs: Array = []
@@ -471,6 +521,11 @@ func _edges(camp: Array, foes: Array, seen: Array = []) -> Array:
 	if camp.any(func(u): return u["caught"]):
 		out.append(["Caught on the march", -1])
 	return out + _own_edges(camp) if seen.is_empty() else out
+
+
+func _home_edges(camp: Array) -> Array:
+	var home := camp.any(func(u): return war.home_ground(u["a"]["owner"], _tid(u["shape"][0])))
+	return [["Home ground", 1]] if home else []
 
 
 ## Walls standing against the besiegers pid sees.
@@ -526,6 +581,7 @@ func _fight(x: Array, y: Array) -> Array:
 	# the attacker is the side that moved; in a meeting, the one first on the map
 	var att := y if _active(y) and not _active(x) else x
 	var def := x if att == y else y
+	_hostile_acts(att, def)
 	var wa := _weigh(att, def, _active(att))
 	var wd := _weigh(def, att, _active(def))
 	var ea := _edges(att, def)
@@ -540,6 +596,13 @@ func _fight(x: Array, y: Array) -> Array:
 	var winners := att if res["won"] else def
 	var losers := def if res["won"] else att
 	var engaged: Dictionary = wa["engaged"].merged(wd["engaged"])
+	var had := {}
+	var walled := {}      # nations fighting behind standing walls
+	for u in att + def:
+		var a: Dictionary = u["a"]
+		had[a["owner"]] = int(had.get(a["owner"], 0)) + a["units"].size()
+		if not _active([u]) and war.home_ground(a["owner"], a["ter"]) and war.walls_left(a["ter"]) > 0:
+			walled[a["owner"]] = true
 	var losses := {}
 	var routed: Array = []
 	var splits: Array = []
@@ -565,11 +628,31 @@ func _fight(x: Array, y: Array) -> Array:
 	for sp in splits:
 		routed.append_array(_split(sp[0], sp[1]))
 	ter.wear(hexes)
-	_honours(winners, losers, hexes[0])
+	_honours(winners, losers, hexes[0], had, losses, walled)
 	for u in winners + losers:
 		if u["a"]["units"].is_empty():
 			s.armies.erase(u["a"])
 	return routed.filter(func(u): return not u["a"]["units"].is_empty())
+
+
+## The side that moved attacks. Where both moved, the one in the other's land does, and in the open both do.
+func _hostile_acts(att: Array, def: Array) -> void:
+	var meeting := _active(att) and _active(def)
+	for u in att:
+		for v in def:
+			var p: int = u["a"]["owner"]
+			var q: int = v["a"]["owner"]
+			var tid: String = v["a"]["ter"]
+			var h: Variant = ter.holder(tid)
+			if not war.hostile(p, q):
+				continue
+			if not meeting or (h is int and h == q):
+				war.act(p, q, "battle", tid)
+			elif h is int and h == p:
+				war.act(q, p, "battle", tid)
+			else:
+				war.act(p, q, "battle", tid)
+				war.act(q, p, "battle", tid)
 
 
 ## A thin hex overrun: the parts of the frontage it held together, or [] if it holds.
@@ -622,9 +705,13 @@ func _split(u: Dictionary, parts: Array) -> Array:
 	return out
 
 
-## War score, Renown, the generals' tallies and what a defeat does at home.
-func _honours(winners: Array, losers: Array, hex: Vector2i) -> void:
+## War score, Reputation, the generals' tallies and what a defeat does at home.
+func _honours(winners: Array, losers: Array, hex: Vector2i, had: Dictionary, losses: Dictionary, walled: Dictionary) -> void:
 	var pairs := {}
+	var lost := {}
+	for u in winners + losers:
+		var owner: int = u["a"]["owner"]
+		lost[owner] = int(lost.get(owner, 0)) + int(losses.get(u["a"]["id"], 0))
 	for w in winners:
 		for l in losers:
 			var p: int = w["a"]["owner"]
@@ -632,16 +719,16 @@ func _honours(winners: Array, losers: Array, hex: Vector2i) -> void:
 			if pairs.has(Vector2i(p, q)) or not war.hostile(p, q):
 				continue
 			pairs[Vector2i(p, q)] = true
+			war.fought(p, q)
+			war.score_battle(p, q, int(had[q]), int(lost[q]), int(lost[p]), walled.has(q))
 			_victory(p, q, hex)
 			_defeat(q, p)
 		_tally(w["a"])
 
 
 func _victory(pid: int, against: Variant, hex: Vector2i) -> void:
-	war.add_score(pid, against, int(war.num("score")["battle"]), true)
-	rules.event("battle_won", pid, {"against": against})
+	rules.event("battle_won", pid, {"against": against, "tid": _tid(hex)})
 	var p: PlayerState = s.players[pid]
-	war.renown_for_win(pid)
 	var foe: String = Names.kingdom(against) if against is String else s.players[against].civ
 	s.emit("battle", {"pid": pid, "at": hex, "to": [] if against is String else [against], "text": "%s beats %s at %s" % [p.civ, foe, Names.territory(s, mh.tid[mh.index[hex]])]})
 
@@ -675,7 +762,7 @@ func _armies_hexes(u: Dictionary) -> Dictionary:
 
 
 ## May the army fall back onto hex k from hex `from`?
-func _free(u: Dictionary, from: Vector2i, k: Vector2i, near: Dictionary) -> bool:
+func _free(u: Dictionary, from: Vector2i, k: Vector2i, near: Dictionary, any := false) -> bool:
 	if not mh.index.has(k) or near["all"].has(k) or near["foe"].has(k) or _adjacent(k, near["foe"]):
 		return false
 	var i: int = mh.index[from]
@@ -684,7 +771,7 @@ func _free(u: Dictionary, from: Vector2i, k: Vector2i, near: Dictionary) -> bool
 		return false
 	var pid: int = u["a"]["owner"]
 	var h: Variant = ter.holder(mh.tid[j])
-	return h == null or war.allied(pid, h) or war.hostile(pid, h)
+	return any or (not war.barred(pid, mh.tid[j]) and (h == null or war.passes(pid, h) or war.hostile(pid, h)))
 
 
 static func _away(k: Vector2i, foe: Array, from: Vector2) -> float:
@@ -698,8 +785,9 @@ static func _away(k: Vector2i, foe: Array, from: Vector2) -> float:
 
 
 ## Fall back one hex, the whole frontage if it can, else drawn in on any free neighbour. No free side: surrender.
+## It keeps off the land of nations at peace with it, unless that is the only way out.
 ## `from` is a place to get away from besides the enemy armies (a garrison's town).
-func _retreat(u: Dictionary, from := Vector2.INF) -> void:
+func _retreat(u: Dictionary, from := Vector2.INF, any := false) -> void:
 	var a: Dictionary = u["a"]
 	var near := _armies_hexes(u)
 	var best: Array = []
@@ -708,7 +796,7 @@ func _retreat(u: Dictionary, from := Vector2.INF) -> void:
 		var moved: Array = []
 		for k in u["shape"]:
 			var n: Vector2i = MiniHex.neighbours(k)[d]
-			if _free(u, k, n, near):
+			if _free(u, k, n, near, any):
 				moved.append(n)
 		if moved.size() == u["shape"].size():
 			var v := _away(moved[0], near["foe"], from)
@@ -720,7 +808,7 @@ func _retreat(u: Dictionary, from := Vector2.INF) -> void:
 		var at := Terrain.NO_HEX
 		for k in u["shape"]:
 			for n in MiniHex.neighbours(k):
-				if not u["shape"].has(n) and _free(u, k, n, near):
+				if not u["shape"].has(n) and _free(u, k, n, near, any):
 					allowed[n] = true
 					var v := _away(n, near["foe"], from)
 					if v > score:
@@ -729,6 +817,9 @@ func _retreat(u: Dictionary, from := Vector2.INF) -> void:
 		if at != Terrain.NO_HEX:
 			best = MiniHex.grow(at, allowed, mini(u["shape"].size(), MiniHex.cover_max(a)))
 	a["dug"] = 0
+	if best.is_empty() and not any:
+		_retreat(u, from, true)
+		return
 	if best.is_empty():
 		s.playback.append({"t": "retreat", "army": a["id"], "path": [u["shape"][0]], "cover": []})
 		s.armies.erase(a)
@@ -758,23 +849,26 @@ func _territory() -> void:
 		var h: Variant = ter.holder(tid)
 		if a.get("siege", {}).get("tid", tid) != tid:
 			a.erase("siege")
-		if s.occ.has(tid) and war.allied(pid, h) and war.hostile(pid, s.occ[tid]):
+		if s.occ.has(tid) and war.passes(pid, h) and war.hostile(pid, s.occ[tid]):
 			if not defended(pid, tid):
 				s.occ.erase(tid)
+				s.occ_since.erase(tid)
 			continue
-		if not war.hostile(pid, h) or s.occ.get(tid, -1) == pid or defended(pid, tid):
+		if not war.hostile(pid, h) or _rift(tid) or s.occ.get(tid, -1) == pid or defended(pid, tid):
 			continue
 		var walled: bool = war.walls_left(tid) > 0
 		var storm: bool = a["order"].get("storm", false)
 		if walled and not storm:
 			if not a.has("siege"):
+				war.act(pid, h, "occupy", tid)
 				a["siege"] = {"tid": tid, "progress": 0}
 		elif not walled and (_beaten.get(tid, -1) == pid or s.occ.has(tid)):
+			war.act(pid, h, "occupy", tid)
 			war.conquer(pid, tid)
 		elif not stormed.has([pid, tid]):
 			stormed[[pid, tid]] = true
 			_assault(_units.filter(func(v): return not v["lost"] and s.armies.has(v["a"]) and v["a"]["ter"] == tid \
-					and war.allied(pid, v["a"]["owner"])), pid, tid)
+					and v["a"]["owner"] == pid), pid, tid)
 	# an army beaten outside its target keeps no siege there
 	for a in s.armies:
 		if a.has("siege") and a["siege"]["tid"] != a["ter"]:
@@ -791,6 +885,9 @@ func _garrison_edges(camp: Array, tid: String, known_walls: int = -1) -> Array:
 		out.append(["Walls", walls])
 	if camp.any(func(u): return u["caught"]):
 		out.append(["Caught on the march", -1])
+	var h: Variant = ter.holder(tid)
+	if h is int and war.home_ground(h, tid):
+		out.append(["Home ground", 1])
 	return out
 
 
@@ -825,8 +922,14 @@ func _weigh_assault(camp: Array, tid: String) -> Dictionary:
 func _assault(camp: Array, pid: int, tid: String) -> void:
 	var h: Variant = ter.holder(tid)
 	var wa := _weigh_assault(camp, tid)
-	var guard: float = war.strength(war.garrison(tid))
-	var ea := _own_edges(camp)
+	war.act(pid, h, "battle", tid)
+	var levy: Array = war.garrison(tid, -1, pid)
+	var guard: float = war.strength(levy)
+	var walled: bool = war.walls_left(tid) > 0
+	var had := 0
+	for u in camp:
+		had += u["a"]["units"].size()
+	var ea := _own_edges(camp) + _home_edges(camp)
 	var ed := _garrison_edges(camp, tid)
 	var con = rules.con
 	var chance: float = con.odds(wa["strength"], guard, _total(ea), _total(ed))
@@ -846,7 +949,12 @@ func _assault(camp: Array, pid: int, tid: String) -> void:
 		if u["a"]["units"].is_empty():
 			s.armies.erase(u["a"])
 	var alive: Array = camp.filter(func(u): return not u["a"]["units"].is_empty())
+	var lost := 0
+	for id in losses:
+		lost += int(losses[id])
 	if res["won"]:
+		war.fought(pid, h)
+		war.score_battle(pid, h, levy.size(), levy.size(), lost, walled)
 		_victory(pid, h, camp[0]["shape"][0])
 		if h is int:
 			_defeat(h, pid)
@@ -860,8 +968,9 @@ func _assault(camp: Array, pid: int, tid: String) -> void:
 	if iss != null:
 		iss.add(s.players[pid], "War Weariness")
 	if h is int:
-		war.add_score(h, pid, int(war.num("score")["battle"]), true)
-		rules.event("battle_won", h, {"against": pid})
+		war.fought(h, pid)
+		war.score_battle(h, pid, had, lost, 0)
+		rules.event("battle_won", h, {"against": pid, "tid": tid})
 	var town := MiniHex._flat(mh.keys[ter.hub_of(tid)])
 	for u in alive:
 		u["lost"] = true
@@ -882,6 +991,9 @@ func _close() -> void:
 			"burn":
 				if not u["lost"]:
 					war.burn(a)
+			"claim":
+				if not u["lost"]:
+					s.claims.append({"army": a["id"], "pid": a["owner"], "tid": a["ter"]})
 			"march":
 				# a Sapper leaves a road where the march ended
 				if Terrain.has_spec(a, "Sapper") and u["at"] > 0 and a["hex"] == u["path"][u["at"]]:
@@ -895,8 +1007,10 @@ func _raze(a: Dictionary) -> void:
 	var id: String = a["order"].get("id", "")
 	if not war.may_raze(a, id):
 		return
+	var owner: Variant = ter.holder(tid)
 	if rules.dev.raze(a):
-		war.add_score(a["owner"], ter.holder(tid), int(war.num("score")["raze"]))
+		war.act(a["owner"], owner, "raze", tid)
+		war.score(a["owner"], owner, "raze")
 
 
 func _sight(pid: int) -> PackedByteArray:
@@ -913,10 +1027,11 @@ func preview(a: Dictionary, hex: Vector2i, cover: Array) -> Dictionary:
 	var sight := _sight(pid)
 	var foes: Array = []
 	for b in s.armies:
-		if b["units"].is_empty() or war.allied(pid, b["owner"]):
+		if b["units"].is_empty() or b["owner"] == pid or war.shut_out(pid, b["owner"]):
 			continue
 		var shape: Array = mh.footprint(b)
-		if _touching(me["shape"], shape) and shape.any(func(k): return sight[mh.index[k]] == 2):
+		var met: bool = _touching(me["shape"], shape) if war.hostile(pid, b["owner"]) else me["shape"].any(func(k): return shape.has(k))
+		if met and shape.any(func(k): return sight[mh.index[k]] == 2):
 			foes.append(_u(b, shape))
 	var att: float
 	var def: float
@@ -930,11 +1045,11 @@ func preview(a: Dictionary, hex: Vector2i, cover: Array) -> Dictionary:
 	else:
 		var tid: String = mh.tid[mh.index[hex]]
 		var h: Variant = ter.holder(tid)
-		if h == null or war.allied(pid, h) or s.occ.get(tid, -1) == pid:
+		if h == null or war.passes(pid, h) or war.shut_out(pid, h) or _rift(tid) or s.occ.get(tid, -1) == pid:
 			return {}
 		att = _weigh_assault([me], tid)["strength"]
-		def = war.strength(war.garrison(tid, -1 if ter.land_seen(pid, sight, tid) else 0))
-		ea = _own_edges([me])
+		def = war.strength(war.garrison(tid, -1 if ter.land_seen(pid, sight, tid) else 0, pid))
+		ea = _own_edges([me]) + _home_edges([me])
 		ed = _garrison_edges([me], tid, _walls_seen(pid, sight, tid))
 	var why: Array = ea.duplicate()
 	for e in ed:

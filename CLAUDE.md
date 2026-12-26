@@ -38,10 +38,11 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `core/match.gd`: round flow, simultaneous planning on snapshots.
 - `core/game_state.gd`, `core/player_state.gd`: the data.
 - `core/snapshot.gd`: clones state for CPU planning (and saves).
+- There is no declaration of war: every hostile act goes through `dip.hostile_act()`, every reputation change through `dip.reputation()`, every morale change through `morale.change()`.
 - `core/plan_ahead.gd`: computers plan on worker threads from the deal on, each on its own clone; `Match.plan_ahead()` starts them again.
 - `core/commands.gd`: UI/network/replay entry point, `Commands.apply()`.
 - `core/net.gd`, `core/net/`: online play, run by the host (`server.gd`; `view.gd` = what a seat may know; `client.gd` is a `Match` for the screens). Hidden rolls use `s.secret_seed`, the map `s.world_seed`.
-- `core/v4/`: the rules by subject (war, march, navy, trade, estates, diplomacy, spies, wonders, veil, kingdoms, settle, people, supply, ...);
+- `core/v4/`: the rules by subject (war, march, navy, trade, estates, diplomacy, morale, titles, spies, wonders, veil, kingdoms, settle, people, supply, ...);
   `v4_build.md` has the list. Their numbers and texts are in `data/v4/*.json`.
 - `core/terrain.gd`: terrain, rivers, passes, movement, roads and rails.
 - `core/hex_resources.gd`: per-mini-hex resources, which drive Produce.
@@ -49,6 +50,8 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `map3d/map3d.gd`: 3D map, camera, fog, labels.
 - `map3d/ink/`: the default map look (`Map3D.ink`, set before `setup()`; false = the old stepped tiles).
   `flow_terrain.gd` turns hexes into flowing ground, `ink_look.gd` holds the ink-and-watercolour materials and outlines.
+  The look's settings (colour strength, pen, hatching, tiers) are the constants at the top of `ink_wash.gdshaderinc`. Only land with a ruler is painted; `UNRULED` is what the rest keeps.
+  `cards.gd`: the scribbled trees (cards that turn to the eye) and the sketched edges of buildings.
 - `map3d/plan_marks.gd`: the zoomed-out map (`Map3D.plan01()`, camera distance 17 to 25): crests, names, army and fleet flags; the ground shader's `plan` turns the country into washes and borders. `Map3D.set_bird()`: the view from straight above.
 - `map3d/yield_marks.gd`: the layer of goods and troubles over each territory, from further off over each region (Y in the game; `game.gd _land_gives()` fills it).
 - `map3d/round_play.gd`: acts out `state.playback` on the map after a round. `map3d/pieces/`: unit and ship models; `army_mass.gd`
@@ -71,6 +74,8 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `ui/card_tips.gd`: keyword boxes at a card's edge (`data/v4/keywords.json`); cards have no other tooltip. `ui/land_tip.gd`: the tip over a territory. `ui/works_gauge.gd`: Works.
 - `ui/panels/territory_pop.gd`: the build and territory popups of the side panel; `ui/army_tabs.gd`: army flags on its left edge. Name a territory with `Names.territory(s, tid)`.
 - `ui/unit_card.gd`: unit, army and fleet cards. `ui/panels/`: the menu popups; `region.gd` (with `ui/region_map.gd`, the true shapes) and `supply.gd` (with `supply_map.gd`).
+- `ui/relations_web.gd`: the Nations popup's web of crests and lines. `ui/panels/offer.gd`: the deal sheet. `ui/diplomat.gd`: the diplomat, his report slip and the reactions.
+- `ui/icon_text.gd`: card texts drawn with icons; the texts in `data/` stay plain ("Pay 3 Gold: +4 Materiel.").
 - `ui/names.gd`: display names for internal ids. Region ids ("P0 Capital") never change; players see `Names.place(id)`,
   and log lines go through `Names.prose()`.
 - `ui/app.gd`: `App` autoload; the UI submits actions through `App.submit()`. `_open()` goes to a game: the match and `Map3D.prepare()` run on a thread behind `ui/loading.gd`, so neither may touch the scene tree or emit signals.

@@ -9,13 +9,14 @@ const SOURCES := {
 	"Realm": "1 per 4 territories owned. Held.",
 	"Development": "1 per 8 people. Held.",
 	"Commerce": "1 per trade route you sent to another nation, up to 4. Held.",
-	"Conquest": "2 per territory ceded to you in a peace. Held.",
+	"Conquest": "2 per territory you Claimed and have held for 3 Upkeeps since.",
 	"Honours": "2 per Honours peace term. Kept.",
 	"Wonders": "2 per wonder held, 3 if restored. Held.",
 	"Estates": "2 when your own estate first reaches favour 5. Kept.",
 	"Discovery": "1 per first landing on a coast, up to 3 (kept), and 1 per relic (held).",
 	"Rifts": "1 per Rift closed outside your land. Kept.",
-	"Renown": "1 at Renown 6, 2 at 9.",
+	"Reputation": "1 at Reputation 7, 2 at 9.",
+	"Titles": "1 for each of these you hold: Pacifist, Peace Broker, Conqueror.",
 	"Grand Army": "2 to the single leader in units.",
 	"Grand Fleet": "2 to the single leader in warships.",
 	"Grand Railway": "2 to the single leader in rail.",
@@ -25,10 +26,14 @@ const SOURCES := {
 ## source -> [icon, colour of its stretch of a bar]; one not listed gets a crown
 const LOOK := {"Realm": ["land", "6e7d45"], "Development": ["people", "8a6648"], "Commerce": ["trade", "c8972f"],
 	"Conquest": ["occupied", "b4453a"], "Honours": ["honours", "d9b65c"], "Wonders": ["wonders", "72589a"],
-	"Estates": ["estates", "4d7c74"], "Discovery": ["voyage", "3f5f86"], "Rifts": ["veil", "9a6fb0"], "Renown": ["renown", "93a865"],
+	"Estates": ["estates", "4d7c74"], "Discovery": ["voyage", "3f5f86"], "Rifts": ["veil", "9a6fb0"], "Reputation": ["reputation", "93a865"],
+	"Titles": ["favour", "b08a3e"],
 	"Grand Army": ["infantry", "7d3b32"], "Grand Fleet": ["ship", "2c4560"], "Grand Railway": ["railway", "55504a"],
 	"Plan bonus": ["upgrade", "b7794a"], "Debt": ["debt", "1c1a19"]}
 const OTHER := ["vp", "8c929c"]
+## title -> [icon on its medal, whether the world means it badly]
+const TITLE_LOOK := {"Pacifist": ["peace", false], "Peace Broker": ["offer", false], "Merchant Prince": ["trade", false],
+	"Militarist": ["infantry", false], "Conqueror": ["land", false], "Oathbreaker": ["broken", true], "Tyrant": ["burn", true]}
 ## award -> what it counts, and its icon
 const AWARD_UNIT := {"Grand Army": ["units", "infantry"], "Grand Fleet": ["warships", "ship"], "Grand Railway": ["rail", "railway"]}
 
@@ -38,9 +43,10 @@ static func fill(g, box: Control, p: PlayerState) -> void:
 	page.add_theme_constant_override("separation", 8)
 	box.add_child(page)
 	var nations: Array = g.m.state.players.duplicate()
-	nations.sort_custom(func(a, b): return [a.vp, a.renown, b.pid] > [b.vp, b.renown, a.pid])
+	nations.sort_custom(func(a, b): return [a.vp, a.reputation, b.pid] > [b.vp, b.reputation, a.pid])
 	_ours(g, page, p)
 	_race(g, page, p, nations)
+	_titles(g, page, p)
 	_awards(g, page, p)
 
 
@@ -102,7 +108,7 @@ static func _ours(g, box: Control, p: PlayerState) -> void:
 		clock_tip = "Countdown: %d round%s left" % [left, "" if left == 1 else "s"]
 	Bits.still(clock, clock_tip)
 	var race := FM.row([FM.icon_rect("score", 26), Bits.figure_text(str(target), 18)], 4)
-	Bits.still(race, "Race to %d. The first nation to %d points starts a %d-round countdown. The highest score wins, ties going to Renown." % [target, target, g.m.rules.q["countdown"]])
+	Bits.still(race, "Race to %d. The first nation to %d points starts a %d-round countdown. The highest score wins, ties going to Reputation." % [target, target, g.m.rules.q["countdown"]])
 	var bar := _stack(p, _scale(g), target, 28)
 	v.add_child(FM.row([Bits.still(total, _said(p)), Bits.still(FM.row([bar], 0), Bits.Box.wrapped(_said(p))), race, clock], 14))
 	v.get_child(0).get_child(1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -168,8 +174,53 @@ static func _race(g, box: Control, p: PlayerState, nations: Array) -> void:
 		var num := Bits.figure_text(str(q.vp), 18)
 		num.custom_minimum_size.x = 30
 		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		var row := FM.row([mark, crest, nm, _stack(q, full, target, 20), num], 8)
-		list.add_child(Bits.still(row, Bits.Box.wrapped(_said(q) + ("\n(us)" if q == p else ""))))
+		var gauge := Bits.reputation(q.reputation, "")
+		var held := FM.row([], 1)
+		held.custom_minimum_size.x = 46
+		for t in q.titles:
+			held.add_child(Bits.medal(TITLE_LOOK[t][0], true, 0.0, 20, TITLE_LOOK[t][1]))
+		var row := FM.row([mark, crest, nm, gauge, held, _stack(q, full, target, 20), num], 8)
+		var names := "" if q.titles.is_empty() else "\nCalled " + " and ".join(q.titles)
+		list.add_child(Bits.still(row, Bits.Box.wrapped(_said(q) + "\nReputation %d of 10" % q.reputation + names + ("\n(us)" if q == p else ""))))
+
+
+## Our titles as medals: gold when held, else a ring for how far along we are.
+static func _titles(g, box: Control, p: PlayerState) -> void:
+	var row := HBoxContainer.new()
+	row.name = "Titles"
+	row.add_theme_constant_override("separation", 6)
+	var rep := VBoxContainer.new()
+	rep.add_theme_constant_override("separation", 4)
+	rep.alignment = BoxContainer.ALIGNMENT_CENTER
+	var head := FM.row([FM.icon_rect("reputation", 30), Bits.figure_text("%d/10" % p.reputation, 18)], 4)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	rep.add_child(head)
+	rep.add_child(Bits.reputation(p.reputation, "", Vector2(100, 12)))
+	var rep_tile := Bits.tile(rep)
+	rep_tile.name = "Reputation"
+	rep_tile.size_flags_horizontal = Control.SIZE_FILL
+	Bits.still(rep_tile, Bits.Box.wrapped("Reputation %d of 10. It scores 1 at 7 and 2 at 9, and breaks ties. At 3 or less anyone may attack at no cost, and no estate likes a deal with such a nation." % p.reputation))
+	row.add_child(rep_tile)
+	for t in g.m.rules.titles.view(p):
+		var look: Array = TITLE_LOOK[t["name"]]
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 1)
+		var medal := Bits.medal(look[0], t["held"], float(t["progress"]) / maxf(1.0, t["need"]), 40, look[1])
+		v.add_child(medal)
+		var name := FM.label(t["name"], 12, FM.INK if t["held"] else FM.INK_SOFT, "strong")
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name.custom_minimum_size = Vector2(70, 34)
+		v.add_child(name)
+		var at := FM.label("%d/%d" % [t["progress"], t["need"]], 12, FM.INK_SOFT)
+		at.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(at)
+		var tile := Bits.tile(v, t["held"])
+		tile.name = t["name"]
+		tile.add_theme_stylebox_override("panel", FM.box("panel_single", 4, 6, FM.SKY.lightened(0.45) if t["held"] else Color.WHITE))
+		Bits.still(tile, Bits.Box.wrapped("%s%s\nEarned by: %s.\nWhile held: %s. You hold at most two, the two earned last." % [t["name"], " (ours)" if t["held"] else "", t["earn"], t["text"]]))
+		row.add_child(tile)
+	box.add_child(row)
 
 
 ## Each award as a medal: its icon, who leads, their number against ours.

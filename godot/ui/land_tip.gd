@@ -6,7 +6,7 @@ const War := preload("res://core/v4/war.gd")
 const March := preload("res://core/v4/march.gd")
 const WIDE := 260.0
 const STATES := {"besieged": ["Besieged", true], "restless": ["Restless", true], "occupied": ["Occupied", true],
-	"hungry": ["Hungry", true], "building": ["Building", false], "wonders": ["Wonder", false], "place:Circle": ["Magic circle", false]}
+	"hungry": ["Hungry", true], "building": ["Building", false], "wonders": ["Wonder", false], "vp": ["Claimed", false], "place:Circle": ["Magic circle", false]}
 
 
 ## Is the board free for the map to answer the pointer? Not while marching, picking, dragging or under a popup.
@@ -59,7 +59,13 @@ static func make(g, tid: String) -> Control:
 		var holder := FM.label(rules.holder_name(tid), 14, FM.INK_SOFT)
 		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		holder.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		v.add_child(FM.row([people, holder], 16))
+		var head := FM.row([people, holder], 16)
+		var region: String = s.T[tid]["h"]
+		if s.regions[region].has("morale"):
+			var step: int = rules.morale.of(region)
+			head.add_child(g.Bits.morale(step, "", 20))
+			head.add_child(FM.label(rules.morale.mood(region), 13, FM.RED if step <= 1 else FM.INK_SOFT, "italic"))
+		v.add_child(head)
 		var goods: Dictionary = land.get("goods", {})
 		var out := FM.row([], 10)
 		for k in goods:

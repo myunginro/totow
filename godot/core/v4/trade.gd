@@ -37,15 +37,13 @@ func active(p: PlayerState) -> Array:
 	return s.trade.filter(func(r): return r["owner"] == p.pid and r["state"] == "standing" and not r["cut"])
 
 
-## May nothing run between these two nations? A law of either, or a treaty or peace term.
+## May nothing run between these two nations? A law of either, or a term of peace.
 func embargoed(a: int, b: int) -> bool:
 	for pair in [[a, b], [b, a]]:
 		var law = s.players[pair[0]].policies.get("Embargo")
 		if law is int and law == pair[1]:
 			return true
 		for t in s.treaties:
-			if t["kind"] == "Embargo" and (t["a"] == pair[0] or t["b"] == pair[0]) and t["data"]["against"] == pair[1]:
-				return true
 			if t["kind"] == "Embargoed" and t["a"] == pair[0] and t["data"]["against"] == pair[1]:
 				return true
 	return false
@@ -177,14 +175,14 @@ func _grid() -> Array[PackedInt32Array]:
 	mh.links = links
 	return links
 
-## Hexes a route of p keeps out of: within one hex of a foreign army (allies aside), and unsafe seas.
+## Hexes a route of p keeps out of: within one hex of a foreign army (Open Border partners aside), and unsafe seas.
 ## A peaceful army at either end of the route is ignored, or no capital could ever be traded with.
 func danger(p: PlayerState, from: String, to: Array) -> Dictionary:
 	var mh: MiniHex = s.mhex
 	var out := {}
 	for a in s.armies:
 		var owner: int = a["owner"]
-		if a["units"].is_empty() or owner == p.pid or (owner >= 0 and rules.dip.allied(p.pid, owner)):
+		if a["units"].is_empty() or owner == p.pid or (owner >= 0 and _open_to(p.pid, owner)):
 			continue
 		if (a.get("ter", "") == from or to.has(a.get("ter", ""))) and not (owner >= 0 and rules.at_war(p.pid, owner)):
 			continue
@@ -196,6 +194,11 @@ func danger(p: PlayerState, from: String, to: Array) -> Dictionary:
 		for i in mh.sea_of.get(sea, []):
 			out[mh.keys[i]] = true
 	return out
+
+
+## Is there an Open Border between the two, either way?
+func _open_to(a: int, b: int) -> bool:
+	return rules.dip.open_border(a, b) or rules.dip.open_border(b, a)
 
 
 ## {tid: path as [[x, y], ...]} to every goal reachable from `from` in one sweep.
@@ -401,12 +404,28 @@ func _standing(p: PlayerState, r: Dictionary) -> void:
 	r["pay"] = income(r["to"])
 	r["gain"] = _gain(r["pay"])
 	var to: Variant = rules.ter.holder(r["to"])
+	if to is int and rules.titles != null and rules.titles.has(to, "Merchant Prince"):
+		r["gain"] += int(Content.table("TITLES")["Merchant Prince"]["into"])
 	if _closed(p.pid, to):
 		_set_cut(r)
 	elif _blocked(p, r) or r["cut"]:
+		_raided(p, r)
 		_reroute(p, r)              # the change of road costs this Upkeep's pay
 	elif not rules.ppl.besieged(r["from"]) and not rules.ppl.besieged(r["to"]):
 		_pay(p, r, to)
+
+
+## An army standing on the route, away from home, is cutting it: a hostile act.
+func _raided(p: PlayerState, r: Dictionary) -> void:
+	var path := {}
+	for c in r["path"]:
+		path[Vector2i(c[0], c[1])] = true
+	for a in s.armies:
+		var owner: int = a["owner"]
+		if owner < 0 or owner == p.pid or a["units"].is_empty() or _open_to(p.pid, owner) or rules.owner_of(a.get("ter", "")) == owner:
+			continue
+		if s.mhex.footprint(a).any(func(k): return path.has(k)):
+			rules.dip.hostile_act(owner, p.pid, "cut_route", a.get("ter", ""))
 
 
 func _blocked(p: PlayerState, r: Dictionary) -> bool:
@@ -433,8 +452,9 @@ func _set_cut(r: Dictionary) -> void:
 
 
 func _pay(p: PlayerState, r: Dictionary, to: Variant) -> void:
-	var pact: int = int(_t()["pact"]) if to is int and not rules.dip.treaty(p.pid, to, "Trade Pact").is_empty() else 0
-	var due: int = maxi(0, int(r["pay"]) + pact + int(rules.est.effect(p, "route_pay")))
+	# a hated nation's routes pay less, and cost it more to cross a third nation
+	var hated: bool = rules.dip.hated(p.pid)
+	var due: int = maxi(0, int(r["pay"]) - (int(_t()["hated_cut"]) if hated else 0) + int(rules.est.effect(p, "route_pay")))
 	var crossed := {}
 	for c in r["path"]:
 		var i: int = s.mhex.index.get(Vector2i(c[0], c[1]), -1)
@@ -443,9 +463,9 @@ func _pay(p: PlayerState, r: Dictionary, to: Variant) -> void:
 			if o >= 0 and o != p.pid and not (to is int and o == to):
 				crossed[o] = true
 	for pid in crossed:
-		var toll := mini(due, int(_t()["transit"]))
+		var toll := mini(due, int(_t()["transit"]) * (int(_t()["hated_transit"]) if hated else 1))
 		due -= toll
 		rules.gain(s.players[pid], "gold", toll)
 	rules.gain(p, "gold", due)
 	if to is int:
-		rules.gain(s.players[to], "gold", int(r["gain"]) + pact)
+		rules.gain(s.players[to], "gold", int(r["gain"]))

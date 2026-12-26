@@ -26,9 +26,6 @@ static func land(s: GameState, tid: String) -> String:
 static func card(s: GameState, rules, c: String) -> String:
 	if c.begins_with("R:"):
 		return Names.place(c.substr(2))
-	if c.begins_with("T:"):
-		var t: Dictionary = rules.dip.treaty_by_id(int(c.substr(2)))
-		return "a treaty" if t.is_empty() else String(t["kind"])
 	if c.begins_with("I:"):
 		var x := c.substr(2).split("@")
 		var where := "" if x.size() < 2 else " (%s)" % (land(s, x[1]) if s.T.has(x[1]) else x[1])
@@ -37,28 +34,47 @@ static func card(s: GameState, rules, c: String) -> String:
 
 
 ## One side of an offer in words, or "nothing".
-static func terms(s: GameState, t: Dictionary) -> String:
+static func terms(s: GameState, list: Array) -> String:
 	var parts: Array = []
-	var g := goods(t)
-	if g != "":
-		parts.append(g + (" a round for %d rounds" % int(t["rounds"]) if int(t.get("rounds", 0)) > 0 else ""))
-	for tid in t.get("cede", []):
-		parts.append(land(s, tid))
-	if t.has("settle"):
-		parts.append("the border at " + land(s, t["settle"]))
-	if t.has("merchant"):
-		parts.append("a captured merchant")
-	if t.has("dossier"):
-		parts.append("the Dossier on " + s.players[int(t["dossier"])].civ)
-	if t.has("honours"):
-		parts.append("Honours (2 points)")
-	if t.has("reparations"):
-		parts.append("reparations (6 Gold over 3 rounds)")
-	if t.has("embargo"):
-		parts.append("an embargo on " + s.players[int(t["embargo"])].civ)
-	if t.get("spare", false):
-		parts.append("a promise not to raze")
+	for x in list:
+		match x["t"]:
+			"goods":
+				var rounds := int(x.get("rounds", 0))
+				parts.append("%d %s%s" % [x["n"], goods_name(x["good"]), " a round for %d rounds" % rounds if rounds > 0 else ""])
+			"nap":
+				parts.append("a Non-aggression")
+			"border":
+				parts.append("an Open Border")
+			"land":
+				parts.append(land(s, x["tid"]))
+			"end_war":
+				var asked: Array = x.get("peace", []).map(func(y): return peace(s, y))
+				parts.append("an end to the war" + ("" if asked.is_empty() else " with " + ", ".join(asked)))
+			"forgive":
+				parts.append("a Grievance forgiven")
+			"withdraw":
+				parts.append("to withdraw from " + Names.place(x["region"]))
+			"spare":
+				parts.append("a promise not to raze")
+			"merchant":
+				parts.append("a captured merchant")
 	return "nothing" if parts.is_empty() else "; ".join(parts)
+
+
+## One peace term in words.
+static func peace(s: GameState, x: Dictionary) -> String:
+	match x["p"]:
+		"claim":
+			return "a Claim of " + land(s, x["tid"])
+		"reparations":
+			return "reparations (6 %s over 3 rounds)" % goods_name(x.get("good", "gold"))
+		"honours":
+			return "Honours (2 points)"
+		"settle":
+			return "the border at " + land(s, x["tid"])
+		"embargo":
+			return "an embargo on " + s.players[int(x["against"])].civ
+	return ""
 
 
 ## A button that is greyed, with the reason as its tooltip and in words beside it, when it can't be used.

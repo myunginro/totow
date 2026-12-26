@@ -10,10 +10,10 @@
  ],
  "moments": {
   "after.goal_met": {"when":"Its objective has just been met: rewards are offered","slots":["nation","favour","round","rounds_left"],"length":80},
-  "after.hate.agent_exposed": {"when":"Something it hates has just happened (agent_exposed)","slots":["nation","favour","round","rounds_left"],"length":80},
   "after.hate.battle_lost": {"when":"Something it hates has just happened (battle_lost)","slots":["nation","favour","round","rounds_left"],"length":80},
   "after.hate.harbour_blockaded": {"when":"Something it hates has just happened (harbour_blockaded)","slots":["nation","favour","round","rounds_left"],"length":80},
   "after.hate.hunger": {"when":"Something it hates has just happened (hunger)","slots":["nation","favour","round","rounds_left"],"length":80},
+  "after.hate.intrigue_exposed": {"when":"Something it hates has just happened (intrigue_exposed)","slots":["nation","favour","round","rounds_left"],"length":80},
   "after.hate.occupied": {"when":"Something it hates has just happened (occupied)","slots":["nation","favour","round","rounds_left"],"length":80},
   "after.hate.razed": {"when":"Something it hates has just happened (razed)","slots":["nation","favour","round","rounds_left"],"length":80},
   "after.hate.rite_cast_in": {"when":"Something it hates has just happened (rite_cast_in)","slots":["nation","favour","round","rounds_left","place"],"length":80},
@@ -101,9 +101,6 @@
   "after.hate": [
    "We are displeased!"
   ],
-  "after.hate.agent_exposed": [
-   "An agent caught!"
-  ],
   "after.hate.battle_lost": [
    "A defeat!"
   ],
@@ -112,6 +109,11 @@
   ],
   "after.hate.hunger": [
    "People will starve!"
+  ],
+  "after.hate.intrigue_exposed": [
+   "Our hand was seen. Careless.",
+   "Caught at it, in the open.",
+   "Now they know who sent him."
   ],
   "after.hate.occupied": [
    "Our works taken!"
@@ -879,13 +881,12 @@
    "voice": "",
    "lines": {
     "before.like.operation_won.maybe": [],
-    "before.goal.r": [],
     "before.goal_met.r": [],
     "before.goal_met.a.maybe": [],
     "before.goal_met.b": [],
     "before.goal_met.b.maybe": [],
-    "before.goal.a3": [],
-    "before.goal_met.a3": [],
+    "before.goal.a3.maybe": [],
+    "before.goal_met.a3.maybe": [],
     "before.goal.b3": [],
     "before.goal_met.b3": [],
     "before.goal.b3.maybe": [],
@@ -893,7 +894,7 @@
     "before.goal.s.maybe": [],
     "before.goal_met.s.maybe": [],
     "after.like.operation_won": [],
-    "after.hate.agent_exposed": [],
+    "after.hate.intrigue_exposed": [],
     "after.goal_met.r": [],
     "after.goal_met.a": [],
     "after.goal_met.b": [],
@@ -1598,7 +1599,7 @@
     "before.goal_met.s.later": [],
     "after.like.route_opened": [],
     "after.like.operation_won": [],
-    "after.hate.agent_exposed": [],
+    "after.hate.intrigue_exposed": [],
     "after.goal_met.r": [],
     "after.goal_met.a": [],
     "after.goal_met.b": [],
@@ -1696,7 +1697,6 @@
    "lines": {
     "before.like.operation_won.maybe": [],
     "before.hate.rite_cast_in": [],
-    "before.goal.r": [],
     "before.goal_met.r": [],
     "before.goal_met.a.maybe": [],
     "before.goal_met.b": [],
@@ -1958,5 +1958,11 @@
    }
   }
  },
- "unused": {}
+ "unused": {
+  "_defaults": {
+   "after.hate.agent_exposed": [
+    "An agent caught!"
+   ]
+  }
+ }
 }}

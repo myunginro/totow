@@ -715,7 +715,7 @@ func _build_houses() -> void:
 
 ## What each territory does, as a small inked emblem at its middle (Farmland = wheat, Mine = ingot, ...).
 const TYPE_ICON := {"Farmland": "grain", "Pasture": "cavalry", "Mine": "steel", "Quarry": "works", "Mill Town": "works", "Market Town": "gold",
-	"University Town": "renown", "Harbour": "ship", "Fishery": "ship", "Vineyard": "lux", "Plantation": "lux", "Garrison Town": "war",
+	"University Town": "reputation", "Harbour": "ship", "Fishery": "ship", "Vineyard": "lux", "Plantation": "lux", "Garrison Town": "war",
 	"Cathedral Town": "mages", "Prospect": "fuel", "Post Town": "move", "Capital": "vp"}
 var type_icons: Node3D
 ## Armies stand on the map as painted tabletop miniatures (2D cut-outs facing the camera), fleets as ship paintings.
@@ -901,7 +901,7 @@ func _build_flow() -> void:
 
 
 var _raw_centre := PackedVector2Array()
-var _structure_mat: ShaderMaterial = InkLook.prop({"body": 0.6, "mute": 0.1})
+var _structure_mat: ShaderMaterial = InkLook.prop({"body": 0.6, "mute": 0.1, "by_ruler": 1.0})
 
 
 func _refresh_flow() -> void:
@@ -1007,6 +1007,8 @@ func _show_board(targets: Dictionary, attacks: Dictionary, selected: String) -> 
 		_last_sig = sig
 		_rebuild_board()
 		_build_markers()
+	elif mh != null:
+		_draw_signs()            # a claim's flag comes with the order
 
 	# owner tint, with the UI's highlights painted over it
 	var tint := {}                # holding -> colour
@@ -1866,10 +1868,43 @@ var _sign_nodes: Array = []
 var _sign_sig := 0
 
 
+var _claim_flags := {}             # colour -> a leaning pennant, drawn once
+
+
+func _claim_flag(col: Color) -> Texture2D:
+	if _claim_flags.has(col):
+		return _claim_flags[col]
+	var img := Image.create(96, 96, false, Image.FORMAT_RGBA8)
+	var ink := Color("#241f1d")
+	var foot := Vector2(30, 90)
+	var head := Vector2(52, 8)
+	var cloth := PackedVector2Array([head, Vector2(92, 26), Vector2(70, 30), Vector2(84, 46), Vector2(43, 41)])
+	var edge := cloth.duplicate()
+	edge.append(cloth[0])
+	for y in 96:
+		for x in 96:
+			var at := Vector2(x, y)
+			var pole := at.distance_to(Geometry2D.get_closest_point_to_segment(at, foot, head))
+			var rim := 99.0
+			for i in edge.size() - 1:
+				rim = minf(rim, at.distance_to(Geometry2D.get_closest_point_to_segment(at, edge[i], edge[i + 1])))
+			var mound := Vector2((x - foot.x) / 20.0, (y - foot.y) / 6.0).length()
+			if pole < 3.2 or rim < 2.6:
+				img.set_pixel(x, y, ink)
+			elif Geometry2D.is_point_in_polygon(at, cloth):
+				img.set_pixel(x, y, col)
+			elif mound <= 1.0:
+				img.set_pixel(x, y, ink if mound > 0.72 else Color("#8a6648"))
+	img.generate_mipmaps()
+	_claim_flags[col] = ImageTexture.create_from_image(img)
+	return _claim_flags[col]
+
+
 ## Occupied territories are hatched in the occupier's colour, Restless ones carry a flame, and trade routes are drawn as
 ## a gilded line (dashed when cut) with the merchant on it during his first trip. A rival's route shows only in sight.
 func _draw_signs() -> void:
-	var sig := hash([state.occ, state.restless, state.trade, viewer, fog_vals])
+	var claiming: Array = state.armies.filter(func(a): return a.get("order", {}).get("kind", "") == "claim" and (viewer < 0 or a["owner"] == viewer))
+	var sig := hash([state.occ, state.restless, state.trade, viewer, fog_vals, claiming.map(func(a): return [a["id"], a["ter"]])])
 	if sig == _sign_sig:
 		return
 	_sign_sig = sig
@@ -1894,6 +1929,14 @@ func _draw_signs() -> void:
 				var d := Vector2(0.045, -0.085)
 				_path_quad(st, c - d, c, 0.017, Color(col.darkened(0.15), 0.85))
 				_path_quad(st, c, c + d, 0.017, Color(col.darkened(0.15), 0.85))
+	for a in claiming:            # a flag being planted where an army is to claim the land
+		var k: Vector2i = mh.army_key({"ter": a["ter"]})
+		var c: Vector2 = mh.centre[mh.index[k]]
+		var flag := _sprite(_claim_flag(state.players[a["owner"]].color), Vector3(c.x - 0.55, height_at(c) + 0.05, c.y - 0.1), 0.55)
+		flag.no_depth_test = true
+		flag.render_priority = 3
+		markers.add_child(flag)
+		_sign_nodes.append(flag)
 	for tid in state.restless:
 		var k: Vector2i = mh.army_key({"ter": tid})
 		if sight(k) < 1:

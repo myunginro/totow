@@ -10,12 +10,16 @@
 ##   Bits.pips("agent", 1, 3)                                 1 of 3
 ##   Bits.marked(control, "besieged", "Besieged: ...")        a state, as a small mark on the corner of a picture
 ##   Bits.tile(content)                                       a small card within a panel
+##   Bits.morale(3, "Content: output ×1.1")                   a region's mood as a face, 0 to 4
+##   Bits.reputation(5)                                       the 0 to 10 gauge
+##   Bits.medal("vp", true)                                   a title; with a progress ring until it is held
+##   Bits.supply(3, 1)                                        a chain of dots from home to the army, and its Gold
 ## Icon names: art/fm/icons and context/docs/icon_audit.md. Colour: red = bad, green = good, soft ink = not now.
 extends RefCounted
 
 const Box := preload("res://ui/choice_box.gd")
-const GOODS_ORDER := ["energy", "gold", "works", "Grain", "Materiel", "Luxuries", "Fuel", "renown"]
-const WORDS := {"gold": "Gold", "works": "Works", "energy": "Energy", "renown": "Renown"}
+const GOODS_ORDER := ["energy", "gold", "works", "Grain", "Materiel", "Luxuries", "Fuel", "reputation"]
+const WORDS := {"gold": "Gold", "works": "Works", "energy": "Energy", "reputation": "Reputation"}
 
 
 ## The mouse goes through everything under `c`, so that one tooltip covers it all.
@@ -274,3 +278,158 @@ static func figure_text(text: String, px := 15, tint := FM.INK) -> Label:
 	var l := FM.label(text, px, tint, "strong")
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return l
+
+
+# ------------------------------------------------------------------ morale, reputation, titles, supply
+## A region's (or a nation's) mood: `step` 0 to 4 as an inked flag, high on its pole or fallen.
+static func morale(step: int, tip := "", px := 22) -> Control:
+	var f := MoodFlag.new()
+	f.step = clampi(step, 0, 4)
+	f.custom_minimum_size = Vector2(px, px)
+	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	f.tooltip_text = Box.wrapped(tip)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE if tip == "" else Control.MOUSE_FILTER_PASS
+	return f
+
+
+## What a region's morale means, for a tooltip: "Sullen: output ×0.75".
+static func mood_said(rules, step: int) -> String:
+	return "%s: output ×%s" % [rules.morale.num("names")[step], String.num(float(rules.morale.num("factor")[step]))]
+
+
+class MoodFlag extends Control:
+	var step := 2
+
+	func _draw() -> void:
+		load("res://ui/bits.gd").draw_mood(self, Rect2(Vector2.ZERO, size), step)
+
+
+## The one drawing of a mood, on any canvas (painted art can take its place here).
+static func draw_mood(on: CanvasItem, box: Rect2, step: int, a := 1.0) -> void:
+	var k := minf(box.size.x, box.size.y)
+	var at := box.position + (box.size - Vector2(k, k)) * 0.5
+	var p := func(x: float, y: float) -> Vector2: return at + Vector2(x, y) * k
+	var ink := Color(FM.INK, a)
+	var pen := maxf(1.0, k * 0.06)
+	var cloth: Color = [FM.RED, FM.GOLD, FM.STRAW.lerp(FM.PAPER, 0.55), FM.GREEN.lerp(FM.PAPER, 0.45), FM.GREEN][step]
+	var shape: Array = [
+		# fallen in a torn heap at the foot
+		[p.call(0.18, 0.93), p.call(0.3, 0.72), p.call(0.48, 0.8), p.call(0.55, 0.68), p.call(0.66, 0.82), p.call(0.95, 0.76), p.call(0.82, 0.87), p.call(0.97, 0.95)],
+		# low and drooping
+		[p.call(0.2, 0.48), p.call(0.56, 0.6), p.call(0.82, 0.84), p.call(0.6, 0.8), p.call(0.5, 0.88), p.call(0.2, 0.76)],
+		# half way up
+		[p.call(0.2, 0.34), p.call(0.55, 0.39), p.call(0.92, 0.36), p.call(0.88, 0.66), p.call(0.52, 0.69), p.call(0.2, 0.64)],
+		[p.call(0.2, 0.19), p.call(0.54, 0.14), p.call(0.93, 0.21), p.call(0.91, 0.51), p.call(0.56, 0.46), p.call(0.2, 0.51)],
+		# at the top, flying
+		[p.call(0.2, 0.09), p.call(0.52, 0.02), p.call(0.75, 0.12), p.call(0.98, 0.07), p.call(0.82, 0.24), p.call(0.96, 0.42), p.call(0.68, 0.45), p.call(0.48, 0.36), p.call(0.2, 0.43)],
+	][step]
+	on.draw_line(p.call(0.18, 0.06), p.call(0.18, 0.96), ink, pen * 1.4, true)
+	on.draw_circle(p.call(0.18, 0.07), pen * 1.3, ink)
+	on.draw_line(p.call(0.04, 0.96), p.call(0.34, 0.96), ink, pen, true)
+	var pts := PackedVector2Array(shape)
+	on.draw_colored_polygon(pts, Color(cloth, a))
+	pts.append(pts[0])
+	on.draw_polyline(pts, ink, pen, true)
+
+
+## The reputation gauge, 0 to 10: red when hated, gold when it scores.
+static func reputation(rep: int, tip := "", size := Vector2(52, 9)) -> Control:
+	var g := Gauge.new()
+	g.value = rep
+	g.custom_minimum_size = size
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	g.tooltip_text = Box.wrapped(tip)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE if tip == "" else Control.MOUSE_FILTER_PASS
+	return g
+
+
+static func rep_tint(rep: int) -> Color:
+	var scores := 99
+	for step in Content.table("V4")["score"]["reputation"]:
+		scores = mini(scores, int(step[0]))
+	if rep <= int(Content.table("DIPLOMACY")["hated"]):
+		return FM.RED
+	return FM.GOLD if rep >= scores else FM.SLATE
+
+
+class Gauge extends Control:
+	var value := 5
+
+	func _draw() -> void:
+		var w := size.x / 10.0
+		var tint: Color = load("res://ui/bits.gd").rep_tint(value)
+		for i in 10:
+			var cell := Rect2(i * w, 0, w - 1.0, size.y)
+			draw_rect(cell, tint if i < value else FM.SHADE)
+			draw_rect(cell, Color(FM.INK, 0.75), false, 1.0)
+
+
+## A title as a medal on its ribbon. Held: gold. Else a ring shows how far along it is.
+static func medal(icon: String, held: bool, share := 0.0, px := 44, bad := false) -> Control:
+	var m := Medal.new()
+	m.held = held
+	m.share = clampf(share, 0.0, 1.0)
+	m.bad = bad
+	m.icon = FM.icon(icon)
+	m.custom_minimum_size = Vector2(px, px * 1.2)
+	m.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return m
+
+
+class Medal extends Control:
+	var held := false
+	var bad := false
+	var share := 0.0
+	var icon: Texture2D
+
+	func _draw() -> void:
+		var r := size.x * 0.5 - 2.0
+		var at := Vector2(size.x * 0.5, r + 2.0)
+		var ribbon := (FM.RED if bad else FM.SLATE) if held else FM.SHADE
+		for x in [-1.0, 1.0]:
+			var tail := PackedVector2Array([at + Vector2(x * r * 0.15, r * 0.5), at + Vector2(x * r * 0.8, r * 0.35),
+				Vector2(at.x + x * r * 0.75, size.y - 1), Vector2(at.x + x * r * 0.5, size.y - r * 0.35), Vector2(at.x + x * r * 0.2, size.y - 2)])
+			draw_colored_polygon(tail, ribbon)
+			tail.append(tail[0])
+			draw_polyline(tail, FM.INK, 1.0, true)
+		draw_circle(at, r, (Color("#e3b4a8") if bad else Color("#e9cf85")) if held else FM.PAPER)
+		draw_arc(at, r, 0.0, TAU, 32, FM.INK, 1.4, true)
+		if not held:
+			draw_arc(at, r - 3.0, -PI / 2, -PI / 2 + TAU * share, 32, FM.RED if bad else FM.GREEN, 3.5, true)
+		var p := r * 1.2
+		draw_texture_rect(icon, Rect2(at - Vector2(p, p) * 0.5, Vector2(p, p)), false, Color.WHITE if held else Color(1, 1, 1, 0.55))
+
+
+## Supply: home, one link for each territory between, the army at the far end; what it costs a round after.
+static func supply(distance: int, gold: int, tip := "", morale_cost := 0) -> Control:
+	var c := Chain.new()
+	c.links = distance
+	c.far = int(Content.table("WAR")["supply_far"])
+	c.tint = FM.RED if morale_cost != 0 else (FM.GOLD if gold > 0 else FM.GREEN)
+	c.custom_minimum_size = Vector2(16 * c.far + 14, 20)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var row := FM.row([FM.icon_rect("house", 22), c, FM.icon_rect("infantry", 22)], 3)
+	if gold > 0:
+		row.add_child(FM.row([FM.icon_rect("gold", 20), figure_text("−%d" % gold, 15, FM.RED)], 2))
+	if morale_cost != 0:
+		row.add_child(FM.row([FM.icon_rect("morale", 20), figure_text("−%d" % absi(morale_cost), 15, FM.RED)], 2))
+	return still(row, Box.wrapped(tip))
+
+
+class Chain extends Control:
+	var links := 0
+	var far := 4
+	var tint := Color.WHITE
+
+	func _draw() -> void:
+		var y := size.y * 0.5
+		var step := (size.x - 14.0) / far
+		var n := clampi(links, 0, far)
+		for i in far + 1:
+			var at := Vector2(7.0 + i * step, y)
+			if i < far:
+				draw_line(at, at + Vector2(step, 0), FM.INK if i < n else Color(FM.INK, 0.2), 1.6 if i < n else 1.0, true)
+			draw_circle(at, 4.5 if i == n else 3.2, tint if i <= n else FM.SHADE)
+			draw_arc(at, 4.5 if i == n else 3.2, 0.0, TAU, 14, FM.INK if i <= n else Color(FM.INK, 0.35), 1.0, true)

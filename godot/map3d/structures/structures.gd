@@ -11,6 +11,7 @@
 ## others are added. In a small territory the later slots share hexes, two smaller pieces to a hex.
 extends RefCounted
 
+const Cards := preload("res://map3d/ink/cards.gd")
 const Parts := preload("parts.gd")
 const Recipes := preload("recipes.gd")
 const InkLook := preload("res://map3d/ink/ink_look.gd")
@@ -278,6 +279,12 @@ static func build(mh, items: Array, keep: Callable = Callable()) -> Node3D:
 			if not batches.has(p["mesh"]):
 				batches[p["mesh"]] = []
 			batches[p["mesh"]].append(to * p["transform"])
+			var line: Mesh = _sketch(p) if mh.flow != null else null
+			if line != null:
+				if not batches.has(line):
+					batches[line] = []
+					lines[line] = true
+				batches[line].append(to)
 		if mh.flow != null and has_plot(it["kind"]):
 			for m in plot(it["kind"], it["variant"]):
 				if not batches.has(m):
@@ -587,3 +594,14 @@ static func _sites(mh, tid: String) -> Array:
 		var d: Vector2 = water_dir[i]
 		coast.append({"hex": i, "sub": 0, "offset": d * mh.r * 0.1, "scale": 0.9, "shore": true, "yaw": atan2(d.x, d.y)})
 	return [land, coast]
+
+
+## The pen lines along the edges of a part, or null for round and very fine ones.
+static var _sketches := {}
+
+
+static func _sketch(p: Dictionary) -> Mesh:
+	var key := [p["mesh"], p["transform"]]
+	if not _sketches.has(key):
+		_sketches[key] = Cards.edges(p["mesh"], p["transform"])
+	return _sketches[key]

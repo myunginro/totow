@@ -9,7 +9,7 @@ const Supply := preload("res://core/v4/supply.gd")
 ## Estate objectives counted from the board, and the events that bring them closer.
 const NEED_EVENTS := {"territories": "territory_gained", "regions": "territory_gained", "own_type": "territory_gained",
 	"coast": "territory_gained", "developed": "built", "big_towns": "town_grown", "routes": "route_opened",
-	"units": "mustered", "agents": "operation_won", "ships": "warship_built", "treaties": "treaty_signed"}
+	"units": "mustered", "ships": "warship_built", "treaties": "treaty_signed"}
 
 
 # ================================================================== the turn's view
@@ -28,6 +28,8 @@ static func context(rules, p: PlayerState) -> Dictionary:
 		"horizon": mini(int(d["horizon"]), left), "late": s.stats.has("countdown_from") or left <= 3}
 	c["wars"] = rules.wars_of(p.pid)
 	c["threat"] = threatened(rules, p)
+	c["wary"] = wary(rules, p)
+	c["target"] = int(p.memory.get("target", -1))
 	Needs.reckon(c)
 	return c
 
@@ -45,6 +47,29 @@ static func threatened(rules, p: PlayerState) -> Dictionary:
 	for tid in rules.territories_of(p.pid):
 		if near.has(tid):
 			out[tid] = true
+	return out
+
+
+## Own territories next to an army of a nation that is not yet an enemy, but has cause or the upper hand.
+static func wary(rules, p: PlayerState) -> Dictionary:
+	var s: GameState = rules.s
+	var mine := {}
+	for tid in rules.territories_of(p.pid):
+		mine[tid] = true
+	var doubt := {}
+	var out := {}
+	for a in s.armies:
+		var q: int = a["owner"]
+		if q < 0 or q == p.pid or a["units"].size() < 2 or rules.war.hostile(p.pid, q):
+			continue
+		if not doubt.has(q):
+			doubt[q] = not rules.dip.non_aggression(q, p.pid) and not rules.war.passes(p.pid, q) \
+					and (rules.dip.grievance(q, p.pid) or Brain.power(rules, q) > Brain.power(rules, p.pid) * 1.3)
+		if not doubt[q]:
+			continue
+		for t in [a["ter"]] + s.T[a["ter"]]["adj"].keys():
+			if mine.has(t):
+				out[t] = true
 	return out
 
 
@@ -67,7 +92,7 @@ static func price(c: Dictionary, key: String) -> float:
 	var p: PlayerState = c["p"]
 	var w: Dictionary = c["w"]
 	var base := float(ai("price").get(key, 1.0))
-	if key in ["works", "renown", "energy"]:
+	if key in ["works", "reputation", "energy"]:
 		return base
 	var have: float = p.gold if key == "gold" else float(p.stock.get(key, 0.0))
 	var due: float = Needs.due(c, key)
@@ -81,6 +106,32 @@ static func price(c: Dictionary, key: String) -> float:
 	if surplus <= 0.0:
 		return base
 	return base * maxf(float(w["floor"]), exp(-surplus / float(w["fade"])))
+
+
+static func _reputation_points(c: Dictionary, n: int) -> int:
+	var best := 0
+	for pair in c["rules"].q["score"]["reputation"]:
+		if n >= int(pair[0]):
+			best = maxi(best, int(pair[1]))
+	return best
+
+
+## What moving reputation by n is worth: the bar itself, the points it scores, and the line below which anyone may
+## attack. Those already hated have little left to lose.
+static func rep_value(c: Dictionary, n: int) -> float:
+	if n == 0:
+		return 0.0
+	var now: int = c["p"].reputation
+	var next := clampi(now + n, 0, int(c["rules"].q["reputation_max"]))
+	var line := int(Content.table("DIPLOMACY")["hated"])
+	var v := (next - now) * price(c, "reputation") + (_reputation_points(c, next) - _reputation_points(c, now)) * point(c)
+	if now > line and next <= line:
+		v -= float(c["w"]["hated"])
+	elif now <= line and next > line:
+		v += float(c["w"]["hated"])
+	elif now <= line:
+		v *= 0.3
+	return v
 
 
 static func worth(c: Dictionary, bag: Dictionary) -> float:
@@ -124,7 +175,7 @@ static func estates_value(c: Dictionary, events: Array) -> float:
 static func units_wanted(c: Dictionary) -> int:
 	var t: Dictionary = ai("army")
 	var want := int(t["units"].get(c["p"].focus, 6))
-	if not c["wars"].is_empty() or not c["threat"].is_empty() or int(c["p"].memory.get("target", -1)) >= 0:
+	if not c["wars"].is_empty() or not c["threat"].is_empty() or not c["wary"].is_empty() or c["target"] >= 0:
 		want += int(t["war_bonus"])
 	return want - units_of(c)
 
@@ -304,10 +355,6 @@ static func play_value(c: Dictionary, play: Dictionary) -> float:
 		"resolve":
 			var k: String = rules.iss.parts(card)[0]
 			return float(ai("issue").get(k, 4.0)) + estates_value(c, [["issue_resolved", {"name": k}]])
-		"treaty":
-			var gift: Dictionary = Content.table("DIPLOMACY")["treaties"][rules.dip.treaty_by_id(int(card.substr(2)))["kind"]]["card"]
-			return float(gift.get("gold", 0)) * price(c, "gold") + float(gift.get("works", 0)) * price(c, "works") \
-					+ float(gift.get("draw", 0)) * float(w["card"])
 		"card":
 			var name := card.substr(2)
 			return rite_value(c, name, arg) if name.begins_with(rules.RITE) else court_value(c, name, arg, play.get("wait", 0))
@@ -360,7 +407,7 @@ static func route_value(c: Dictionary, arg: Dictionary) -> float:
 	return v + estates_value(c, [["route_opened", {"to": see["to"], "sea": see["sea"]}]])
 
 
-## A court card's effect, added up.
+## A court card's effect, added up. What it does to the Energy budget is the plan's to weigh (plan.gd).
 static func court_value(c: Dictionary, name: String, arg: Dictionary, wait := 0) -> float:
 	var rules = c["rules"]
 	var s: GameState = c["s"]
@@ -373,7 +420,9 @@ static func court_value(c: Dictionary, name: String, arg: Dictionary, wait := 0)
 		for tid in rules.ppl.border_room(p):
 			room += rules.ppl.capacity(tid) - rules.ppl.count(tid)
 		v += mini(int(e["refugees"]), room) * Needs.person(c)
-	v += float(e.get("draw", 0)) * float(w["card"]) + float(e.get("energy", 0)) * price(c, "energy")
+	# no card is drawn past the round's cap
+	var draws: int = mini(int(e.get("draw", 0)), maxi(0, int(rules.q["draw_max"]) - p.drawn))
+	v += float(draws) * float(w["card"])
 	var restless: int = rules.territories_of(p.pid).filter(func(t): return s.restless.has(t)).size()
 	if e.has("law"):
 		v += law_value(c, name, arg, restless)
@@ -388,35 +437,47 @@ static func court_value(c: Dictionary, name: String, arg: Dictionary, wait := 0)
 		for a in s.armies:
 			if a["owner"] == p.pid:
 				v += a["units"].filter(func(u): return u["hp"] < 8.0).size() * float(w["heal"])
-	if (e.has("edge") or e.has("march")) and not c["wars"].is_empty() and units_of(c) > 0:
+	if (e.has("edge") or e.has("march")) and (not c["wars"].is_empty() or c["target"] >= 0) and units_of(c) > 0:
 		v += float(w["edge"])
 	if e.has("expand_bonus"):
 		v += float(e["expand_bonus"]) * float(w["hex"]) * (1.5 if p.focus == "explore" else 0.7)
 	if e.has("voyage_free_gold") and s.owned(p.pid).any(func(r): return not r["seas"].is_empty()):
 		v += 2.0 * price(c, "gold")
-	if e.has("renown") and p.renown < int(rules.q["renown_max"]):
-		v += float(e["renown"]) * price(c, "renown")
+	if e.has("reputation"):
+		v += rep_value(c, int(e["reputation"]))
 	if e.has("survey"):
 		v += develop_value(c, s.regions[arg["region"]], arg.get("id", ""), arg.get("tid", ""), wait)
 	if e.has("reveal_wonder"):
 		v += 1.0
 	if e.has("relic"):
-		v += point(c)
+		v += point(c) + float(w["relic_power"])
 	if e.has("issue"):
 		v -= float(ai("issue").get(e["issue"], 4.0))
-	var op: String = e.get("op", arg.get("op", ""))
+	if e.has("muster_x"):
+		var units: Array = arg["units"]
+		v += muster_value(c, units, arg.get("tid", "")) + estates_value(c, [["mustered", {"unit": units[0]}]])
+	if e.has("works_x"):
+		v += works_value(c, int(e["works_x"]) * int(arg["x"]), arg["project"])
+	if e.has("ally_energy"):
+		# a gift of Energy: only worth making to a friend
+		var q: int = arg["pid"]
+		v += float(w["ally_energy"]) if Brain.opinion(p, q) >= 0.0 and q != leader(c) and q != c["target"] else -2.0
+	var op: String = e.get("op", "")
 	if op != "":
-		var odds: Dictionary = rules.spy.odds(p, op, arg)
-		v += odds["success"] * op_value(c, op, arg) - odds["exposed"] * float(w["exposed"])
-		v += odds["success"] * estates_value(c, [["operation_won", {"op": op}]])
-	elif e.has("spymaster"):
-		var rival: int = arg["pid"]
-		var held: int = rules.spy.agents(p, rival)
-		var placed: int = p.agents.values().reduce(func(a, b): return a + b, 0)
-		v += float(w["agent"]) / (1.0 + placed + held) * (1.5 if rules.at_war(p.pid, rival) or rival == leader(c) else 1.0)
-	if e.has("sweep"):
-		v += float(w["sweep"]) * (1.5 if not c["wars"].is_empty() else 1.0)
+		var chance: float = rules.spy.odds(p, op, arg) / 100.0
+		v += chance * (op_value(c, op, arg) + estates_value(c, [["operation_won", {"op": op}]]))
+		v += (1.0 - chance) * (rep_value(c, int(Content.table("DIPLOMACY")["reputation"]["exposed"])) - float(w["exposed"]) \
+				+ estates_value(c, [["intrigue_exposed", {"in": int(arg["pid"])}]]))
 	return v
+
+
+## Labour thrown at an open project: what it shortens the wait by, and more for finishing it.
+static func works_value(c: Dictionary, works: int, key: Array) -> float:
+	for x in c["rules"].ppl.projects(c["p"]):
+		if c["rules"].project_key(x) == key:
+			var used := mini(works, int(x["left"]))
+			return used * price(c, "works") + (float(c["w"]["finish"]) if works >= int(x["left"]) else 0.0)
+	return 0.0
 
 
 static func law_value(c: Dictionary, name: String, arg: Dictionary, restless: int) -> float:
@@ -428,8 +489,8 @@ static func law_value(c: Dictionary, name: String, arg: Dictionary, restless: in
 	match name:
 		"Embargo":
 			return law if rules.at_war(p.pid, int(arg["pid"])) else -law
-		"Watch":
-			return law * 0.4
+		"Bureaucracy":
+			return law
 		"Conscription Act":
 			return law if units_wanted(c) > 2 else 0.0
 		"Rationing":
@@ -448,17 +509,23 @@ static func law_value(c: Dictionary, name: String, arg: Dictionary, restless: in
 static func op_value(c: Dictionary, op: String, arg: Dictionary) -> float:
 	var rules = c["rules"]
 	var p: PlayerState = c["p"]
-	var foe: bool = rules.at_war(p.pid, int(arg["pid"])) or int(arg["pid"]) == leader(c)
+	var q: int = arg["pid"]
+	var foe: bool = rules.at_war(p.pid, q) or q == leader(c) or q == c["target"]
 	var k := 1.5 if foe else 0.8
 	match op:
 		"Dossier":
-			return 3.0 if not p.dossiers.has(int(arg["pid"])) else 0.5
+			return 3.0 if not p.dossiers.has(q) else 0.5
 		"Steal":
 			return 3.0 * price(c, arg["what"])
 		"Sabotage":
 			return 7.0 * k
 		"Incite":
 			return 6.0 * k
+		"Propaganda":
+			# a cause is worth having against someone one means to fight
+			if rules.dip.cause(p.pid, q) != "" or rules.dip.free_to_attack(p.pid, q):
+				return 0.0
+			return float(c["w"]["propaganda"]) * (1.0 if q == c["target"] else (0.6 if foe and p.focus == "war" else 0.1))
 	return 0.0
 
 
@@ -548,9 +615,6 @@ static func yields(c: Dictionary, play: Dictionary) -> Dictionary:
 	if play["action"] == "card" and not card.begins_with("C:" + rules.RITE):
 		var e: Dictionary = rules.card_effect(c["p"], card.substr(2))
 		return e.get("gain", {}).merged({"energy": e.get("energy", 0)})
-	if play["action"] == "treaty":
-		var t: Dictionary = rules.dip.treaty_by_id(int(card.substr(2)))
-		return {"gold": Content.table("DIPLOMACY")["treaties"].get(t.get("kind", ""), {}).get("card", {}).get("gold", 0)}
 	return {}
 
 
@@ -583,12 +647,62 @@ static func options(c: Dictionary, card: String) -> Array:
 		for target in rite_targets(c, card.substr(2)):
 			out.append({"card": card, "action": "card", "arg": {"target": target}})
 		return out
-	for pair in rules._choices(p, card):
-		out.append({"card": card, "action": pair[0], "arg": pair[1]})
 	if card.begins_with("C:"):
 		var e: Dictionary = rules.card_effect(p, card.substr(2))
-		if e.has("op") or e.has("spymaster"):
-			return spy_options(c, card, e)
+		# what is discarded for these depends on the rest of the hand (plan.gd)
+		if e.has("refund") or e.has("cycle"):
+			return out
+		if e.has("op"):
+			return spy_options(c, card, e["op"])
+		if e.has("muster_x"):
+			return mobilise(c, card)
+		if e.has("works_x"):
+			return public_works(c, card, int(e["works_x"]))
+	for pair in rules._choices(p, card):
+		out.append({"card": card, "action": pair[0], "arg": pair[1]})
+	return out
+
+
+## The most Energy an X card could spend now.
+static func _most_x(c: Dictionary) -> int:
+	var p: PlayerState = c["p"]
+	return mini(p.energy, int(c["rules"].q["energy_max_spent"]) - p.energy_spent)
+
+
+## General Mobilisation: every X that could be paid, in the regions where men are wanted most.
+static func mobilise(c: Dictionary, card: String) -> Array:
+	var rules = c["rules"]
+	var p: PlayerState = c["p"]
+	var regions: Array = c["s"].owned(p.pid).duplicate()
+	var rank := func(r: Dictionary) -> int:
+		var n := 0
+		for tid in r["terr"]:
+			n += rules.ppl.count(tid) + (100 if c["threat"].has(tid) else 0)
+		return n
+	regions.sort_custom(func(a, b): return rank.call(a) > rank.call(b) if rank.call(a) != rank.call(b) else a["name"] < b["name"])
+	var out: Array = []
+	var most := _most_x(c)
+	for r in regions.slice(0, 2):
+		var roster: Array = rules.war.roster(p, false).filter(func(u): return rules.war.why_not_raise(p, r, u) == "")
+		for t in _picks(c, roster).slice(0, 2):
+			var top := mini(mini(most, Needs.mouths(c)), Needs.supplied(c, t))
+			for n in {1: true, mini(top, int(p.works / maxf(1.0, rules.war.unit(t)["works"]))): true, top: true}:
+				if n < 1 or n > top:
+					continue
+				var units: Array = []
+				units.resize(n)
+				units.fill(t)
+				out.append({"card": card, "action": "card", "arg": {"x": n, "region": r["name"], "units": units, "tid": ""}})
+	return out
+
+
+## Public Works: every X on every open project, no more than finishes it.
+static func public_works(c: Dictionary, card: String, each: int) -> Array:
+	var rules = c["rules"]
+	var out: Array = []
+	for x in rules.ppl.projects(c["p"]):
+		for n in range(1, mini(_most_x(c), ceili(int(x["left"]) / float(each))) + 1):
+			out.append({"card": card, "action": "card", "arg": {"x": n, "project": rules.project_key(x)}})
 	return out
 
 
@@ -660,33 +774,25 @@ static func musters(c: Dictionary, card: String, r: Dictionary) -> Array:
 	return out
 
 
-static func spy_options(c: Dictionary, card: String, e: Dictionary) -> Array:
+static func spy_options(c: Dictionary, card: String, op: String) -> Array:
 	var rules = c["rules"]
-	var s: GameState = c["s"]
 	var p: PlayerState = c["p"]
 	var out: Array = []
-	for q in s.players:
+	for q in c["s"].players:
 		if q.pid == p.pid:
 			continue
-		if e.has("spymaster"):
-			out.append({"card": card, "action": "card", "arg": {"pid": q.pid}})
-		if rules.spy.agents(p, q.pid) < 1:
-			continue
-		var ops: Array = [e["op"]] if e.has("op") else ["Dossier", "Steal", "Sabotage", "Incite"]
-		for op in ops:
-			var aims: Array = [{}]
-			if op == "Steal":
-				aims = ["gold", "Grain", "Materiel", "Luxuries"].map(func(g): return {"what": g})
-			elif op in ["Sabotage", "Incite"]:
-				var lands: Array = rules.territories_of(q.pid)
-				if op == "Sabotage":
-					lands = lands.filter(func(t): return not rules.dev.built(t).is_empty())
-				lands.sort()
-				aims = lands.slice(0, 3).map(func(t): return {"tid": t})
-			for aim in aims:
-				var arg: Dictionary = aim.merged({"pid": q.pid})
-				if not e.has("op"):
-					arg["op"] = op
+		var aims: Array = [{}]
+		if op == "Steal":
+			aims = ["gold", "Grain", "Materiel", "Luxuries"].map(func(g): return {"what": g})
+		elif op in ["Sabotage", "Incite"]:
+			var lands: Array = rules.territories_of(q.pid)
+			if op == "Sabotage":
+				lands = lands.filter(func(t): return not rules.dev.built(t).is_empty())
+			lands.sort()
+			aims = lands.slice(0, 3).map(func(t): return {"tid": t})
+		for aim in aims:
+			var arg: Dictionary = aim.merged({"pid": q.pid})
+			if rules.spy.check(p, op, arg) == "":
 				out.append({"card": card, "action": "card", "arg": arg})
 	return out
 
@@ -751,7 +857,7 @@ static func priority(c: Dictionary) -> void:
 
 
 
-## Kingdoms to pay or annex, occupied land to take, rebels to claim.
+## Kingdoms to pay or annex.
 static func holdings(c: Dictionary) -> void:
 	var rules = c["rules"]
 	var s: GameState = c["s"]
@@ -761,16 +867,9 @@ static func holdings(c: Dictionary) -> void:
 		if rules.king.why_annex(p, k) == "":
 			if p.gold >= rules.king.annex_cost(k):
 				rules.order(p, "annex", {"kingdom": k})
-		elif not paid and p.focus in ["trade", "explore"] and p.gold > 12.0 and s.get_rel(p.pid, k) < int(Content.table("KINGDOMS")["annex_at"]) \
+		elif not paid and (p.focus in ["trade", "explore"] or rep_value(c, 1) > 4.0) and p.gold > 12.0 and s.get_rel(p.pid, k) < int(Content.table("KINGDOMS")["annex_at"]) \
 				and rules.king.why_arrears(p, k) == "" and borders(rules, p, k):
 			paid = rules.order(p, "arrears", {"kingdom": k})
-	var taken: Array = s.occ.keys().filter(func(t): return s.occ[t] == p.pid)
-	taken.sort()
-	for tid in taken:
-		if rules.dip.annex_check(p, tid) == "":
-			rules.order(p, "annex", {"tid": tid})
-	for tid in rules.claimable(p):
-		rules.order(p, "claim_rebel", {"tid": tid})
 
 
 ## Does any of p's land touch this holder's (a nation or a kingdom)?

@@ -27,6 +27,35 @@ func info(card: String) -> Dictionary:
 	return out
 
 
+## What the card prints: the penalty, then the price to resolve it now.
+func words(p: PlayerState, card: String) -> String:
+	var d := info(card)
+	var pen: String = d.get("text", "")
+	if parts(card)[0] == "Estate Grievance":
+		var lose: Array = []
+		for k in d.get("penalty", {}).get("lose", {}):
+			lose.append("-%d %s" % [d["penalty"]["lose"][k], _good(k)])
+		if d.get("penalty", {}).has("works"):
+			lose.append("-%d Works" % d["penalty"]["works"])
+		pen = "Unresolved: %s." % ", ".join(lose)
+	var c := price(p, card)
+	var owed: Array = []
+	if c["energy"] > 0:
+		owed.append("%d Energy" % c["energy"])
+	for k in c["cost"]:
+		owed.append("%d %s" % [c["cost"][k], _good(k)])
+	var out := "Resolve: " + (", ".join(owed) if not owed.is_empty() else "free") + "."
+	if d.get("free_at_peace", false) and not owed.is_empty():
+		out += " Free at peace."
+	if d.get("army_resolves", false) and not owed.is_empty():
+		out += " Free with an army there."
+	return pen + "\n" + out
+
+
+static func _good(key: String) -> String:
+	return {"gold": "Gold", "works": "Works"}.get(key, key)
+
+
 ## Put a new Issue in p's discard pile.
 func add(p: PlayerState, name: String, where: String = "") -> void:
 	p.discard.append("I:" + name + ("@" + where if where != "" else ""))
@@ -58,12 +87,14 @@ func price(p: PlayerState, card: String) -> Dictionary:
 			off += int(Content.table("TYPES").get(s.TTYPE.get(k[1], ""), {}).get("resolve_off", 0))
 		if off != 0:
 			cost["gold"] = maxi(1, int(cost["gold"]) - off)
+	if p.held.has(card):
+		energy = maxi(0, energy - rules.law(p, "held_off"))
 	return {"energy": energy, "cost": cost}
 
 
 func can_resolve(p: PlayerState, card: String) -> bool:
 	var c := price(p, card)
-	return p.hand.has(card) and p.energy >= c["energy"] and rules.can_pay(p, c["cost"])
+	return p.hand.has(card) and rules.why_no_energy(p, c["energy"]) == "" and rules.can_pay(p, c["cost"])
 
 
 ## Pay and remove an Issue. A resolved Disorder makes its territory Loyal again.
@@ -71,7 +102,7 @@ func resolve(p: PlayerState, card: String) -> bool:
 	if not can_resolve(p, card):
 		return false
 	var c := price(p, card)
-	p.energy -= c["energy"]
+	rules.spend_energy(p, c["energy"])
 	rules.pay(p, c["cost"])
 	drop(p, card)
 	return true

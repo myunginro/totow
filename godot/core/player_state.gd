@@ -27,7 +27,13 @@ var unlocked: Array = []           # developments added to this player's offers
 var gold: float = 0.0
 var works: float = 0.0
 var energy: int = 0
-var renown: int = 0
+var energy_spent: int = 0          # this round
+var energy_next: int = 0           # owed to the next round, may be negative
+var stored: int = 0                # Energy kept over
+var drawn: int = 0                 # cards drawn this round
+var cards_played: int = 0          # this round
+var held: Array = []               # cards held over into this round
+var reputation: int = 0
 var stock: Dictionary = {"Grain": 0.0, "Materiel": 0.0, "Luxuries": 0.0, "Fuel": 0.0}
 var works_penalty: int = 0         # taken from the next Works paid
 
@@ -42,6 +48,8 @@ var vp: int = 0
 var vp_src: Dictionary = {}
 var kept: Dictionary = {}          # source -> points that can't be lost
 var relics: Array = []
+var titles: Array = []             # at most two, the two earned last (titles.gd)
+var deeds: Dictionary = {}         # counters the titles are earned by
 
 # estates
 var favour: Dictionary = {}        # estate -> 0..5
@@ -51,7 +59,6 @@ var patronage: Array = []          # estates at favour 5
 var peace_rounds: int = 0
 
 # dealings
-var agents: Dictionary = {}        # rival pid -> 0..3
 var dossiers: Dictionary = {}
 var routes: Dictionary = {}        # read by the fog
 var networks: Dictionary = {}      # read by the fog

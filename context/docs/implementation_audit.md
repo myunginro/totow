@@ -52,16 +52,19 @@ Reading a recording (`SimRecord.load_file`) plays the whole game again.
 | --- | --- |
 | War | Three-way wars, coastal batteries, rail-only units, some general specialties, Admiral |
 | Interface | The besieged text, Restore as a project, dots for people leaving |
-| CPU | Restoring wonders, closing Rifts, annexing, razing, claiming rebels, peace demands when winning |
+| CPU | Restoring wonders, closing Rifts, razing, claiming rebels |
 | Balance | Everything: game length, race to 18, plans, nations |
 
 ## Missing or thin
 
 | Feature | What is missing |
 | --- | --- |
+| Titles for computers | Merchant Prince and Militarist are not weighed |
+| Balance of open war, deals, morale, titles and Energy | Checked by scripts and hand-made positions only, no CPU games |
+| Choosing 1 of 2 plans at setup | The deal offers nations only (`Match.deal`); the plan is picked freely or at random in setup |
 | Muster rider in a card's (+) slot | `war.muster_cost` doesn't see it, so its discount isn't shown or charged |
 | Pirate havens | The rules spawn pirate fleets, but no state field says where a haven stands, so its model never shows |
-| CPU play | Paying inside a besieged territory, a Rail Junction's second action, the Grand Terminus, counter-offers, bonds, Embargo treaties, breaking treaties, over-strength rites |
+| CPU play | Paying inside a besieged territory, a Rail Junction's second action, the Grand Terminus, breaking treaties, over-strength rites |
 | National mechanics | Deferred by the rulebook; see [unique_nation_mechanics_proposal.md](unique_nation_mechanics_proposal.md) |
 
 Rulings made where the rulebook is silent are listed in v4_build.md, section 11.

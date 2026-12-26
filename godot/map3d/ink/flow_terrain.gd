@@ -10,6 +10,7 @@ extends RefCounted
 
 const Ribbons := preload("res://map3d/tiles/road_ribbons.gd")
 const InkLook := preload("res://map3d/ink/ink_look.gd")
+const Cards := preload("res://map3d/ink/cards.gd")
 
 const SEA := -0.02
 const SEA_BED := -0.075
@@ -182,8 +183,7 @@ func setup(mh_, state, heights: PackedFloat32Array, map_rect: Rect2, level_hexes
 	root.name = "FlowTerrain"
 	root.add_child(InkLook.sheet(SEA))
 	ground_mat = InkLook.ground({"sea_y": SEA, "bounds": Vector4(rect.position.x, rect.position.y, rect.end.x, rect.end.y)})
-	for kind in ["oak", "fir", "rock"]:
-		_prop_mats[kind] = InkLook.prop({"foliage": 0.0 if kind == "rock" else 1.0, "ragged": 1.0 if kind == "oak" else 0.0, "on_map": 1.0, "body": 0.0 if kind == "rock" else 0.55})
+	_prop_mats = {"oak": Cards.mat("clump"), "fir": Cards.mat("trees"), "rock": InkLook.prop({"on_map": 1.0, "body": 0.0, "by_ruler": 1.0})}
 	for m in _map_mats():
 		m.set_shader_parameter("cells_lo", Vector2(mh.lo))
 		m.set_shader_parameter("cell_r", r)
@@ -732,6 +732,8 @@ func build_chunks(only: Array = []) -> void:
 					mm.set_instance_custom_data(i, list[i][1])
 				var pi := MultiMeshInstance3D.new()
 				pi.multimesh = mm
+				if kind != "rock":
+					pi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				pi.material_override = _prop_mats[kind.left(3) if kind != "rock" else kind]
 				if far:
 					pi.visibility_range_begin = PROP_LOD
@@ -884,38 +886,30 @@ func _leaf_colour(kind: String, p: Vector2, s: Array, rng: RandomNumberGenerator
 
 # ------------------------------------------------------------------ props
 static var _meshes := {}
-const LEAF_LOW := Color(0.80, 0.77, 0.72)      # underside of a crown, before its colour
 
 
 static func prop_mesh(kind: String) -> ArrayMesh:
 	var name := kind
 	if _meshes.has(name):
 		return _meshes[name]
-	var g := _Blobs.new()
 	var far := kind.ends_with("_far")
 	kind = kind.trim_suffix("_far")
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(kind)
 	if kind == "rock":
+		var g := _Blobs.new()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(kind)
 		g.blob(Vector3(0, 0.006, 0), Vector3(0.026, 0.020, 0.020), Color("#8f8d8a"), Color("#c9c6c0"), 0.35, 5, rng)
-	elif far and kind != "fir":
-		g.blob(Vector3(0, 0.044, 0), Vector3(0.034, 0.028, 0.034), LEAF_LOW, Color.WHITE, 0.3, 5, rng)
+		_meshes[name] = g.mesh()
 	elif kind == "fir":
-		if not far:
-			g.trunk(0.020, 0.0035)
-		for k in (2 if far else 4):
-			var t := k / (1.0 if far else 3.0) * (0.45 if far else 1.0)
-			g.skirt(Vector3(0, 0.012 + t * 0.050, 0), lerpf(0.026, 0.010, t), 0.030 - t * 0.006 + (0.025 if far else 0.0), LEAF_LOW.lerp(Color.WHITE, t), rng)
-	else:
-		g.trunk(0.030, 0.0045)
-		g.blob(Vector3(0, 0.048, 0), Vector3(0.022, 0.020, 0.022), LEAF_LOW, Color(0.95, 0.95, 0.95), 0.22, 6, rng)
-		for k in 7:
-			var a := TAU * k / 7.0 * 2.0 + rng.randf() * 0.7
-			var y := rng.randf_range(0.034, 0.066)
-			var out := 0.026 * sqrt(maxf(0.05, 1.0 - pow((y - 0.046) / 0.026, 2.0)))
-			var size := rng.randf_range(0.011, 0.016)
-			g.blob(Vector3(cos(a) * out, y, sin(a) * out), Vector3(size, size * 0.8, size), LEAF_LOW, Color.WHITE, 0.25, 5, rng)
-	_meshes[name] = g.mesh()
+		_meshes[name] = Cards.mesh([[Vector3.ZERO, 0.036, 0.074, Cards.cell(3), 0.5, 0.0]])
+	else:      # a trunk, and clumps of leaves about it
+		var list: Array = [[Vector3.ZERO, 0.022, 0.05, Rect2(0.13, 0.32, 0.24, 0.17), 1.0, 0.0]]
+		for i in (3 if far else 7):
+			var a := i * 2.399
+			var out := 0.0 if i == 0 else 0.021
+			var y := 0.030 + (0.026 if i == 0 else 0.018 * absf(sin(i * 1.7)))
+			list.append([Vector3(cos(a) * out, y, sin(a) * out), 0.030 if far else 0.024, 0.052 if far else 0.042, Cards.cell(i % 4), 1.0 if y < 0.04 else 0.0, -0.02])
+		_meshes[name] = Cards.mesh(list)
 	return _meshes[name]
 
 
@@ -950,34 +944,6 @@ class _Blobs:
 					idx.append_array([a, b, f, a, f, e])
 				else:
 					idx.append_array([a, b, e, b, f, e])
-
-	func skirt(at: Vector3, rad: float, h: float, col: Color, rng: RandomNumberGenerator) -> void:
-		var seg := 8
-		var first := v.size()
-		for i in seg:
-			var a := TAU * i / seg
-			var k := rng.randf_range(0.82, 1.18)
-			v.append(at + Vector3(cos(a) * rad * k, rng.randf_range(-0.004, 0.003), sin(a) * rad * k))
-			n.append(Vector3(cos(a), 0.45, sin(a)).normalized())
-			c.append(col.darkened(0.15))
-		v.append(at + Vector3(0, h, 0))
-		n.append(Vector3.UP)
-		c.append(col.lightened(0.08))
-		for i in seg:
-			idx.append_array([first + i, first + seg, first + (i + 1) % seg])
-
-	func trunk(h: float, rad: float) -> void:
-		var first := v.size()
-		for j in 2:
-			for i in 4:
-				var a := TAU * i / 4.0
-				v.append(Vector3(cos(a) * rad, h * j * 1.2, sin(a) * rad))
-				n.append(Vector3(cos(a), 0, sin(a)))
-				c.append(Color(1, 1, 1, 0))        # alpha 0: bark, coloured by the shader
-		for i in 4:
-			var a := first + i
-			var b := first + (i + 1) % 4
-			idx.append_array([a, a + 4, b, b, a + 4, b + 4])
 
 	func mesh() -> ArrayMesh:
 		var arr := []

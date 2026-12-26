@@ -166,7 +166,7 @@ func _order_embark(p: PlayerState, f: Dictionary, args: Dictionary) -> bool:
 
 # ================================================================== resolving
 func resolve() -> void:
-	_sail()
+	_raids(_sail())
 	_battles()
 	_batteries()
 	_land()
@@ -175,7 +175,8 @@ func resolve() -> void:
 	_drop_empty()
 
 
-func _sail() -> void:
+func _sail() -> Array:
+	var sailed: Array = []
 	for f in s.fleets:
 		var way: Array = f["order"].get("path", [])
 		if way.is_empty() or way[0] != f["sea"]:
@@ -184,7 +185,22 @@ func _sail() -> void:
 		if way.size() < 2:
 			continue
 		f["sea"] = way[-1]
+		sailed.append(f)
 		s.playback.append({"t": "sail", "fleet": f["id"], "path": way.duplicate()})
+	return sailed
+
+
+## A raiding fleet ordered into a sea goes after the warships and shipping it finds there.
+func _raids(sailed: Array) -> void:
+	for f in sailed:
+		var pid: int = f["owner"]
+		if pid < 0 or f["mission"] != "raid" or guns(f) <= 0.0:
+			continue
+		for g in s.fleets:
+			var q: int = g["owner"]
+			if q >= 0 and q != pid and g["sea"] == f["sea"] and not g["ships"].is_empty() and not war.passes(pid, q) \
+					and not war.passes(q, pid) and not war.shut_out(pid, q):
+				war.act(pid, q, "raid")
 
 
 ## The part of a course before the first sea a storm has shut.
@@ -265,8 +281,10 @@ func _fight(sea: String, x: Array, y: Array) -> void:
 		out += guns(f)
 	for f in losers:
 		back += guns(f)
-	var sunk := _damage(losers, out * (1.0 + res["margin"]))
-	sunk += _damage(winners, back * 0.5 * (1.0 - res["margin"]))
+	var had := _ships(losers)
+	var sunk_l := _damage(losers, out * (1.0 + res["margin"]))
+	var sunk_w := _damage(winners, back * 0.5 * (1.0 - res["margin"]))
+	var sunk := sunk_l + sunk_w
 	s.playback.append({"t": "sea_battle", "sea": sea, "att": x[0]["id"], "def": y[0]["id"], "odds": chance, "won": res["won"], "sunk": sunk})
 	var done := {}
 	for w in winners:
@@ -276,13 +294,21 @@ func _fight(sea: String, x: Array, y: Array) -> void:
 			if p < 0 or done.has(p):
 				continue
 			done[p] = true
-			war.add_score(p, q, int(war.num("score")["battle"]), true)
+			war.act(p, q, "battle")
+			war.fought(p, q)
+			war.score_battle(p, q, int(had.get(q, 0)), sunk_l, sunk_w)
 			rules.event("sea_battle_won", p, {"against": q})
-			if q >= 0:
-				war.renown_for_win(p)
 			s.emit("sea_battle", {"pid": p, "at": sea, "to": [q] if q >= 0 else [], "text": "%s wins at sea in %s" % [s.players[p].civ, Names.place(sea)]})
 	for f in losers:
 		_flee(f)
+
+
+## Ships in a camp, by owner.
+func _ships(camp: Array) -> Dictionary:
+	var out := {}
+	for f in camp:
+		out[f["owner"]] = int(out.get(f["owner"], 0)) + f["ships"].size()
+	return out
 
 
 ## Sink ships, weakest hull first, until the hits run out. Returns how many went down.
@@ -345,7 +371,8 @@ func _land() -> void:
 		var tid: String = a["order"]["to"]
 		var sea: String = f.get("order", {}).get("to", "")
 		# a beaten fleet was driven off with the army still aboard
-		if f.is_empty() or f["sea"] != sea or _capacity(f) < a["units"].size() or not war.enter(a["owner"], rules.ter.holder(tid)):
+		if f.is_empty() or f["sea"] != sea or _capacity(f) < a["units"].size() or war.shut_out(a["owner"], rules.ter.holder(tid)) \
+				or war.barred(a["owner"], tid):
 			continue
 		var at := _beach(a, tid, sea)
 		if at == Terrain.NO_HEX:
@@ -405,7 +432,7 @@ func blockade_round() -> void:
 		if by == null:
 			continue
 		var h: Variant = rules.ter.holder(tid)
-		war.add_score(by, h, int(war.num("score")["blockade"]))
+		war.score(by, h, "blockade")
 		var key := "blockade_" + String(tid)
 		if int(s.stats.get(key, -9)) != s.turn - 1 and h is int:
 			rules.event("harbour_blockaded", h, {"tid": tid, "by": by})

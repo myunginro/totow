@@ -203,7 +203,7 @@ func _targets(p: PlayerState, ware: Dictionary) -> Array:
 	var out: Array = []
 	var owned: Array = []
 	for c in p.all_cards():
-		if not owned.has(c) and not c.begins_with("I:") and not c.begins_with("T:"):
+		if not owned.has(c) and not c.begins_with("I:"):
 			owned.append(c)
 	owned.sort()
 	match ware["ware"]:

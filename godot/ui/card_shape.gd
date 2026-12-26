@@ -66,12 +66,6 @@ static func _window(frame: String) -> PackedVector2Array:
 		"card_intrigue":       # a cut gem
 			w.append_array([Vector2(l + 46, t), Vector2(r - 46, t), Vector2(r, t + 46), Vector2(r, b - 46),
 				Vector2(r - 46, b), Vector2(l + 46, b), Vector2(l, b - 46), Vector2(l, t + 46)])
-		"card_sig":            # a cartouche: the corners bitten out
-			var bite := Vector2(26, 26)
-			_arc(w, Vector2(l, t), bite, PI * 0.5, 0.0)
-			_arc(w, Vector2(r, t), bite, PI, PI * 0.5)
-			_arc(w, Vector2(r, b), bite, PI * 1.5, PI)
-			_arc(w, Vector2(l, b), bite, TAU, PI * 1.5)
 		"card_law":            # a pediment
 			w.append_array([Vector2(l, t + 58), Vector2(mid.x, t), Vector2(r, t + 58), Vector2(r, b), Vector2(l, b)])
 		"card_rite":           # an oval

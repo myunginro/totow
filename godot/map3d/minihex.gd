@@ -9,6 +9,7 @@ const Relief := preload("res://map3d/relief.gd")
 const SQ3 := 1.7320508
 const NO_HEX := Vector2i(-9999, -9999)
 const COVER_MAX := 5              # the widest an army can be, in hexes
+const BORDER_SIGHT := 2           # an army this many hexes from one's border is always seen
 const SHIP_SIGHT := 2             # how far inland a fleet sees from its sea
 const LEVEL_H := 0.075            # world height per level
 const DIRS_EVEN := [Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
@@ -268,15 +269,25 @@ func fog(state, pid: int) -> PackedByteArray:
 	var vis := PackedByteArray()                    # 1 = in sight
 	vis.resize(keys.size())
 	var team := {pid: true}
-	for tr in state.treaties:                       # allies share sight
-		if tr["kind"] == "Defensive Alliance" and (tr["a"] == pid or tr["b"] == pid):
-			team[tr["a"]] = true
-			team[tr["b"]] = true
+	for tr in state.treaties:                       # an Open Border shows what its giver sees
+		if tr["kind"] == "Open Border" and (tr["a"] == pid or tr["b"] == pid):
+			var other: int = tr["b"] if tr["a"] == pid else tr["a"]
+			if tr["data"].get("giver", []).any(func(x): return int(x) == other):
+				team[other] = true
 	var own := PackedInt32Array()
 	for t in hexes_of:
 		if t != "" and state.T.has(t) and team.has(_owner(state, t)):
 			own.append_array(PackedInt32Array(hexes_of[t]))
 	vis = _spread(own, 1, vis)
+	var near := PackedByteArray()                   # an army this near one's border is always seen
+	near.resize(keys.size())
+	near = _spread(own, BORDER_SIGHT, near)
+	for a in state.armies:
+		if not team.has(a["owner"]) and not a["units"].is_empty():
+			var at: Array = footprint(a)
+			if at.any(func(k): return near[index[k]] == 1):
+				for k in at:
+					vis[index[k]] = 1
 	for a in state.armies:
 		if team.has(a["owner"]) and not a["units"].is_empty():
 			vis = _look_from(footprint(a), sight_of(a), vis)

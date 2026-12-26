@@ -80,9 +80,11 @@ func fall(p: PlayerState, e: String, why := "") -> void:
 	p.estate_log[e]["why"] = why
 	if p.favour[e] <= 0:
 		return
-	p.favour[e] -= 1
+	var fickle: bool = rules.won != null and rules.won.effect(p.pid, "favour_fast") > 0      # a relic's price
+	var was: int = p.favour[e]
+	p.favour[e] = maxi(0, was - (2 if fickle else 1))
 	_mark_patronage(p)
-	if p.favour[e] == 1:
+	if was > 1 and p.favour[e] <= 1:
 		rules.iss.add(p, "Estate Grievance", e)
 
 
@@ -93,6 +95,8 @@ func _mark_patronage(p: PlayerState) -> void:
 # ------------------------------------------------------------------ likes, hates and progress
 func on_event(kind: String, pid: int, info: Dictionary) -> void:
 	var p: PlayerState = s.players[pid]
+	if kind == "deal_with_hated":
+		_hated_deal(p)
 	for e in p.estates:
 		if not p.favour.has(e):
 			return
@@ -110,16 +114,29 @@ func on_event(kind: String, pid: int, info: Dictionary) -> void:
 	_check_objectives(p)
 
 
+## A deal with a hated nation that no army backs: the Crown, else the nation's own estate, takes it badly.
+func _hated_deal(p: PlayerState) -> void:
+	var own: Array = p.estates.filter(func(e): return not _t()["common"].has(e))
+	var e: String = "Crown" if p.estates.has("Crown") else ("" if own.is_empty() else own[0])
+	if p.favour.has(e) and p.estate_log[e].get("hated", -1) != s.turn:
+		p.estate_log[e]["hated"] = s.turn
+		fall(p, e, "deal_with_hated")
+
+
 ## Does a like or hate listen to this event?
 func _hears(spec: Dictionary, kind: String, info: Dictionary) -> bool:
 	var events: Variant = spec["event"]
 	var heard: bool = events.has(kind) if events is Array else events == kind
-	return heard and _matches(spec.get("match", {}), info)
+	return heard and _matches(spec.get("match", {}), info) and _matches(spec.get("only", {}).get(kind, {}), info)
 
 
 func _matches(want: Dictionary, info: Dictionary) -> bool:
 	for k in want:
-		if k == "every":
+		if k == "min":
+			for field in want[k]:
+				if int(info.get(field, 0)) < int(want[k][field]):
+					return false
+		elif k == "every":
 			for field in want[k]:
 				var n := int(info.get(field, 0))
 				if n <= 0 or n % int(want[k][field]) != 0:
@@ -153,17 +170,15 @@ func progress(p: PlayerState, obj: Dictionary, need: Dictionary) -> int:
 		"routes":
 			return rules.active_routes(p).size()
 		"treaties":
-			var signed := ["Trade Pact", "Defensive Alliance", "Non-Aggression Pact", "Embargo"]
+			var signed := ["Non-aggression", "Open Border"]
 			return s.treaties.filter(func(t): return signed.has(t["kind"]) and (t["a"] == p.pid or t["b"] == p.pid)).size()
-		"agents":
-			return p.agents.values().reduce(func(a, b): return a + b, 0)
 		"units":
 			return _count(s.armies, p.pid, "units")
 		"ships":
 			return _count(s.fleets, p.pid, "ships")
 		"have":
 			var key: String = need["key"]
-			return int(p.get(key) if key in ["gold", "renown"] else p.stock.get(key, 0.0))
+			return int(p.get(key) if key in ["gold", "reputation"] else p.stock.get(key, 0.0))
 	push_error("unknown objective check: " + str(need["check"]))
 	return 0
 
@@ -240,7 +255,7 @@ func _swap(old: Dictionary, with: Dictionary) -> Dictionary:
 func _possible(p: PlayerState, e: String, reward: Dictionary) -> bool:
 	match reward["type"]:
 		"energy":
-			return p.favour[e] >= int(_t()["fourth_favour"]) and not p.estate_log.values().any(func(l): return l["fourth"])
+			return p.favour[e] >= int(_t()["fourth_favour"]) and s.turn >= int(_t()["fourth_round"]) and not p.estate_log.values().any(func(l): return l["fourth"])
 		"upgrade":
 			return not _upgrade_targets(p).is_empty()
 		"remove":
@@ -269,7 +284,7 @@ func reward_text(reward: Dictionary) -> String:
 			return "A free development"
 		"unlock":
 			return "New on your region cards: " + reward["id"]
-	return "A fourth Energy each round"
+	return "+1 Energy every round, for good"
 
 
 ## A computer takes the lasting gains first.
@@ -343,7 +358,7 @@ func _ask_upgrade(p: PlayerState, left: int) -> void:
 func _cards(p: PlayerState) -> Array:
 	var out: Array = []
 	for c in p.all_cards():
-		if not out.has(c) and not c.begins_with("I:") and not c.begins_with("T:"):
+		if not out.has(c) and not c.begins_with("I:"):
 			out.append(c)
 	out.sort()
 	return out

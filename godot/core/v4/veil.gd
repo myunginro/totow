@@ -362,8 +362,8 @@ func _close(tid: String, hunters: Array) -> void:
 	s.restless.erase(tid)
 	for pid in hunters:
 		var p: PlayerState = s.players[pid]
-		rules.dip.renown(p, int(_q()["rift_renown"]), "closed a Rift")
 		if rules.owner_of(tid) != pid:
+			rules.dip.reputation(p, int(_q()["rift_reputation"]), "closed a Rift")
 			p.kept["Rifts"] = int(p.kept.get("Rifts", 0)) + 1
 		rules.event("rift_closed", pid, {"tid": tid})
 	s.emit("rift", {"text": "The Rift in %s is closed" % Names.territory(s, tid)})

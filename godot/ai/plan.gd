@@ -83,9 +83,13 @@ static func _item(c: Dictionary, kind: String, args: Dictionary, value: float, e
 		var upkeep: Dictionary = c["rules"].war.running(t)
 		for k in upkeep:
 			need[KEYS.find("run:" + k)] += upkeep[k]
+	var extra := int(gives.get("energy", 0))
+	# Energy first: what it pays for comes after
+	brings += extra * 100.0
 	return {"kind": kind, "args": args, "id": var_to_str([kind, args]), "value": v, "energy": energy, "need": need,
-		"got": got, "brings": brings, "extra": int(gives.get("energy", 0)), "as_project": false,
-		"later": (later - paid) * luck if later > 0.0 else -INF}
+		"got": got, "brings": brings, "extra": extra, "as_project": false,
+		"later": (later - paid) * luck if later > 0.0 else -INF, "card": args.get("card", ""), "eats": [], "stores": 0,
+		"austere": false, "musters": args.get("arg", {}).has("units")}
 
 
 ## One group per card in hand, build, court or wonder; at most one item of a group can be done.
@@ -113,10 +117,17 @@ static func _groups(c: Dictionary, cache: Dictionary, failed: Dictionary) -> Arr
 					later = Cpu.play_value(c, play.merged({"wait": rounds}))
 			var item := _item(c, "play", args, Cpu.play_value(c, play), int(check["cost"]), check["price"], Cpu.yields(c, play),
 					later)
-			if failed.has(item["id"]) or (item["value"] < float(c["w"]["min_value"]) and item["brings"] <= 0.0):
+			# cards whose worth is in what becomes of the Energy left over
+			if play["action"] == "card":
+				var e: Dictionary = rules.card_effect(p, card.substr(2))
+				item["stores"] = int(e.get("store", 0))
+				item["austere"] = e.has("austerity")
+			if failed.has(item["id"]) or (item["value"] < float(c["w"]["min_value"]) and item["brings"] <= 0.0 \
+					and item["stores"] == 0 and not item["austere"]):
 				continue
-			# the best of each action, the cheapest in Works, and the best that can be paid at once
-			var key: String = play["action"]
+			# the best of each action, the cheapest in Works, and the best that can be paid at once; a court card
+			# keeps its best at each price in Energy
+			var key: String = play["action"] + (str(item["energy"]) if play["action"] == "card" else "")
 			if not kinds.has(key):
 				kinds[key] = [item, item, {}]
 			else:
@@ -135,10 +146,76 @@ static func _groups(c: Dictionary, cache: Dictionary, failed: Dictionary) -> Arr
 					items.append(item)
 		items.sort_custom(func(a, b): return a["value"] + a["brings"] > b["value"] + b["brings"])
 		if not items.is_empty():
-			out.append(items.slice(0, 5))
+			out.append(items.slice(0, 6 if card.begins_with("C:") else 5))
+	_bend(c, out, failed)
 	_courts(c, out, failed)
 	_builds(c, out, failed)
 	return out
+
+
+## Requisition and Cabinet Reshuffle discard other cards, so they are priced after the rest of the hand: an item
+## `eats` the cards it discards and the search gives up whatever they would have done.
+static func _bend(c: Dictionary, out: Array, failed: Dictionary) -> void:
+	var rules = c["rules"]
+	var p: PlayerState = c["p"]
+	var best := {}
+	for group in out:
+		var card: String = group[0]["card"]
+		best[card] = maxf(float(best.get(card, 0.0)), _top(group))
+	var done := {}
+	for card in p.hand:
+		if done.has(card) or not card.begins_with("C:") or card.begins_with("C:" + rules.RITE):
+			continue
+		done[card] = true
+		var e: Dictionary = rules.card_effect(p, card.substr(2))
+		if not e.has("refund") and not e.has("cycle"):
+			continue
+		var rest: Array = p.hand.filter(func(x): return not x.begins_with("I:"))
+		rest.erase(card)
+		var items: Array = []
+		if e.has("refund"):
+			# the dearest cards nobody would miss
+			var seen := {}
+			var gone: Array = []
+			for other in rest:
+				if not seen.has(other) and rules.card_cost(p, other, "") > 0:
+					seen[other] = true
+					gone.append(other)
+			gone.sort_custom(func(a, b): return rules.card_cost(p, a, "") * 10.0 - float(best.get(a, 0.0)) \
+					> rules.card_cost(p, b, "") * 10.0 - float(best.get(b, 0.0)))
+			for other in gone.slice(0, 3):
+				var args := {"card": card, "action": "card", "arg": {"discard": other}}
+				var check: Dictionary = rules.check_play(p, card, "card", args["arg"])
+				if check["why"] == "":
+					var value: float = Needs.worth_in(c, e.get("gain", {})) + _discard_pays(c, other)
+					var item := _item(c, "play", args, value, int(check["cost"]), check["price"],
+							{"energy": rules.card_cost(p, other, "")})
+					item["eats"] = [other]
+					items.append(item)
+		else:
+			var gone: Array = rest.filter(func(x): return float(best.get(x, 0.0)) < float(c["w"]["cycle_keep"]))
+			gone = gone.slice(0, maxi(0, int(rules.q["draw_max"]) - p.drawn))
+			if gone.is_empty():
+				continue
+			var args := {"card": card, "action": "card", "arg": {"discards": gone}}
+			var check: Dictionary = rules.check_play(p, card, "card", args["arg"])
+			if check["why"] == "":
+				var value := gone.size() * float(c["w"]["cycle"])
+				for other in gone:
+					value += _discard_pays(c, other)
+				var item := _item(c, "play", args, value, int(check["cost"]), check["price"], {})
+				item["eats"] = gone
+				items.append(item)
+		items = items.filter(func(x): return not failed.has(x["id"]))
+		if not items.is_empty():
+			out.append(items)
+
+
+## What a card pays for being thrown away.
+static func _discard_pays(c: Dictionary, card: String) -> float:
+	if not card.begins_with("C:"):
+		return 0.0
+	return Needs.worth_in(c, c["rules"].card_effect(c["p"], card.substr(2)).get("when_discarded", {}))
 
 
 ## May this play be opened as a project?
@@ -177,7 +254,7 @@ static func _courts(c: Dictionary, out: Array, failed: Dictionary) -> void:
 				value -= float(Cpu.ai("issue")["Disorder"])
 			elif k == "unit":
 				value -= float(c["w"]["unit_free"])
-			elif k == "renown":
+			elif k == "reputation":
 				value -= Cpu.price(c, k) * float(demand[k])
 			else:
 				price[k] = demand[k]
@@ -328,7 +405,11 @@ static func _best(c: Dictionary, groups: Array) -> Array:
 		else:
 			have.append(Needs.spendable(c, k))
 	var left := float(c["w"]["project_works"])
-	groups.sort_custom(func(a, b): return _top(a) > _top(b))
+	var rules = c["rules"]
+	# cards that give Energy are weighed before what they pay for
+	groups.sort_custom(func(a, b):
+		var x: bool = a.any(func(i): return i["extra"] > 0)
+		return x if x != b.any(func(i): return i["extra"] > 0) else _top(a) > _top(b))
 	# the most that the groups from i on could still add, in value and in Works
 	var more := PackedFloat32Array()
 	var works := PackedFloat32Array()
@@ -340,9 +421,25 @@ static func _best(c: Dictionary, groups: Array) -> Array:
 			gain = maxf(gain, item["got"][0] - item["need"][0])
 		more[i] = more[i + 1] + maxf(0.0, _top(groups[i]))
 		works[i] = works[i + 1] + gain
+	# the most that Energy left over could be worth
+	var spare := 0.0
+	var eating := false
+	for group in groups:
+		if group.any(func(i): return i["stores"] > 0):
+			spare += group[0]["stores"] * float(c["w"]["stored"])
+		if group.any(func(i): return i["austere"]):
+			spare += Cpu.price(c, "energy") * float(c["w"]["austerity"])
+		eating = eating or group.any(func(i): return not i["eats"].is_empty())
+	var held := {}
+	for card in p.hand:
+		held[card] = int(held.get(card, 0)) + 1
+	var limit: int = rules.won.effect(p.pid, "card_limit") if rules.won != null else 0
 	var st := {"have": have, "start": have.duplicate(), "picked": [], "best": [], "groups": groups, "left": left,
 		"more": more, "works": works, "nodes": 0, "demand": float(c["open"]), "slots": int(c["slots"]),
-		"score": 0.0001 + minf(have[0], float(c["open"])) * left}
+		"score": 0.0001 + minf(have[0], float(c["open"])) * left, "spare": spare, "eating": eating, "held": held,
+		"used": {}, "spend": int(rules.q["energy_max_spent"]) - p.energy_spent,
+		"cards": limit - p.cards_played if limit > 0 else 99,
+		"stored": float(c["w"]["stored"]), "austerity": Cpu.price(c, "energy") * float(c["w"]["austerity"])}
 	_search(st, 0, p.energy, 0.0)
 	return st["best"].duplicate()
 
@@ -363,19 +460,64 @@ static func _affordable(st: Dictionary) -> bool:
 	return true
 
 
+## What unspent Energy is worth to the picked set.
+static func _left_over(st: Dictionary, energy: int) -> float:
+	var stores := 0
+	var austere := false
+	var mustered := false
+	for item in st["picked"]:
+		stores = maxi(stores, item["stores"])
+		austere = austere or item["austere"]
+		mustered = mustered or item["musters"]
+	var v := mini(stores, maxi(0, energy)) * float(st["stored"])
+	if austere and not mustered:
+		v += float(st["austerity"])
+	return v
+
+
+## May this item still be taken: Energy, the round's spending and card limits, and no card both used and thrown away.
+static func _open(st: Dictionary, item: Dictionary, energy: int) -> bool:
+	if item["energy"] > energy or item["energy"] > st["spend"] or (item["card"] != "" and st["cards"] <= 0):
+		return false
+	if st["eating"] and item["card"] != "":
+		var used: Dictionary = st["used"]
+		var need := {item["card"]: 1}
+		for x in item["eats"]:
+			need[x] = int(need.get(x, 0)) + 1
+		for x in need:
+			if int(used.get(x, 0)) + need[x] > int(st["held"].get(x, 0)):
+				return false
+	return true
+
+
+static func _take(st: Dictionary, item: Dictionary, n: int) -> void:
+	st["spend"] -= item["energy"] * n
+	if item["card"] == "":
+		return
+	st["cards"] -= n
+	if st["eating"]:
+		var used: Dictionary = st["used"]
+		used[item["card"]] = int(used.get(item["card"], 0)) + n
+		for x in item["eats"]:
+			used[x] = int(used.get(x, 0)) + n
+
+
 static func _search(st: Dictionary, i: int, energy: int, value: float) -> void:
 	st["nodes"] += 1
-	if st["nodes"] > 6000 or value + st["more"][i] + maxf(0.0, st["have"][0] + st["works"][i]) * st["left"] <= st["score"]:
+	if st["nodes"] > 6000 or value + st["more"][i] + st["spare"] + maxf(0.0, st["have"][0] + st["works"][i]) * st["left"] \
+			<= st["score"]:
 		return
 	var groups: Array = st["groups"]
 	if i == groups.size():
 		var score: float = value + clampf(st["have"][0], 0.0, st["demand"]) * st["left"]
+		if st["spare"] > 0.0:
+			score += _left_over(st, energy)
 		if score > st["score"] and _affordable(st):
 			st["score"] = score
 			st["best"] = st["picked"].duplicate()
 		return
 	for item in groups[i]:
-		if item["energy"] > energy:
+		if not _open(st, item, energy):
 			continue
 		var before: PackedFloat32Array = st["have"].duplicate()
 		var have: PackedFloat32Array = st["have"]
@@ -383,6 +525,7 @@ static func _search(st: Dictionary, i: int, energy: int, value: float) -> void:
 			have[k] += item["got"][k] - item["need"][k]
 		st["have"] = have
 		st["picked"].append(item)
+		_take(st, item, 1)
 		_search(st, i + 1, energy - item["energy"] + item["extra"], value + item["value"])
 		st["picked"].pop_back()
 		# the same as a project: its Works are not spent now, and leftovers have somewhere to go
@@ -400,5 +543,6 @@ static func _search(st: Dictionary, i: int, energy: int, value: float) -> void:
 			st["demand"] -= labour
 			st["slots"] += 1
 			st["picked"].pop_back()
+		_take(st, item, -1)
 		st["have"] = before
 	_search(st, i + 1, energy, value)
