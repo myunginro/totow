@@ -50,3 +50,7 @@ Findings:
 Keep the automatic staff constraint as a candidate, not a final decision. Add more productive sinks and local development options, varied map geography and competing resource claims, multiple time horizons, and stochastic or player-chosen offensive/defensive outcomes. Compare expected standing relative to both trade and neutral development; only then introduce an actual action-selection policy and a victory trigger. Model C's manpower penalty must be stress-tested: losing labor and supply simultaneously could penalize military investment twice.
 
 Seven tests cover condition/integration, workforce ordering, fuel ceiling, capture and neutral counterfactual, attrition costs, reciprocal trade gain, deterministic runs, budget conservation, reserve bounds, slot capacity, and permanent milestone monotonicity.
+
+## Experiment 02
+
+See [adaptive agents and map scale](ADAPTIVE_RESULTS.md) for the next experiment, its results, limitations and reproducible commands. `adaptive.py` is a separate simulator; the controlled experiment above remains runnable unchanged.
