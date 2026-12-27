@@ -60,10 +60,32 @@ class Config:
     trade:bool=True
     labor:bool=False
     seed:int=0
+    war_mode:str="baseline"
+    war_threshold:float=1.0
+    truce_rounds:int=3
+    maturation:int=2
+    active_weight:float=1.0
+    milestone_weight:float=1.0
+    prep_rounds:int=0
+    integration_rounds:int=2
+    clustered:bool=False
+    guard_concentration:float=0.0
+    guard_loss_multiplier:float=1.0
+    guard_failed_damage:float=.65
+    capture_steps:int=1
+    guard_min_odds:float=0.0
+    guard_protect:bool=False
+    guard_recruit_cap:float=0.0
+    fixed_opening:int=0
+    attack_budget:float=3.5
+    fixed_postures:tuple=() # diagnostic only: (greed, guard, rush) by nation
     def validate(self):
-        if not 3<=self.actors<=12 or self.territories<2*self.actors or self.rounds<1:
-            raise ValueError("Need 3–12 actors, at least two territories each, positive rounds")
+        if not 2<=self.actors<=12 or self.territories<2*self.actors or self.rounds<1:
+            raise ValueError("Need 2–12 actors, at least two territories each, positive rounds")
         if self.model not in MODELS or self.aggression<0: raise ValueError("invalid model or aggression")
+        if self.war_mode not in ("baseline","payback","limited","preventive","leverage") or self.truce_rounds<1 or self.maturation<1 or self.active_weight<0 or self.milestone_weight<0 or self.prep_rounds<0 or self.integration_rounds<1: raise ValueError("invalid war or scoring configuration")
+        if self.capture_steps<1 or not 0<=self.guard_failed_damage<=1 or not 0<=self.guard_min_odds<=1 or self.guard_concentration<0 or self.guard_loss_multiplier<0 or self.guard_recruit_cap<0 or self.fixed_opening<0 or self.attack_budget<2: raise ValueError("invalid combat diagnostic configuration")
+        if self.fixed_postures and (len(self.fixed_postures)!=self.actors or any(x not in ("","greed","guard","rush") for x in self.fixed_postures)): raise ValueError("invalid fixed posture assignment")
 
 def generate(c):
     c.validate(); rng=random.Random(c.seed)
@@ -75,6 +97,16 @@ def generate(c):
         g={k:rng.choice((0,0,1,2,3)) for k in GOODS};g["food"]+=1
         land=Land(i,neighbors=nb,geology=g,extract={k:min(g[k],1) for k in GOODS},pop=rng.uniform(1,3))
         lands.append(land)
+    if c.clustered:
+        # Broad geological belts: each scarce industrial good concentrates around
+        # different centers. Keep food and the starting trait bonuses intact.
+        geo_rng=random.Random(c.seed+938199)
+        centers=geo_rng.sample(range(c.territories),2)
+        for l in lands:
+            for g,j in zip(("oil","ore"),centers):
+                distance=abs(l.id%w-j%w)+abs(l.id//w-j//w)
+                l.geology[g]=max(0,4-distance)+geo_rng.choice((0,0,1))
+                l.extract[g]=min(l.geology[g],1)
     # Maximum bipartite matching makes disjoint adjacent start pairs even on
     # crowded irregular maps. Choose spread-out pairs, then apply traits once.
     order=[l.id for l in lands if (l.id%w+l.id//w)%2==0];rng.shuffle(order)
@@ -167,7 +199,7 @@ def trade_round(lands,nations,raw,needs,hostile,enabled,rng):
                 deals.append((seller,buyer,g,amount))
     return supply,deals
 
-def score(ls,n,powered,supply):
+def score(ls,n,powered,supply,active_weight=1.0,milestone_weight=1.0):
     caps=set();food=supply["food"]
     if powered>=3 and sum(l.infra for l in ls if l.online)>=1:caps.add("industrial")
     if powered>=6 and sum(l.infra for l in ls if l.online)>=3:caps.add("advanced_industry")
@@ -177,7 +209,7 @@ def score(ls,n,powered,supply):
     if sum(l.infra*l.condition for l in ls if l.online)>=4 and len(ls)>=3:caps.add("network")
     n.milestones |= caps
     n.active=.5*sum(l.online for l in ls)+.5*powered+3*len(caps)
-    n.vp=n.active+len(n.milestones)
+    n.vp=active_weight*n.active+milestone_weight*len(n.milestones)
     return caps
 
 def value(l,raw,need):
@@ -259,11 +291,15 @@ def finish_projects(lands,needs,supply,rng):
 
 def run(c,trace=False):
     lands,ns=generate(c); n=c.actors
+    if c.war_mode!="baseline":
+        from war_design import WarDesign
+        design=WarDesign(c)
+    else:design=None
     total_cap=[0.]*n; used=[0.]*n; idle=[0.]*n; war_spend=[0.]*n; infra_spend=[0.]*n
     attacks=[0]*n; wins=[0]*n; settle_count=0; battle_count=0; damage_count=0
     shortage_rounds=0; trades=0; trade_volume=0.; first_war=None; first_trade=None; hostile=set(); pair_round={}; war_pairs=set(); engaged=set(); battle_sites=Counter()
     leader_at_mid=None; lead_share_mid=0.; rows=[]; actions=Counter(); research_spend=0.; reserve_spend=0.
-    scores_history=[]; initial_owned=[len(own(lands,i)) for i in range(n)]
+    breakthroughs={};scores_history=[]; initial_owned=[len(own(lands,i)) for i in range(n)]
     for r in range(1,c.rounds+1):
         rng=random.Random(c.seed*1000003+r*1009) # round-specific, common across variants
         ownings=[own(lands,p) for p in range(n)]
@@ -271,17 +307,46 @@ def run(c,trace=False):
         raw=[raw_supply(ls) for ls in networks];needs=[demand(ls,ns[i],c.model) for i,ls in enumerate(networks)]
         for i,x in enumerate(ns): x.gold+=.9+sum(l.infra*.18 for l in networks[i] if l.online)
         hostile={pair for pair,last in pair_round.items() if r-last<=2}
-        supply,deals=trade_round(lands,ns,raw,needs,hostile,c.trade,rng)
+        if design:
+            hostile=design.hostile(r,hostile)
+            contracted,access_deals=design.supplies(raw,needs,ns,r)
+            supply,deals=trade_round(lands,ns,contracted,needs,hostile,c.trade,rng)
+            deals=access_deals+deals
+        else:supply,deals=trade_round(lands,ns,raw,needs,hostile,c.trade,rng)
         if deals and first_trade is None:first_trade=r
         trades+=len(deals);trade_volume+=sum(x[3] for x in deals)
         # Snapshot all economies and decisions before resolving actions.
         budgets=[];ready=[]
         for i,x in enumerate(ns):
             cap,powered,rd,short=operating(networks[i],x,c.model,supply[i])
-            score(networks[i],x,powered,supply[i])
+            score(networks[i],x,powered,supply[i],c.active_weight,c.milestone_weight)
             budgets.append(cap);ready.append(rd);total_cap[i]+=cap
             shortage_rounds+=int(short>.1)
-        plans=[choose_policy(i,ownings[i],lands,ns,raw[i],needs[i],ready[i],budgets[i],c,r,hostile,rng) if ownings[i] else ("grow",None) for i in range(n)]
+        if not design:
+            plans=[choose_policy(i,ownings[i],lands,ns,raw[i],needs[i],ready[i],budgets[i],c,r,hostile,rng) if ownings[i] else ("grow",None) for i in range(n)]
+        else:
+            from dataclasses import replace as dc_replace
+            peaceful=dc_replace(c,war=False)
+            design.proposals={}
+            plans=[]
+            for i in range(n):
+                plans.append(design.policy(i,ownings[i],networks[i],lands,ns,raw[i],needs[i],supply[i],ready[i],budgets[i],r,deals,hostile,rng,operating,border,
+                  lambda:choose_policy(i,ownings[i],lands,ns,raw[i],needs[i],ready[i],budgets[i],peaceful,r,hostile,rng)) if ownings[i] else ("grow",None))
+        # Deliberately extreme policies for controlled head-to-head triangle tests.
+        # All use the same remaining-budget investment policy.
+        if c.fixed_postures:
+            for i,posture in enumerate(c.fixed_postures):
+                if not ownings[i] or not posture:continue
+                foreign=[j for j in border(lands,i) if lands[j].owner>=0]
+                if r<=c.fixed_opening:
+                    posture="greed"
+                if posture=="rush" and c.war and r>=3 and foreign:
+                    plans[i]=("attack",max(foreign,key=lambda j:value(lands[j],raw[i],needs[i])))
+                elif posture=="guard" and foreign:
+                    plans[i]=("defend",None)
+                elif posture=="greed" or not foreign:
+                    free=[j for j in border(lands,i) if lands[j].owner<0]
+                    plans[i]=("settle",max(free,key=lambda j:value(lands[j],raw[i],needs[i]))) if free and budgets[i]>=4 and sum(l.pop for l in ownings[i])>=4 else ("grow",None)
         attacks_now=[];settles=[]
         for i,(posture,target) in enumerate(plans):
             actions[posture]+=1
@@ -289,9 +354,16 @@ def run(c,trace=False):
             # Military readiness and sustained deployment consume current capacity.
             upkeep=min(budget,.35*x.army);budget-=upkeep;war_spend[i]+=upkeep
             if posture in ("attack","defend"):
-                m=min(budget,3.5 if posture=="attack" else 3);budget-=m;war_spend[i]+=m
-                x.army=min(sum(l.pop for l in ls)*.75+1,x.army+m/2)
-                if posture=="attack" and m>=2:attacks_now.append((i,target))
+                m=min(budget,c.attack_budget if posture=="attack" else 3)
+                if posture=="defend" and c.guard_recruit_cap:
+                    # Defense is a posture and an operating cost, not endless
+                    # recruitment. Excess recruitment allocation stays civilian.
+                    m=min(m,.75+2*max(0,c.guard_recruit_cap-x.army))
+                    recruitment=max(0,m-.75)
+                else:recruitment=min(3.5,m) if posture=="attack" else m
+                budget-=m;war_spend[i]+=m
+                x.army=min(sum(l.pop for l in ls)*.75+1,x.army+recruitment/2)
+                if posture=="attack" and m>=max(2,c.attack_budget-1.5):attacks_now.append((i,target))
             elif posture=="settle" and budget>=4:
                 budget-=4;settles.append((i,target));infra_spend[i]+=4
             else:
@@ -307,7 +379,7 @@ def run(c,trace=False):
                 else:
                     if l.damage or len(l.projects)>=2 or any(k==kind for k,_ in l.projects):continue
                     if kind in ("factory","academy") and l.used>=l.slots:continue
-                    l.projects.append((kind,2 if kind in ("factory","academy") else 1))
+                    l.projects.append((kind,c.maturation if kind in ("factory","academy") else 1))
                 budget-=cost;infra_spend[i]+=cost
                 if kind=="academy":research_spend+=cost
             # A limited, optional reserve investment absorbs surplus, not all idle industry.
@@ -327,21 +399,39 @@ def run(c,trace=False):
         for i,j in attacks_now:
             l=lands[j];q=l.owner
             if q<0 or q==i or j in attacked or not any(lands[k].owner==i for k in l.neighbors):continue
+            if design and not design.allowed(i,q,r):continue
+            goal=design.on_battle(i,q,j,r,lands,ns) if design else None
             attacked.add(j);attacks[i]+=1;battle_count+=1;engaged.update((i,q));battle_sites[j]+=1
             pair=(min(i,q),max(i,q));war_pairs.add(pair);pair_round[pair]=r
             if first_war is None:first_war=r
             power=ns[i].army*ready[i]
             defending=ns[q].army*ready[q]/max(1,len(ownings[q]))*(2.5 if plans[q][0]=="defend" else 1.7)+1+l.infra
+            if plans[q][0]=="defend" and c.guard_concentration:
+                defending=max(defending,ns[q].army*ready[q]*c.guard_concentration+1+l.infra)
             chance=power/(power+defending) if power+defending else .5
-            victory=rng.random()<chance
+            victory=rng.random()<chance and (plans[q][0]!="defend" or chance>=c.guard_min_odds)
             # Both sides take losses; persistent damage reflects repeated fighting.
-            ns[i].army=max(.5,ns[i].army-(.65 if victory else 1.5))
+            ns[i].army=max(.5,ns[i].army-(.65 if victory else 1.5)*(c.guard_loss_multiplier if plans[q][0]=="defend" else 1))
             ns[q].army=max(.5,ns[q].army-(1.25 if victory else .5))
-            if rng.random()<(.45 if victory else .65):
+            # A successful assault is not necessarily occupation. Consecutive
+            # successful attacks at the same site represent a sustained breach.
+            key=(i,j)
+            prev,steps=breakthroughs.get(key,(0,0))
+            if victory:breakthroughs[key]=(r,steps+1 if prev==r-1 else 1)
+            else:breakthroughs.pop(key,None)
+            occupy=victory and breakthroughs[key][1]>=c.capture_steps
+            damage_chance=.45 if victory else c.guard_failed_damage if plans[q][0]=="defend" else .65
+            if c.guard_protect and plans[q][0]=="defend" and not occupy:damage_chance=0
+            if rng.random()<damage_chance:
                 old=l.damage;l.damage=min(2,l.damage+1);damage_count+=l.damage-old
                 l.projects=[]
             if victory:
-                wins[i]+=1;l.owner=i;l.integration=2;l.projects=[]
+                if goal and goal.kind=="deny" and i==goal.initiator:
+                    old=l.damage;l.damage=min(2,l.damage+1);damage_count+=l.damage-old;l.projects=[]
+                elif occupy:
+                    wins[i]+=1;l.owner=i;l.integration=c.integration_rounds;l.projects=[];breakthroughs.pop(key,None)
+            if design:design.battle_result(goal,i,victory)
+        if design:design.negotiate(r,lands,ns,raw,needs,plans,ready)
         finish_projects(lands,needs,supply,rng)
         # End-of-round current standing recomputed without spending reserves a second time.
         # Recompute supply from live ownership (new trade isn't assumed for the future).
@@ -354,7 +444,7 @@ def run(c,trace=False):
         for i,x in enumerate(ns):
             ls=after_net[i]
             _,powered,_,_=operating(ls,x,c.model,after[i],False)
-            score(ls,x,powered,after[i])
+            score(ls,x,powered,after[i],c.active_weight,c.milestone_weight)
         scores=[x.vp for x in ns];scores_history.append(scores)
         if r==max(1,c.rounds//2):
             leader_at_mid=max(range(n),key=lambda i:scores[i]);lead_share_mid=max(scores)/max(sum(scores),1)
@@ -372,8 +462,9 @@ def run(c,trace=False):
       unclaimed=sum(l.owner<0 for l in lands),eliminated=sum(k==0 for k in land_counts),
       total_vp=sum(scores),mean_vp=mean(scores),mean_capacity=sum(total_cap)/(n*c.rounds),
       winner_vp=scores[winner],grow=actions["grow"],defend=actions["defend"],attack=actions["attack"],settle=actions["settle"],
-      nation_scores=scores,nation_attacks=attacks,nation_land=land_counts,nation_capacity=total_cap,
-      nation_initial=initial_owned,nation_engaged=sorted(engaged),trace=rows)
+      nation_scores=scores,nation_attacks=attacks,nation_wins=wins,nation_land=land_counts,nation_capacity=total_cap,
+      nation_initial=initial_owned,nation_engaged=sorted(engaged),trace=rows,war_mode=c.war_mode,
+      **(design.stats() if design else {}))
 
 def batch(seeds,rounds,models,actors,sizes,scope,fixed,aggression,trade,war,labor=False):
     for n in actors:

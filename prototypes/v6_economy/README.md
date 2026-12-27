@@ -54,3 +54,7 @@ Seven tests cover condition/integration, workforce ordering, fuel ceiling, captu
 ## Experiment 02
 
 See [adaptive agents and map scale](ADAPTIVE_RESULTS.md) for the next experiment, its results, limitations and reproducible commands. `adaptive.py` is a separate simulator; the controlled experiment above remains runnable unchanged.
+
+## Experiment 03
+
+See [war incentives, preparation, and the strategic triangle](WAR_DESIGN_RESULTS.md) for the staged research results, including 42,240 multiplayer scenario and mirrored duel runs. The report distinguishes design directions from experimental parameters. Run the Python scripts locally; summaries are committed, raw outputs can be reproduced.
