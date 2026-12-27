@@ -26,6 +26,7 @@ static func build(page: String, box: VBoxContainer, changed := Callable(), opts 
 			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			box.add_child(note)
 			_switch(box, w, "shadows", "Shadows")
+			_switch(box, w, "paper_grain", "Paper grain", "The grainy paper texture laid over the map")
 			_choice(box, w, "aa", "Smooth edges", [["Off", 0], ["2×", 2], ["4×", 4]])
 			_switch(box, w, "vsync", "Vertical sync")
 			_choice(box, w, "max_fps", "Frame limit", [["30", 30], ["60", 60], ["120", 120], ["None", 0]])
@@ -51,7 +52,7 @@ static func _put(w: Dictionary, key: String, value: Variant) -> void:
 	match key:
 		"fullscreen":
 			App.apply_window()
-		"shadows", "aa", "vsync", "max_fps", "army_style":
+		"shadows", "aa", "vsync", "max_fps", "army_style", "paper_grain":
 			App.apply_graphics()
 		"master", "music", "sfx":
 			App.apply_audio()

@@ -13,6 +13,8 @@ const PAPER := Color(0.945, 0.930, 0.890)
 
 ## The player's "shadows" setting. Set on the main thread only (App.apply_graphics), never while rules run.
 static var shadows := true
+static var grain := true           # the paper's tooth and stains laid over the whole picture
+const GRAIN := 0.5
 
 
 static func apply(world: Node3D, env: Environment, sun: DirectionalLight3D) -> void:
@@ -54,13 +56,20 @@ static func update(sun: DirectionalLight3D, dist: float) -> void:
 	sun.shadow_enabled = shadows and dist < 34.0
 
 
+## For a map that is already up, when the setting is changed.
+static func set_grain(world: Node) -> void:
+	var over: MeshInstance3D = world.get_node_or_null("InkOutlines")
+	if over != null:
+		over.material_override.set_shader_parameter("paper_amount", GRAIN if grain else 0.0)
+
+
 static func outlines() -> MeshInstance3D:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2, 2)
 	var mi := MeshInstance3D.new()
 	mi.name = "InkOutlines"
 	mi.mesh = quad
-	var m := make(POST, {})
+	var m := make(POST, {"paper_amount": GRAIN if grain else 0.0})
 	m.render_priority = -100        # before labels and other see-through things, which stay crisp
 	mi.material_override = m
 	mi.custom_aabb = AABB(Vector3.ONE * -5000.0, Vector3.ONE * 10000.0)

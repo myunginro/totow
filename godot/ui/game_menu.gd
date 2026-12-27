@@ -506,7 +506,7 @@ func _go() -> void:
 func _changed(key: String) -> void:
 	if g.map3d == null:
 		return
-	if key in ["shadows", "aa"]:
+	if key in ["shadows", "aa", "paper_grain"]:
 		g.map3d.apply_graphics()
 	elif key == "bird_eye" and g.bird_btn != null:
 		g.bird_btn.set_pressed_no_signal(App.settings["bird_eye"])

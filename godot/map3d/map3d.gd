@@ -160,6 +160,7 @@ func apply_graphics() -> void:
 	vp.msaa_3d = _msaa()
 	if ink:
 		InkLook.update(_sun, dist)
+		InkLook.set_grain(world)
 	else:
 		_sun.shadow_enabled = InkLook.shadows
 
@@ -751,7 +752,10 @@ func _build_labels() -> void:
 		l.text = nm if r["kind"] != "capital" else "★ " + nm
 		l.font_size = 36
 		l.pixel_size = 0.004
-		l.outline_size = 10
+		# names lie over everything on the ground: the trees are see-through pictures drawn in the same pass
+		l.outline_size = 22
+		l.outline_render_priority = 1
+		l.render_priority = 2
 		l.modulate = Color("#f4ead2")
 		l.outline_modulate = Color("#2a1e14")
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -2764,7 +2768,7 @@ func set_style(i: int) -> void:
 			l.fixed_size = true
 			l.pixel_size = 0.0004
 			l.modulate = Color("#2b2418")
-			l.outline_modulate = Color("#efe6d2")
+			l.outline_modulate = Color("#fbf6e8")
 		var env: WorldEnvironment = world.get_child(0)
 		if not ink:
 			env.environment.background_color = Color("#d9d3c4")
