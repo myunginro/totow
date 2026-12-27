@@ -25,14 +25,21 @@ const SHEETS := {
 	"crest-vask": ["crests", 1, 1, 512, ["Vask"]],
 	"leader-delavresse": ["leaders", 1, 1, 512, ["Delavresse"]],
 	"leader-vask": ["leaders", 1, 1, 512, ["Vask"]],
+	"icon-j-land-deals": ["icons", 4, 4, 160, ["settlers", "city", "exchange", "plans", "fort", "spent", "keep", "fleeting", "claim", "withdraw", "border", "forgive", "spare", "reparations", "threat", "frontier"]],
+	"units-common": ["units", 4, 4, 512, ["Riflemen", "Mountain Troops", "Hussars", "Dragoons", "Camel Corps", "Horse Artillery", "Siege Mortars", "Machine Gun Company", "Armoured Train", "../ships/Steam Corvette", "../ships/Torpedo Boat", "../ships/Privateer"]],
+	"buildings-military": ["buildings", 4, 4, 384, ["Remount Depot", "Artillery Park", "Military Academy", "Engine Works"]],
+	"estates-nations-1": ["estates", 4, 4, 320, ["Industrialists", "Great Houses", "Caravan Masters", "Shareholders", "Spire Wardens", "Holy Sisterhood", "Undying Court", "Archivists of the Great See", "Vault-Keepers", "Calculating Foundries"]],
+	"estates-nations-2": ["estates", 4, 4, 320, ["Earthmover Guild", "Conductors Union", "Masquerade", "Pact-Holders", "Templar Conclave", "Speakers", "Clan Council", "Directorate", "Diet of Holds"]],
 	"ui-seals": ["ui", 3, 2, 384, ["seal", "seal_spent", "seal_dear", "seal_small", "stamp", "seal_orders"]],
 	"ui-controls": ["ui", 4, 4, 128, ["person", "person_none", "person_new", "person_gone", "tick_off", "tick_on", "plus", "minus", "tri_down", "tri_up", "tri_left", "tri_right", "cross", "knob", "grip", "info"]],
 }
 
+const CARDS := ["land", "court", "war", "intrigue", "law", "rite", "issue"]
+
 ## Frames, buttons and slips keep their proportions: sheet -> [scale, {name: place on the sheet}]. "wash" sheets become white
 ## patches whose strength is in the alpha, to be tinted in the game.
 const STRIPS := {
-	"ui-frame-main": [0.55, {"frame_main": Rect2i(6, 14, 1242, 1222)}],
+	"ui-frame-main-v2": [0.55, {"frame_main": Rect2i()}],      # an empty rect: all that is drawn
 	"ui-frame-light-v2": [0.5, {"frame_light": Rect2i(266, 38, 1004, 947)}],
 	"ui-buttons": [0.6, {"plate_plain": Rect2i(29, 123, 876, 170), "plate_over": Rect2i(925, 123, 878, 170), "plate_down": Rect2i(29, 358, 876, 171),
 		"plate_shut": Rect2i(925, 358, 878, 170), "plate_red": Rect2i(29, 596, 876, 170), "plate_blue": Rect2i(925, 596, 877, 172)}],
@@ -50,7 +57,26 @@ func _initialize() -> void:
 	for s in STRIPS:
 		if only.is_empty() or only.has(s):
 			_strips(s)
+	for kind in CARDS:
+		if only.is_empty() or only.has("cards"):
+			_card(kind)
 	quit()
+
+
+## A card frame fills its file: the white round its outer line is cut away, so that it lies exactly on the card.
+func _card(kind: String) -> void:
+	var path := _newest("card-" + kind)
+	var img := Image.load_from_file(path)
+	if img == null:
+		print(path, ": not there")
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var px := img.get_data()
+	_clear_ground(px, img.get_width(), img.get_height())
+	var clean := Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, px)
+	var one := img.get_region(clean.get_used_rect())
+	one.resize(640, 920, Image.INTERPOLATE_LANCZOS)
+	one.save_png(ProjectSettings.globalize_path("res://art/fm/ui/card_%s.png" % kind))
 
 
 func _strips(sheet: String) -> void:
@@ -75,7 +101,8 @@ func _strips(sheet: String) -> void:
 		_drop_haze(px)
 	var clean := Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, px)
 	for name in STRIPS[sheet][1]:
-		var one := clean.get_region(STRIPS[sheet][1][name])
+		var at_: Rect2i = STRIPS[sheet][1][name]
+		var one := clean.get_region(at_ if at_.has_area() else clean.get_used_rect())
 		if not wash:
 			one.fix_alpha_edges()
 		one.resize(roundi(one.get_width() * STRIPS[sheet][0]), roundi(one.get_height() * STRIPS[sheet][0]), Image.INTERPOLATE_LANCZOS)

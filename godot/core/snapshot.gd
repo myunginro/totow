@@ -3,11 +3,11 @@ class_name Snapshot
 extends RefCounted
 
 const STATE_PROPS := ["world_seed", "secret_seed", "seats", "W", "H", "turn", "rounds", "region_names", "voyages", "armies", "fleets", "wars",
-	"rel", "minors", "minor_info", "epoch", "stats", "firsts", "over", "regions", "T", "TTYPE", "gsize", "hown",
-	"hclaim", "veil", "road", "rail", "road_links", "rail_links", "TT", "hres", "stores", "explored",
-	"devs", "people", "coal", "projects", "sieged_spent", "prebuilt", "prebuilt_cold", "occ", "restless", "wonders", "trade", "treaties", "offers", "payments", "grievances", "claims", "occ_since", "next_id", "playback", "route_offers", "ledger_cache"]
+	"rel", "minors", "minor_info", "epoch", "stats", "firsts", "over", "regions", "T", "TTYPE", "gsize", "settled",
+	"veil", "road", "rail", "road_links", "rail_links", "TT", "stores", "explored",
+	"devs", "people", "projects", "sieged_spent", "prebuilt", "prebuilt_cold", "occ", "restless", "wonders", "trade", "treaties", "offers", "payments", "grievances", "claims", "occ_since", "next_id", "playback", "route_offers", "ledger_cache"]
 # never changes after setup: shared, not copied
-const STATIC_PROPS := ["mhex", "orig_size", "elev", "blocked", "passes", "rivers", "river_banks", "river_list", "lakes", "lake_banks"]
+const STATIC_PROPS := ["mhex", "orig_size", "elev", "blocked", "passes", "rivers", "river_banks", "river_list", "lakes", "lake_banks", "land_out", "cities"]
 
 
 static func _deep(v):

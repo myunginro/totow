@@ -7,6 +7,7 @@ stencil_mode read, compare_not_equal, 7;
 uniform vec3 pigment : source_color = vec3(0.7, 0.2, 0.2);
 uniform float wide = 0.0105;      // on the map
 uniform float least = 1.5;       // in pixels of a 900-line picture, for when the map is small
+uniform float most = 4.0;        // and never wider than this, from close by
 uniform float march = 0.0;
 
 void vertex() {
@@ -16,7 +17,7 @@ void vertex() {
 	vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 n = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
 	float px = -v.z * 2.0 / (PROJECTION_MATRIX[1][1] * 900.0);
-	v += n * max(wide, least * px);
+	v += n * clamp(wide, least * px, most * px);
 	v *= 1.0 - 0.07 / max(length(v), 0.2);       // towards the eye, so that the ground doesn't hide its lower side
 	VERTEX = v;
 	NORMAL = n;

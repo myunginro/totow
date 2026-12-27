@@ -4,8 +4,7 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Farmland",
-    "Pasture"
+    "Grain"
    ],
    "effect": {
     "out": {
@@ -21,7 +20,7 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Farmland"
+    "Grain"
    ],
    "effect": {
     "out": {
@@ -37,9 +36,8 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Farmland",
-    "Mill Town",
-    "Forest"
+    "Grain",
+    "works"
    ],
    "effect": {
     "out": {
@@ -54,8 +52,8 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Mill Town",
-    "Foundry"
+    "works",
+    "Materiel"
    ],
    "effect": {
     "out": {
@@ -71,14 +69,14 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Mine"
+    "Materiel"
    ],
    "effect": {
     "out": {
      "Materiel": 1
     }
    },
-   "text": "+1 Materiel.",
+   "text": "+1 Materiel from the deep seams.",
    "model": "deep_shaft",
    "housing": 1
   },
@@ -86,7 +84,7 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Forest"
+    "Materiel"
    ],
    "effect": {
     "out": {
@@ -101,7 +99,7 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Plantation"
+    "Luxuries"
    ],
    "effect": {
     "out": {
@@ -116,7 +114,8 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Market Town",
+    "gold",
+    "Market",
     "Harbour",
     "Capital"
    ],
@@ -133,14 +132,7 @@
    "family": "yield",
    "rarity": "common",
    "types": [
-    "Mill Town",
-    "Foundry",
-    "Market Town",
-    "Harbour",
-    "Garrison Town",
-    "University Town",
-    "Cathedral Town",
-    "Capital"
+    "*"
    ],
    "effect": {},
    "text": "+2 room: capacity +3 in all. Needs no staff.",
@@ -151,7 +143,7 @@
    "family": "rider",
    "rarity": "common",
    "types": [
-    "Pasture"
+    "Grain"
    ],
    "effect": {
     "muster_off": {
@@ -167,8 +159,8 @@
    "family": "rider",
    "rarity": "common",
    "types": [
-    "Garrison Town",
-    "Mill Town",
+    "Garrison",
+    "works",
     "Capital"
    ],
    "effect": {
@@ -198,7 +190,7 @@
    "rarity": "common",
    "types": [
     "Harbour",
-    "Market Town"
+    "Market"
    ],
    "effect": {
     "gold": 1
@@ -214,9 +206,9 @@
     "*"
    ],
    "effect": {
-    "expand_plus": 1
+    "expand_off": 1
    },
-   "text": "Expand from here claims 1 more mini-hex.",
+   "text": "Expand from here costs 1 Works less for each territory.",
    "model": "settlers_hall",
    "housing": 1
   },
@@ -237,7 +229,7 @@
    "family": "yield",
    "rarity": "uncommon",
    "types": [
-    "Foundry"
+    "Materiel"
    ],
    "effect": {
     "out": {
@@ -254,8 +246,8 @@
    "family": "yield",
    "rarity": "uncommon",
    "types": [
-    "Plantation",
-    "University Town"
+    "Luxuries",
+    "University"
    ],
    "effect": {
     "out": {
@@ -271,7 +263,7 @@
    "family": "yield",
    "rarity": "uncommon",
    "types": [
-    "Market Town",
+    "Market",
     "Harbour"
    ],
    "effect": {
@@ -290,7 +282,7 @@
    "family": "yield",
    "rarity": "uncommon",
    "types": [
-    "Forest"
+    "Fuel"
    ],
    "effect": {
     "out": {
@@ -320,8 +312,8 @@
    "family": "rider",
    "rarity": "uncommon",
    "types": [
-    "Garrison Town",
-    "Foundry"
+    "Garrison",
+    "Materiel"
    ],
    "effect": {
     "muster_off": {
@@ -338,8 +330,8 @@
    "family": "rider",
    "rarity": "uncommon",
    "types": [
-    "Foundry",
-    "Mill Town"
+    "Materiel",
+    "works"
    ],
    "effect": {
     "develop_off": {
@@ -382,9 +374,7 @@
    "family": "rider",
    "rarity": "uncommon",
    "types": [
-    "Wilds",
-    "University Town",
-    "Mine"
+    "*"
    ],
    "effect": {
     "sight": 3
@@ -397,10 +387,10 @@
    "family": "rider",
    "rarity": "uncommon",
    "types": [
-    "Market Town",
-    "University Town",
-    "Cathedral Town",
-    "Garrison Town"
+    "Market",
+    "University",
+    "Cathedral",
+    "Garrison"
    ],
    "effect": {
     "cheaper": 1
@@ -492,9 +482,8 @@
    "family": "military",
    "rarity": "common",
    "types": [
-    "Pasture",
-    "Farmland",
-    "Garrison Town",
+    "Grain",
+    "Garrison",
     "Capital"
    ],
    "effect": {
@@ -511,9 +500,9 @@
    "family": "military",
    "rarity": "common",
    "types": [
-    "Foundry",
-    "Mill Town",
-    "Garrison Town",
+    "Materiel",
+    "works",
+    "Garrison",
     "Capital"
    ],
    "effect": {
@@ -529,8 +518,8 @@
    "family": "military",
    "rarity": "common",
    "types": [
-    "Garrison Town",
-    "University Town",
+    "Garrison",
+    "University",
     "Harbour",
     "Capital"
    ],
@@ -550,8 +539,8 @@
    "family": "military",
    "rarity": "uncommon",
    "types": [
-    "Foundry",
-    "Mill Town"
+    "Materiel",
+    "works"
    ],
    "effect": {
     "trains": [
@@ -569,68 +558,20 @@
   },
   {
    "works": 3,
-   "Materiel": 2
+   "Materiel": 1,
+   "Fuel": 1
   },
   {
    "works": 4,
-   "Materiel": 4
+   "Materiel": 2,
+   "Fuel": 2
   },
   {
-   "works": 6,
-   "Materiel": 6
+   "works": 5,
+   "Materiel": 3,
+   "Fuel": 3
   }
  ],
- "DEV_ANCHORS": {
-  "Farmland": [
-   "Granary",
-   "Seed Drills"
-  ],
-  "Pasture": [
-   "Stud Farm",
-   "Granary"
-  ],
-  "Mine": [
-   "Deep Shaft"
-  ],
-  "Forest": [
-   "Sawmill",
-   "Watermill"
-  ],
-  "Mill Town": [
-   "Steam Mill",
-   "Barracks"
-  ],
-  "Foundry": [
-   "Steam Mill"
-  ],
-  "Plantation": [
-   "Drying Sheds"
-  ],
-  "Market Town": [
-   "Counting House",
-   "Customs House"
-  ],
-  "Harbour": [
-   "Customs House",
-   "Counting House"
-  ],
-  "Garrison Town": [
-   "Barracks"
-  ],
-  "University Town": [
-   "Telegraph Office"
-  ],
-  "Cathedral Town": [
-   "Chapel"
-  ],
-  "Capital": [
-   "Counting House",
-   "Barracks"
-  ],
-  "Wilds": [
-   "Settlers' Hall"
-  ]
- },
  "DEV_RARITY": {
   "common": 0.7,
   "uncommon": 0.25,

@@ -1,5 +1,5 @@
-## The popups that offer a choice: generals, an estate's rewards and their second picks, the Market, and a region
-## card's developments. Each option is a ui/choice_box.gd; the choice is sent as before (game._choose).
+## The popups that offer a choice: generals, an estate's rewards and their second picks, the Market, and the plans of
+## a Develop (ui/panels/plans_pop.gd). Each option is a ui/choice_box.gd; the choice is sent as before (game._choose).
 extends RefCounted
 
 const Box := preload("res://ui/choice_box.gd")
@@ -8,18 +8,16 @@ const UnitCard := preload("res://ui/unit_card.gd")
 const Names := preload("res://ui/names.gd")
 const Feel := preload("res://ui/feel.gd")
 const Bits := preload("res://ui/bits.gd")
+const PickBox := preload("res://ui/pick_box.gd")
 const CARD_PIC_H := 236.0
 const LOW_PIC_H := 112.0               # pictures in a popup of two rows, so that both fit under the top plates
 
 var g                                 # ui/game.gd
-var sheet: Control                    # the developments popup
-var _sheet_sig := ""
 var _of := ""                         # the pending choice the two below belong to
 var _card := ""                       # upgrading: the card picked, its upgrades are shown
 var _dev := ""                        # a building with sites that the map can't show: its sites are shown
 var _kept := {}                       # popup -> the box chosen in it, kept while it is redrawn
 var _picker: Picker                   # of the pending choice
-var _sheet_picker: Picker             # of the developments
 
 
 ## A click chooses a box, the button below commits it; a double click does both. With "confirm choices" off a click
@@ -121,9 +119,11 @@ func build(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 			_market(v, p, ch)
 		"general":
 			_generals(v, p, ch)
+		"plans":
+			g.plans_pop.build(v, p, ch)
 		"reward":
 			if ctx.get("act", "") == "develop":
-				_buildings(v, p, ch, "Choose a free development")
+				_regions(v, p, ch)
 			else:
 				_rewards(v, p, ch)
 		_:
@@ -135,10 +135,10 @@ func build(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 						_cards(v, p, ch, "Which card is improved?")
 					else:
 						_upgrades(v, p, ch)
-				"dev":
-					_buildings(v, p, ch, "Which development?")
 				"merc":
 					_mercs(v, p, ch)
+				"dev":
+					_regions(v, p, ch)
 				_:
 					_plain(v, p, ch)
 
@@ -303,11 +303,7 @@ func _reward(p: PlayerState, o: Dictionary) -> Dictionary:
 		"remove":
 			return {"title": "Remove a card", "pic": _figure("actions", "letters"), "chips": [Box.chip(["card"], "−1", true)], "tip": tip}
 		"develop":
-			var first := ""
-			for r in g.m.state.owned(p.pid):
-				if first == "" and not r.get("offer", []).is_empty():
-					first = r["offer"][0]
-			return {"title": "Free building", "pic": _building(first), "note": "Choose which next.", "tip": tip}
+			return {"title": "Free plans", "pic": _figure("actions", "construction"), "note": "Choose the region next.", "tip": tip}
 		"energy":
 			return {"title": "More Energy", "pic": FM.icon_rect("energy", 110), "chips": [Box.chip(["energy"], "+1")],
 				"note": "Every round.", "tip": tip}
@@ -373,58 +369,24 @@ func _upgrades(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 	_way_out(v, ch, "Improve", _turn.bind("", ""))
 
 
-## Developments given or bought: one box for each building, then where it goes.
-func _buildings(v: VBoxContainer, p: PlayerState, ch: Dictionary, title: String) -> void:
-	var by := {}       # id -> [option index]
+## Which region gets new plans: its goods and developments.
+func _regions(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
+	_head(v, "Plans for which region?", "")
+	var boxes: Array = []
 	for i in ch["options"].size():
 		var o: Variant = ch["options"][i]
-		if o != null:
-			if not by.has(o["id"]):
-				by[o["id"]] = []
-			by[o["id"]].append(i)
-	if not by.has(_dev):
-		_dev = ""
-	_head(v, title, "" if _dev == "" else "Where does the %s go?" % _dev)
-	var boxes: Array = []
-	if _dev != "":
-		for i in by[_dev]:
-			var o: Dictionary = ch["options"][i]
-			var tid: String = o["tid"]
-			boxes.append(_box({"title": Names.place(o["region"]), "pic": _building(_dev),
-				"note": "On the region card." if tid == "" else g._tname(tid), "tip": "%s in %s" % [_dev, Names.place(o["region"])]}, i, "Build here"))
-	else:
-		var low: bool = by.size() > Box.PER_ROW
-		for id in by:
-			var list: Array = by[id]
-			var first: Dictionary = ch["options"][list[0]]
-			var data: Dictionary = Content.table("DEVELOPMENTS").get(id, {})
-			var c := Box.chips_of(data)
-			var where: String = "in %s" % Names.place(first["region"]) if list.size() == 1 else "%d places" % list.size()
-			var d := {"title": id, "pic": _building(id, 110 if low else 148), "pic_h": LOW_PIC_H if low else Box.PIC_H, "height": 200.0 if low else Box.H, "chips": c["chips"], "note": c["note"] if c["note"] != "" else where,
-				"badge": Box.rarity_badge(data.get("rarity", "")), "tip": "%s: %s\n%s" % [id, data.get("text", ""), where]}
-			if list.size() == 1:
-				boxes.append(_box(d, list[0], "Build"))
-				continue
-			var b := Box.make(d)
-			b.pressed.connect(_place.bind(ch, id, list))
-			g.foresee_cmd(b, {"type": "choice", "index": list[0]})
-			boxes.append(b)
-	v.add_child(Box.row(boxes, _room(140)))
-	_way_out(v, ch, "Build here" if _dev != "" else "Build", _turn.bind("", "") if _dev != "" else Callable(),
-		boxes.size() - _picker.boxes.size())
-
-
-## One building, several places: on the map if every one of them is a territory, else as a second row.
-func _place(ch: Dictionary, id: String, list: Array) -> void:
-	var by := {}       # territory -> option index
-	for i in list:
-		by[ch["options"][i]["tid"]] = i
-	if by.has("") or g.map3d == null and g.map2d == null:
-		_turn("", id)
-		return
-	g.pick_place("Choose where to build the %s" % id, func(t): return by.has(t), func(t): g._choose(by[t]), id)
-	g.picking["choice"] = str(ch)       # the popup steps aside until this is done or called off
-	g.refresh()
+		if o == null:
+			continue
+		var cmd := {"type": "choice", "index": i}
+		var b := PickBox.region(g, o["region"], {"width": 150.0})
+		g.foresee_cmd(b, cmd)
+		var at: int = i
+		boxes.append(_picker.add(b, i, "Choose", func(): g._choose(at), func(): return g._cmd_deeds(cmd)))
+	var grid := PickBox.grid(mini(maxi(boxes.size(), 1), 5))
+	for b in boxes:
+		grid.add_child(b)
+	v.add_child(Box.scroll(grid, _room(130)))
+	_way_out(v, ch, "Choose")
 
 
 func _mercs(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
@@ -498,11 +460,7 @@ func _market(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 			"upgrade":
 				d.merge({"title": "Improve a card", "pic": _figure("actions", "academy", pic), "chips": [Box.chip(["card"], "×1")]})
 			"dev":
-				var first := ""
-				for r in g.m.state.owned(p.pid):
-					if first == "" and not r.get("offer", []).is_empty():
-						first = r["offer"][0]
-				d.merge({"title": "A building", "pic": _building(first, 110 if low else 148), "note": "Built at once."})
+				d.merge({"title": "New plans", "pic": _figure("actions", "construction", pic), "note": "For any region."})
 			"merc":
 				var roster: Array = g.m.rules.war.roster(p, false)
 				d.merge({"title": "Mercenaries", "pic": FM.figure(UnitCard.picture(roster[0] if not roster.is_empty() else ""), pic),
@@ -518,104 +476,14 @@ func _market(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 	_picker.finish(g, row, "Buy")
 
 
-# ------------------------------------------------------------------ a region card's developments
-## The popup is up while the picked region card's "develop" group is open; it steps aside for the map and for choices.
-func refresh_sheet(p: PlayerState) -> void:
-	var c: String = g.picked
-	var r: Dictionary = g.m.state.regions.get(c.substr(2), {}) if c.begins_with("R:") else {}
-	if g.card_group != "develop" or r.is_empty() or not g._held_cards(p).has(c) or not g.picking.is_empty() or g.overlay != null \
-			or g.drag_layer != null or g._held or not g._my_turn() or g.m.active().pid != g.me:
-		drop_sheet()
-		return
-	var entries: Array = r.get("offer", []).map(func(id): return g._develop_entry(p, c, "develop", r, id))
-	var cost: Dictionary = g.m.rules.dev.cost(r)
-	var sig := str([c, g.m.state.turn, cost, entries.map(func(o): return [o["label"], o["why"], o["cost"], o["price"], o["site"], o["sites"]])])
-	if sheet != null and sig == _sheet_sig:
-		return
-	if sheet != null:
-		sheet.queue_free()
-	_sheet_sig = sig
-	var made: Array = g._sheet("develop")
-	sheet = made[0]
-	var v: VBoxContainer = made[1]
-	sheet.get_child(0).gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			close_sheet())
-	g._centred(v, FM.title(g.nice(r["name"]), 30))
-	var energy: int = entries[0]["cost"] if not entries.is_empty() else -1
-	var head := FM.row([FM.italic("The next one costs", 16), Box.price(cost, 24, 18)], 8)
-	if energy > 0:
-		head.add_child(FM.italic("and", 16))
-		head.add_child(Box.price({"energy": energy}, 24, 18))
-	head.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(head)
-	v.add_child(FM.rule())
-	_sheet_picker = Picker.new(_kept, "sheet|%s|%d" % [c, g.m.state.turn])
-	var boxes: Array = []
-	for o in entries:
-		boxes.append(_dev_box(o, cost))
-	v.add_child(Box.row(boxes, _room(130)))
-	var row := _bottom(v)
-	row.add_child(FM.button("Close", close_sheet, "btn_slate", 16))
-	_sheet_picker.finish(g, row, "Build", boxes.size() - _sheet_picker.boxes.size())
-
-
-func _dev_box(o: Dictionary, cost: Dictionary) -> Button:
-	var id: String = o["dev"]
-	var data: Dictionary = Content.table("DEVELOPMENTS")[id]
-	var c := Box.chips_of(data)
-	var project: bool = o["project"] and o["act"].is_valid()
-	var words: Array = g._price_words(o["price"], o["project"])
-	var note: String = c["note"]
-	if note == "":
-		note = "A project: paid over rounds." if project else String(o["site"])
-	var tip: String = "%s: %s" % [id, data.get("text", "")]
-	for x in ([o["site"]] if o["site"] != "" else []) + (words if o["act"].is_valid() else []):
-		tip += "\n" + String(x)
-	var why: String = "" if o["act"].is_valid() else (o["why"] if o["why"] != "" else "It can't be built now.")
-	var own: bool = o["price"] != cost and not o["price"].is_empty()       # a ruin makes this one cheaper
-	var b := Box.make({"title": id, "pic": _building(id), "chips": c["chips"], "note": note, "why": why, "tip": tip,
-		"badge": Box.price_badge(o["price"]) if own else Box.rarity_badge(data.get("rarity", ""))})
-	if why == "" and o["sites"].size() > 1:       # the click on the map that follows is the confirmation
-		b.pressed.connect(func(): o["act"].call())
-	else:
-		_sheet_picker.add(b, id, "Build", func(): o["act"].call(), func(): return g._play_deeds(o))
-	g.foresee(b, func(): return g._play_deeds(o))
-	if g.map3d and why == "" and not o["sites"].is_empty():      # where it could stand, before it is chosen
-		b.mouse_entered.connect(func(): g.map3d.show_sites(o["sites"], id))
-		b.mouse_exited.connect(g._show_sites)
-	return b
-
-
-func drop_sheet() -> void:
-	if sheet == null:
-		return
-	sheet.queue_free()
-	sheet = null
-	if g.map3d:
-		g._show_sites()
-
-
-## Back to where it was opened from, with nothing spent.
-func close_sheet() -> void:
-	for k in _kept.keys():
-		if String(k).begins_with("sheet"):
-			_kept.erase(k)
-	g.card_group = ""
-	g.refresh()
-
-
 # ------------------------------------------------------------------ keys
-## 1 to 9 picks box n; Escape or a right click goes back a page or closes the developments. True if `ev` was used.
+## 1 to 9 picks box n; Escape or a right click goes back a page. True if `ev` was used.
 func input(ev: InputEvent) -> bool:
-	var top: Control = g.overlay if g.overlay != null else sheet
-	if top == null or not top.visible or g.menu != "" or (g.handover != null and g.handover.visible):
+	var top: Control = g.overlay
+	if top == null or not top.visible or g.menu != "" or (g.handover != null and g.handover.visible) or g.plans_pop.peeking():
 		return false
 	var key: bool = ev is InputEventKey and ev.pressed and not ev.echo
 	if (key and ev.keycode == KEY_ESCAPE) or (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT):
-		if top == sheet:
-			close_sheet()
-			return true
 		if _card != "" or _dev != "":
 			_turn("", "")
 			return true
@@ -623,7 +491,10 @@ func input(ev: InputEvent) -> bool:
 	if not key:
 		return false
 	if ev.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-		return _say_yes(_sheet_picker if top == sheet else _picker, top)
+		if not top.find_children("Plans", "", true, false).is_empty():
+			g.plans_pop._take()
+			return true
+		return _say_yes(_picker, top)
 	var n: int = ev.keycode - KEY_1
 	if n < 0 or n > 8:
 		n = ev.keycode - KEY_KP_1

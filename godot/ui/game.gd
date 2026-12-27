@@ -13,6 +13,7 @@ const SITES_MOST := 60             # places on offer that are still worth markin
 const CTX_TOP := 128
 const HAND_K := 0.56              # size of a card held in the hand
 const Names := preload("res://ui/names.gd")
+const Developments := preload("res://core/v4/developments.gd")
 const Region := preload("res://ui/panels/region.gd")
 const UnitCard := preload("res://ui/unit_card.gd")
 const MoveBar := preload("res://ui/move_bar.gd")
@@ -22,7 +23,6 @@ const Diplomat := preload("res://ui/diplomat.gd")
 const EstatesBar := preload("res://ui/estates_bar.gd")
 const Bits := preload("res://ui/bits.gd")
 const War := preload("res://core/v4/war.gd")
-const Portrait := preload("res://ui/general_portrait.gd")
 const Foresight := preload("res://core/v4/foresight.gd")
 const Supply := preload("res://ui/panels/supply.gd")
 const WorksGauge := preload("res://ui/works_gauge.gd")
@@ -30,7 +30,13 @@ const LandTip := preload("res://ui/land_tip.gd")
 const Choices := preload("res://ui/choices.gd")
 const OnlineBar := preload("res://ui/online_bar.gd")
 const TerritoryPop := preload("res://ui/panels/territory_pop.gd")
+const MusterPop := preload("res://ui/panels/muster_pop.gd")
+const DevelopPop := preload("res://ui/panels/develop_pop.gd")
+const PlansPop := preload("res://ui/panels/plans_pop.gd")
+const ActView := preload("res://ui/panels/act_view.gd")
+const PickBox := preload("res://ui/pick_box.gd")
 const ArmyTabs := preload("res://ui/army_tabs.gd")
+const RegionParts := preload("res://ui/region_parts.gd")
 ## The menus with a button. Score, Estates and Log open from the score, the estates strip and the nation plate.
 const MENUS := [["Units", "infantry"], ["Goods", "goods"], ["Nations", "nations"], ["Wonders", "wonders"]]
 ## each menu popup: [title, width]
@@ -40,12 +46,15 @@ const POPUPS := {"Units": ["The army list", 1116], "Goods": ["The goods ledger",
 const RESOURCES := [["gold", "gold"], ["Grain", "grain"], ["Materiel", "steel"], ["Luxuries", "lux"],
 	["Fuel", "fuel"]]
 const RES_HELP := {"gold": "buys cards at a Market, settles debts and pays for intrigue and mercenaries.",
-	"Grain": "feeds your people, armies and settlers.", "Materiel": "arms, ships and heavy building.",
+	"Grain": "feeds your people and armies; spare Grain sends homesteaders to free land beside yours.", "Materiel": "arms, ships and heavy building.",
 	"Luxuries": "courts, wonders and the Market.", "Fuel": "burnt at Upkeep by rail, engines and industry."}
 const UPGRADES := {"draw": "Draw 1", "cheaper": "Costs 1 less", "plus": "Improved (+)"}
 const Feel := preload("res://ui/feel.gd")
 const IconText := preload("res://ui/icon_text.gd")
 const ChoiceBox := preload("res://ui/choice_box.gd")
+const LandMarks := preload("res://ui/land_marks.gd")
+const Expand := preload("res://ui/panels/expand.gd")
+const SettleMarks := preload("res://map3d/settle_marks.gd")
 const FRAMES := {"intrigue": "card_intrigue", "law": "card_law", "war": "card_war"}
 const WARES := {"card": "Buy the card", "upgrade": "Improve a card", "dev": "A development, built at once", "merc": "Hire mercenaries", "remove": "Remove a card from your deck"}
 const HEADING_NAMES := {"E": "east", "NE": "north-east", "NW": "north-west", "W": "west", "SW": "south-west", "SE": "south-east"}
@@ -68,7 +77,7 @@ var fog_btn: Button
 var bird_btn: Button
 var res_box: HBoxContainer
 var works_gauge: WorksGauge
-var _lit := ""                     # the territory lit for the pointer on the map
+var _lit := []                     # what is lit for the pointer on the map: [territory, in the chosen region, that region]
 var _map_at := Vector2.ZERO        # where the pointer last was on the map
 var army_box: VBoxContainer
 var hand: FMHand
@@ -97,6 +106,9 @@ var title_w := 330.0              # width of the nation plate, narrower on small
 var ctx_top: Control              # the side panel's close button, where the view has no header of its own for it
 var army_tabs: ArmyTabs           # the region's armies, as flags from under the side panel
 var terr_pop := TerritoryPop.new(self)
+var muster_pop := MusterPop.new(self)
+var develop_pop := DevelopPop.new(self)
+var plans_pop := PlansPop.new(self)
 var results_seen := false         # the results plate has been put away
 var results: Control
 var _seen := {}                   # what was on the board at the last refresh, to react to what changed
@@ -111,9 +123,11 @@ var drag_over: PanelContainer     # the play box under the pointer
 var drop_boxes: Array = []        # [{node, act, deed}]
 var picked := ""
 var picked_i := -1
-var card_group := ""             # the picked card's open choice: "muster", "develop", ... or "court"
-var muster_shown := ""           # the unit whose full card the muster list shows
-var muster_picks: Array = []      # units gathered to be raised with one card
+var card_group := ""             # the picked card's open choice: "expand", "voyage", "caravan" or "court"
+var settle_picks: Array = []     # territories chosen for the Expand in hand
+var settle_lit := ""             # the one pointed at, on the map or in the panel
+var settle_marks: SettleMarks
+var muster_picks: Array = []      # units gathered in the muster popup, to be raised with one card
 var budget := {}                  # the picked card's own choice: its X, payment, discards, region or project
 var muster_into := 0              # the army they join: an id, War.NEW_ARMY, or 0 while the player has not said
 var picking := {}                # a territory is being chosen on the map: {hint, allowed, then}
@@ -136,7 +150,7 @@ var _fight_sig := ""
 var plate_hint: Label
 var plate_btn: Button
 var overlay: Control             # draft / choices
-var choices := Choices.new(self)  # what fills it, and the developments popup
+var choices := Choices.new(self)  # what fills it
 var alerts: AlertSlips            # the slips under the nation plate
 var diplomat                      # his report slip (ui/diplomat.gd)
 var nation_plate: PanelContainer
@@ -188,6 +202,9 @@ func _ready() -> void:
 		map3d.hex_clicked.connect(func(k: Vector2i): _click_hex = k)
 		map3d.hex_hovered.connect(func(k: Vector2i):
 			march_hover = k
+			if Expand.active(self):
+				_settle_point(_tid_at(k))
+				return
 			if not picking.is_empty():
 				_show_sites()
 				return
@@ -286,6 +303,8 @@ func _ready() -> void:
 		map3d.marks.relation = func(q: int) -> String:
 			return "" if q == me else ("m_war" if m.rules.at_war(me, q) else ("m_ally" if m.rules.dip.open_border(q, me) else ""))
 		toggles.add_child(bird_btn)
+		settle_marks = SettleMarks.new(map3d)
+		map3d.add_child(settle_marks)
 		yield_btn = _icon_button("land", "What the land gives (Y)\nGoods and troubles of every territory; from further off, of every region.", func(): pass)
 		yield_btn.name = "Yields"
 		yield_btn.toggle_mode = true
@@ -531,6 +550,8 @@ func _deselect() -> void:
 	picked = ""
 	picked_i = -1
 	card_group = ""
+	settle_picks = []
+	settle_lit = ""
 	muster_picks = []
 	muster_into = 0
 	budget = {}
@@ -570,8 +591,8 @@ func _land_gives(tid: String) -> Dictionary:
 	var region: String = s.T[tid]["h"]
 	if seen == 2 and m.rules.morale.of(region) <= 1:
 		marks.append("mood:%d" % m.rules.morale.of(region))
-	var goods: Dictionary = m.rules.dev.territory_output(tid) if seen == 2 else {}
-	return {"goods": goods, "pic": FM.place(s.TTYPE.get(tid, "Land")), "marks": marks, "mine": m.rules.owner_of(tid) == me}
+	var goods: Dictionary = m.rules.dev.territory_output(tid) if seen == 2 else m.rules.dev.base_out(tid)      # out of sight: what the land is
+	return {"goods": goods, "pic": LandMarks.emblem(s, tid), "marks": marks, "mine": m.rules.owner_of(tid) == me}
 
 
 var _forecast := {}
@@ -624,11 +645,9 @@ func refresh() -> void:
 		if overlay != null:
 			overlay.queue_free()
 			overlay = null
-		choices.drop_sheet()
 		return
 	_react(p)
 	_show_choice(p)
-	choices.refresh_sheet(p)
 	_show_results()
 
 ## Is the map still acting out the last round? Never waited for longer than REPLAY_WAIT.
@@ -685,12 +704,14 @@ func _process(delta: float) -> void:
 
 func _clear(box: Control) -> void:
 	for c in box.get_children():
+		c.hide()
+		c.name = "old"      # so that the new ones can take their names
 		c.queue_free()
 
 # ================================================================== alerts
 ## Slips stay away while the map acts out a round, while the device is passed, and under choices and piles.
 func _alerts_allowed() -> bool:
-	return _my_turn() and overlay == null and choices.sheet == null and pile_view == null and results == null and drag_layer == null and not _dragging \
+	return _my_turn() and overlay == null and develop_pop.sheet == null and pile_view == null and results == null and drag_layer == null and not _dragging \
 		and not _held and (handover == null or not handover.visible) and (map3d == null or not map3d.is_playing())
 
 func _refresh_alerts(p: PlayerState) -> void:
@@ -881,6 +902,10 @@ func _res_tip(key: String, p: PlayerState, led: Dictionary) -> String:
 				if food["short"] > 0:
 					t.append("Short  %d: someone goes hungry" % food["short"])
 				t.append("People at the next Upkeep: %+d" % (next["arrive"].size() - next["leave"].size()))
+				var going: Dictionary = m.rules.settle.parties(p)
+				if going["n"] > 0:
+					t.append("Homesteaders at the next Upkeep: %d, to %s (%d Grain each)" % [going["n"],
+						" and ".join(going["tids"].map(_tname)), int(m.rules.q["homestead"]["grain"])])
 			if led.has(key):
 				t.append("")
 				t.append("Sure to change at the next Upkeep: %+d" % int(led[key]["sure"]))
@@ -908,10 +933,14 @@ func _card_title(c: String) -> String:
 
 func _card_body(c: String) -> String:
 	var p: PlayerState = m.state.players[me]
+	if c.begins_with("R:"):        # the rest of its region, shown locked on the card's face
+		RegionParts.faces[_card_title(c)] = RegionParts.parts_of(m.rules, me, c.substr(2), fog_on)
 	var text: String = Describe.card(m.rules, p, c)["text"]
 	var up: String = p.upgrades.get(c, "")
 	if up != "":
 		text = "%s. %s" % [UPGRADES[up], text]
+		if c.begins_with("R:"):
+			RegionParts.faces[_card_title(c)]["note"] = UPGRADES[up]
 	return text
 
 func _card_pic(c: String) -> Texture2D:
@@ -944,12 +973,28 @@ func _card_frame(c: String) -> String:
 		return "card_rite"
 	return FRAMES.get(Content.table("CARDS4").get(c.substr(2), {}).get("kind", ""), "card_court")
 
+## The corner signs of a court card (ui/fm_card.gd).
+func _card_marks(c: String) -> Array:
+	if not c.begins_with("C:"):
+		return []
+	var d: Dictionary = Content.table("CARDS4").get(c.substr(2), {})
+	var out: Array = []
+	if d.has("does"):
+		out.append(d["does"])
+	if c.begins_with("C:" + Rules.RITE) or d.get("keep", false):
+		out.append("keep")
+	elif not d.get("unplayable", false):
+		out.append("spent")
+	if Rules.fleeting(c):
+		out.append("fleeting")
+	return out
+
 func make_card(c: String, k: float = 0.5, cost := -2) -> FMCard:
 	var p: PlayerState = m.state.players[me]
 	var cv: int = cost if cost != -2 else m.rules.card_cost(p, c, "resolve" if c.begins_with("I:") else "")
 	if c.begins_with("C:") and Content.table("CARDS4").get(c.substr(2), {}).get("unplayable", false):
 		cv = -1
-	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k)
+	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k, _card_marks(c))
 	fc.key = c
 	return fc
 
@@ -1016,6 +1061,8 @@ func _refresh_hand(p: PlayerState) -> void:
 		hint.text = "" if online != null else "You are ready. The round resolves when every nation is."
 	elif not picking.is_empty():
 		hint.text = picking["hint"] + " (right click to cancel)"
+	elif Expand.active(self):
+		hint.text = "Choose the land (right click to cancel)"
 	else:
 		hint.text = ""
 
@@ -1038,7 +1085,14 @@ func _group(c: String, name: String, label: String, icon: String, help: String, 
 		act = func():
 			picked = c
 			picked_i = _held_cards(m.state.players[me]).find(c)
-			card_group = name
+			card_group = "" if name in ["muster", "develop"] else name
+			if name == "expand":
+				settle_picks = []
+				_show_aims.call_deferred()
+			if name == "muster":       # popups of their own
+				muster_pop.open(c)
+			elif name == "develop":
+				develop_pop.open(c)
 			refresh()
 	return {"label": label, "help": help if why == "" else why, "cost": (open[0]["cost"] if not open.is_empty() else -1), "price": {}, "why": why, "act": act, "icon": icon}
 
@@ -1058,6 +1112,8 @@ func _card_options(p: PlayerState, c: String) -> Array:
 		return [_entry(p, c, "Resolve it", "resolve", {}, "morale", "Pay its price and the card is gone.")]
 	if c.begins_with("R:"):
 		return _region_options(p, c)
+	if ActView.takes(self, c) and _budget_kind(c) == "":
+		return [ActView.entry(self, p, c)]
 	if _budget_kind(c) != "":
 		return [{"label": "Choose…", "help": Describe.card(m.rules, p, c)["text"], "cost": -1, "price": {}, "why": "", "icon": "energy", "act": func():
 			picked = c
@@ -1081,12 +1137,12 @@ func _region_options(p: PlayerState, c: String) -> Array:
 	var subs := func(action: String) -> Array:
 		return by.get(action, []).map(func(pl): return {"label": "", "why": pl["why"], "cost": pl["cost"], "act": (func(): pass) if pl["ok"] else Callable()})
 	var got: Dictionary = m.rules.dev.region_output(r)
-	var out: Array = [_entry(p, c, "Levy", "levy", {}, "works", "Collect its yield again: " + (_price(got) if _price(got) != "" else "nothing"))]
-	out.append(_group(c, "muster", "Muster", "infantry", "Raise a unit here.", subs.call("muster"), "Nothing can be raised here."))
-	out.append(_group(c, "expand", "Expand", "move", "Settle free land next to it.", subs.call("expand"), "No free land borders this region."))
+	var out: Array = [_entry(p, c, "Levy", "levy", {}, "levy", "Collect its yield again: " + (_price(got) if _price(got) != "" else "nothing"))]
+	out.append(_group(c, "muster", "Muster", "muster", "Raise a unit here.", subs.call("muster"), "Nothing can be raised here."))
+	out.append(_group(c, "expand", "Expand", "expand", "Settle free land next to it.", subs.call("expand"), "No free land borders this region."))
 	if by.has("voyage"):
 		out.append(_group(c, "voyage", "Voyage", "ship", "Send a ship to unknown shores.", subs.call("voyage")))
-	out.append(_group(c, "develop", "Develop", "m_relief", "Build one of its developments.", subs.call("develop"), "Nothing is offered here."))
+	out.append(_group(c, "develop", "Develop", "develop", "New plans, a Fort, or Rail.", subs.call("develop"), "Nothing to develop here."))
 	if by.has("caravan"):
 		out.append(_group(c, "caravan", "Caravan", "gold", "Open a trade route from here.", subs.call("caravan")))
 	return out
@@ -1114,10 +1170,6 @@ func _court_options(p: PlayerState, c: String) -> Array:
 	elif e.has("merc"):
 		for t in m.rules.war.roster(p, false):
 			out.append(_entry(p, c, "Hire %s" % UnitCard.data(t).get("title", t), "card", {"unit": t}, UnitCard.role_icon(t), help))
-	elif e.has("survey"):
-		for r in s.owned(me):
-			for id in r.get("offer", []):
-				out.append(_develop_entry(p, c, "card", r, id, {"region": r["name"]}))
 	if out.is_empty():
 		out.append(_entry(p, c, "Play", "card", {}, "m_log", help))
 	return out
@@ -1171,37 +1223,9 @@ func _rite_options(p: PlayerState, c: String) -> Array:
 			out.append(_entry(p, c, "%s on %s" % [word, t[0]], "card", {"over": over, "target": t[1]}, "m_veil", help))
 	return out
 
-## The territories of region r that development `id` can go on; [""] if the region card itself takes it.
-func _sites(p: PlayerState, r: Dictionary, id: String) -> Array:
-	var tids: Array = r["terr"].keys()
-	tids.sort()
-	var out := tids.filter(func(t): return m.rules.dev.why_not(p, r, id, t) == "")
-	if out.is_empty() and m.rules.dev.why_not(p, r, id, "") == "":
-		return [""]
-	return out
-
-## Building one offered development: where there is a choice of site, it is asked for on the map.
-func _develop_entry(p: PlayerState, c: String, action: String, r: Dictionary, id: String, extra := {}) -> Dictionary:
-	var sites := _sites(p, r, id)
-	var tids: Array = r["terr"].keys()
-	tids.sort()
-	var first: String = sites[0] if not sites.is_empty() else (tids[0] if not tids.is_empty() else "")
-	var arg := {"id": id, "tid": first}
-	arg.merge(extra)
-	var site: String = "" if first == "" else ("on " + m.state.TTYPE.get(first, "land"))
-	if sites.size() > 1:
-		site = "choose the site"
-	var label := "%s%s" % [id, (" (%s)" % nice(r["name"])) if extra.has("region") else ""]
-	var then := Callable()
-	if sites.size() > 1:
-		then = func():
-			pick_place("Choose where to build the %s" % id, func(t): return sites.has(t), func(t):
-				_play_card(c, action, arg.merged({"tid": t}, true)), id)
-	var entry := _entry(p, c, label, action, arg, "m_relief", Content.table("DEVELOPMENTS")[id]["text"], then)
-	entry["site"] = site
-	entry["sites"] = sites
-	entry["dev"] = id
-	return entry
+const DEVELOP := {"plans": ["New plans", "develop", "Pay, then see 3 plans and build one of them."],
+	"fort": ["Fort", "walls", "Walls on one territory. It takes a building place."],
+	"rail": ["Rail", "railway", "Rail across all your land in the region."]}
 
 # ------------------------------------------------------------------ what the estates would say
 func _foreseeing() -> bool:
@@ -1248,12 +1272,16 @@ func _refresh_foresight(p: PlayerState) -> void:
 # ------------------------------------------------------------------ the card in the side panel
 func _card_view(p: PlayerState) -> void:
 	army_box.add_child(FM.heading(_card_title(picked), 24))
+	if ActView.active(self) and _budget_kind(picked) == "":
+		_card_words(army_box, picked)
+		ActView.fill(self, army_box, p)
+		return
 	if _budget_kind(picked) != "":
 		_card_words(army_box, picked)
 		if _my_turn() and m.active().pid == me:
 			_budget_view(p, picked)
 		return
-	if card_group not in ["", "court", "develop"]:      # developments are a popup
+	if card_group not in ["", "court"]:
 		_group_view(p, picked)
 		return
 	var opts := _court_options(p, picked) if card_group == "court" else _card_options(p, picked)
@@ -1278,6 +1306,8 @@ func _budget_kind(c: String) -> String:
 	if not c.begins_with("C:") or c.begins_with("C:" + Rules.RITE):
 		return ""
 	var e: Dictionary = m.rules.card_effect(m.state.players[me], c.substr(2))
+	if e.get("act", "") == "progress":
+		return "progress"
 	for key in [["refund", "refund"], ["cycle", "cycle"], ["muster_x", "muster_x"], ["works_x", "works_x"], ["ally_energy", "ally"]]:
 		if e.has(key[0]):
 			return key[1]
@@ -1328,6 +1358,8 @@ func _budget_view(p: PlayerState, c: String) -> void:
 	var arg := {}
 	var ready := false
 	match kind:
+		"progress":
+			ActView.progress(self, army_box, p, c)
 		"pay":
 			var d: Dictionary = Content.table("CARDS4")[c.substr(2)]
 			_budget_boxes("pay", [["", {"chips": [ChoiceBox.chip(["energy"], str(int(d["energy"])))]}],
@@ -1379,37 +1411,22 @@ func _budget_view(p: PlayerState, c: String) -> void:
 				if ready:
 					arg["project"] = budget["project"]
 			else:
-				ready = _muster_x_view(p, c, x, arg)
+				_muster_x_view(p, c, x)
 	if ready:
 		_option_row(army_box, _entry(p, c, "Play", "card", arg, "energy"))
 
-## General Mobilisation: a region, then up to X units; true when there is something to raise.
-func _muster_x_view(p: PlayerState, c: String, x: int, arg: Dictionary) -> bool:
+## General Mobilisation: a region, then the muster popup with X places.
+func _muster_x_view(p: PlayerState, c: String, x: int) -> void:
 	_line(army_box, "Raise where?", 15, FM.INK, "strong")
-	_budget_boxes("region", m.state.owned(me).map(func(r): return [r["name"], {"title": nice(r["name"])}]), ["units"])
-	if not budget.has("region") or not m.state.regions.has(budget["region"]):
-		return false
-	var r: Dictionary = m.state.regions[budget["region"]]
-	var picks: Array = budget.get("units", []).slice(0, x)
-	_line(army_box, "%d of %d units. Click a unit to add it." % [picks.size(), x], 14, FM.INK_SOFT, "italic")
-	var chips := _chip_flow()
-	for t in m.rules.war.roster(p, false) + m.rules.war.roster(p, true):
-		if m.rules.war.why_not_raise(p, r, t) != "":
-			continue
-		chips.add_child(_unit_chip(t, func():
-			if picks.size() < x:
-				budget["units"] = picks + [t]
-				refresh()))
-	var chosen := _chip_flow()
-	for i in picks.size():
-		chosen.add_child(_unit_chip(picks[i], func():
-			picks.remove_at(i)
-			budget["units"] = picks
-			refresh()))
-	arg.merge({"region": r["name"], "units": picks})
-	return not picks.is_empty()
+	var grid := PickBox.grid(3)
+	army_box.add_child(grid)
+	for r in m.state.owned(me):
+		var rn: String = r["name"]
+		grid.add_child(PickBox.region(self, rn, {"chosen": budget.get("region", "") == rn, "run": func():
+			budget["region"] = rn
+			muster_pop.open(c, rn, x)
+			refresh()}))
 
-## One option as a button; greyed with the reason under it when it can't be done.
 func _option_row(box: Control, o: Dictionary, help := false) -> Button:
 	var tail: Array = []
 	if o["cost"] >= 0:
@@ -1453,26 +1470,17 @@ func _price_words(price: Dictionary, project: bool) -> Array:
 			out.append("Project: %d of %d Works now, the rest later" % [int(p.works), total])
 	return out
 
-## The second step of a region card: which unit, which way, which building, which market.
+## The second step of a region card: which way, which building, which market (units are raised in muster_pop).
 func _group_view(p: PlayerState, c: String) -> void:
 	var rn := c.substr(2)
 	var r: Dictionary = m.state.regions[rn]
 	army_box.add_child(FM.button("‹ Back", func():
 		card_group = ""
-		muster_picks = []
-		muster_into = 0
+		settle_picks = []
 		refresh(), "btn", 14))
 	match card_group:
-		"muster":
-			_muster_view(p, c, r)
 		"expand":
-			var bonus: Dictionary = m.rules.expand_bonus(p, r)
-			var span: Array = m.rules.settle.range_of(p, r, "", bonus)
-			_option_row(army_box, _entry(p, c, "Let the settlers spread", "expand", {"target": ""}, "move", "They claim %d to %d hexes wherever there is room." % span), true)
-			var aims: Array = m.rules.settle.targets(p, r)
-			var probe: String = aims[0] if not aims.is_empty() else ""
-			_option_row(army_box, _entry(p, c, "Aim at a territory…", "expand", {"target": probe}, "m_relief", "Click a highlighted territory next to the region.", func():
-				pick_place("Choose where the settlers go", func(t): return aims.has(t), func(t): _play_card(c, "expand", {"target": t}))), true)
+			Expand.fill(self, army_box, p)
 		"voyage":
 			_line(army_box, "Choose a heading. The ship reports when it lands or turns back.", 14, FM.INK_SOFT, "italic")
 			for h in m.rules.settle.headings(p, r):
@@ -1490,131 +1498,12 @@ func _group_view(p: PlayerState, c: String) -> void:
 				var o := _entry(p, c, label, "caravan", {"dest": {"to": d["to"], "sea": d["sea"]}}, "ship" if d["sea"] else "gold", about)
 				_option_row(army_box, o, true)
 
-## The muster list: click units to gather them, then raise them all with the one card.
-func _muster_view(p: PlayerState, c: String, r: Dictionary) -> void:
-	var roster: Array = m.rules.war.roster(p, false) + m.rules.war.roster(p, true)
-	if roster.is_empty():
-		_line(army_box, "Your nation can raise nothing yet.", 15)
-		return
-	# units that need a building the region lacks: {building: [units]}, listed after the others
-	var locked := {}
-	for t in roster:
-		if m.rules.war.why_not_raise(p, r, t) != "":
-			var need: String = m.rules.war.trainer(t)
-			locked[need] = locked.get(need, []) + [t]
-	var open: Array = roster.filter(func(u): return m.rules.war.why_not_raise(p, r, u) == "")
-	if not roster.has(muster_shown):
-		muster_shown = roster[0] if open.is_empty() else open[0]
-	muster_picks = muster_picks.filter(func(u): return open.has(u))
-	var hosts: Array = m.rules.war.armies_in(p, r["name"])
-	if hosts.is_empty():
-		muster_into = War.NEW_ARMY
-	elif muster_into > 0 and not hosts.any(func(a): return a["id"] == muster_into):
-		muster_into = 0
-	var with := func(units: Array, into: int) -> Dictionary: return {"units": units, "army": into} if into != 0 else {"units": units}
-	var places: int = m.rules.ppl.muster_cap(p, r)
-	_line(army_box, "%d of %d places. Click a unit to add it." % [muster_picks.size(), places], 15, FM.INK, "strong")
-	var chips := _chip_flow()
-	var any := false
-	for t in open:
-		var room: bool = muster_picks.size() < places and m.rules.check_play(p, c, "muster", with.call(muster_picks + [t], muster_into))["why"] == ""
-		var chip := _unit_chip(t, func():
-			muster_shown = t
-			if room:
-				muster_picks.append(t)
-			refresh())
-		chip.modulate = Color.WHITE if room else Color(1, 1, 1, 0.45)
-		chips.add_child(chip)
-		any = any or room
-	if not any and not open.is_empty() and muster_picks.size() < places:
-		_line(army_box, "You can pay for no more.", 14, FM.INK_SOFT, "italic")
-	for need in locked:
-		_muster_locked(p, r, need, locked[need])
-	if not muster_picks.is_empty():
-		_line(army_box, "To be raised. Click one to take it back.", 13, FM.INK_SOFT, "italic")
-		var chosen := _chip_flow()
-		for i in muster_picks.size():
-			chosen.add_child(_unit_chip(muster_picks[i], func():
-				muster_picks.remove_at(i)
-				refresh()))
-	var label := "Raise" if muster_picks.size() < 2 else "Raise %d units" % muster_picks.size()
-	var on_land := muster_picks.any(func(t): return not UnitCard.data(t).get("sea", false))
-	if on_land and not hosts.is_empty():
-		_muster_hosts(p, c, hosts, with)
-	if muster_picks.is_empty() or (on_land and muster_into == 0):
-		var none := FM.button(label, func(): pass, "btn", 15)
-		none.tooltip_text = "Choose a unit first." if muster_picks.is_empty() else "Choose the army they go to."
-		none.disabled = true
-		army_box.add_child(none)
-	else:
-		var entry := _entry(p, c, label, "muster", with.call(muster_picks.duplicate(), muster_into if on_land else 0), UnitCard.role_icon(muster_picks[0]), "Raise them in this region.")
-		_option_row(army_box, entry)
-		if _would_starve(p, muster_picks, entry["price"]):
-			_line(army_box, "Not enough Grain: someone would go hungry.", 14, FM.RED, "strong")
-	var full: Control = UnitCard.unit(muster_shown)
-	full.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	army_box.add_child(full)
-
-## Units shut for want of one building, on one line: the units greyed, the building's picture and the reason.
-func _muster_locked(p: PlayerState, r: Dictionary, need: String, units: Array) -> void:
-	var why: String = m.rules.war.why_not_raise(p, r, units[0])
-	var chips := HFlowContainer.new()
-	chips.add_theme_constant_override("h_separation", 4)
-	chips.add_theme_constant_override("v_separation", 4)
-	chips.custom_minimum_size.x = 58.0 * mini(units.size(), 3) + 4.0 * (mini(units.size(), 3) - 1)
-	for t in units:
-		var chip: Control = UnitCard.chip(t)
-		chip.tooltip_text = "%s\n%s" % [UnitCard.data(t).get("title", t), why]
-		chip.mouse_filter = Control.MOUSE_FILTER_STOP
-		chip.modulate = Color(0.75, 0.75, 0.75, 0.4)
-		chip.name = "Locked" + String(t).validate_node_name()
-		chips.add_child(chip)
-	var words := FM.italic(why.trim_suffix(" in this region."), 13, FM.INK_SOFT)
-	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sign_ := FM.row([choices._building(need, 40), words], 6)
-	sign_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var line := FM.row([chips, Bits.still(sign_, "%s: %s" % [need, Content.table("DEVELOPMENTS")[need]["text"]])], 8)
-	army_box.add_child(line)
-
-## Where the raised units go: an army of their own, or one that stands in the region.
-func _muster_hosts(p: PlayerState, c: String, hosts: Array, with: Callable) -> void:
-	var tiles: Array = []
-	for into in [War.NEW_ARMY] + hosts.map(func(a): return a["id"]):
-		var a: Dictionary = m.rules.war.army(into) if into > 0 else {}
-		var d := {"chosen": into == muster_into, "width": 84.0, "px": 44}
-		var why: String = m.rules.check_play(p, c, "muster", with.call(muster_picks, into))["why"]
-		var word := "New army"
-		if a.is_empty():
-			d["tip"] = "They form an army of their own, with a new general."
-		else:
-			word = "%d/%d" % [a["units"].size(), m.rules.war.army_cap(a)]
-			d["pic"] = Portrait.make(a["general"]["spec"], a["id"], p.color, Vector2(44, 44))
-			d["tip"] = "%s: %d units, room for %d." % [_army_name(a), a["units"].size(), m.rules.war.army_cap(a)]
-		if into != muster_into:
-			d["why"] = why
-		var b := Bits.act("card" if not a.is_empty() else "muster", word, func():
-			muster_into = into
-			refresh(), d)
-		b.name = "Into%d" % into
-		tiles.append(b)
-	army_box.add_child(Bits.flow(tiles))
-
 func _chip_flow() -> HFlowContainer:
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 4)
 	flow.add_theme_constant_override("v_separation", 4)
 	army_box.add_child(flow)
 	return flow
-
-func _unit_chip(t: String, clicked: Callable) -> Control:
-	var chip: Control = UnitCard.chip(t)
-	chip.mouse_filter = Control.MOUSE_FILTER_STOP
-	chip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	chip.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			clicked.call())
-	return chip
 
 ## Would the next Upkeep still feed everyone once these are raised?
 func _would_starve(p: PlayerState, units: Array, price: Dictionary) -> bool:
@@ -1803,7 +1692,7 @@ func _input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_V, KEY_Y] and bird_btn != null and menu == "" \
-				and overlay == null and choices.sheet == null and not (get_viewport().gui_get_focus_owner() is LineEdit):
+				and overlay == null and develop_pop.sheet == null and not (get_viewport().gui_get_focus_owner() is LineEdit):
 			get_viewport().set_input_as_handled()
 			var flip: Button = bird_btn if ev.physical_keycode == KEY_V else yield_btn
 			flip.button_pressed = not flip.button_pressed
@@ -1812,6 +1701,16 @@ func _input(ev: InputEvent) -> void:
 				and menu == "" and overlay == null and (handover == null or not handover.visible):
 			get_viewport().set_input_as_handled()
 			_confirm_pin()
+			return
+		if Expand.active(self) and ((ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT) \
+				or (ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE)):
+			if picked.begins_with("R:"):       # back to the card's actions; a court card is put down
+				card_group = ""
+				settle_picks = []
+			else:
+				_deselect()
+			get_viewport().set_input_as_handled()
+			refresh()
 			return
 		if not picking.is_empty() and ((ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT) \
 				or (ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE)):
@@ -1957,10 +1856,13 @@ func _refresh_context(p: PlayerState) -> void:
 	elif not sel_army.is_empty():
 		_army_view(p, sel_army)
 	elif sel_region != "" and m.state.regions.has(sel_region):
+		_homestead_row(p)
 		_region_view(sel_region)
 	else:
 		ctx_panel.visible = false
 	terr_pop.refresh(p)
+	muster_pop.refresh(p)
+	develop_pop.refresh(p)
 
 ## The corner piles and the Energy seal; and the spread-out pile, rebuilt only when what it shows has changed.
 func _refresh_piles(p: PlayerState) -> void:
@@ -2047,12 +1949,14 @@ func _build_pile_view(list: Array) -> void:
 	sc.set_deferred("scroll_vertical", scrolled)
 
 # ================================================================== map
-## People, room and likely arrivals in each of p's own territories, for the map.
-func _people_shown(p: PlayerState) -> Dictionary:
+## People, room and likely arrivals in each of p's own territories in that region, for the map.
+func _people_shown(p: PlayerState, region: String) -> Dictionary:
 	var ppl = m.rules.ppl
 	var coming: Array = ppl.forecast(p)["arrive"]
 	var out := {}
 	for tid in m.rules.territories_of(p.pid):
+		if m.state.T[tid]["h"] != region:
+			continue
 		out[tid] = [ppl.count(tid), ppl.capacity(tid), coming.count(tid)]
 	return out
 
@@ -2097,30 +2001,91 @@ func _refresh_map(p: PlayerState) -> void:
 			map3d.show_state(m.state, lit)
 			_shown_state = m.state
 			_shown_turn = m.state.turn
-		map3d.hover_hexes = not march_field.is_empty() or not picking.is_empty()
+		map3d.hover_hexes = not march_field.is_empty() or not picking.is_empty() or Expand.active(self) or ActView.active(self)
 		_show_sites()
-		map3d.choose_territory(sel_territory if sel_army.is_empty() and sel_fleet.is_empty() and picking.is_empty() and sel_region != "" else "")
-		map3d.show_people(_people_shown(p))
+		_refresh_settle_marks(p)
+		map3d.choose_territory(sel_territory if _lit_region() != "" else "")
+		map3d.light_region("", _shown_region())
+		map3d.show_people(_people_shown(p, _shown_region()))
 		map3d.show_range(march_field.get("range", {}))      # before highlight, which paints it
 		map3d.highlight(targets, {}, seas, lit)
 
 ## The tiles over the places on offer; the pointed-at one is filled in.
 func _show_sites() -> void:
+	if picking.is_empty() and ActView.active(self) and not Expand.active(self):
+		map3d.show_sites(ActView.sites(self), "")
+		return
+	if picking.is_empty() and Expand.active(self):
+		var aims := Expand.aims(self)
+		map3d.show_sites(aims, "", settle_lit if aims.has(settle_lit) else "", settle_picks)
+		return
 	if picking.is_empty():
 		map3d.show_sites([])
 		return
 	var tid := _tid_at(map3d._hover_hex)
 	map3d.show_sites(picking["tids"], picking["dev"], tid if picking["tids"].has(tid) else "")
 
+## A free territory pointed at, on the map or in the panel, while settling.
+func _settle_point(tid: String) -> void:
+	if tid == settle_lit:
+		return
+	settle_lit = tid
+	Expand.light(self, army_box)
+	if map3d != null:
+		_show_sites()
+
+## The free land must be on the screen to be chosen there.
+func _show_aims() -> void:
+	if map3d == null or not Expand.active(self):
+		return
+	var aims := Expand.aims(self)
+	if not aims.is_empty() and not map3d.in_view(aims):
+		map3d.focus(m.state.T[aims[0]]["h"])
+
+## Homesteaders' next goals and the marked land, and the picks while settling.
+func _refresh_settle_marks(p: PlayerState) -> void:
+	if settle_marks == null:
+		return
+	var out := {}
+	if _my_turn() and not m.state.over:
+		var add := func(tid: String) -> Dictionary:
+			if not out.has(tid):
+				out[tid] = {"wagon": 0, "flag": false, "pick": 0, "rivals": []}
+			return out[tid]
+		for tid in m.rules.settle.parties(p)["tids"]:
+			add.call(tid)["wagon"] += 1
+		if p.homestead != "" and m.rules.settle.frontier(p).has(p.homestead):
+			add.call(p.homestead)["flag"] = true
+		if Expand.active(self):
+			for tid in Expand.aims(self):
+				for o in Expand.rivals(self, tid):
+					var crest: Texture2D = ArtMap.crest(m.state.players[o].civ)
+					add.call(tid)["rivals"].append(crest if crest != null else FM.icon("nations"))
+			for i in settle_picks.size():
+				add.call(settle_picks[i])["pick"] = i + 1
+	settle_marks.show_marks(out)
+
 func _tid_at(k: Vector2i) -> String:
 	var i: int = map3d.mh.index.get(k, -1) if map3d.mh != null else -1
 	return map3d.mh.tid[i] if i >= 0 else ""
 
-## The territory under the pointer is lit at once; over the interface the sidebar says what is.
+## What a click would choose is lit at once: the region under the pointer, or, in the region already chosen, the
+## territory. Over the interface the sidebar says what is.
 func _light_under(tid: String) -> void:
-	if tid != _lit:
-		_lit = tid
-		map3d.show_territory(tid)
+	var inside: bool = tid != "" and m.state.T[tid]["h"] == _lit_region()
+	var now := [tid, inside, _lit_region()]
+	if now != _lit:
+		_lit = now
+		map3d.show_territory(tid if inside else "")
+		map3d.light_region("" if tid == "" or inside else m.state.T[tid]["h"], _shown_region())
+
+## The region chosen on the map, "" while an army, a fleet or a place is being dealt with.
+func _lit_region() -> String:
+	return sel_region if sel_army.is_empty() and sel_fleet.is_empty() and picking.is_empty() else ""
+
+## The region washed white and shown with its people: a picked region card's, else the one chosen on the map.
+func _shown_region() -> String:
+	return picked.substr(2) if picked.begins_with("R:") else _lit_region()
 
 ## A click on land or sea this nation has never seen.
 func _unexplored(hit: Vector2i) -> bool:
@@ -2137,10 +2102,21 @@ func _on_region(n: String) -> void:
 		var i: int = map3d.mh.index_at(map3d._last_hit)
 		if i >= 0:
 			territory = map3d.mh.tid[i]
+	if plans_pop.peeking():      # only looking; a place on offer takes the plan there
+		plans_pop.map_pick(_tid_at(hit) if hit != Terrain.NO_HEX else territory)
+		return
 	if not picking.is_empty():
 		if hit != Terrain.NO_HEX:      # the tile that was clicked, not the bent ground under it
 			territory = _tid_at(hit)
 		_picked_territory(n, territory)
+		return
+	if Expand.active(self):      # a click on free land picks it; anywhere else leaves the picks as they are
+		var at := _tid_at(hit) if hit != Terrain.NO_HEX else territory
+		if at != "":
+			Expand.toggle(self, at)
+		refresh()
+		return
+	if ActView.map_click(self, n, _tid_at(hit) if hit != Terrain.NO_HEX else territory):
 		return
 	if map3d and map3d.mh != null:
 		var under := _piece_at(hit)
@@ -2164,6 +2140,7 @@ func _on_region(n: String) -> void:
 				if m.state.T[m.state.mhex.tid[i]]["h"] == n:
 					_pin_march(k, n)
 					return
+	var inside: bool = n == _lit_region()      # the first click takes the region, the next one a territory in it
 	_deselect()
 	if not piece and _unexplored(hit):      # fog hides what a click would choose
 		refresh()
@@ -2172,9 +2149,29 @@ func _on_region(n: String) -> void:
 		n = mine["reg"]
 		territory = mine.get("ter", territory)
 	sel_region = n
-	sel_territory = territory
+	# free land beside ours is taken at the first click, for its homesteader mark
+	sel_territory = territory if inside or piece or _frontier_has(territory) else ""
 	sel_army = mine if piece else {}
 	refresh()
+
+func _frontier_has(tid: String) -> bool:
+	return tid != "" and _my_turn() and m.rules.settle.frontier(m.state.players[me]).has(tid)
+
+## On free land beside ours: send the homesteaders there first, or take the mark back.
+func _homestead_row(p: PlayerState) -> void:
+	if not _frontier_has(sel_territory):
+		return
+	var tid := sel_territory
+	var marked: bool = p.homestead == tid
+	var b := Bits.act("settlers", "Homesteaders first", func():
+		send({"type": "homestead", "tid": "" if marked else tid})
+		refresh(), {"chosen": marked, "price": {"Grain": int(m.rules.q["homestead"]["grain"])}, "width": 150.0,
+			"tip": "Homesteaders here first\nSpare Grain sends them to free land beside yours, at Upkeep." + ("\nClick to take the mark back." if marked else "")})
+	b.name = "Homestead"
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if marked:
+		Bits.marked(b, "pin", "", 20)
+	army_box.add_child(b)
 
 # ------------------------------------------------------------------ marching: plot, then confirm
 ## Your army under the pointer, or {}: one covering the clicked hex comes before one whose figure is hit.

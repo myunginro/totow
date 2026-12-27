@@ -36,6 +36,7 @@ static func reckon(c: Dictionary) -> void:
 		room += free
 		roomy += int(free > 0)
 	c["growth"] = {"limit": maxi(1, lands.size() / int(rules.ppl.num("growth_per"))), "room": room, "roomy": roomy}
+	c["frontier"] = 0 if rules.settle == null else rules.settle.frontier(p).size()
 	c["want_grain"] = _want_grain(c)
 
 
@@ -48,9 +49,6 @@ static func _want_grain(c: Dictionary) -> int:
 	want -= int(float(p.stock.get("Grain", 0.0)) / float(c["w"]["rounds_kept"]))
 	for x in rules.ppl.projects(p):
 		match x["kind"]:
-			"build":
-				if x["what"] == "wilds":
-					want -= int(Content.table("TYPES")[x["into"]].get("out", {}).get("Grain", 0))
 			"develop":
 				want -= int(rules.dev.data(x["what"]).get("effect", {}).get("out", {}).get("Grain", 0))
 	return maxi(0, want)
@@ -62,6 +60,11 @@ static func person(c: Dictionary) -> float:
 	var meals: float = Cpu.price(c, "Grain") * c["horizon"] / float(c["rules"].ppl.num("per_grain"))
 	return maxf(0.2, Cpu.point(c) / float(c["rules"].q["score"]["people_per"]) + float(c["w"]["person"])
 			- meals * float(c["w"]["mouth"]))
+
+
+## What one Grain is worth as a share of a homesteaders' territory.
+static func _land_grain(c: Dictionary) -> float:
+	return (float(c["w"]["land"]) + person(c)) / float(c["rules"].q["homestead"]["grain"])
 
 
 ## What will reach the stores of a good before it is next eaten or burnt.
@@ -151,6 +154,12 @@ static func worth_in(c: Dictionary, bag: Dictionary) -> float:
 			var grow := minf(n, wanted)
 			v += grow * maxf(Cpu.price(c, k), person(c))
 			n -= grow
+			# the rest sends homesteaders out while there is free land next door
+			var t: Dictionary = c["rules"].q["homestead"]
+			var room := mini(c["frontier"], int(t["max"])) * int(t["grain"])
+			var send := minf(n, maxf(0.0, room - stored(c, k)))
+			v += send * maxf(Cpu.price(c, k), _land_grain(c))
+			n -= send
 		elif n > 0.0 and c["running"].has(k):
 			var short := minf(n, float(c["running"][k]["short"]))
 			v += short * (float(base[k]) * float(w["scarce"]) + float(w["cold"]))
@@ -171,6 +180,9 @@ static func rate(c: Dictionary, key: String) -> float:
 			var g: Dictionary = c["growth"]
 			if balance < mini(g["limit"], g["room"]):
 				return maxf(base, person(c))
+			var t: Dictionary = c["rules"].q["homestead"]
+			if balance < mini(c["frontier"], int(t["max"])) * int(t["grain"]):
+				return maxf(Cpu.price(c, key), _land_grain(c))
 		_:
 			if (key == "Fuel" or running(c, key) > 0) and coming(c, key) - due(c, key) < 1:
 				return base * float(w["scarce"])

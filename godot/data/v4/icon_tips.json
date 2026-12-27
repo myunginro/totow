@@ -123,7 +123,7 @@
   ],
   "expand": [
    "Expand",
-   "Take land next to this region."
+   "Take free territories next to this region, for Works."
   ],
   "develop": [
    "Develop",
@@ -327,7 +327,7 @@
   ],
   "route": [
    "Trade routes",
-   "You can run 2, and 1 more for each Market Town and Harbour, up to 5."
+   "You can run 2, and 1 more for each Market and Harbour, up to 5."
   ],
   "kingdom": [
    "Old kingdom",

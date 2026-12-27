@@ -25,7 +25,8 @@ func setup() -> void:
 	var rng := _rng(["circles"])
 	var names: Array = Content.table("CIRCLES4").keys()
 	var pool: Array = s.T.keys().filter(func(t):
-		return s.regions[s.T[t]["h"]]["owner"] < 0 and s.mhex.hexes_of.has(t) and not s.wonders.has(t))
+		return s.regions[s.T[t]["h"]]["owner"] < 0 and s.mhex.hexes_of.has(t) and not s.wonders.has(t) \
+				and s.regions[s.T[t]["h"]]["kind"] != "city")
 	pool.sort()
 	var taken := {}
 	for k in mini(names.size(), roundi(s.seats * float(q["circles_per_player"]))):

@@ -57,7 +57,13 @@ static func value(p: PlayerState, name: String) -> float:
 		v += float(base.get(k, 1.0)) * float(e["when_discarded"][k])
 	if e.has("survey"):
 		v += float(w["development"])
-	if e.has("law") or e.has("calm") or e.has("cure") or e.has("expand_bonus"):
+	# an action card is another region played; its price in morale or debt is counted below
+	if e.has("act"):
+		v += float(w["action_card"])
+		v += float(e.get("militia", 0)) * 2.0 + float(e.get("people", 0)) + 2.0 * float(e.get("morale", 0))
+	if d.get("fleeting", false):
+		v -= 1.0
+	if e.has("law") or e.has("calm") or e.has("cure") or e.has("expand_off"):
 		v += 3.0
 	if e.has("issue"):
 		v -= 2.0
@@ -145,7 +151,7 @@ static func target(rules, p: PlayerState, choices: Array, wanted: String) -> Var
 			var best: Variant = real[0]
 			var top := -999.0
 			for o in real:
-				var v := Cpu.develop_value(c, rules.s.regions[o["region"]], o["id"], o["tid"])
+				var v := Cpu.plans_value(c, rules.s.regions[o["region"]])
 				if v > top:
 					top = v
 					best = o

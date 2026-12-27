@@ -59,6 +59,8 @@ static func _goals(c: Dictionary) -> Array:
 			v = float(w["territory"]) * 0.9 if _worth_holding(c, tid) else 0.0
 		elif foe(c, h):
 			v = float(w["territory"]) * (1.6 if s.TTYPE.get(tid, "") == "Capital" else 1.0) + _feeds(c, tid)
+		elif s.cities.has(tid) and h is String and _may_storm(c, tid):
+			v = float(w["territory"]) + _feeds(c, tid)
 		elif c["wary"].has(tid):
 			# a strange army at the door
 			v = float(w["territory"]) * 0.5
@@ -103,9 +105,39 @@ static func _feeds(c: Dictionary, tid: String) -> float:
 	var v: float = rules.ppl.count(tid) * float(c["w"]["prize_people"])
 	if rules.dev.base_out(tid).has("Grain"):
 		v += float(c["w"]["prize_grain"])
-	elif rules.ppl.is_town(tid):
+	elif c["s"].TTYPE.get(tid, "") != "":
 		v += float(c["w"]["prize_town"])
+	if c["s"].cities.has(tid):
+		v += _city_worth(c, tid)
 	return v
+
+
+## A city-state's seat is worth its 2 points and what stands in it, beyond its land and people.
+static func _city_worth(c: Dictionary, tid: String) -> float:
+	return 2.0 * Cpu.point(c) + c["rules"].dev.built(tid).size() * float(c["w"]["prize_city_building"])
+
+
+## Is this free city's seat one to march on: within reach, not ours to annex, and weak enough for the best army?
+static func _may_storm(c: Dictionary, tid: String) -> bool:
+	var cache: Dictionary = c.get_or_add("may_storm", {})
+	if cache.has(tid):
+		return cache[tid]
+	var rules = c["rules"]
+	var s: GameState = c["s"]
+	var p: PlayerState = c["p"]
+	var name: String = rules.king.city_of(tid)
+	var t: Dictionary = Cpu.ai("army")
+	var out := false
+	if rules.king.patron(name) != p.pid and (c["wars"].is_empty() or rules.war.hostile(p.pid, name)):
+		var near: Array = [tid]
+		for _i in int(t["city_reach"]):
+			for u in near.duplicate():
+				near.append_array(rules.settle._beside(u).filter(func(v): return not near.has(v)))
+		if near.any(func(u): return rules.owner_of(u) == p.pid):
+			var need: float = rules.war.strength(rules.war.garrison(tid)) * float(t["city_ratio"])
+			out = s.armies.any(func(a): return a["owner"] == p.pid and rules.war.strength(a["units"]) >= need)
+	cache[tid] = out
+	return out
 
 
 ## Too hungry, or too cold, to attack anyone.
@@ -234,6 +266,8 @@ static func _open_to(c: Dictionary, tid: String) -> bool:
 		return false
 	if h == null or rules.veil.is_rift(tid) or foe(c, h) or rules.war.passes(p.pid, h):
 		return true
+	if h is String and c["rules"].king.is_city(h):
+		return _may_storm(c, tid)
 	# a soldier's nation, or anyone racing for points, will take on an old kingdom next door
 	return h is String and (p.focus == "war" or c["late"]) and c["wars"].is_empty() and Cpu.borders(rules, p, h)
 

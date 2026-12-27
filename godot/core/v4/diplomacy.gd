@@ -57,16 +57,12 @@ func grievance_left(holder: int, against: int) -> int:
 	return 0 if g.is_empty() else maxi(0, int(g.get("until", s.rounds)) - s.turn + 1)
 
 
-## Why pid may act against `other` without shame: a Grievance or a border dispute. "" = no cause.
+## Why pid may act against `other` without shame: a Grievance. "" = no cause.
 func cause(pid: int, other: Variant) -> String:
 	if not other is int:
 		return ""
 	if grievance(pid, other):
 		return s.grievances["%d|%d" % [pid, other]]["why"]
-	if rules.settle != null:
-		for d in rules.settle.disputes():
-			if d["holders"].has(pid) and d["holders"].has(other):
-				return "a border dispute"
 	return ""
 
 
@@ -520,9 +516,6 @@ func _check_peace(peace: Array, giver: PlayerState, taker: PlayerState) -> Strin
 					return "Honours need two battles in this war"
 				if int(s.stats.get("honours|%d" % giver.pid, 0)) > 0:
 					return "%s has granted Honours once already" % giver.civ
-			"settle":
-				if not disputed(x.get("tid", ""), giver.pid, taker.pid):
-					return "There is no border dispute there"
 			"embargo":
 				var third: int = int(x.get("against", -1))
 				if third < 0 or third >= s.players.size() or third == giver.pid or third == taker.pid:
@@ -534,16 +527,6 @@ func _check_peace(peace: Array, giver: PlayerState, taker: PlayerState) -> Strin
 	if n > 0 and (score < n or score < war_score(giver.pid, taker.pid)):
 		return "War score %d is not enough (needs %d and the upper hand)" % [score, n]
 	return ""
-
-
-## Unowned land where both nations hold mini-hexes.
-func disputed(tid: String, a: int, b: int) -> bool:
-	if not s.T.has(tid) or rules.ter.holder(tid) != null:
-		return false
-	var seen := {}
-	for i in s.mhex.hexes_of.get(tid, []):
-		seen[s.hown.get(i, -1)] = true
-	return seen.has(a) and seen.has(b)
 
 
 func _captive(id: int, captor: int, owner: int) -> Dictionary:
@@ -698,8 +681,6 @@ func _grant(peace: Array, giver: PlayerState, taker: PlayerState) -> void:
 			"honours":
 				taker.kept["Honours"] = int(taker.kept.get("Honours", 0)) + int(_t()["honours_points"])
 				s.stats["honours|%d" % giver.pid] = 1
-			"settle":
-				rules.settle.settle_dispute(x["tid"], taker.pid)
 			"embargo":
 				_record("Embargoed", giver.pid, taker.pid, s.turn + int(_t()["embargo_rounds"]), {"against": int(x["against"])})
 
@@ -710,16 +691,21 @@ func _end_hostility(a: int, b: Variant) -> void:
 	for army in s.armies:
 		if army.has("siege"):
 			var holder: Variant = rules.ter.holder(army["siege"]["tid"])
-			if holder != null and ((army["owner"] == a and holder == b) or (b is int and army["owner"] == b and holder == a)):
+			if holder != null and _pair(army["owner"], holder, a, b):
 				army.erase("siege")
 	for tid in s.occ.keys():
 		var owner: Variant = rules.ter.holder(tid)
-		if owner != null and ((s.occ[tid] == a and owner == b) or (b is int and s.occ[tid] == b and owner == a)):
+		if owner != null and _pair(s.occ[tid], owner, a, b):
 			s.occ.erase(tid)
 			s.occ_since.erase(tid)
 	if b is int:
 		for t in _between(a, b).filter(func(t): return t["kind"] == "Spare"):
 			s.treaties.erase(t)
+
+
+## Are x and y the two sides a and b? A side is a seat number or an old kingdom's name, which can't be compared directly.
+static func _pair(x: Variant, y: Variant, a: Variant, b: Variant) -> bool:
+	return (is_same(x, a) and is_same(y, b)) or (is_same(x, b) and is_same(y, a))
 
 
 ## A war ended by deal.
@@ -951,8 +937,6 @@ func _peace_value(p: PlayerState, y: Dictionary, gaining: bool) -> float:
 			return float(_t()["reparations"]["gold"]) * c["later"]
 		"honours":
 			return c["honours_won"] if gaining else c["honours_lost"]
-		"settle":
-			return c["settle"]
 		"embargo":
 			return c["embargo_enemy"] if rules.at_war(p.pid, int(y["against"])) else c["embargo"]
 	return 0.0

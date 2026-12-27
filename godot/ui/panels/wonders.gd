@@ -266,7 +266,7 @@ static func _kingdoms(g, box: Control, p: PlayerState) -> void:
 	var q: Dictionary = Content.table("KINGDOMS")
 	if s.minors.is_empty():
 		return
-	g._h(box, "The old kingdoms", 18)
+	g._h(box, "Old kingdoms and free cities", 18)
 	var grid := GridContainer.new()
 	grid.name = "Kingdoms"
 	grid.columns = 2
@@ -281,7 +281,7 @@ static func _kingdoms(g, box: Control, p: PlayerState) -> void:
 	for k in names:
 		var seen := _seen(s, p, k)
 		var lands: Array = king.territories(k) if seen else []
-		var name := FM.label(Names.kingdom(k), 13, FM.INK, "strong")
+		var name := FM.label(Names.kingdom(k).trim_prefix("the "), 13, FM.INK, "strong")
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name.clip_text = true
 		name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -309,8 +309,8 @@ static func _kingdoms(g, box: Control, p: PlayerState) -> void:
 		row.add_child(_small(g, "gold", "Pay", "Pay %d" % q["arrears_gold"], king.why_arrears(p, k), {"type": "arrears", "kingdom": k},
 			"%d Gold of arrears buys +%d standing and +%d Reputation." % [q["arrears_gold"], q["arrears_relation"], q["arrears_reputation"]]))
 		row.add_child(_small(g, "kingdom", "Annex", "Annex %d" % king.annex_cost(k) if seen else "Annex", king.why_annex(p, k), {"type": "annex", "kingdom": k},
-			"A Patron at %d for %d rounds may annex a kingdom of %d territories or fewer.%s" % [q["annex_at"], q["annex_rounds"], q["annex_max"],
-			" It costs %d Gold." % king.annex_cost(k) if seen else ""]))
+			"A Patron at %d for %d rounds may annex a %s of %d territories or fewer.%s" % [q["annex_at"], q["annex_rounds"],
+			"free city" if king.is_city(k) else "kingdom", q["annex_max"], " It costs %d Gold." % king.annex_cost(k) if seen else ""]))
 		var tile := Bits.tile(row)
 		tile.add_theme_stylebox_override("panel", FM.box("panel_single", 8, 3))
 		grid.add_child(tile)

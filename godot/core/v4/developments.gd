@@ -1,11 +1,16 @@
-## Developments: the buildings in each territory's slots, the offer printed on each region card, what they yield and
-## what they change when the card is played. Data: data/v4/developments.json.
+## Developments: the buildings in each territory's slots, what they yield, what they change when the card is played,
+## and the Develop action (pay, then see plans; a Fort; Rail). Data: data/v4/developments.json.
 extends RefCounted
 
 const Names := preload("res://ui/names.gd")
 
+const FORT := "Fort"
+const RAIL := "Rail"
+
 var s: GameState
 var rules
+var drawn_plans: Array = []      # what the order under way drew, for its log entry
+var replayed: Array = []         # what the planner drew, when its order is replayed: the same three come up
 
 
 func _init(state: GameState, r) -> void:
@@ -17,7 +22,7 @@ static func data(id: String) -> Dictionary:
 	return Content.table("DEVELOPMENTS").get(id, {})
 
 
-## Some towns come with a building; then every held region card gets its first offer.
+## Some towns come with a building.
 func setup() -> void:
 	var table: Dictionary = rules.q["prebuilt"]
 	var tids: Array = s.T.keys()
@@ -26,19 +31,9 @@ func setup() -> void:
 		var type: String = s.TTYPE.get(tid, "")
 		if table.has(type) and posmod(hash([s.world_seed, tid, "prebuilt"]), 100) < int(float(rules.q["prebuilt_share"]) * 100.0):
 			s.prebuilt[tid] = table[type]
-	for n in s.region_names:
-		if s.regions[n]["owner"] >= 0:
-			refill(s.regions[n])
 
 
 # ================================================================== what stands where
-## Is a Mine here a coal mine? Coal and oil country always is; elsewhere the world decides.
-func is_coal(tid: String) -> bool:
-	if s.regions[s.T[tid]["h"]]["feat"] in ["Coal", "Oil"]:
-		return true
-	return posmod(hash([s.world_seed, tid, "coal"]), 100) < int(float(Content.table("PEOPLE")["coal_share"]) * 100.0)
-
-
 ## The standing developments of a territory, in build order.
 func built(tid: String) -> Array:
 	return s.devs.get(tid, []).filter(func(d): return not d["ruin"])
@@ -56,10 +51,57 @@ func newest(tid: String) -> Dictionary:
 
 ## How many developments may be built in a territory.
 func slots(tid: String) -> int:
-	var by: Dictionary = Content.table("PEOPLE")["slots"]
-	if s.TTYPE.get(tid, "") == "Capital":
-		return int(by["Capital"])
-	return int(by["town" if rules.ppl.is_town(tid) else "land"])
+	return int(Content.table("PEOPLE")["slots"][rank(tid)])
+
+
+## What people the land holds and how much may be built on it: "seat", "Capital", "place", "rich" or "land".
+func rank(tid: String) -> String:
+	if s.cities.has(tid):
+		return "seat"
+	var place: String = s.TTYPE.get(tid, "")
+	if place != "":
+		return "Capital" if place == "Capital" else "place"
+	var sum := 0
+	for g in s.land_out.get(tid, {}):
+		sum += int(s.land_out[tid][g])
+	return "rich" if sum >= int(Content.table("LAND")["points"]["rich"]) else "land"
+
+
+## Does the land itself give `good`?
+func makes(tid: String, good: String) -> bool:
+	return int(s.land_out.get(tid, {}).get(good, 0)) > 0
+
+
+## The good the land gives most of ("" with none); ties go by the order of LAND "goods".
+func main_good(tid: String) -> String:
+	return main_of(s, tid)
+
+
+static func main_of(state, tid: String) -> String:
+	var out: Dictionary = state.land_out.get(tid, {})
+	var best := ""
+	for g in Content.table("LAND")["goods"]:
+		if int(out.get(g, 0)) > int(out.get(best, 0)):
+			best = g
+	return best
+
+
+## The name the pictures and models of a territory go by: its place, else what it mostly makes.
+static func look(state, tid: String) -> String:
+	var place: String = state.TTYPE.get(tid, "")
+	if place != "":
+		return {"Market": "Market Town", "University": "University Town", "Cathedral": "Cathedral Town",
+			"Garrison": "Garrison Town"}.get(place, place)
+	var ground: String = state.TT.get(tid, "plains")
+	var high := ground in ["hills", "mountains"]
+	match main_of(state, tid):
+		"Grain": return "Pasture" if ground in ["steppe", "hills"] else "Farmland"
+		"Materiel": return "Mine" if high else "Foundry"
+		"Fuel": return "Mine" if high else "Forest"
+		"Luxuries": return "Plantation"
+		"works": return "Mill Town"
+		"gold": return "Market Town"
+	return ""
 
 
 ## Does this territory have `id` already, standing or under way?
@@ -67,8 +109,14 @@ func _has(tid: String, id: String) -> bool:
 	return s.prebuilt.get(tid, "") == id or built(tid).any(func(d): return d["id"] == id) or _planned(tid).any(func(x): return x["what"] == id)
 
 
+## Does the holding's Fort stand here? It is a mark on the holding, but it fills a slot.
+func forted(tid: String) -> bool:
+	var r: Dictionary = s.regions[s.T[tid]["h"]]
+	return r.get("fort", "") == tid and r["imps"].has(FORT)
+
+
 func free_slot(tid: String) -> bool:
-	return built(tid).size() + _planned(tid).size() < slots(tid)
+	return built(tid).size() + _planned(tid).size() + (1 if forted(tid) else 0) < slots(tid)
 
 
 ## The development projects open on a territory.
@@ -97,7 +145,8 @@ func working(tid: String) -> Array:
 
 func _dormant(d: Dictionary, tid: String) -> bool:
 	var owner: int = rules.owner_of(tid)
-	return data(d["id"]).get("national", false) and owner >= 0 and s.players[owner].civ != s.players[d["by"]].civ
+	# "by" -1: it stood in a city-state before anyone built it
+	return data(d["id"]).get("national", false) and owner >= 0 and int(d["by"]) >= 0 and s.players[owner].civ != s.players[d["by"]].civ
 
 
 ## Does a development need people: a Yield that gives something?
@@ -125,8 +174,6 @@ func effects(r: Dictionary, key: String) -> Array:
 		ids.append_array(working(tid))
 	if rules.tm.whole(r) and r.get("charter", "") != "":
 		ids.append(r["charter"])
-	if r.get("extra", "") != "":
-		ids.append(r["extra"])
 	var out: Array = []
 	for id in ids:
 		var e: Dictionary = data(id).get("effect", {})
@@ -142,17 +189,9 @@ func total(r: Dictionary, key: String) -> int:
 	return n
 
 
-## What a territory gives by its type: base output, the small Works of a town, coal in place of ore.
+## What the land itself gives.
 func base_out(tid: String) -> Dictionary:
-	var type: String = s.TTYPE.get(tid, "")
-	var out := {}
-	_add(out, Content.table("TYPES").get(type, {}).get("out", {}))
-	if type == "Capital" or rules.ppl.is_town(tid):
-		_add(out, {"works": int(Content.table("PEOPLE")["base_works"])})
-	if s.coal.has(tid) and type == "Mine" and out.has("Materiel"):
-		out["Fuel"] = out["Materiel"]
-		out.erase("Materiel")
-	return out
+	return s.land_out.get(tid, {}).duplicate()
 
 
 ## What a territory pays its owner at Upkeep. Restless, occupied and besieged land pays nothing into the nation.
@@ -160,10 +199,13 @@ func territory_output(tid: String) -> Dictionary:
 	return {} if rules.ppl.besieged(tid) else raw_output(tid)
 
 
-## Does a Rebellious estate keep this type of land from working?
+## Does a Rebellious estate keep this land from working? By its place or what it mostly makes.
 func struck(tid: String) -> bool:
 	var owner: int = rules.owner_of(tid)
-	return owner >= 0 and rules.estate_effect(s.players[owner], "strike:" + s.TTYPE.get(tid, "")) > 0
+	if owner < 0:
+		return false
+	var p: PlayerState = s.players[owner]
+	return rules.estate_effect(p, "strike:" + s.TTYPE.get(tid, "")) + rules.estate_effect(p, "strike:" + main_good(tid)) > 0
 
 
 ## The same, siege or no siege: base output plus the Yields that are staffed and fuelled.
@@ -173,7 +215,7 @@ func raw_output(tid: String) -> Dictionary:
 		return out
 	_add(out, base_out(tid))
 	var owner: int = rules.owner_of(tid)
-	if s.TTYPE.get(tid, "") == "Foundry" and owner >= 0:
+	if owner >= 0 and main_good(tid) == "Materiel":
 		_add(out, {"Materiel": rules.law(s.players[owner], "foundry_out")})
 	var running := working(tid)
 	for y in rules.ppl.staffing(tid):
@@ -216,188 +258,140 @@ func on_play(p: PlayerState, r: Dictionary, action: String) -> void:
 	rules.draw(p, cards)
 
 
-## Buildings already on this card (what came with the land is free and uses no slot).
+## Developments already in this holding (a Fort and rail are not counted).
 func count(r: Dictionary) -> int:
 	var n := 0
 	for tid in r["terr"]:
 		n += built(tid).size()
-	for slot in ["charter", "extra"]:
-		if r.get(slot, "") != "":
-			n += 1
+	if r.get("charter", "") != "":
+		n += 1
 	return n
 
 
-## The price of the next development on this card (projects under way count); a ruined territory rebuilds at half.
-func cost(r: Dictionary, tid := "") -> Dictionary:
-	var table: Array = Content.table("DEV_COST")
-	var open: int = s.projects.filter(func(x): return x["kind"] == "develop" and x["region"] == r["name"]).size()
-	var base: Dictionary = table[mini(count(r) + open, table.size() - 1)]
-	var off: Array = effects(r, "develop_off")
+## Plans paid for and not yet built: open projects and unanswered choices.
+func _coming(r: Dictionary) -> int:
+	var n: int = s.projects.filter(func(x): return x["kind"] == "develop" and x["region"] == r["name"] and not x["what"] in [FORT, RAIL]).size()
 	var owner := int(r.get("owner", -1))
-	var estate: int = rules.est.effect(s.players[owner], "develop_off") if rules.est != null and owner >= 0 else 0
-	var ruin: bool = tid != "" and not ruined(tid).is_empty()
+	if owner >= 0:
+		n += s.players[owner].pending.filter(func(c): return c["kind"] == "plans" and c["ctx"]["region"] == r["name"]).size()
+	return n
+
+
+## What laws, estates and buildings take from every Develop choice here.
+func _off(r: Dictionary) -> Dictionary:
 	var out := {}
-	for k in base:
-		var v := int(base[k])
-		if ruin:
-			v = ceili(v * float(rules.q["ruin_share"]))
-		for o in off:
-			v -= int(o.get(k, 0))
-		if k == "works" and estate != 0:
-			v = maxi(1, v - estate)
+	var owner := int(r.get("owner", -1))
+	if owner >= 0:
+		var p: PlayerState = s.players[owner]
+		var works := 0
+		for key in ["build_off", "develop_off"]:
+			works += rules.law(p, key) + rules.estate_effect(p, key)
+		if works != 0:
+			out["works"] = works
+	for o in effects(r, "develop_off"):
+		for k in o:
+			out[k] = int(out.get(k, 0)) + int(o[k])
+	return out
+
+
+func _less(r: Dictionary, price: Dictionary) -> Dictionary:
+	var off := _off(r)
+	var out := {}
+	for k in price:
+		var v := int(price[k]) - int(off.get(k, 0))
+		if k == "works":
+			v = maxi(1, v)
 		if v > 0:
 			out[k] = v
 	return out
 
 
+## Is every place still free to build on in this holding a ruin?
+func _ruins_only(r: Dictionary) -> bool:
+	var found := false
+	for tid in r["terr"]:
+		var free: int = slots(tid) - built(tid).size() - _planned(tid).size() - (1 if forted(tid) else 0)
+		if s.occ.has(tid) or free <= 0:
+			continue
+		if ruined(tid).size() < free:
+			return false
+		found = true
+	return found
+
+
+## The price of new plans for this holding.
+func plan_price(r: Dictionary) -> Dictionary:
+	var table: Array = Content.table("DEV_COST")
+	var base: Dictionary = table[mini(count(r) + _coming(r), table.size() - 1)]
+	if _ruins_only(r):
+		var half := {}
+		for k in base:
+			half[k] = ceili(int(base[k]) * float(rules.q["ruin_share"]))
+		base = half
+	return _less(r, base)
+
+
 func fits(id: String, tid: String) -> bool:
 	var types: Array = data(id).get("types", [])
-	return types.has("*") or types.has(s.TTYPE.get(tid, ""))
+	var place: String = s.TTYPE.get(tid, "")
+	return types.has("*") or (place != "" and types.has(place)) or types.any(func(g): return makes(tid, g))
 
 
-## Which card slot would take `id` without a territory: "charter", "extra" (the (+) upgrade) or "".
-func card_slot(p: PlayerState, r: Dictionary, id: String) -> String:
+# ================================================================== plans
+## Can `id` still go on tid ("" = the holding's charter slot)?
+func can_stand(p: PlayerState, r: Dictionary, id: String, tid: String) -> bool:
+	if r.get("owner", -1) != p.pid or r.get("gone", false) or not _known(p, id):
+		return false
+	if data(id)["types"].has("charter"):
+		return tid == "" and rules.tm.whole(r) and r.get("charter", "") == "" \
+			and not s.projects.any(func(x): return x["kind"] == "develop" and x["tid"] == "" and x["region"] == r["name"] and x["into"] == "charter")
+	return r["terr"].has(tid) and not s.occ.has(tid) and free_slot(tid) and not _has(tid, id) and fits(id, tid)
+
+
+## National and estate developments are drawn only once unlocked.
+func _known(p: PlayerState, id: String) -> bool:
 	var d := data(id)
-	var taken: Array = s.projects.filter(func(x): return x["kind"] == "develop" and x["tid"] == "" and x["region"] == r["name"]).map(
-		func(x): return x["into"])
-	if d.get("types", []).has("charter"):
-		if rules.tm.whole(r) and r.get("charter", "") == "" and not taken.has("charter"):
-			return "charter"
-	if d.get("family", "") == "rider" and r.get("extra", "") == "" and not taken.has("extra") \
-			and p.upgrades.get("R:" + String(r["name"]), "") == "plus":
-		return "extra"
-	return ""
+	return not d.is_empty() and (not (d.get("locked", false) or d.get("national", false)) or p.unlocked.has(id))
 
 
-## Why `id` can't go on tid ("" = the card's own slot), or "" if it can. Price is not checked here.
-func why_not(p: PlayerState, r: Dictionary, id: String, tid: String) -> String:
-	if r.get("owner", -1) != p.pid:
-		return "You don't hold this region."
-	if not r.get("offer", []).has(id):
-		return "Not offered on this card."
-	if tid == "":
-		return "" if card_slot(p, r, id) != "" else "It needs a free card slot (own the whole region)."
-	if not r["terr"].has(tid):
-		return "That territory is not yours."
-	if s.occ.has(tid):
-		return "That territory is occupied."
-	if not free_slot(tid):
-		return "No free building place there."
-	if _has(tid, id):
-		return "That territory already has one."
-	if not fits(id, tid):
-		return "It doesn't suit this territory."
-	return ""
-
-
-## Can p pay for it now, or at least open it as a project?
-func can_build(p: PlayerState, r: Dictionary, id: String, tid: String, free := false) -> bool:
-	if why_not(p, r, id, tid) != "":
-		return false
-	return free or rules.ppl.can_pay_at(p, tid, cost(r, tid)) or rules.ppl.may_start(p, tid, cost(r, tid)) == ""
-
-
-## Build an offered development, or open it as a project when the Works are short. It works from next round.
-func build(p: PlayerState, r: Dictionary, id: String, tid: String, free := false) -> bool:
-	if not can_build(p, r, id, tid, free):
-		return false
-	var slot := card_slot(p, r, id) if tid == "" else ""
-	var price := cost(r, tid)
-	if not free and not rules.ppl.can_pay_at(p, tid, price):
-		if not rules.ppl.start(p, {"kind": "develop", "tid": tid, "region": r["name"], "what": id, "into": slot, "cost": price}):
-			return false
-		r["offer"].erase(id)
-		refill(r)
-		return true
-	if not free:
-		rules.ppl.pay_at(p, tid, price)
-	_place(p, r, id, tid, slot)
-	r["offer"].erase(id)
-	refill(r)
-	return true
-
-
-## A development project is complete.
-func finish(p: PlayerState, project: Dictionary) -> void:
-	var tid: String = project["tid"]
-	var r: Dictionary = s.regions[s.T[tid]["h"] if tid != "" else project["region"]]
-	_place(p, r, project["what"], tid, project["into"])
-
-
-func _place(p: PlayerState, r: Dictionary, id: String, tid: String, slot: String) -> void:
-	if tid == "":
-		r[slot] = id
-	else:
-		var stands: Array = s.devs.get(tid, [])
-		var ruins := ruined(tid)
-		if not ruins.is_empty():
-			stands.erase(ruins[0])
-		stands.append({"id": id, "by": p.pid, "from": s.turn + 1, "ruin": false, "cold": false})
-		s.devs[tid] = stands
-		# a new building draws a new person, so it starts at least partly working
-		if rules.ppl.food(p)["spare"] > 0:
-			rules.ppl.add(tid, 1)
-	var type: String = s.TTYPE.get(tid, "")
-	rules.event("built", p.pid, {"id": id, "tid": tid, "family": estate_family(id), "type": type})
-	s.emit("built", {"pid": p.pid, "at": tid if tid != "" else r["name"], "text": "%s builds a %s in %s" % [p.civ, id, Names.place(r["name"])]})
-
-
-## The family as the estates see it: a military building counts as a Rider.
-static func estate_family(id: String) -> String:
-	var family: String = data(id).get("family", "")
-	return "rider" if family == "military" else family
-
-
-## Keep the developments on offer: one anchor set by the land, at least one military building while one can be built
-## here, the rest drawn by rarity.
-func refill(r: Dictionary) -> void:
-	if r["owner"] < 0 or r["terr"].is_empty():
-		r["offer"] = []
-		return
-	var p: PlayerState = s.players[r["owner"]]
-	var tids: Array = r["terr"].keys()
+## Every development that could be built in this holding now: id -> the places it may stand on.
+func possible(p: PlayerState, r: Dictionary) -> Dictionary:
+	var out := {}
+	var tids: Array = r.get("terr", {}).keys()
 	tids.sort()
-	var offer: Array = r.get("offer", []).filter(func(id): return _offerable(p, r, id, tids))
-	r["drawn"] = int(r.get("drawn", 0)) + 1
+	var ids: Array = Content.table("DEVELOPMENTS").keys()
+	ids.sort()
+	for id in ids:
+		var at: Array = ([""] + tids).filter(func(t): return can_stand(p, r, id, t))
+		if not at.is_empty():
+			out[id] = at
+	return out
+
+
+## The `nth` draw of plans for this holding this round: [{"id", "tids"}]. Seeded, so the planner's copy, the replay and
+## the host draw alike.
+func plans(p: PlayerState, r: Dictionary, nth: int, see := 0, free := false) -> Array:
+	var all := possible(p, r)
+	var pool: Array = all.keys()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([s.secret_seed, s.turn, p.pid, r["name"], r["drawn"], "offer"])
-	var anchors := _anchors(p, r, tids)
-	var size := int(rules.q["dev_offer"])
-	if not offer.any(func(id): return anchors.has(id)) and not anchors.is_empty():
-		if offer.size() >= size:
-			offer.pop_back()
-		offer.push_front(anchors[rng.randi_range(0, anchors.size() - 1)])
-	var pool: Array = Content.table("DEVELOPMENTS").keys().filter(func(id): return not offer.has(id) and _offerable(p, r, id, tids))
-	pool.sort()
+	rng.seed = hash([s.secret_seed, s.turn, p.pid, r["name"], nth, free, "plans"])
 	var weights: Dictionary = Content.table("DEV_RARITY")
-	var arms: Array = Content.table("DEVELOPMENTS").keys().filter(func(id): return _arms_here(p, r, id, tids))
-	arms.sort()
-	if not arms.is_empty() and not offer.any(func(id): return arms.has(id)):
-		# one with nowhere left to stand makes way first, else the last that is no anchor
-		var out := -1
-		for i in offer.size():
-			if data(offer[i])["family"] == "military":
-				out = i
-		if out < 0 and offer.size() >= size:
-			for i in offer.size():
-				if not anchors.has(offer[i]):
-					out = i
-		if out >= 0:
-			offer.remove_at(out)
-		var arm := _draw(rng, weights, arms)
-		offer.insert(mini(1, offer.size()), arm)
-		pool.erase(arm)
-	while offer.size() < size and not pool.is_empty():
-		var pick := _draw(rng, weights, pool)
-		offer.append(pick)
-		pool.erase(pick)
-	r["offer"] = offer
-
-
-## A military building with a territory of this card to stand in.
-func _arms_here(p: PlayerState, r: Dictionary, id: String, tids: Array) -> bool:
-	return data(id).get("family", "") == "military" and _offerable(p, r, id, tids) \
-		and tids.any(func(t): return fits(id, t) and not s.occ.has(t) and free_slot(t) and not _has(t, id))
+	var size: int = see if see > 0 else int(rules.q["develop"]["see"])
+	var picked: Array = []
+	var armed: bool = r["terr"].keys().any(func(t): return (working(t) + _planned(t).map(func(x): return x["what"])).any(
+		func(id): return data(id).get("family", "") == "military"))
+	var arms: Array = pool.filter(func(id): return data(id)["family"] == "military")
+	if not armed and not arms.is_empty():
+		picked.append(_draw(rng, weights, arms))
+	var national: Array = pool.filter(func(id): return data(id).get("national", false) and not picked.has(id))
+	if not national.is_empty() and picked.size() < size and not picked.any(func(id): return data(id).get("national", false)):
+		picked.append(national[rng.randi_range(0, national.size() - 1)])
+	var rest: Array = pool.filter(func(id): return not picked.has(id))
+	while picked.size() < size and not rest.is_empty():
+		var id := _draw(rng, weights, rest)
+		picked.append(id)
+		rest.erase(id)
+	return picked.map(func(id): return {"id": id, "tids": all[id]})
 
 
 func _draw(rng: RandomNumberGenerator, weights: Dictionary, pool: Array) -> String:
@@ -417,26 +411,207 @@ func _rarity(rng: RandomNumberGenerator, weights: Dictionary) -> String:
 	return "common"
 
 
-## National and estate developments are offered only once unlocked.
-func _offerable(p: PlayerState, r: Dictionary, id: String, tids: Array) -> bool:
-	var d := data(id)
-	if d.is_empty() or (d.get("locked", false) or d.get("national", false)) and not p.unlocked.has(id):
-		return false
-	if d["types"].has("charter"):
-		return r.get("charter", "") == "" and rules.tm.whole(r)
-	return tids.any(func(t): return fits(id, t))
+## Which draw this is, counted apart for paid and free ones: free ones happen on the real game, paid ones on a plan.
+func _next(p: PlayerState, r: Dictionary, free: bool) -> int:
+	var counts: Dictionary = p.boons.get_or_add("plans", {})
+	var key := "%s|%s" % [r["name"], free]
+	var had: Array = counts.get(key, [0, 0])
+	var n: int = had[1] if had[0] == s.turn else 0
+	counts[key] = [s.turn, n + 1]
+	return n
 
 
-func _anchors(p: PlayerState, r: Dictionary, tids: Array) -> Array:
-	var own: Array = p.unlocked.filter(func(id): return data(id).get("national", false) and _offerable(p, r, id, tids))
-	if not own.is_empty():
-		return own
-	var out: Array = []
-	for t in tids:
-		for id in Content.table("DEV_ANCHORS").get(s.TTYPE.get(t, ""), []):
-			if not out.has(id) and _offerable(p, r, id, tids):
-				out.append(id)
+# ================================================================== the Develop action
+## Territories of the holding that have no rail.
+func unrailed(r: Dictionary) -> Array:
+	var out: Array = r["terr"].keys().filter(func(t): return not s.mhex.hexes_of.get(t, []).any(func(i): return s.rail.has(i)))
+	out.sort()
 	return out
+
+
+## What screens and computers ask first: {"price", "why", "project"} of developing r by `what` ("plans", "fort", "rail").
+## bonus, from a card or a reward: {"free", "gold": n, "works_only", "no": good, "see": n, "extra": Works the play brings}.
+func check(p: PlayerState, r: Dictionary, what: String, tid: String = "", bonus: Dictionary = {}) -> Dictionary:
+	var out := {"price": {}, "why": "", "project": false}
+	if r.is_empty() or r.get("gone", false) or r.get("owner", -1) != p.pid:
+		out["why"] = "You don't hold this region."
+		return out
+	var prices: Dictionary = rules.q["develop"]
+	var here: Array = s.projects.filter(func(x): return x["kind"] == "develop" and x["region"] == r["name"])
+	match what:
+		"plans":
+			out["price"] = plan_price(r)
+			if possible(p, r).is_empty():
+				out["why"] = "No free building place"
+		"fort":
+			out["price"] = _less(r, prices["fort"])
+			if not r["terr"].has(tid):
+				out["why"] = "Choose a territory."
+			elif s.occ.has(tid):
+				out["why"] = "That territory is occupied."
+			elif r["imps"].has(FORT) or here.any(func(x): return x["what"] == FORT):
+				out["why"] = "This region already has a Fort."
+			elif not free_slot(tid):
+				out["why"] = "No free building place there."
+		"rail":
+			out["price"] = _less(r, prices["rail"])
+			var lack := unrailed(r)
+			if here.any(func(x): return x["what"] == RAIL):
+				out["why"] = "Already under way."
+			elif lack.is_empty():
+				out["why"] = "All its land has rail."
+			elif lack.all(func(t): return s.occ.has(t)):
+				out["why"] = "That territory is occupied."
+		_:
+			out["why"] = "Choose what to develop."
+	if bonus.get("works_only", false):
+		out["price"] = {"works": out["price"].get("works", 1)}
+	if bonus.has("no"):
+		out["price"].erase(bonus["no"])
+	if bonus.has("gold"):
+		out["price"] = {"gold": int(bonus["gold"])}
+	if bonus.get("free", false):
+		out["price"] = {}
+	if out["why"] == "":
+		var owed: Dictionary = out["price"].duplicate()
+		if int(bonus.get("extra", 0)) > 0 and owed.has("works"):
+			owed["works"] = maxi(0, int(owed["works"]) - int(bonus["extra"]))
+		out.merge(rules._price_or_project(p, tid if what == "fort" else "", owed), true)
+	return out
+
+
+## Pay, then draw the plans (the choice waits in p.pending), or raise a Fort or lay Rail. A price the Works can't meet
+## opens a project: goods now, labour later.
+func develop(p: PlayerState, r: Dictionary, what: String, tid: String = "", bonus: Dictionary = {}) -> bool:
+	var c := check(p, r, what, tid, bonus)
+	if c["why"] != "":
+		return false
+	var price: Dictionary = c["price"]
+	var at: String = tid if what == "fort" else ""
+	if what == "plans":
+		var free: bool = bonus.get("free", false) or bonus.has("gold")
+		var nth := _next(p, r, free)
+		var options: Array = replayed.duplicate(true) if not replayed.is_empty() else plans(p, r, nth, int(bonus.get("see", 0)), free)
+		if options.is_empty() or not rules.ppl.pay_at(p, "", rules.ppl._goods(price) if c["project"] else price):
+			return false
+		drawn_plans = options.duplicate(true)
+		p.pending.push_front({"kind": "plans", "options": options, "ctx": {"module": "dev", "region": r["name"],
+			"price": price, "free": free, "nth": nth, "project": c["project"]}})
+		return true
+	if c["project"]:
+		return rules.ppl.start(p, {"kind": "develop", "tid": at, "region": r["name"], "what": FORT if what == "fort" else RAIL,
+			"into": "", "cost": price})
+	if not rules.ppl.pay_at(p, at, price):
+		return false
+	_raise(p, r, FORT if what == "fort" else RAIL, at)
+	return true
+
+
+## A free or bought Develop: the same plans. A computer picks at once.
+func grant(p: PlayerState, r: Dictionary, bonus: Dictionary = {"free": true}) -> bool:
+	if not develop(p, r, "plans", "", bonus):
+		return false
+	if p.is_cpu:
+		var pick := cpu_pick(p)
+		choose_plan(p, pick["index"], pick["picks"])
+	return true
+
+
+## A computer's answer to the oldest plans choice, as the order takes it.
+func cpu_pick(p: PlayerState) -> Dictionary:
+	var ch: Dictionary = p.pending[0]
+	var pick = rules.decide(p, "plans", ch["options"], ch["ctx"])
+	if pick is Dictionary and pick.has("index"):
+		return {"index": int(pick["index"]), "picks": [pick["tid"]]}
+	return {"index": 0, "picks": []}
+
+
+## Build one of the drawn plans; no picks = its first place. It can't be declined. `strict`: a replayed order, which
+## is refunded rather than moved when its land is gone.
+func choose_plan(p: PlayerState, idx: int, picks: Array = [], strict := false) -> bool:
+	if p.pending.is_empty() or p.pending[0]["kind"] != "plans":
+		return false
+	var ch: Dictionary = p.pending[0]
+	var ctx: Dictionary = ch["ctx"]
+	var r: Dictionary = s.regions.get(ctx["region"], {})
+	var open: Array = ch["options"].map(func(o): return o["tids"].filter(func(t): return can_stand(p, r, o["id"], t)))
+	var stuck: bool = open.all(func(x): return x.is_empty())
+	if idx < 0 or idx >= ch["options"].size():
+		return false
+	var want = picks[0] if not picks.is_empty() else null
+	if want == null:
+		if open[idx].is_empty() and not stuck:
+			idx = open.find(open.filter(func(x): return not x.is_empty())[0])
+		want = open[idx][0] if not open[idx].is_empty() else null
+	if want == null or not open[idx].has(want):
+		if not strict and not stuck:
+			return false
+		p.pending.pop_front()
+		var paid: Dictionary = rules.ppl._goods(ctx["price"]) if ctx["project"] else ctx["price"]
+		for k in paid:
+			rules.gain(p, k, paid[k])
+		s.emit("built", {"pid": p.pid, "private": true, "at": ctx["region"], "text": "%s's plans come to nothing" % p.civ})
+		return false
+	p.pending.pop_front()
+	var id: String = ch["options"][idx]["id"]
+	if ctx["project"]:
+		rules.ppl.open(p, {"kind": "develop", "tid": want, "region": r["name"], "what": id,
+			"into": "charter" if want == "" else "", "cost": ctx["price"]})
+	else:
+		_place(p, r, id, want, "charter" if want == "" else "")
+	return true
+
+
+## A Fort on tid, or Rail over all the holding's land that lacks it.
+func _raise(p: PlayerState, r: Dictionary, what: String, tid: String) -> void:
+	if what == FORT:
+		var h: Dictionary = s.regions[s.T[tid]["h"]]
+		if h["imps"].has(FORT):
+			return
+		h["imps"].append(FORT)
+		h["fort"] = tid
+	else:
+		var laid: Array = unrailed(r).filter(func(t): return not s.occ.has(t))
+		for t in laid:
+			rules.ter.lay_rail({"terr": {t: true}})
+			rules.event("rail_built", p.pid, {"tid": t})
+		if not laid.is_empty():
+			r["rail"] = true
+	s.emit("built", {"pid": p.pid, "at": tid if tid != "" else r["name"],
+		"text": "%s %s in %s" % [p.civ, "raises a Fort" if what == FORT else "lays rail", Names.place(r["name"])]})
+
+
+## A development project is complete.
+func finish(p: PlayerState, project: Dictionary) -> void:
+	var tid: String = project["tid"]
+	var r: Dictionary = s.regions[s.T[tid]["h"] if tid != "" else project["region"]]
+	if project["what"] in [FORT, RAIL]:
+		_raise(p, r, project["what"], tid)
+	else:
+		_place(p, r, project["what"], tid, project["into"])
+
+
+func _place(p: PlayerState, r: Dictionary, id: String, tid: String, slot: String) -> void:
+	if tid == "":
+		r[slot] = id
+	else:
+		var stands: Array = s.devs.get(tid, [])
+		var ruins := ruined(tid)
+		if not ruins.is_empty():
+			stands.erase(ruins[0])
+		stands.append({"id": id, "by": p.pid, "from": s.turn + 1, "ruin": false, "cold": false})
+		s.devs[tid] = stands
+		# a new building draws a new person, so it starts at least partly working
+		if rules.ppl.food(p)["spare"] > 0:
+			rules.ppl.add(tid, 1)
+	rules.event("built", p.pid, {"id": id, "tid": tid, "family": estate_family(id), "goods": s.land_out.get(tid, {}).keys()})
+	s.emit("built", {"pid": p.pid, "at": tid if tid != "" else r["name"], "text": "%s builds a %s in %s" % [p.civ, id, Names.place(r["name"])]})
+
+
+## The family as the estates see it: a military building counts as a Rider.
+static func estate_family(id: String) -> String:
+	var family: String = data(id).get("family", "")
+	return "rider" if family == "military" else family
 
 
 ## Ruin one standing development (the newest unless `id` names one) and drop what was being built there.

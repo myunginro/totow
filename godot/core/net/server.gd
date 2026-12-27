@@ -588,10 +588,6 @@ func _do(pid: int, kind: String, args: Dictionary) -> String:
 			var why: String = copy.check_play(p, card, action, arg)["why"]
 			if why != "":
 				return why
-		"build":
-			var why: String = copy.check_build(p, args["what"], args["tid"], args.get("into", ""))["why"]
-			if why != "":
-				return why
 		"offer":
 			args["offer"]["from"] = pid
 			var why: String = _locked("offer")
@@ -601,6 +597,10 @@ func _do(pid: int, kind: String, args: Dictionary) -> String:
 				return why
 		"answer":
 			var why: String = _locked("answer")
+			if why != "":
+				return why
+		"exchange":
+			var why: String = copy.why_no_exchange(p, args["give"], args["get"])
 			if why != "":
 				return why
 		"choice":
@@ -658,11 +658,9 @@ func _sane_play(r: Rules, p: PlayerState, card: String, action: String, arg: Dic
 			return false
 	if arg.has("unit") and not Content.table("UNITS4").has(arg["unit"]):
 		return false
-	if arg.get("id", "") != "" and not Content.table("DEVELOPMENTS").has(arg["id"]):
-		return false
 	if card.begins_with("R:") and not r.s.regions.has(card.substr(2)):
 		return false
-	if action == "develop" and arg.get("id", "") == "":
+	if action == "develop" and not arg.get("what", "") in ["plans", "fort", "rail"]:
 		return false
 	if action == "muster" and arg.get("units", []).is_empty():
 		return false
@@ -680,7 +678,7 @@ func _act(pid: int, kind: String, args: Dictionary) -> bool:
 	var mine: PlayerState = copy.s.players[pid]
 	if kind == "choice":
 		# a choice the real game isn't asking was made by this plan: it is an order like any other
-		if real.pending.is_empty() or (not mine.pending.is_empty() and mine.pending[0]["kind"] != real.pending[0]["kind"]):
+		if real.pending.is_empty() or (not mine.pending.is_empty() and not Match.same_choice(mine.pending[0], real.pending[0])):
 			return copy.order(mine, kind, args)
 		if real.pending[0]["kind"] == "supply" and not mine.pending.is_empty():
 			var kept := m.rules

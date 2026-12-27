@@ -180,8 +180,8 @@ func new_holding(geo: String, owner: int, src: Dictionary) -> Dictionary:
 		key = "%s~%d.%d" % [geo, owner, i]
 		i += 1
 	var h := src.duplicate(true)
-	h.merge({"name": key, "owner": owner, "level": 1, "imps": [], "enh": [], "city": "", "fort": "", "offer": [], "charter": "",
-		"extra": "", "garrison": [], "rail": false, "circle": {}, "terr": {}, "landmark": "", "gone": false, "alias": ""}, true)
+	h.merge({"name": key, "owner": owner, "level": 1, "imps": [], "enh": [], "city": "", "fort": "", "charter": "",
+		"garrison": [], "rail": false, "circle": {}, "terr": {}, "landmark": "", "gone": false, "alias": ""}, true)
 	s.regions[key] = h
 	if not s.region_names.has(key):
 		s.region_names.append(key)
@@ -204,7 +204,7 @@ func take_territory(p: PlayerState, tid: String, _how: String) -> void:
 		return
 	if mine.is_empty():
 		mine = new_holding(t["geo"], p.pid, old)
-		p.discard.append("R:" + mine["name"])
+		p.deck.append("R:" + mine["name"])            # on top of the deck: it comes to hand next round
 	_move(tid, old, mine)
 	_settled(tid, [mine, old])
 
@@ -251,7 +251,7 @@ func _move(tid: String, old: Dictionary, into: Dictionary) -> void:
 
 
 func _retire(old: Dictionary, into: Dictionary) -> void:
-	for slot in ["charter", "extra"]:
+	for slot in ["charter"]:
 		if into.get(slot, "") == "":
 			into[slot] = old.get(slot, "")
 	into["rail"] = into["rail"] or old["rail"]
@@ -268,16 +268,12 @@ func _retire(old: Dictionary, into: Dictionary) -> void:
 	s.region_names.erase(old["name"])
 
 
-## After land changes hands: the old owner's projects there are lost, marks are cleared, offers redrawn and the
+## After land changes hands: the old owner's projects there are lost, marks are cleared and the
 ## mini-hexes follow (sync_hexes gives newly settled land its first person).
-func _settled(tid: String, holdings: Array) -> void:
+func _settled(tid: String, _holdings: Array) -> void:
 	s.occ.erase(tid)
 	s.restless.erase(tid)
 	s.T[tid].erase("claimed")         # a Claim goes with the owner who made it
 	var owner: int = rules.owner_of(tid)
 	s.projects = s.projects.filter(func(j): return j["tid"] != tid or j["pid"] == owner)
-	if rules.dev != null:
-		for h in holdings:
-			if not h.get("gone", false):
-				rules.dev.refill(h)
 	rules.sync_hexes()

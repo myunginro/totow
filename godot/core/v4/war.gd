@@ -426,10 +426,14 @@ static func trainer(t: String) -> String:
 	return ""
 
 
+## What a card changes about the Muster being done: {"works_off": n, "any": no buildings asked}. Set around it by Rules.
+var terms: Dictionary = {}
+
+
 ## Why this region card can't raise t for want of a building ("" = it can).
 func why_not_raise(_p: PlayerState, r: Dictionary, t: String) -> String:
 	var need := trainer(t)
-	if need == "" or rules.dev == null:
+	if need == "" or rules.dev == null or terms.get("any", false):
 		return ""
 	var role: String = unit(t)["role"]
 	if rules.dev.effects(r, "trains").any(func(roles): return role in roles):
@@ -454,7 +458,7 @@ func muster_cost(r: Dictionary, t: String, tid: String) -> Dictionary:
 		for e in rules.dev.effects(r, "muster_off") + ([land] if not land.is_empty() else []):
 			if not e.has("tag") or e["tag"] in d["tags"]:
 				works -= int(e["works"])
-	works = maxi(1, works)
+	works = maxi(1, works - int(terms.get("works_off", 0)))
 	if p != null and not d.get("sea", false) and est.effect(p, "muster_double") > 0:
 		works *= 2
 	var out := {"works": works}
@@ -842,8 +846,12 @@ func garrison(tid: String, people: int = -1, foe: int = -1) -> Array:
 	var out: Array = []
 	for i in maxi(1, (rules.ppl.count(tid) if people < 0 else people) / int(rules.ppl.num("garrison_per"))):
 		out.append({"t": "Levy", "hp": 10.0})
-	if s.regions[s.T[tid]["h"]]["imps"].has("Fort") or s.TTYPE.get(tid, "") in ["Garrison Town", "Capital"]:
+	if s.regions[s.T[tid]["h"]]["imps"].has("Fort") or s.TTYPE.get(tid, "") in ["Garrison", "Capital"]:
 		out.append({"t": "Conscripts", "hp": 10.0})
+	# a free city keeps a standing guard at its seat
+	if h is String and s.cities.has(tid):
+		for i in int(Content.table("CITIES")["guard"]):
+			out.append({"t": "Conscripts", "hp": 10.0})
 	# the neighbours of a Conqueror arm against them
 	var titles: Variant = rules.get("titles")
 	if titles != null and foe >= 0 and h is int and h != foe and titles.has(foe, "Conqueror") and _neighbours(h, foe):
@@ -866,6 +874,8 @@ func walls(tid: String, developments := true) -> int:
 	var out := int(w.get(type, 0))
 	if imps.has("Fort"):
 		out = maxi(out, int(w["Fort"]))
+	if h is String and s.cities.has(tid):
+		out = maxi(out, int(Content.table("CITIES")["walls"]))
 	for id in (rules.dev.working(tid) if developments else []):
 		out += int(Content.table("DEVELOPMENTS").get(id, {}).get("effect", {}).get("walls", 0))
 	var won: Variant = rules.get("won")
@@ -894,10 +904,12 @@ func conquer(pid: int, tid: String) -> void:
 		rules.tm.take_territory(s.players[pid], tid, "conquest")
 		rules.event("territory_gained", pid, {"tid": tid, "how": "conquest"})
 		s.emit("war", {"pid": pid, "text": "%s takes %s from %s" % [s.players[pid].civ, Names.territory(s, tid), Names.kingdom(h)]})
+		if rules.get("king") != null and rules.king.is_city(h) and rules.get("iss") != null:        # townsfolk don't take to it
+			rules.iss.add(s.players[pid], "Disorder", tid)
 	elif h is int and h != pid and s.occ.get(tid, -1) != pid:
 		s.occ[tid] = pid
 		s.occ_since[tid] = s.turn
-		rules.event("occupied", h, {"tid": tid, "type": s.TTYPE.get(tid, ""), "by": pid})
+		rules.event("occupied", h, {"tid": tid, "goods": s.land_out.get(tid, {}).keys(), "by": pid})
 		var iss: Variant = rules.get("iss")
 		if iss != null:
 			iss.add(s.players[h], "Disorder", tid)

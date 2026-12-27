@@ -21,7 +21,7 @@ const ABOUT := [
 	["agent", ["intrigue", "operation", "Dossier"]],
 	["route", ["Caravan", "Merchantman", "merchant", "route"]],
 	["ship", ["at sea", "fleet", "Fleet", "warship", "ship"]],
-	["voyage", ["land at", "lands at", "coast", "voyage", "Border dispute"]],
+	["voyage", ["land at", "lands at", "coast", "voyage", "Settlers", "Homesteaders", "Colonists"]],
 	["muster", ["raises ", "Muster"]],
 	["restless", ["rebels", "Restless", "Issue", "deserts", "unrest", "Hunger", "hunger"]],
 	["wonders", ["finds ", "restores", "recovers", "relic"]],

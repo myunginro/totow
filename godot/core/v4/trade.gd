@@ -20,7 +20,7 @@ func _t() -> Dictionary:
 func slots(p: PlayerState) -> int:
 	var n: int = int(_t()["slots"]) + int(rules.est.effect(p, "route_slots")) + int(rules.law(p, "route_slot"))
 	for tid in rules.territories_of(p.pid):
-		if s.TTYPE.get(tid, "") in ["Market Town", "Harbour"]:
+		if s.TTYPE.get(tid, "") in ["Market", "Harbour"]:
 			n += 1
 	for r in s.owned(p.pid):
 		n += int(rules.dev.total(r, "slots"))
@@ -58,7 +58,7 @@ func _closed(pid: int, to: Variant) -> bool:
 
 ## The territory of holding r a route of this kind starts from, or "".
 func origin(p: PlayerState, r: Dictionary, sea: bool) -> String:
-	var type := "Harbour" if sea else "Market Town"
+	var type := "Harbour" if sea else "Market"
 	var tids: Array = r["terr"].keys()
 	tids.sort()
 	for tid in tids:
@@ -102,7 +102,8 @@ func destinations(p: PlayerState, r: Dictionary) -> Array:
 
 
 func _is_destination(p: PlayerState, tid: String) -> bool:
-	if not s.TTYPE.get(tid, "") in _t()["dest_types"] or rules.ppl.besieged(tid):
+	# a place always has something to buy; other land once a town has grown on it
+	if (s.TTYPE.get(tid, "") == "" and rules.ppl.count(tid) < int(_t()["dest_people"])) or rules.ppl.besieged(tid):
 		return false
 	var owner: Variant = rules.ter.holder(tid)
 	if owner == null or (owner is int and owner == p.pid) or _closed(p.pid, owner):
@@ -296,12 +297,14 @@ func _path(p: PlayerState, from: String, to: String, sea: bool) -> Array:
 func check(p: PlayerState, r: Dictionary, dest: Dictionary) -> String:
 	var sea: bool = dest.get("sea", false)
 	if origin(p, r, sea) == "":
-		return "Needs a Harbour free of blockade here" if sea else "Needs a Market Town here"
+		return "Needs a Harbour free of blockade here" if sea else "Needs a Market here"
 	if used(p) >= slots(p):
 		return "All your route slots are in use"
 	if not rules.can_pay(p, _t()["merchantman" if sea else "caravan"]):
 		return "Can't pay for a %s" % ("Merchantman" if sea else "Caravan")
-	if not s.T.has(dest.get("to", "")) or not _is_destination(p, dest["to"]):
+	# an online client can't count the people there: what the host offered it stands
+	var offered: bool = s.route_offers.get(r.get("name", ""), []).any(func(o): return o["to"] == dest.get("to", ""))
+	if not s.T.has(dest.get("to", "")) or not (offered or _is_destination(p, dest["to"])):
 		return "No route can go there"
 	return ""
 

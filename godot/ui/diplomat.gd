@@ -4,15 +4,16 @@
 extends PanelContainer
 
 const Names := preload("res://ui/names.gd")
+const Developments := preload("res://core/v4/developments.gd")
 const Bits := preload("res://ui/bits.gd")
 
 ## term -> [icon, word]
-const TERMS := {"goods": ["gold", "Goods"], "nap": ["pact", "Pact"], "end_war": ["peace", "Peace"], "border": ["alliance", "Border"],
-	"land": ["land", "Land"], "forgive": ["resolve", "Forgive"], "withdraw": ["move", "Withdraw"], "spare": ["raze", "Spare"],
+const TERMS := {"goods": ["gold", "Goods"], "nap": ["pact", "Pact"], "end_war": ["peace", "Peace"], "border": ["border", "Border"],
+	"land": ["land", "Land"], "forgive": ["forgive", "Forgive"], "withdraw": ["withdraw", "Withdraw"], "spare": ["spare", "Spare"],
 	"merchant": ["caravan", "Merchant"]}
 ## the peace terms -> [icon, word]
-const PEACE := {"claim": ["land", "Claim"], "reparations": ["debt", "Reparations"], "honours": ["honours", "Honours"],
-	"settle": ["route", "Border"], "embargo": ["embargo", "Embargo"]}
+const PEACE := {"claim": ["claim", "Claim"], "reparations": ["reparations", "Reparations"], "honours": ["honours", "Honours"],
+	"embargo": ["embargo", "Embargo"]}
 const FACES := ["chancery", "academy", "explorer", "merchants", "nobility", "press"]
 const W := 430.0
 
@@ -69,7 +70,7 @@ static func voices(g, list: Array, px := 40) -> Control:
 		if v["kind"] == "estate":
 			tex = ArtMap.estate(v["who"])
 		elif s.regions.has(v["who"]):
-			tex = FM.place(s.TTYPE.get(s.regions[v["who"]]["terr"].keys()[0], ""))
+			tex = FM.place(Developments.look(s, s.regions[v["who"]]["terr"].keys()[0]))
 		var who: String = v["who"] if v["kind"] == "estate" else Names.place(v["who"])
 		var mark := Feeling.new()
 		mark.up = v["feel"] > 0

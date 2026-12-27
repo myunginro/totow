@@ -4,6 +4,7 @@
 extends Control
 
 const Names := preload("res://ui/names.gd")
+const Developments := preload("res://core/v4/developments.gd")
 const UnitCard := preload("res://ui/unit_card.gd")
 const PeopleView := preload("res://ui/people_view.gd")
 const TREATY_ICON := {"Non-aggression": "peace", "Open Border": "alliance", "Spare": "raze", "Withdraw": "move", "Embargoed": "embargo", "Peace": "peace"}
@@ -513,7 +514,7 @@ func _fill_region(st: GameState) -> void:
 	tids.sort()
 	var grid := _grid(3)
 	for tid in tids:
-		grid.add_child(UIKit.label("%s · %d" % [st.TTYPE.get(tid, "?"), rules.ppl.count(tid)], 13))
+		grid.add_child(UIKit.label("%s · %d" % [Developments.look(st, tid), rules.ppl.count(tid)], 13))
 		var built: Array = []
 		for d in PeopleView.standing(st, tid):
 			built.append(d["id"] + (" (ruin)" if d["ruin"] else ""))

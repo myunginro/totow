@@ -87,7 +87,10 @@ func setup(civs_override: Array = [], foci_override: Array = [], human_seats: Ar
 	_setup_players(civs_override, foci_override, human_seats)
 	_setup_homes()
 	init_hexes()
-	_setup_types()
+	ter.assign_land()
+	if king != null:
+		king.place_cities()  # they give their own land, and roads join their places
+	ter.build_roads()        # they join the places, so the land comes first
 	if s.rounds <= 0:
 		s.rounds = int(q["max_round"])
 	s.veil = -1.0
@@ -95,6 +98,8 @@ func setup(civs_override: Array = [], foci_override: Array = [], human_seats: Ar
 		var m = get(key)
 		if m != null and m.has_method("setup"):
 			m.setup()
+	if king != null:
+		king.furnish_cities()
 	for p in s.players:
 		_setup_start(p)
 	if score != null:
@@ -114,7 +119,7 @@ func _setup_world() -> void:
 			r["rtype"] = s.pick(rtypes[r["feat"]] + wild_extra)
 		else:
 			r["rtype"] = s.pick(rtypes[r["feat"]])
-		r.merge({"city": "", "offer": [], "charter": "", "extra": ""}, true)
+		r.merge({"city": "", "charter": ""}, true)
 		if r["kind"] in ["kingdom", "militarist"] and r["npc"] != "":
 			minors[r["npc"]] = true
 	s.minors = minors.keys()
@@ -159,30 +164,6 @@ func _setup_homes() -> void:
 		if r["kind"] == "lordship" and r["owner"] == -1:
 			r["kind"] = "wild"
 			r["npc"] = ""
-
-
-## The world's old territory types become the fourteen of the rulebook, and each capital has its Capital.
-func _setup_types() -> void:
-	var tids: Array = s.TTYPE.keys()
-	tids.sort()
-	var convert: Dictionary = Content.table("TYPE_CONVERT")
-	var harbours := {}
-	for tid in tids:
-		if s.TTYPE[tid] == "Harbour":
-			harbours[s.T[tid]["geo"]] = true
-	for tid in tids:
-		var ty: String = s.TTYPE[tid]
-		if ty == "Fishery":
-			var geo: String = s.T[tid]["geo"]
-			s.TTYPE[tid] = "Pasture" if harbours.has(geo) else "Harbour"
-			harbours[geo] = true
-		elif convert.has(ty):
-			s.TTYPE[tid] = convert[ty]
-	for p in s.players:
-		var terr: Array = s.regions[p.capital]["terr"].keys()
-		terr.sort()
-		if not terr.is_empty() and not terr.any(func(t): return s.TTYPE.get(t, "") == "Capital"):
-			s.TTYPE[terr[0]] = "Capital"
 
 
 ## Deck, starting army and one round of base Works.
@@ -369,7 +350,7 @@ func rebel(tid: String) -> void:
 	near.sort()
 	for u in near:
 		var h = ter.holder(u)
-		if h is String:
+		if h is String and not king.is_city(h):        # a city-state never grows
 			npc = h
 			break
 	var p: PlayerState = s.players[old]
@@ -433,8 +414,9 @@ func remove_card(p: PlayerState, card: String) -> void:
 
 ## The upgrades a card can take: a card that costs 0 never draws.
 func upgrades_for(card: String) -> Array:
+	# a land's card takes Draw and nothing else
 	if card.begins_with("R:"):
-		return ["draw", "cheaper", "plus"]
+		return ["draw"]
 	var d: Dictionary = Content.table("CARDS4").get(card.substr(2), {})
 	var out: Array = []
 	var energy := int(d.get("energy", 0))
@@ -513,6 +495,8 @@ func end_turn(p: PlayerState) -> void:
 			held = not r.is_empty() and dev.total(r, "retain") > 0
 		if held:
 			keep.append(c)
+		elif fleeting(c):
+			remove_card_gone(p, c)
 		else:
 			discard_card(p, c)
 	p.keep_cards.clear()
@@ -523,6 +507,16 @@ func end_turn(p: PlayerState) -> void:
 		p.energy_next += 1
 	for key in ["store", "austerity", "mustered"]:
 		p.boons.erase(key)
+
+
+static func fleeting(card: String) -> bool:
+	return card.begins_with("C:") and Content.table("CARDS4").get(card.substr(2), {}).get("fleeting", false)
+
+
+## A Fleeting card that didn't wait: out of the game (the caller takes it from the hand), and its upgrade with it.
+func remove_card_gone(p: PlayerState, card: String) -> void:
+	if not p.deck.has(card) and not p.discard.has(card) and p.hand.count(card) <= 1:
+		p.upgrades.erase(card)
 
 
 ## Put a card that wasn't played in the discards (the caller takes it from the hand); some pay as they go.
@@ -596,18 +590,10 @@ func card_cost(p: PlayerState, card: String, action: String, arg: Dictionary = {
 
 ## What a pending Expand or voyage from r gets from riders and cards.
 func expand_bonus(p: PlayerState, r: Dictionary) -> Dictionary:
-	var hexes := int(p.boons.get("expand_bonus", 0))
+	var each := estate_effect(p, "expand_off")
 	if dev != null:
-		hexes += dev.total(r, "expand_plus")
-	hexes += estate_effect(p, "expand_plus")
-	return {"hexes": hexes, "no_grain": p.boons.has("expand_free_grain")}
-
-
-func _price_of(table: String, no_grain: bool) -> Dictionary:
-	var out: Dictionary = q[table].duplicate()
-	if no_grain:
-		out.erase("Grain")
-	return out
+		each += dev.total(r, "expand_off")
+	return {"each_off": each, "works_off": int(p.boons.get("expand_off", 0)), "tids_more": int(p.boons.get("expand_more", 0))}
 
 
 ## {"cost": energy, "price": {resource: n}, "why": "" or why it can't be played, "project": true when the price can
@@ -661,7 +647,8 @@ static func _spell(cost: Dictionary) -> String:
 	return ", ".join(parts)
 
 
-func _check_region(p: PlayerState, name: String, action: String, arg: Dictionary, out: Dictionary) -> void:
+## One of the region actions, as the region card does it or as a card does it: `bonus` is what the card changes.
+func _check_region(p: PlayerState, name: String, action: String, arg: Dictionary, out: Dictionary, bonus: Dictionary = {}) -> void:
 	var r: Dictionary = s.regions.get(name, {})
 	if r.is_empty() or r.get("gone", false) or r["owner"] != p.pid:
 		out["why"] = "You no longer hold this region."
@@ -670,20 +657,27 @@ func _check_region(p: PlayerState, name: String, action: String, arg: Dictionary
 		"levy":
 			pass
 		"muster":
-			_check_muster(p, r, arg, out)
+			_check_muster(p, r, arg, out, int(bonus.get("most", 0)), bonus)
 		"expand":
-			var bonus := expand_bonus(p, r)
-			out["price"] = _price_of("expand", bonus["no_grain"])
-			if settle == null or settle.range_of(p, r, arg.get("target", ""), bonus)[1] <= 0:
+			var more := _expand_with(p, r, bonus)
+			var tids: Array = arg.get("tids", [])
+			if settle == null:
 				out["why"] = "No free land borders this region."
+			else:
+				out["why"] = settle.why_not(p, r, tids, more)
+				if out["why"] == "":
+					var total := 0
+					for n in settle.costs(tids, more):
+						total += n
+					out["price"] = {"works": total}
 		"voyage":
-			out["price"] = _price_of("voyage", p.boons.has("expand_free_grain"))
-			if p.boons.has("voyage_free_gold"):
+			out["price"] = q["voyage"].duplicate()
+			if p.boons.has("voyage_free_gold") or bonus.get("no_gold", false):
 				out["price"].erase("gold")
 			if settle == null or not settle.headings(p, r).has(arg.get("heading", "")):
 				out["why"] = "A voyage needs a Harbour and open sea that way."
 		"develop":
-			_check_develop(p, r, arg, 0, out)
+			_check_develop(p, r, arg, bonus, out)
 		"caravan":
 			var dest: Dictionary = arg.get("dest", {})
 			if trade == null:
@@ -695,24 +689,43 @@ func _check_region(p: PlayerState, name: String, action: String, arg: Dictionary
 			out["why"] = "That card can't be used that way."
 
 
-## A development on r: the rules' objection, else the price or a project. `extra` is labour the play itself brings.
-func _check_develop(p: PlayerState, r: Dictionary, arg: Dictionary, extra: int, out: Dictionary) -> void:
+## What a card adds to the expand bonus. "militia": they come with the land.
+func _expand_with(p: PlayerState, r: Dictionary, bonus: Dictionary) -> Dictionary:
+	var out := expand_bonus(p, r)
+	if bonus.is_empty() or settle == null:
+		return out
+	out["works_off"] += int(bonus.get("works_off", 0))
+	out["tids_more"] = 1 - int(Content.table("EXPAND")["max_tids"])     # a card takes one territory
+	if bonus.has("militia"):
+		out["militia"] = int(bonus["militia"])
+	return out
+
+
+## Develop on r: {"what": "plans" | "fort" | "rail", "tid" for a Fort}.
+func _check_develop(p: PlayerState, r: Dictionary, arg: Dictionary, bonus: Dictionary, out: Dictionary) -> void:
 	if dev == null or r.is_empty():
-		out["why"] = "Choose a region and a development."
+		out["why"] = "Choose a region."
 		return
 	var tid: String = arg.get("tid", "")
-	out["why"] = dev.why_not(p, r, arg.get("id", ""), tid)
-	out["price"] = dev.cost(r, tid)
-	if out["why"] == "":
-		var owed: Dictionary = out["price"].duplicate()
-		if extra > 0 and owed.has("works"):
-			owed["works"] = maxi(0, int(owed["works"]) - extra)
-		out.merge(_price_or_project(p, tid, owed), true)
-	out["bills"] = [[tid, {}]]
+	var c: Dictionary = dev.check(p, r, arg.get("what", ""), tid, bonus)
+	out["price"] = c["price"]
+	out["why"] = c["why"]
+	out["project"] = c["project"]
+	out["bills"] = [[tid if arg.get("what", "") == "fort" else "", {}]]
 
 
 ## Muster: {"units": [names], "tid", "army"}; army: -1 a new one, an id to join, none = whichever is at hand. Every unit is paid for and takes one place, ships too.
-func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictionary, most := 0) -> void:
+func _check_muster(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictionary, most := 0, bonus: Dictionary = {}) -> void:
+	if war == null:
+		_check_muster_as(p, r, arg, out, most)
+		return
+	var had: Dictionary = war.terms       # a popup may be drawing under these
+	war.terms = bonus
+	_check_muster_as(p, r, arg, out, most)
+	war.terms = had
+
+
+func _check_muster_as(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictionary, most := 0) -> void:
 	if war == null:
 		out["why"] = "No units to raise."
 		return
@@ -783,6 +796,8 @@ func _check_court(p: PlayerState, name: String, arg: Dictionary, out: Dictionary
 		var out_of: Array = arg.get("discards", [])
 		if out_of.is_empty() or not _may_discard(p, "C:" + name, out_of):
 			out["why"] = "Choose the cards to discard."
+	elif e.has("act"):
+		_check_act(p, e, arg, out)
 	elif e.has("muster_x"):
 		var r: Dictionary = s.regions.get(arg.get("region", ""), {})
 		if r.is_empty() or r["owner"] != p.pid:
@@ -804,7 +819,7 @@ func _check_court(p: PlayerState, name: String, arg: Dictionary, out: Dictionary
 	elif e.has("law") and p.policies.has(name) and name != "Embargo":
 		out["why"] = "Already law."
 	elif e.has("survey"):
-		_check_develop(p, s.regions.get(arg.get("region", ""), {}), arg, int(e.get("gain", {}).get("works", 0)), out)
+		_check_develop(p, s.regions.get(arg.get("region", ""), {}), arg, {"extra": int(e.get("gain", {}).get("works", 0))}, out)
 	elif e.has("refugees") and ppl.border_room(p).is_empty():
 		out["why"] = "Nowhere on your border has room."
 	elif e.has("march") and (war == null or war.army(int(arg.get("army", -1))).get("owner", -9) != p.pid):
@@ -815,6 +830,73 @@ func _check_court(p: PlayerState, name: String, arg: Dictionary, out: Dictionary
 		out["why"] = "Choose a unit to hire."
 	elif e.has("cure") and _cure_target(p, e["cure"], arg) == "":
 		out["why"] = "You have no Issue it answers."
+
+
+const ACTIONS := ["levy", "muster", "expand", "voyage", "develop", "caravan"]
+
+
+## An action card: the region action (or its own twist on Levy) in the region or land `arg` names, without its card.
+func _check_act(p: PlayerState, e: Dictionary, arg: Dictionary, out: Dictionary) -> void:
+	match e["act"]:
+		"overproduce":
+			var tid: String = arg.get("tid", "")
+			if not s.T.has(tid) or owner_of(tid) != p.pid:
+				out["why"] = "Choose one of your territories."
+			elif dev.territory_output(tid).is_empty():
+				out["why"] = "That territory gives nothing now."
+			return
+		"monopoly":
+			if _makers(p, arg.get("good", "")).is_empty():
+				out["why"] = "Name a good your land makes."
+			return
+	var r: Dictionary = s.regions.get(arg.get("region", ""), {})
+	if r.is_empty() or r.get("gone", false) or r["owner"] != p.pid:
+		out["why"] = "Choose one of your regions."
+		return
+	match e["act"]:
+		"levy":
+			pass
+		"muster":
+			_check_region(p, r["name"], "muster", arg, out, _muster_bonus(e))
+		"expand":
+			_check_region(p, r["name"], "expand", arg, out, e)
+		"voyage":
+			_check_region(p, r["name"], "voyage", arg, out, e)
+		"plans":
+			_check_develop(p, r, {"what": "plans"}, e, out)
+		"rail":
+			_check_develop(p, r, {"what": "rail"}, e, out)
+		"progress":
+			_check_progress(p, r, arg, out)
+
+
+func _muster_bonus(e: Dictionary) -> Dictionary:
+	return {"most": int(e.get("most", 0)), "works_off": int(e.get("works_off", 0)), "any": e.get("any", false)}
+
+
+## Two different actions: {"region", "action", that action's args, "then": {"action", "arg"}}.
+func _check_progress(p: PlayerState, r: Dictionary, arg: Dictionary, out: Dictionary) -> void:
+	var first: String = arg.get("action", "")
+	var then: Dictionary = arg.get("then", {})
+	var second: String = then.get("action", "")
+	if not first in ACTIONS or not second in ACTIONS or first == second:
+		out["why"] = "Choose two different actions."
+		return
+	_check_region(p, r["name"], first, arg, out)
+	if out["why"] != "":
+		return
+	var next := {"price": {}, "why": "", "project": false}
+	_check_region(p, r["name"], second, then.get("arg", {}), next)
+	# what the first brings in may pay for the second
+	if next["why"] != "" and not next["why"].begins_with("You can't pay"):
+		out["why"] = next["why"]
+
+
+## p's territories that make `good` this round.
+func _makers(p: PlayerState, good: String) -> Array:
+	var tids: Array = territories_of(p.pid).filter(func(t): return int(dev.territory_output(t).get(good, 0)) > 0)
+	tids.sort()
+	return tids
 
 
 ## Can these be discarded from the hand while `playing` is played? Issues never.
@@ -915,6 +997,9 @@ func _choices(p: PlayerState, card: String) -> Array:
 		for r in s.owned(p.pid):
 			for pair in _develop_choices(p, r):
 				out.append(["card", pair.merged({"region": r["name"]})])
+	elif e.has("act"):
+		for arg in _act_choices(p, e):
+			out.append(["card", arg])
 	return out if not out.is_empty() else [["card", {}]]
 
 
@@ -922,17 +1007,55 @@ func _develop_choices(p: PlayerState, r: Dictionary) -> Array:
 	var out: Array = []
 	if dev == null:
 		return out
+	out.append({"what": "plans"})
 	var tids: Array = r["terr"].keys()
 	tids.sort()
-	for id in r.get("offer", []):
-		var site: String = ""
-		for tid in tids:
-			if dev.why_not(p, r, id, tid) == "":
-				site = tid
-				break
-		if site == "" and dev.card_slot(p, r, id) == "" and not tids.is_empty():
-			site = tids[0]
-		out.append({"id": id, "tid": site})
+	if not tids.is_empty():
+		var at: Array = tids.filter(func(t): return dev.check(p, r, "fort", t)["why"] == "")
+		out.append({"what": "fort", "tid": at[0] if not at.is_empty() else tids[0]})
+	out.append({"what": "rail"})
+	return out
+
+
+## The args an action card could be played with, a sample: screens and computers build their own.
+func _act_choices(p: PlayerState, e: Dictionary) -> Array:
+	var out: Array = []
+	if e["act"] == "overproduce":
+		for t in territories_of(p.pid):
+			out.append({"tid": t})
+		return out
+	if e["act"] == "monopoly":
+		for good in Content.table("LAND")["goods"]:
+			out.append({"good": good})
+		return out
+	var mine: Array = s.owned(p.pid).duplicate()
+	mine.sort_custom(func(a, b): return a["name"] < b["name"])
+	for r in mine:
+		var at := {"region": r["name"]}
+		match e["act"]:
+			"levy":
+				out.append(at)
+			"plans", "rail":
+				out.append(at.merged({"what": e["act"]}))
+			"muster":
+				if war != null:
+					for t in war.roster(p, false) + war.roster(p, true):
+						out.append(at.merged({"units": [t]}))
+			"expand":
+				for t in settle.targets(p, r):
+					out.append(at.merged({"tids": [t]}))
+			"voyage":
+				for h in settle.headings(p, r):
+					out.append(at.merged({"heading": h}))
+			"progress":
+				var pairs := _region_choices(p, r)
+				var seen := {}
+				for i in pairs.size():
+					for j in pairs.size():
+						var key: String = pairs[i][0] + "|" + pairs[j][0]
+						if pairs[i][0] != pairs[j][0] and not seen.has(key):
+							seen[key] = true
+							out.append(at.merged({"action": pairs[i][0], "then": {"action": pairs[j][0], "arg": pairs[j][1]}}).merged(pairs[i][1]))
 	return out
 
 
@@ -944,7 +1067,11 @@ func _region_choices(p: PlayerState, r: Dictionary) -> Array:
 		for t in war.roster(p, false) + war.roster(p, true):
 			out.append(["muster", {"units": [t]}])
 	if settle != null:
-		out.append(["expand", {"target": ""}])
+		var aims: Array = settle.targets(p, r)
+		for t in aims:
+			out.append(["expand", {"tids": [t]}])
+		if aims.is_empty():
+			out.append(["expand", {"tids": []}])
 		for h in settle.headings(p, r):
 			out.append(["voyage", {"heading": h}])
 	for pair in _develop_choices(p, r):
@@ -990,29 +1117,84 @@ func _perform(p: PlayerState, card: String, action: String, arg: Dictionary) -> 
 		"levy":
 			_levy(p, r)
 			return true
-		"muster":
-			if not war.muster(p, r, arg["units"], arg.get("tid", ""), int(arg.get("army", 0))):
-				return false
-			p.boons["mustered"] = 1
+		_:
+			return _act_region(p, r, action, arg)
+
+
+## A region action, with what a card changes about it in `bonus`.
+func _act_region(p: PlayerState, r: Dictionary, action: String, arg: Dictionary, bonus: Dictionary = {}) -> bool:
+	match action:
+		"levy":
+			_levy(p, r)
 			return true
+		"muster":
+			war.terms = bonus
+			var raised: bool = war.muster(p, r, arg["units"], arg.get("tid", ""), int(arg.get("army", 0)), int(bonus.get("most", 0)))
+			war.terms = {}
+			if raised:
+				p.boons["mustered"] = 1
+			return raised
 		"expand":
-			if not settle.expand(p, r, arg.get("target", ""), expand_bonus(p, r)):
+			if not settle.expand(p, r, arg.get("tids", []), _expand_with(p, r, bonus)):
 				return false
-			p.boons.erase("expand_bonus")
-			p.boons.erase("expand_free_grain")
+			p.boons.erase("expand_off")
+			p.boons.erase("expand_more")
 			return true
 		"voyage":
-			var bonus := expand_bonus(p, r)
-			bonus["no_gold"] = p.boons.has("voyage_free_gold")
-			if not settle.voyage(p, r, arg.get("heading", ""), bonus):
+			if not settle.voyage(p, r, arg.get("heading", ""), {"no_gold": p.boons.has("voyage_free_gold") or bonus.get("no_gold", false),
+					"people": int(bonus.get("people", 0))}):
 				return false
 			p.boons.erase("voyage_free_gold")
 			return true
 		"develop":
-			return dev.build(p, r, arg.get("id", ""), arg.get("tid", ""))
+			return dev.develop(p, r, arg.get("what", ""), arg.get("tid", ""), bonus)
 		"caravan":
 			return trade.open(p, r, arg.get("dest", {}))
 	return false
+
+
+func _act_card(p: PlayerState, e: Dictionary, arg: Dictionary) -> bool:
+	match e["act"]:
+		"overproduce":
+			var tid: String = arg["tid"]
+			var out: Dictionary = dev.territory_output(tid)
+			for k in out:
+				_earn(p, k, int(out[k]) * 2)
+			_card_morale(s.T[tid]["h"], int(e.get("morale", 0)))
+			return true
+		"monopoly":
+			var good: String = arg["good"]
+			_earn(p, good, mini(_makers(p, good).size(), int(e["max"])))
+			return true
+	var r: Dictionary = s.regions[arg["region"]]
+	var done := true
+	match e["act"]:
+		"levy":
+			_levy(p, r)
+		"muster":
+			done = _act_region(p, r, "muster", arg, _muster_bonus(e))
+		"expand", "voyage":
+			done = _act_region(p, r, e["act"], arg, e)
+		"plans":
+			done = _act_region(p, r, "develop", {"what": "plans"}, e)
+		"rail":
+			done = _act_region(p, r, "develop", {"what": "rail"}, e)
+		"progress":
+			done = _act_region(p, r, arg["action"], arg)
+			if done:
+				var then: Dictionary = arg["then"]
+				var next := {"price": {}, "why": "", "project": false}
+				_check_region(p, r["name"], then["action"], then.get("arg", {}), next)
+				if next["why"] == "" and (next["project"] or can_pay(p, next["price"])):
+					_act_region(p, r, then["action"], then.get("arg", {}))
+	if done:
+		_card_morale(r["name"], int(e.get("morale", 0)))
+	return done
+
+
+func _card_morale(region: String, n: int) -> void:
+	if n != 0 and morale != null:
+		morale.change(region, n, "a decree")
 
 
 ## Collect the region's output once more (twice with an Assembly Hall).
@@ -1078,8 +1260,10 @@ func _court_card(p: PlayerState, name: String, arg: Dictionary) -> bool:
 		# the Survey's own Works arrive before the development is paid for
 		for k in e.get("gain", {}):
 			_earn(p, k, e["gain"][k])
-		return dev.build(p, s.regions[arg["region"]], arg.get("id", ""), arg.get("tid", ""))
+		return dev.develop(p, s.regions[arg["region"]], arg.get("what", ""), arg.get("tid", ""))
 	if e.has("op") and spy.run(p, e["op"], arg) == "":
+		return false
+	if e.has("act") and not _act_card(p, e, arg):
 		return false
 	var d: Dictionary = Content.table("CARDS4")[name]
 	pay(p, d["or"]["cost"] if arg.get("pay", "") == "goods" and d.has("or") else e.get("cost", {}))
@@ -1131,7 +1315,7 @@ func _court_budget(p: PlayerState, e: Dictionary, arg: Dictionary) -> void:
 
 
 func _court_land(p: PlayerState, e: Dictionary, arg: Dictionary) -> void:
-	for key in ["expand_bonus", "expand_free_grain", "voyage_free_gold"]:
+	for key in ["expand_off", "expand_more", "voyage_free_gold"]:
 		if e.has(key):
 			p.boons[key] = int(e[key])
 	if e.has("calm"):
@@ -1180,83 +1364,6 @@ func _card_issue(p: PlayerState, name: String) -> void:
 	iss.add(p, name, where)
 
 
-# ================================================================== building
-## What a build costs p, after laws.
-func build_cost(p: PlayerState, what: String) -> Dictionary:
-	var out: Dictionary = q["build"].get(what, {}).duplicate()
-	var off := law(p, "build_off") + estate_effect(p, "build_off")
-	if out.has("works") and off != 0:
-		out["works"] = maxi(1, int(out["works"]) - off)
-	return out
-
-
-## Why p can't build `what` (fort, rail, road, wilds) on tid, or "". Price is not checked here.
-func why_no_build(p: PlayerState, what: String, tid: String, into: String = "") -> String:
-	if not q["build"].has(what) or owner_of(tid) != p.pid:
-		return "That is not your land."
-	if s.occ.has(tid):
-		return "That territory is occupied."
-	var r: Dictionary = s.regions[s.T[tid]["h"]]
-	var open: Array = s.projects.filter(func(x): return x["kind"] == "build" and x["what"] == what)
-	if open.any(func(x): return x["tid"] == tid or (what == "fort" and s.T[x["tid"]]["h"] == r["name"])):
-		return "Already under way."
-	match what:
-		"fort":
-			if r["imps"].has("Fort"):
-				return "This region already has a Fort."
-		"rail":
-			if s.mhex.hexes_of.get(tid, []).any(func(i): return s.rail.has(i)):
-				return "It already has rail."
-		"wilds":
-			if s.TTYPE.get(tid, "") != "Wilds":
-				return "Only Wilds can be developed this way."
-			if not Content.table("TYPES")["Wilds"]["into"].get(s.TT.get(tid, "plains"), []).has(into):
-				return "The ground doesn't allow that."
-	return ""
-
-
-## {"price", "why", "project"} of a build order. The order is the same whether it is paid now or becomes a project.
-func check_build(p: PlayerState, what: String, tid: String, into: String = "") -> Dictionary:
-	var out := {"price": build_cost(p, what), "why": why_no_build(p, what, tid, into), "project": false}
-	if out["why"] == "":
-		out.merge(_price_or_project(p, tid, out["price"]), true)
-	return out
-
-
-func _build(p: PlayerState, args: Dictionary) -> bool:
-	var what: String = args.get("what", "")
-	var tid: String = args.get("tid", "")
-	var into: String = args.get("into", "")
-	var c := check_build(p, what, tid, into)
-	if c["why"] != "":
-		return false
-	if c["project"]:
-		return ppl.start(p, {"kind": "build", "tid": tid, "region": s.T[tid]["h"], "what": what, "into": into, "cost": c["price"]})
-	ppl.pay_at(p, tid, c["price"])
-	finish_build(p, what, tid, into)
-	return true
-
-
-## The work of a paid build.
-func finish_build(p: PlayerState, what: String, tid: String, into: String) -> void:
-	var r: Dictionary = s.regions[s.T[tid]["h"]]
-	match what:
-		"fort":
-			r["imps"].append("Fort")
-			r["fort"] = tid
-		"rail":
-			ter.lay_rail({"terr": {tid: true}})
-			r["rail"] = true
-			event("rail_built", p.pid, {"tid": tid})
-		"road":
-			ter.lay_road({"terr": {tid: true}})
-		"wilds":
-			s.TTYPE[tid] = into
-			if into == "Mine" and dev.is_coal(tid):
-				s.coal[tid] = true
-			dev.refill(r)
-
-
 # ================================================================== orders
 ## Do one thing a nation asked for. `args` holds plain values only: while planning it is logged as it is, and
 ## replay() is order() again on the real state.
@@ -1271,6 +1378,12 @@ func order(p: PlayerState, kind: String, args: Dictionary = {}) -> bool:
 	_drawn = []
 	var first: int = s.next_id
 	var works_before: float = p.works
+	# which drawn plans a choice answers, for the replay
+	var asked: Array = []
+	if kind == "choice" and not p.pending.is_empty() and p.pending[0]["kind"] == "plans":
+		asked = _draw_key(p.pending[0])
+	if dev != null:
+		dev.drawn_plans = []
 	var ok := _do(p, kind, args.duplicate(true))
 	if p.works != works_before:        # for the Works gauge: what this order took from the round's labour, or added
 		var log: Array = p.ledger.get("works", [])
@@ -1284,13 +1397,29 @@ func order(p: PlayerState, kind: String, args: Dictionary = {}) -> bool:
 		var made := _made(p.pid, first)
 		if not made.is_empty():
 			entry["made"] = made
+		if dev != null and not dev.drawn_plans.is_empty():
+			entry["plans"] = dev.drawn_plans.duplicate(true)
 		# a choice answers something this plan set off, so it replays no earlier than what came before it
-		if kind == "choice":
+		if not asked.is_empty():
+			# right after the order that drew them
+			entry["answers"] = asked
+			for e in plan_log:
+				if e.has("plans"):
+					entry["step"] = step_of(e)
+		elif kind == "choice":
 			for e in plan_log:
 				if not WAR_ORDERS.has(e["kind"]):
 					entry["step"] = maxi(int(entry.get("step", 1)), step_of(e))
 		plan_log.append(entry)
+	# a computer picks its plan at once; a replayed order has the pick after it
+	if ok and dev != null and p.is_cpu and not _replaying_entry and kind != "choice" \
+			and not p.pending.is_empty() and p.pending[0]["kind"] == "plans":
+		order(p, "choice", dev.cpu_pick(p))
 	return ok
+
+
+static func _draw_key(ch: Dictionary) -> Array:
+	return [ch["ctx"]["region"], ch["ctx"]["nth"], ch["ctx"]["free"]]
 
 
 func _do(p: PlayerState, kind: String, args: Dictionary) -> bool:
@@ -1299,11 +1428,12 @@ func _do(p: PlayerState, kind: String, args: Dictionary) -> bool:
 	match kind:
 		"play":
 			return _play(p, args)
-		"build":
-			return _build(p, args)
 		"choice":
 			if p.pending.is_empty():
 				return false
+			if p.pending[0]["kind"] == "plans":
+				var at = args.get("picks", [])
+				return dev.choose_plan(p, int(args.get("index", -1)), at if at is Array else [], _replaying_entry)
 			var picks = args.get("picks", [])
 			if p.pending[0]["kind"] == "supply" and not ppl.valid_picks(p.pending[0]["options"], picks):
 				return false
@@ -1315,6 +1445,10 @@ func _do(p: PlayerState, kind: String, args: Dictionary) -> bool:
 			return _dealing(func(): return dip != null and dip.answer(p, int(args["id"]), bool(args["yes"])))
 		"rename":
 			return war != null and war.rename_general(p, int(args["army"]), String(args["name"]))
+		"homestead":
+			return _set_homestead(p, args.get("tid", ""))
+		"exchange":
+			return _exchange(p, String(args.get("give", "")), String(args.get("get", "")))
 		"priority":
 			return _set_priority(p, args.get("region", ""))
 		"annex":
@@ -1345,6 +1479,39 @@ func _set_priority(p: PlayerState, region: String) -> bool:
 	return true
 
 
+## Mark the free land homesteaders should take first ("" clears it).
+func _set_homestead(p: PlayerState, tid: String) -> bool:
+	if tid != "" and (settle == null or not settle.frontier(p).has(tid)):
+		return false
+	p.homestead = tid
+	return true
+
+
+## Why p can't trade `give` for `get` at the Exchange, or "".
+func why_no_exchange(p: PlayerState, give: String, get: String) -> String:
+	var goods: Array = ["gold"] + GOODS
+	if not goods.has(give) or not goods.has(get):
+		return "The Exchange doesn't deal in that."
+	if give == get:
+		return "Choose a different good."
+	if p.exchanged == s.turn:
+		return "Once a round."
+	var n := int(q["exchange"]["give"])
+	if _have(p, give) < n:
+		return "Needs %d %s." % [n, give.capitalize()]
+	return ""
+
+
+func _exchange(p: PlayerState, give: String, get: String) -> bool:
+	if why_no_exchange(p, give, get) != "":
+		return false
+	_dealing(func():
+		pay(p, {give: int(q["exchange"]["give"])})
+		gain(p, get, int(q["exchange"]["get"])))
+	p.exchanged = s.turn
+	return true
+
+
 ## The resolve step of a logged order: 1 Home, 2 Expansion, 3 Intrigue, 4 Diplomacy, 5 Movement, 6 Deliveries.
 static func step_of(e: Dictionary) -> int:
 	if e.has("step"):
@@ -1352,7 +1519,11 @@ static func step_of(e: Dictionary) -> int:
 	if e["kind"] != "play":
 		return STEP_OF.get(e["kind"], 1)
 	var args: Dictionary = e["args"]
-	var actions: Array = [args["action"], args.get("arg", {}).get("then", {}).get("action", "")]
+	var arg: Dictionary = args.get("arg", {})
+	var actions: Array = [args["action"], arg.get("then", {}).get("action", "")]
+	if args["action"] == "card":
+		var does: Dictionary = Content.table("CARDS4").get(args["card"].substr(2), {})
+		actions.append_array([arg.get("action", ""), does.get("effect", {}).get("act", "")])
 	if actions.has("expand") or actions.has("voyage"):
 		return 2
 	if args["action"] == "card" and Content.table("CARDS4").get(args["card"].substr(2), {}).get("kind", "") == "intrigue":
@@ -1369,13 +1540,31 @@ func replay(e: Dictionary) -> bool:
 			if d.has(k):
 				d[k] = alias.get("%d|%d" % [pid, int(d[k])], d[k])
 	var first: int = s.next_id
-	var ok := order(s.players[pid], e["kind"], args)
+	var p: PlayerState = s.players[pid]
+	if e.has("answers"):
+		var at := -1
+		for i in p.pending.size():
+			if p.pending[i]["kind"] == "plans" and _draw_key(p.pending[i]) == e["answers"]:
+				at = i
+		if at < 0:
+			return false
+		p.pending.push_front(p.pending.pop_at(at))
+	if dev != null:
+		dev.replayed = e.get("plans", [])
+	_replaying_entry = true
+	var ok := order(p, e["kind"], args)
+	_replaying_entry = false
+	if dev != null:
+		dev.replayed = []
 	var now := _made(pid, first)
 	var then: Array = e.get("made", [])
 	if ok and now.size() == then.size():
 		for i in now.size():
 			alias["%d|%d" % [pid, int(then[i])]] = now[i]
 	return ok
+
+
+var _replaying_entry := false
 
 
 ## Armies and fleets formed in a plan have other ids where the plan is replayed: "pid|id in the plan" -> id here.
@@ -1406,6 +1595,9 @@ func decide(p: PlayerState, kind: String, options: Array, ctx: Dictionary = {}):
 ## A person's answer to the oldest pending choice; -1 declines. "supply" is answered with `picks`.
 func resolve_choice(p: PlayerState, idx: int, picks: Array = []) -> void:
 	if p.pending.is_empty():
+		return
+	if p.pending[0]["kind"] == "plans":       # it can't be declined
+		dev.choose_plan(p, maxi(idx, 0), picks)
 		return
 	var ch: Dictionary = p.pending.pop_front()
 	var opt = ch["options"][idx] if idx >= 0 and idx < ch["options"].size() else null
@@ -1464,12 +1656,20 @@ func resolve_round(plans: Dictionary) -> void:
 		_replay_step(plans, seats, step)
 		if war != null:
 			war.keep_sight = false
+		if step == 2 and settle != null:       # every claim on free land is in
+			settle.close()
 		if step == 1 and iss != null:          # end of Plan: Issues not resolved bite
 			for p in s.players:
 				iss.penalties(p)
 		elif step == 5 and war != null:
 			war.resolve_movement()
 	replaying = false
+	# plans paid for and never chosen: the first, on its first land
+	for p in s.players:
+		for ch in p.pending.filter(func(c): return c["kind"] == "plans"):
+			p.pending.erase(ch)
+			p.pending.push_front(ch)
+			dev.choose_plan(p, 0, [])
 	_scan()
 	upkeep()
 	# remembered for the Dispatch: land a kingdom has just lost sends refugees
@@ -1571,7 +1771,7 @@ func upkeep_costs(p: PlayerState) -> Dictionary:
 		for a in s.armies:
 			if a["owner"] == p.pid:
 				mercs += a["units"].filter(func(u): return u.get("merc", false)).size()
-	var land: int = maxi(0, territories_of(p.pid).size() - int(q["free_territories"])) * int(q["gold_per_extra_territory"])
+	var land: int = maxi(0, territories_of(p.pid).size() - int(q["free_territories"])) / int(q["territories_per_gold"])
 	return {"Grain": grain, "land": land, "mercs": mercs * int(q["merc_wage"]), "supply": war.supply_of(p.pid) if war != null else 0}
 
 
@@ -1621,7 +1821,7 @@ func _collect(p: PlayerState) -> void:
 	p.works_penalty = 0
 	for k in inc:
 		_earn(p, k, inc[k])
-	gain(p, "gold", law(p, "tariff") * territories_of(p.pid).filter(func(t): return s.TTYPE.get(t, "") in ["Market Town", "Harbour"]).size())
+	gain(p, "gold", law(p, "tariff") * territories_of(p.pid).filter(func(t): return s.TTYPE.get(t, "") in ["Market", "Harbour"]).size())
 
 
 ## Gold upkeep: what can't be paid becomes Debt, and unpaid mercenaries desert.
@@ -1679,7 +1879,8 @@ func ledger(p: PlayerState) -> Dictionary:
 	for tid in territories_of(p.pid):
 		if s.restless.has(tid) or s.occ.has(tid) or ppl.besieged(tid) or dev.struck(tid):
 			continue
-		var type: String = s.TTYPE.get(tid, "")
+		var place: String = s.TTYPE.get(tid, "")
+		var type: String = place if place != "" else "Land"
 		var y: Dictionary = dev.base_out(tid)
 		for k in y:
 			by_type[[k, type]] = by_type.get([k, type], 0) + int(y[k])
@@ -1736,12 +1937,11 @@ func _ledger_deals(p: PlayerState, out: Dictionary) -> void:
 				_line(out, k, "Owed to you", int(pay_["what"][k]))
 			elif pay_["from"] == p.pid:
 				_line(out, k, "You owe", -int(pay_["what"][k]))
-	_line(out, "gold", "Customs Tariff", law(p, "tariff") * territories_of(p.pid).filter(func(t): return s.TTYPE.get(t, "") in ["Market Town", "Harbour"]).size())
+	_line(out, "gold", "Customs Tariff", law(p, "tariff") * territories_of(p.pid).filter(func(t): return s.TTYPE.get(t, "") in ["Market", "Harbour"]).size())
 
 
 # ================================================================== mini-hexes
-## The map as small hexes. A territory belongs to whoever its holding belongs to; claimed hexes of wild
-## territories are kept in s.hown, and a nation that holds more than half of a territory's hexes takes it.
+## The map as small hexes. A territory belongs to whoever its holding belongs to.
 func init_hexes() -> void:
 	var om := OrganicMap.new()
 	om.minihex = float(q.get("minihex", 0.19))
@@ -1750,23 +1950,13 @@ func init_hexes() -> void:
 	mh.build(om, s, om.minihex)
 	mh.om = null                       # keep only the grid (the sample grid is large)
 	s.mhex = mh
-	s.hown = {}
 	sync_hexes()
-	ter.build_roads()
 
 
-## Rules changed who holds a territory: its hexes follow.
+## Rules changed who holds a territory: newly settled land gets its first person.
 func sync_hexes() -> void:
 	if ppl != null and not s.people.is_empty():
 		ppl.settle_new()
-	if s.mhex == null:
-		return
-	for tid in s.mhex.hexes_of:
-		var o := owner_of(tid)
-		if o < 0:
-			continue
-		for i in s.mhex.hexes_of[tid]:
-			s.hown[i] = o
 
 
 ## A whole holding changes hands, card and all. Single territories go through tm.take_territory().
@@ -1778,5 +1968,5 @@ func take_region(p: PlayerState, name: String) -> void:
 		for pile in [po.deck, po.hand, po.discard]:
 			pile.erase("R:" + name)
 	r["owner"] = p.pid
-	p.discard.append("R:" + name)
+	p.deck.append("R:" + name)            # on top of the deck: it comes to hand next round
 	s.epoch += 1

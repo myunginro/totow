@@ -22,13 +22,14 @@ const Ribbons := preload("res://map3d/tiles/road_ribbons.gd")
 const InkLook := preload("res://map3d/ink/ink_look.gd")
 const FlowTerrain := preload("res://map3d/ink/flow_terrain.gd")
 const Names := preload("res://ui/names.gd")
+const Developments := preload("res://core/v4/developments.gd")
 const Icons := preload("res://ui/icons.gd")
 const PlanMarks := preload("res://map3d/plan_marks.gd")
+## the land of a free city: a neutral of its own, apart from the old kingdoms' grey
+const CITY_COL := Color("#6f3f66")
 const YieldMarks := preload("res://map3d/yield_marks.gd")
 const Feedback := preload("res://map3d/fx/feedback.gd")
 const RoundPlay := preload("res://map3d/round_play.gd")
-const HexRes := preload("res://core/hex_resources.gd")
-const RES_ICON := {"grain": "grain", "steel": "steel", "fuel": "fuel", "lux": "lux", "gold": "gold", "works": "works"}
 
 const HEIGHT_OF := {"Mountain Pass": 0.55, "Old Castle": 0.3, "Tea Hills": 0.28, "Vineyard Hills": 0.24, "Wild Moor": 0.2,
 	"Forest March": 0.12, "Rubber Forest": 0.1}
@@ -492,7 +493,6 @@ func _lift_fog(delta: float) -> void:
 	flow.lift_fog(all)
 	_apply_fog_props()
 	_build_structures()
-	_build_resources()
 	_build_markers()
 
 
@@ -509,7 +509,7 @@ func _apply_fog_props() -> void:
 		for i in mini(xs.size(), mm.instance_count):
 			var t: Transform3D = xs[i]
 			mm.set_instance_transform(i, t if fog_at(Vector2(t.origin.x, t.origin.z)) > 0 else Transform3D(Basis().scaled(Vector3.ZERO), t.origin))
-	_draw_grid()
+	_fade_grid()
 	for l in labels.get_children():
 		l.set_meta("known", fog_at(Vector2(l.position.x, l.position.z - 0.28)) > 0)
 	_name_visibility()
@@ -546,7 +546,7 @@ func _terrain_col(r: Dictionary) -> Color:
 		return TERRAIN_COL["farm"]
 	if r["tag"] == "Maritime":
 		return TERRAIN_COL["coast"]
-	if r["kind"] in ["capital", "kingdom", "gp"] or r["tag"] in ["Mercantile", "Academic", "Pious", "Capital"]:
+	if r["kind"] in ["capital", "kingdom", "city", "gp"] or r["tag"] in ["Mercantile", "Academic", "Pious", "Capital"]:
 		return TERRAIN_COL["city"]
 	return TERRAIN_COL["wild"]
 
@@ -671,7 +671,7 @@ func _build_houses() -> void:
 			ts.sort()
 			if not ts.is_empty() and tcent.has(_slot_of_tid(ts[0])):
 				c_town = tcent[_slot_of_tid(ts[0])]
-		if r["owner"] >= 0 or r["kind"] in ["capital", "kingdom", "militarist", "gp"]:
+		if r["owner"] >= 0 or r["kind"] in ["capital", "kingdom", "city", "militarist", "gp"]:
 			var civ: String = state.players[r["owner"]].civ if r["owner"] >= 0 else ""
 			var st := Art.settlement(r, civ, r["far"])
 			if st != null:
@@ -680,7 +680,7 @@ func _build_houses() -> void:
 		var n: int = 0
 		if r["kind"] == "capital":
 			n = 7
-		elif r["owner"] >= 0 or r["kind"] in ["kingdom", "gp", "militarist"]:
+		elif r["owner"] >= 0 or r["kind"] in ["kingdom", "city", "gp", "militarist"]:
 			n = int(r["level"]) * 2 - 1
 		if n <= 0:
 			continue
@@ -716,7 +716,7 @@ func _build_houses() -> void:
 ## What each territory does, as a small inked emblem at its middle (Farmland = wheat, Mine = ingot, ...).
 const TYPE_ICON := {"Farmland": "grain", "Pasture": "cavalry", "Mine": "steel", "Quarry": "works", "Mill Town": "works", "Market Town": "gold",
 	"University Town": "reputation", "Harbour": "ship", "Fishery": "ship", "Vineyard": "lux", "Plantation": "lux", "Garrison Town": "war",
-	"Cathedral Town": "mages", "Prospect": "fuel", "Post Town": "move", "Capital": "vp"}
+	"Cathedral Town": "mages", "Prospect": "fuel", "Post Town": "move", "Capital": "vp", "Foundry": "steel", "Forest": "fuel"}
 var type_icons: Node3D
 ## Armies stand on the map as painted tabletop miniatures (2D cut-outs facing the camera), fleets as ship paintings.
 var minis := false
@@ -727,7 +727,7 @@ func _build_type_icons() -> void:
 	world.add_child(type_icons)
 	for sl in tcent:
 		var tid: String = om.slot_tid[sl] if sl < om.slot_tid.size() else ""
-		var ty: String = state.TTYPE.get(tid, "")
+		var ty: String = Developments.look(state, tid)
 		if not TYPE_ICON.has(ty):
 			continue
 		var tex := FM.icon(TYPE_ICON[ty])
@@ -741,6 +741,9 @@ func _build_type_icons() -> void:
 
 
 func _build_labels() -> void:
+	var cities := {}          # region -> its free city's seat
+	for seat in state.cities:
+		cities[state.T[seat]["geo"]] = seat
 	for id in om.R:
 		var r: Dictionary = state.regions[om.names[id]]
 		var l := Label3D.new()
@@ -754,6 +757,11 @@ func _build_labels() -> void:
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.no_depth_test = true
 		var c: Vector2 = centroid.get(id, Vector2.ZERO)
+		# a free city is named over its own walls, and as a capital is, from any distance
+		var seat: String = cities.get(om.names[id], "")
+		if seat != "":
+			l.text = "◆ " + Names.kingdom(state.cities[seat]).trim_prefix("the ")
+			c = tcent.get(_slot_of_tid(seat), c)
 		l.position = Vector3(c.x, height_at(c) + 0.32, c.y + 0.28)
 		labels.add_child(l)
 
@@ -765,6 +773,8 @@ func _owner_col(r: Dictionary, ter: String = "") -> Color:
 		return state.players[r["owner"]].color.lerp(t, 0.3)
 	if r["kind"] in ["kingdom", "militarist"]:
 		return t.lerp(Color("#8a8f99"), 0.45)
+	if r["kind"] == "city":
+		return t.lerp(CITY_COL, 0.55)
 	if r["kind"] == "gp":
 		return t.lerp(Color("#6d6460"), 0.55)
 	return t
@@ -818,7 +828,7 @@ func highlight(targets: Dictionary, attacks: Dictionary, seas: Dictionary, selec
 			base = _owner_col(r, state.TT.get(tid, ""))
 			var tcol: Color = T_COL.get(state.TT.get(tid, ""), _terrain_col(r))
 			palette.set_pixel(sl, 2, tcol)
-			palette.set_pixel(sl, 3, Color(state.players[r["owner"]].color, 1.0) if r["owner"] >= 0 else (Color(0.55, 0.57, 0.62, 1.0) if r["kind"] in ["kingdom", "militarist", "gp"] else Color(0, 0, 0, 0)))
+			palette.set_pixel(sl, 3, Color(state.players[r["owner"]].color, 1.0) if r["owner"] >= 0 else (Color(0.55, 0.57, 0.62, 1.0) if r["kind"] in ["kingdom", "militarist", "gp"] else (CITY_COL if r["kind"] == "city" else Color(0, 0, 0, 0))))
 			base.a = 0.0
 			if r["owner"] >= 0:
 				hl = Color(state.players[r["owner"]].color.lightened(0.35), 0.55)
@@ -850,10 +860,8 @@ var tile_root: Node3D
 var structure_root: Node3D
 var border_mi: MeshInstance3D
 var road_ribbons: MeshInstance3D
-var show_resources := false
 var _names_near := true
 var overlay2d: Control
-var resource_layer: Node3D
 var river_ribbons: MeshInstance3D
 var _shade := {}              # territory -> brightness, so that neighbours differ
 var _tile_params := {}
@@ -934,7 +942,6 @@ func _show_ink(targets: Dictionary, attacks: Dictionary, seas: Dictionary, selec
 			_road_sig = rsig
 			flow.draw_lines_later(state)
 		_build_structures()
-		_build_resources()
 		_build_markers()
 	var tint := {}
 	for hn in state.region_names:
@@ -943,14 +950,14 @@ func _show_ink(targets: Dictionary, attacks: Dictionary, seas: Dictionary, selec
 			tint[hn] = [state.players[r["owner"]].color, 0.75]
 		elif r["kind"] in ["kingdom", "militarist", "gp"]:
 			tint[hn] = [Color("#8c8f96"), 0.35]
+		elif r["kind"] == "city":
+			tint[hn] = [CITY_COL, 0.8]
 		if r["cut_off"]:
 			tint[hn] = [Color("#7a1f1f"), 0.9]
 		if targets.has(hn):
 			tint[hn] = [Color("#f2c63c"), 1.0]
 		if attacks.has(hn):
 			tint[hn] = [Color("#d0402c"), 1.0]
-		if hn == selected:
-			tint[hn] = [Color("#f0a81e"), 1.0]
 	var sea_tint := {}
 	for n in seas:
 		var id: int = om.names.find(n)
@@ -968,6 +975,7 @@ func _show_ink(targets: Dictionary, attacks: Dictionary, seas: Dictionary, selec
 		if tint.has(h):
 			by_terr[t] = tint[h]
 	flow.paint(by_terr, fog_vals, _clear, holding, sea_tint)
+	_light()        # the numbers of the regions may have changed
 
 
 func _build_sheet() -> void:
@@ -1019,6 +1027,8 @@ func _show_board(targets: Dictionary, attacks: Dictionary, selected: String) -> 
 			col = state.players[r["owner"]].color
 		elif r["kind"] in ["kingdom", "militarist", "gp"]:
 			col = Color("#8c8f96")
+		elif r["kind"] == "city":
+			col = CITY_COL
 		if r["cut_off"]:
 			col = Color("#7a1f1f")
 		if targets.has(hn):
@@ -1146,81 +1156,18 @@ func _relief_params(material: ShaderMaterial) -> void:
 		material.set_shader_parameter("relief_plateau", Relief.PLATEAU)
 
 
-## The toggleable layer: what each mini-hex produces, as a small icon lying on it.
-func set_resources_shown(on: bool) -> void:
-	show_resources = on
-	_show_grid()
-	_build_resources()
-
-
-## The grid of small hexes, on request: pen lines floating over the known land, like the tiles of a march, so that trees
-## don't hide them.
+## The grid of small hexes, on request: pen lines on the ground, cut as the land is.
 const GRID_TO := Vector2(17.0, 25.0)     # camera distances over which it fades out: beyond, the hexes are too small
 var hex_grid := false
-var _grid_mi: MeshInstance3D
-var _grid_sig := 0
+
 func set_hex_grid(on: bool) -> void:
 	hex_grid = on
-	_show_grid()
-	_draw_grid()
+	_fade_grid()
 
 
 func _fade_grid() -> void:
-	if _grid_mi != null:
-		_grid_mi.visible = hex_grid and dist < GRID_TO.y
-		_grid_mi.transparency = smoothstep(GRID_TO.x, GRID_TO.y, dist)
-
-
-func _draw_grid() -> void:
-	_fade_grid()
-	if not hex_grid or mh == null or flow == null:
-		return
-	var sig := hash([fog_vals.is_empty(), explored_count(), _terrain_sig])
-	if _grid_mi != null and sig == _grid_sig:
-		return
-	_grid_sig = sig
-	if _grid_mi == null:
-		_grid_mi = _pen_mesh(true, 1)
-	var corner := {}                         # corner -> its place over the ground, shared by the hexes round it
-	var done := {}
-	var verts := [PackedVector3Array(), PackedVector3Array()]
-	for i in mh.keys.size():
-		if mh.water[i] == 1 or (not fog_vals.is_empty() and fog_vals[i] == 0):
-			continue
-		var c := _grid_spot(mh.keys[i])
-		for e in 6:
-			var ends: Array = []
-			var ids: Array = []
-			for k in [e, (e + 1) % 6]:
-				var raw := c + Vector2.from_angle(deg_to_rad(-90.0 + 60.0 * k)) * mh.r
-				var id := Vector2i((raw / (mh.r * 0.25)).round())
-				if not corner.has(id):
-					var p := _plan_spot(raw)
-					corner[id] = Vector3(p.x, height_at(p) + FLOAT, p.y)
-				ids.append(id)
-				ends.append(corner[id])
-			var key := [ids[0], ids[1]] if ids[0] < ids[1] else [ids[1], ids[0]]
-			if done.has(key):
-				continue
-			done[key] = true
-			var side: Vector3 = (ends[1] - ends[0]).cross(Vector3.UP).normalized()
-			for n in 2:
-				var w: Vector3 = side * [0.012, 0.005][n]
-				verts[n].append_array(PackedVector3Array([ends[0] - w, ends[1] - w, ends[1] + w, ends[0] - w, ends[1] + w, ends[0] + w]))
-	var am := ArrayMesh.new()
-	for n in 2:                              # a pale edge under a dark pen
-		if verts[n].is_empty():
-			continue
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = verts[n]
-		var cols := PackedColorArray()
-		cols.resize(verts[n].size())
-		cols.fill([Color(0.97, 0.95, 0.90, 0.55), Color(0.16, 0.22, 0.32, 0.85)][n])
-		arr[Mesh.ARRAY_COLOR] = cols
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	_grid_mi.mesh = am
-	_fade_grid()
+	if flow != null:
+		flow.ground_mat.set_shader_parameter("hex_grid", 1.0 - smoothstep(GRID_TO.x, GRID_TO.y, dist) if hex_grid else 0.0)
 
 
 func explored_count() -> int:
@@ -1228,49 +1175,6 @@ func explored_count() -> int:
 	for v in fog_vals:
 		n += 1 if v > 0 else 0
 	return n
-
-
-func _show_grid() -> void:
-	if flow != null:
-		flow.ground_mat.set_shader_parameter("hex_lines", 1.0 if show_resources else 0.0)
-
-
-func _build_resources() -> void:
-	if resource_layer != null:
-		resource_layer.queue_free()
-		resource_layer = null
-	if not show_resources or mh == null or state.mhex == null:
-		return
-	var spots := {}
-	for si in state.hres:
-		var i: int = mh.index.get(state.mhex.keys[si], -1)
-		if i >= 0 and (fog_vals.is_empty() or fog_vals[i] > 0):
-			if not spots.has(state.hres[si]):
-				spots[state.hres[si]] = []
-			var lift := 0.075
-			if mh.smooth and not mh.surface.is_empty():
-				lift = maxf(lift, mh.surface["peak"][i] + 0.02)     # above the mountain's summit
-			spots[state.hres[si]].append(Vector3(mh.centre[i].x, mh.height(i) + lift, mh.centre[i].y))
-	resource_layer = Node3D.new()
-	for k in spots:
-		var quad := PlaneMesh.new()
-		quad.size = Vector2.ONE * mh.r * 1.15
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
-		mat.albedo_texture = load("res://ui/fm/i_%s.png" % RES_ICON[k])
-		quad.material = mat
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = quad
-		mm.instance_count = spots[k].size()
-		for n in spots[k].size():
-			mm.set_instance_transform(n, Transform3D(Basis.IDENTITY, spots[k][n]))
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		resource_layer.add_child(mi)
-	world.add_child(resource_layer)
 
 
 ## Where a region's signs appear: the middle of its hexes (a point on the ground).
@@ -1350,7 +1254,6 @@ func _rebuild_board() -> void:
 
 	road_ribbons.mesh = Ribbons.build(mh, state, fog_vals)
 	river_ribbons.mesh = Ribbons.rivers(mh, state, fog_vals)
-	_build_resources()
 	_build_structures()
 
 
@@ -1597,6 +1500,7 @@ func settle_pieces() -> void:
 # ------------------------------------------------------------------ orders waiting for the round to resolve
 var _order_mi: MeshInstance3D
 var _order_sig := 0
+var _ordered := {}                # hexes that waiting orders will hold
 
 
 ## The viewer's planned marches: an arrow in the nation's colour and the hexes the army will hold ruled out in pale.
@@ -1611,7 +1515,11 @@ func show_orders(armies: Array) -> void:
 	if _order_mi == null:
 		_order_mi = _pen_mesh(true, 1)
 	_order_mi.mesh = null
+	var had: bool = not _ordered.is_empty()
+	_ordered = {}
 	if mine.is_empty() and sail.is_empty():
+		if had:
+			_mark()
 		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1621,7 +1529,10 @@ func show_orders(armies: Array) -> void:
 			pts.append(mh.centre[mh.index[RoundPlay._key(k)]])
 		var col: Color = state.players[viewer].color.darkened(0.25)
 		for k in a["order"]["cover"]:
-			_tile(st, RoundPlay._key(k), TILE, Color(col, 0.16), Color(col, 0.85), 0.013)
+			if flow != null:
+				_ordered[RoundPlay._key(k)] = true
+			else:
+				_tile(st, RoundPlay._key(k), TILE, Color(col, 0.16), Color(col, 0.85), 0.013)
 		if pts.size() > 1:
 			_arrow(st, pts, col)
 	for f in sail:
@@ -1631,6 +1542,8 @@ func show_orders(armies: Array) -> void:
 		if pts.size() > 1:
 			_arrow(st, pts, state.players[viewer].color.darkened(0.25))
 	_order_mi.mesh = st.commit()
+	if had or not _ordered.is_empty():
+		_mark()
 
 
 ## A pen arrow that swells toward its head: pale edge, ink line, the colour inside.
@@ -2225,7 +2138,7 @@ func _declutter() -> void:
 
 func _name_visibility() -> void:
 	for l in labels.get_children():
-		l.visible = l.get_meta("known", true) and (_names_near or l.text.begins_with("★"))
+		l.visible = l.get_meta("known", true) and (_names_near or l.text.begins_with("★") or l.text.begins_with("◆"))
 
 
 ## 0 close by, 1 where the map is a plan: washes, borders and signs instead of country and models.
@@ -2259,7 +2172,8 @@ func set_bird(on: bool, at_once := false) -> void:
 
 
 func _place_camera() -> void:
-	_rule_lit()
+	if flow == null:
+		_rule_lit()
 	_declutter()
 	_show_plan()
 	if auto_pitch:
@@ -2431,7 +2345,7 @@ func pick(screen: Vector2) -> int:
 
 ## The mini-hex (grid key, the same as in state.mhex.keys) at a point of the drawn map; NO_HEX off the grid.
 func hex_at(p: Vector2) -> Vector2i:
-	var i: int = plan_hex(p) if mh != null else -1
+	var i: int = mh.index_at(p) if mh != null else -1
 	return mh.keys[i] if i >= 0 else NO_HEX
 
 
@@ -2448,6 +2362,9 @@ func show_range(keys: Dictionary) -> void:
 	if keys == _range:
 		return
 	_range = keys
+	if flow != null:
+		_mark()
+		return
 	if _range_mi == null:
 		_range_mi = _pen_mesh(false, 1)
 		var behind := _pen_mesh(true, 0)       # the same grid, faint, where trees and hills stand in front
@@ -2470,7 +2387,7 @@ func show_range(keys: Dictionary) -> void:
 
 
 const TILE := 0.92                # width of a planning tile, of its hex
-const FLOAT := 0.055              # how high the planning grid hovers
+const FLOAT := 0.055              # how high the planning grid of the old tiles hovers, and the route
 var _corner_y := {}               # (hex, corner) of the planning grid -> its height
 
 
@@ -2505,36 +2422,9 @@ func _tile(st: SurfaceTool, k: Vector2i, size: float, fill: Color, line: Color, 
 				st.add_vertex(v)
 
 
-## Where a point of the regular grid lies on the planning grid. The land's own grid is bent sharply; this is the same
-## bend averaged over the hexes around, so that tiles still fit together but read as hexagons.
+## Where a point of the regular grid lies on the drawn ground.
 func _plan_spot(q: Vector2) -> Vector2:
-	if flow == null:
-		return q
-	var key := Vector2i((q * 1000.0).round())
-	if not _plan_spots.has(key):
-		var sum: Vector2 = flow.unwarp(q)
-		for ring in [1.2, 2.4]:
-			for n in 6:
-				sum += flow.unwarp(q + Vector2.from_angle(n * PI / 3.0 + ring) * mh.r * ring)
-		_plan_spots[key] = sum / 13.0
-	return _plan_spots[key]
-
-
-var _plan_spots := {}
-
-
-## The hex whose planning tile lies under a point of the ground.
-func plan_hex(p: Vector2) -> int:
-	var best := mh.index_at(p)
-	if best < 0 or (_range.is_empty() and _sites.is_empty()):
-		return best
-	var near := INF
-	for k in [mh.keys[best]] + Array(MiniHex.neighbours(mh.keys[best])):
-		var d := _plan_spot(_grid_spot(k)).distance_to(p)
-		if d < near and mh.index.has(k):
-			near = d
-			best = mh.index[k]
-	return best
+	return q if flow == null else flow.unwarp(q)
 
 
 ## The height of corner n of hex k: the mean of the ground in the three hexes that meet there, so the grid floats
@@ -2561,21 +2451,25 @@ var _site_lit := ""
 var _site_mi: MeshInstance3D
 var _site_ghosts: Node3D
 var _site_sig := 0
+var _picked_sites = null            # null: choosing one place; else the settlers' picks so far
 var _site_spots := {}             # the hexes where the development itself would stand
 var _ghost_mat: ShaderMaterial = InkLook.prop({"body": 0.35, "mute": 0.35, "lift": 0.35})
 
 
 ## Floating tiles over every territory that can be chosen, the one under the pointer (`lit`) filled in. `dev`: the
 ## development to be built, shown pale where it would stand. [] clears them.
-func show_sites(tids: Array, dev := "", lit := "") -> void:
+func show_sites(tids: Array, dev := "", lit := "", picked = null) -> void:
 	if mh == null or (tids.is_empty() and _sites.is_empty()):
 		return
-	var sig := hash([tids, dev])
+	var sig := hash([tids, dev, picked])
 	if sig == _site_sig and lit == _site_lit:
 		return
+	_picked_sites = null if picked == null else picked.duplicate()
 	if _site_mi == null:
 		_site_mi = _pen_mesh(true, 1)
 	_site_mi.mesh = null
+	if flow != null:
+		_mark.call_deferred()
 	_site_lit = lit
 	_sites = tids
 	if sig != _site_sig:
@@ -2595,7 +2489,7 @@ func show_sites(tids: Array, dev := "", lit := "") -> void:
 				if c is GeometryInstance3D and c.material_override == null:
 					c.material_override = _ghost_mat if ink else Materials.prop(Color.WHITE)
 			world.add_child(_site_ghosts)
-	if tids.is_empty():
+	if tids.is_empty() or flow != null:
 		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -2627,16 +2521,28 @@ func choose_territory(tid: String) -> void:
 	_light()
 
 
+## Light up a whole region as well: the one under the pointer and the chosen one.
+func light_region(under: String, chosen: String) -> void:
+	if under != _under_region or chosen != _chosen_region:
+		_under_region = under
+		_chosen_region = chosen
+		_light()
+
+
+var _under_region := ""
+var _chosen_region := ""
+
 func _light() -> void:
 	if flow != null:
-		flow.light(_under, _chosen)
-	_rule_lit()
+		flow.light(_under, _chosen, _under_region, _chosen_region)
+	else:
+		_rule_lit()
 
 
 var _rim_mi: MeshInstance3D
 var _rim_sig := []
 
-## The outline of the lit territories, drawn over whatever stands on them, as wide on the screen at any distance.
+## On the old stepped tiles only: the outline of the lit territories, as wide on the screen at any distance.
 func _rule_lit() -> void:
 	if mh == null or state == null:
 		return
@@ -2683,22 +2589,59 @@ func show_cover(cover: Array, more := {}, chosen := true) -> void:
 	if _cover_mi == null:
 		_cover_mi = _pen_mesh(true, 2)
 	_cover_mi.mesh = null
-	if cover.is_empty() or mh == null:
+	if mh == null:
+		return
+	if flow != null:
+		var now := {}
+		for k in more:
+			now[k] = "more"
+		for k in cover:
+			now[k] = "cover" if chosen else "maybe"
+		if now != _covered:
+			_covered = now
+			_mark()
+	if cover.is_empty():
 		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var red := Color("#a3281c")
-	for k in cover:
+	for k in ([] if flow != null else cover):
 		_tile(st, k, TILE, Color(0.64, 0.16, 0.11, 0.42 if chosen else 0.2), red if chosen else Color(red, 0.75), 0.022 if chosen else 0.014, 0.012)
 	for k in more:
 		var i: int = mh.index.get(k, -1)
 		if i < 0:
 			continue
-		_tile(st, k, TILE, Color(0.64, 0.16, 0.11, 0.08), Color("#2f4f7f"), 0.014, 0.012)
+		if flow == null:
+			_tile(st, k, TILE, Color(0.64, 0.16, 0.11, 0.08), Color("#2f4f7f"), 0.014, 0.012)
 		for pass_ in [[0.040, Color(0.96, 0.94, 0.88, 0.9)], [0.020, Color("#2f4f7f")]]:
 			for d in [Vector2(0.05, 0.0), Vector2(0.0, 0.05)]:
 				_path_quad(st, _plan_spot(_grid_spot(k)) - d, _plan_spot(_grid_spot(k)) + d, pass_[0], pass_[1], FLOAT + 0.02)
-	_cover_mi.mesh = st.commit()
+	_cover_mi.mesh = st.commit() if flow == null or not more.is_empty() else null
+
+
+var _covered := {}                # hexes of show_cover() -> their mark
+
+## Everything marked on the ground while planning, from the least to the most pressing.
+func _mark() -> void:
+	if flow == null or mh == null:
+		return
+	var marks := {}
+	for k in _ordered:
+		marks[k] = "order"
+	for k in _range:
+		marks[k] = "range"
+	for tid in _sites:
+		for i in mh.hexes_of.get(tid, []):
+			var k: Vector2i = mh.keys[i]
+			marks[k] = ("lit_spot" if tid == _site_lit else "spot") if _site_spots.has(k) else ("lit" if tid == _site_lit else "site")
+			if _picked_sites != null:      # settling: the picks in red, the pointed-at one a stronger blue
+				marks[k] = "lit_spot" if _picked_sites.has(tid) else ("spot" if tid == _site_lit else "site")
+	for k in _covered:
+		marks[k] = _covered[k]
+	if viewer >= 0 and not _ordered.is_empty():
+		var c: Color = state.players[viewer].color.darkened(0.25)
+		flow.ground_mat.set_shader_parameter("mark_own", Vector3(c.r, c.g, c.b))
+	flow.mark(marks)
 
 
 func _grid_spot(k: Vector2i) -> Vector2:
@@ -2770,11 +2713,16 @@ func _on_curve(pts: Array[Vector2], t: float) -> Vector2:
 	return pts[k].cubic_interpolate(pts[k + 1], pts[maxi(k - 1, 0)], pts[mini(k + 2, pts.size() - 1)], t - k)
 
 
+## The height of what is drawn at a point: unexplored land lies flat as blank paper, whatever is really there.
+func _lie(p: Vector2) -> float:
+	return -0.02 if flow != null and fog_at(p) == 0 else height_at(p)
+
+
 func _path_quad(st: SurfaceTool, a: Vector2, b: Vector2, w: float, col: Color, lift := 0.012) -> void:
 	var s := (b - a).orthogonal().normalized() * w * 0.5
 	var ends := []
 	for p in [a + s, b + s, b - s, a - s]:
-		ends.append(Vector3(p.x, height_at(p) + lift, p.y))
+		ends.append(Vector3(p.x, _lie(p) + lift, p.y))
 	st.set_color(col)
 	for k in [0, 1, 2, 0, 2, 3]:
 		st.add_vertex(ends[k])
@@ -2795,7 +2743,7 @@ func _click(screen: Vector2) -> void:
 	if om.is_sea[id]:
 		sea_clicked.emit(om.names[id])
 	elif not state.T.is_empty():
-		var h := _holding_of_slot(mh.slot[plan_hex(_last_hit)] if mh != null and mh.index_at(_last_hit) >= 0 else om.slot_at(_last_hit))
+		var h := _holding_of_slot(mh.slot[mh.index_at(_last_hit)] if mh != null and mh.index_at(_last_hit) >= 0 else om.slot_at(_last_hit))
 		if h != "":
 			region_clicked.emit(h)
 	else:

@@ -13,6 +13,7 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `context/docs/roadmap.md`, `implementation_audit.md`: planned vs built.
 - `context/docs/multiplayer.md`: the host-run network design and its stages. `ui_feel.md`: motion and sound.
 - `context/docs/ui_review.md`: UI findings and style guide. `cpu_design.md`: CPU players.
+- `context/docs/playtest_2026_12_26.md`: first playtest: findings and the design decisions that wait for the user (logs and scripts in `context/playtests/`).
 - `context/docs/unique_nation_mechanics_proposal.md`: not built; awaits the user's picks.
 - `data/content.json` and `data/v4/*.json`: all content and rule values (source of truth).
 - **Pending work:** `roadmap.md` (open items by area) and `implementation_audit.md` (missing features, build order). Update them when work lands; don't keep a to-do list here.
@@ -42,10 +43,10 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `core/plan_ahead.gd`: computers plan on worker threads from the deal on, each on its own clone; `Match.plan_ahead()` starts them again.
 - `core/commands.gd`: UI/network/replay entry point, `Commands.apply()`.
 - `core/net.gd`, `core/net/`: online play, run by the host (`server.gd`; `view.gd` = what a seat may know; `client.gd` is a `Match` for the screens). Hidden rolls use `s.secret_seed`, the map `s.world_seed`.
+- What a territory gives: `s.land_out[tid]`, rolled by `terrain.gd assign_land()` (data `LAND` in core.json); `s.TTYPE[tid]` is only its special place. Pictures of land go through `Developments.look(s, tid)`.
 - `core/v4/`: the rules by subject (war, march, navy, trade, estates, diplomacy, morale, titles, spies, wonders, veil, kingdoms, settle, people, supply, ...);
   `v4_build.md` has the list. Their numbers and texts are in `data/v4/*.json`.
 - `core/terrain.gd`: terrain, rivers, passes, movement, roads and rails.
-- `core/hex_resources.gd`: per-mini-hex resources, which drive Produce.
 - `ai/brain.gd` (turns, offers), `ai/cpu.gd` (card and build values), `ai/plan.gd` (the round as a whole), `ai/shop.gd` (Dispatch, Markets), `ai/needs.gd` (worth of Grain, Fuel, people), `ai/field.gd` (armies, fleets), `data/v4/ai.json` (weights): CPU players.
 - `map3d/map3d.gd`: 3D map, camera, fog, labels.
 - `map3d/ink/`: the default map look (`Map3D.ink`, set before `setup()`; false = the old stepped tiles).
@@ -64,15 +65,19 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `ui/bits.gd`: the shared icon pieces (counts, prices, act buttons, odds bars, marks): use them instead of sentences. Icons: `FM.icon(name)`, meanings in `context/docs/icon_audit.md`.
 - `ui/tips.gd`: every tooltip (reads `tooltip_text`, short first line = title; an icon's meaning from `data/v4/icon_tips.json`). Godot's own are off.
 - `ui/choices.gd`, `ui/choice_box.gd`: choices as rows of picture boxes, select then confirm. `ui/game_menu.gd`, `ui/settings_pages.gd`: the game menu.
-- `tools/cut_sheets.gd`: cuts the painted sheets in `context/art_out` into `art/fm/` (icons, places, buildings, generals, ui); then `--import` with mipmaps on.
+- `tools/cut_sheets.gd`: cuts the painted sheets in `context/art_out` into `art/fm/` (icons, places, buildings, units, estates, generals, ui and card frames); then `--import` with mipmaps on.
 - `ui/feel.gd`: how buttons, popups and numbers move; `ui/fm_hand.gd`: the card springs; `ui/sfx.gd`: sounds, made by `tools/make_sounds.py` into `audio/`.
 - `ui/lobby.gd`, `ui/online_bar.gd`: the online table, and who has sealed; `ui/world_options.gd`: world settings, shared with `ui/setup.gd`.
 - `ui/estates_bar.gd`: the estates across the top and their speech notes. `core/v4/foresight.gd` works out what an order would mean to them; their lines are in `data/v4/estate_lines.json`, looked up by `core/v4/estate_voice.gd`, slots kept in step by `tools/sync_estate_lines.gd`.
 - `ui/alerts.gd`: what needs the player's attention each turn (`alert_slips.gd` draws it).
 - `ui/card_shape.gd`: the picture window of each kind of card, on one common sheet (`fm_card.gd` draws them).
-- `Map3D.show_territory()` / `choose_territory()`: light a territory in its true shape; hex tiles (`show_sites()`) are only for placing a building.
+- The first click on the map takes a region (`light_region()`), the next one a territory inside it (`choose_territory()`); `game.gd _lit_region()`. The ground shader rules these lines.
+- Planning marks (reach, cover, places on offer, waiting orders) are drawn by the ground itself, each small hex cut as the land is: `Map3D._mark()` -> `flow.mark()` (kinds in `MARK`). The floating tiles (`_tile`) are only for the old stepped look.
 - `ui/card_tips.gd`: keyword boxes at a card's edge (`data/v4/keywords.json`); cards have no other tooltip. `ui/land_tip.gd`: the tip over a territory. `ui/works_gauge.gd`: Works.
-- `ui/panels/territory_pop.gd`: the build and territory popups of the side panel; `ui/army_tabs.gd`: army flags on its left edge. Name a territory with `Names.territory(s, tid)`.
+- `ui/panels/muster_pop.gd`: the popup that raises units (a region card's Muster, or General Mobilisation's up to X).
+- `ui/region_parts.gd`: a region as a whole, the lands held and the rest (greyed and locked), for its card and the side panel.
+- `ui/panels/develop_pop.gd` (New plans, Fort, Rail; also what an empty building place opens), `plans_pop.gd` (the paid-for plans turned over, inside the choice overlay; folds to a tab to show the map), `act_view.gd` (side panel for cards that do a region action); `ui/pick_box.gd` the small territory and region boxes they share.
+- `ui/panels/territory_pop.gd`: the territory popup of the side panel; `ui/army_tabs.gd`: army flags on its left edge. Name a territory with `Names.territory(s, tid)`.
 - `ui/unit_card.gd`: unit, army and fleet cards. `ui/panels/`: the menu popups; `region.gd` (with `ui/region_map.gd`, the true shapes) and `supply.gd` (with `supply_map.gd`).
 - `ui/relations_web.gd`: the Nations popup's web of crests and lines. `ui/panels/offer.gd`: the deal sheet. `ui/diplomat.gd`: the diplomat, his report slip and the reactions.
 - `ui/icon_text.gd`: card texts drawn with icons; the texts in `data/` stay plain ("Pay 3 Gold: +4 Materiel.").

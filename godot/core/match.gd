@@ -136,7 +136,7 @@ func act_now(pid: int, kind: String, args: Dictionary) -> bool:
 	var real: PlayerState = _real_rules.s.players[pid]
 	var copy: PlayerState = rules.s.players[pid]
 	# a choice the real game isn't asking was made by this plan
-	if kind == "choice" and (real.pending.is_empty() or (not copy.pending.is_empty() and copy.pending[0]["kind"] != real.pending[0]["kind"])):
+	if kind == "choice" and (real.pending.is_empty() or (not copy.pending.is_empty() and not same_choice(copy.pending[0], real.pending[0]))):
 		return pid == planning_pid and rules.order(copy, kind, args)
 	if kind == "choice" and real.pending[0]["kind"] == "supply" and not copy.pending.is_empty():
 		args = _agreed_supply(copy, real, args)
@@ -146,8 +146,24 @@ func act_now(pid: int, kind: String, args: Dictionary) -> bool:
 		rules.planning = false
 		rules.order(rules.s.players[pid], kind, args)
 		rules.planning = was
+		same_plans(copy, real)
 		plan_ahead()
 	return ok
+
+
+## Is the planner's waiting choice the one the real game asks too? Plans are told apart by which draw they are.
+static func same_choice(a: Dictionary, b: Dictionary) -> bool:
+	return a["kind"] == b["kind"] and (a["kind"] != "plans" or Rules._draw_key(a) == Rules._draw_key(b))
+
+
+## Plans given just now to the real game are the ones the planner's copy must show, whatever it has built since.
+static func same_plans(copy: PlayerState, real: PlayerState) -> void:
+	for x in real.pending:
+		if x["kind"] != "plans":
+			continue
+		for y in copy.pending:
+			if y["kind"] == "plans" and same_choice(x, y):
+				y["options"] = x["options"].duplicate(true)
 
 
 ## Only the picks that both the planner's copy and the real stores can pay, so the two stay alike.

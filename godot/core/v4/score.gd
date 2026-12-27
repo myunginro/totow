@@ -25,6 +25,8 @@ func breakdown(p: PlayerState) -> Dictionary:
 	_put(out, "Commerce", int(q["route"]) * mini(routes, int(q["route_max"])))
 	_put(out, "Conquest", int(q["conquest"]) * mine.filter(func(t): return _conquered(p.pid, t)).size())
 	_put(out, "Honours", int(p.kept.get("Honours", 0)))
+	var towns: int = s.cities.keys().filter(func(t): return rules.owner_of(t) == p.pid and not s.occ.has(t)).size()
+	_put(out, "City-states", int(q["city"]) * towns)
 	var wonder := 0
 	for tid in s.wonders:
 		if rules.owner_of(tid) == p.pid and not s.occ.has(tid):
@@ -85,6 +87,8 @@ func _leader(award: String) -> int:
 	var who := -1
 	for p in s.players:
 		var n := measure(p.pid, award)
+		if n < int(rules.q["score"]["award_least"][award]):
+			continue
 		if n > best:
 			best = n
 			who = p.pid

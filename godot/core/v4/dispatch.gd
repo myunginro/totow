@@ -60,10 +60,12 @@ func _rng(p: PlayerState, purpose: String) -> RandomNumberGenerator:
 	return rng
 
 
-## One court card name, weighted by rarity and by how well it suits p; none of `have`.
-func _draw_card(p: PlayerState, rng: RandomNumberGenerator, have: Array) -> String:
+## One court card name, weighted by rarity and by how well it suits p; none of `have`. `action`: 1 an action card,
+## 0 any other, -1 either.
+func _draw_card(p: PlayerState, rng: RandomNumberGenerator, have: Array, action := -1) -> String:
 	var tags := situation(p)
-	var pool: Array = Content.table("CARDS4").keys().filter(func(c): return not have.has(c) and not card(c).get("basic", false))
+	var pool: Array = Content.table("CARDS4").keys().filter(func(c): return not have.has(c) and not card(c).get("basic", false) \
+		and (action < 0 or card(c).has("does") == (action == 1)))
 	pool.sort()
 	var weights: Array = pool.map(func(c):
 		var d := card(c)
@@ -84,7 +86,7 @@ func size(p: PlayerState) -> int:
 	var n := int(rules.q["offer_size"])
 	for tid in rules.territories_of(p.pid):
 		if not s.restless.has(tid) and not s.occ.has(tid):
-			n += int(Content.table("TYPES").get(s.TTYPE.get(tid, ""), {}).get("draft", 0))
+			n += int(Content.table("LAND")["places"].get(s.TTYPE.get(tid, ""), {}).get("draft", 0))
 	return maxi(1, n + rules.estate_effect(p, "dispatch_plus"))
 
 
@@ -94,11 +96,14 @@ func offer(p: PlayerState) -> void:
 	var out: Array = []
 	var have: Array = []
 	var n := size(p)
+	var market: bool = rng.randf() < float(rules.q["market_chance"]) and n > 1
+	# one of the cards is always an action card, never the place a Market takes
+	var doing := rng.randi_range(0, n - (2 if market else 1))
 	for i in n:
-		var c := _draw_card(p, rng, have)
+		var c := _draw_card(p, rng, have, 1 if i == doing else 0)
 		have.append(c)
 		out.append({"card": c, "text": card(c)["text"], "news": card(c)["news"], "rarity": card(c)["rarity"]})
-	if rng.randf() < float(rules.q["market_chance"]):
+	if market:
 		var kinds: Array = Content.table("MARKET").keys()
 		var k: String = kinds[rng.randi_range(0, kinds.size() - 1)]
 		out[n - 1] = {"market": k, "news": Content.table("MARKET")[k]["news"]}
@@ -218,15 +223,8 @@ func _targets(p: PlayerState, ware: Dictionary) -> Array:
 						out.append({"card": c, "upgrade": u})
 		"dev":
 			for r in s.owned(p.pid):
-				for id in r.get("offer", []):
-					if rules.dev.data(id).get("locked", false) or rules.dev.data(id).get("national", false):
-						continue
-					var tids: Array = r["terr"].keys()
-					tids.sort()
-					for tid in [""] + tids:
-						if rules.dev.why_not(p, r, id, tid) == "":
-							out.append({"region": r["name"], "id": id, "tid": tid})
-							break
+				if rules.dev.check(p, r, "plans", "", {"free": true})["why"] == "":
+					out.append({"region": r["name"], "text": "New plans for %s" % Names.place(r["name"])})
 		"merc":
 			if rules.war != null and rules.capital_territory(p) != "":
 				for t in rules.war.roster(p, false):
@@ -244,6 +242,6 @@ func _finish(p: PlayerState, ctx: Dictionary, opt: Dictionary) -> void:
 		"upgrade":
 			p.upgrades[opt["card"]] = opt["upgrade"]
 		"dev":
-			rules.dev.build(p, s.regions[opt["region"]], opt["id"], opt["tid"], true)
+			rules.dev.grant(p, s.regions[opt["region"]])
 		"merc":
 			rules.war.add_unit(p.pid, rules.capital_territory(p), opt["unit"], true)

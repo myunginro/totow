@@ -52,24 +52,31 @@ static func _fill(state: GameState) -> void:
 	_land = {"key": _land_key(state), "at": at, "by": by}
 
 
-## A territory's name: its region and its type, with a compass word where the region has two or more of a type.
+## A territory's name: its region and its special place, or else its ground, with a compass word where the region has
+## two or more alike.
+const GROUND := {"plains": "Fields", "steppe": "Steppe", "forest": "Woods", "jungle": "Jungle", "hills": "Hills",
+	"mountains": "Heights", "marsh": "Fens", "urban": "Town"}
+
 static func territory(state: GameState, tid: String) -> String:
 	if not state.T.has(tid):
 		return place(tid)
 	var base := String(state.T[tid]["h"]).get_slice("~", 0)
-	var type := String(state.TTYPE.get(tid, ""))
+	var kind := _kind(state, tid)
 	_lock.lock()
 	if _land.get("key", []) != _land_key(state):
 		_fill(state)
-	var same: Array = _land["by"].get(base, []).filter(func(t): return state.TTYPE.get(t, "") == type)
+	var same: Array = _land["by"].get(base, []).filter(func(t): return _kind(state, t) == kind)
 	var word := _compass(same, _land["at"], tid) if same.size() > 1 and same.has(tid) else ""
 	var region := _place(base).trim_suffix(" Capital")
 	_lock.unlock()
-	if type == "":
-		type = "Land"
 	if word != "":
-		return "%s %s %s" % [region, word, type]
-	return region if region.ends_with(" " + type) else "%s %s" % [region, type]
+		return "%s %s %s" % [region, word, kind]
+	return region if region.ends_with(" " + kind) else "%s %s" % [region, kind]
+
+
+static func _kind(state: GameState, tid: String) -> String:
+	var special := String(state.TTYPE.get(tid, ""))
+	return special if special != "" else String(GROUND.get(state.TT.get(tid, "plains"), "Land"))
 
 
 static func _compass(same: Array, at: Dictionary, tid: String) -> String:
@@ -93,13 +100,15 @@ static func _compass(same: Array, at: Dictionary, tid: String) -> String:
 	return words[i] if i < words.size() else str(i + 1)
 
 
-## "Dorguko (pious)": a kingdom shown under its seat's title.
+## "Dorguko (pious)": a kingdom shown under its seat's title. "Dorguko (city)": "the Free City of Dorguko".
 static func kingdom(k: String) -> String:
 	var i := k.find(" (")
 	if i > 0:
 		_lock.lock()
 		var title := String(titles.get(k.substr(0, i), ""))
 		_lock.unlock()
+		if k.ends_with(" (city)"):
+			return "the Free City of " + (title if title != "" else k.substr(0, i))
 		if title != "":
 			return title + k.substr(i)
 	return k

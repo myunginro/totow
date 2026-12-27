@@ -141,6 +141,9 @@ func _matches(want: Dictionary, info: Dictionary) -> bool:
 				var n := int(info.get(field, 0))
 				if n <= 0 or n % int(want[k][field]) != 0:
 					return false
+		elif k == "goods":
+			if not want[k].any(func(g): return info.get(k, []).has(g)):
+				return false
 		elif want[k] is Array:
 			if not want[k].has(info.get(k)):
 				return false
@@ -160,9 +163,12 @@ func progress(p: PlayerState, obj: Dictionary, need: Dictionary) -> int:
 			return s.owned(p.pid).size()
 		"own_type":
 			return rules.territories_of(p.pid).filter(func(t): return need["types"].has(s.TTYPE.get(t, ""))).size()
+		"makes":
+			# what the land and its buildings give a round
+			return rules.territories_of(p.pid).reduce(func(n, t): return n + int(rules.dev.raw_output(t).get(need["good"], 0)), 0)
 		"developed":
-			var types: Array = need["types"]
-			return rules.territories_of(p.pid).filter(func(t): return _developed(t) and (types.is_empty() or types.has(s.TTYPE.get(t, "")))).size()
+			var goods: Array = need["goods"]
+			return rules.territories_of(p.pid).filter(func(t): return _developed(t) and (goods.is_empty() or goods.any(func(g): return rules.dev.makes(t, g)))).size()
 		"coast":
 			return rules.territories_of(p.pid).filter(_coastal).size()
 		"big_towns":
@@ -283,7 +289,7 @@ func reward_text(reward: Dictionary) -> String:
 		"develop":
 			return "A free development"
 		"unlock":
-			return "New on your region cards: " + reward["id"]
+			return "New among your plans: " + reward["id"]
 	return "+1 Energy every round, for good"
 
 
@@ -308,7 +314,7 @@ func choose(p: PlayerState, _kind: String, opt: Variant, ctx: Dictionary) -> voi
 				rules.remove_card(p, opt["card"])
 		"develop":
 			if opt != null:
-				rules.dev.build(p, s.regions[opt["region"]], opt["id"], opt["tid"], true)
+				rules.dev.grant(p, s.regions[opt["region"]])
 		_:
 			var e: String = ctx["estate"]
 			if opt == null:
@@ -329,6 +335,12 @@ func _take(p: PlayerState, e: String, reward: Dictionary) -> void:
 			p.discard.append("C:" + String(reward["card"]))
 		"energy":
 			p.estate_log[e]["fourth"] = true
+			for c in p.pending:      # it comes once a game: another estate that offers it now gives labour instead
+				if c["kind"] == "reward":
+					for i in c["options"].size():
+						if c["options"][i]["type"] == "energy":
+							c["options"][i] = _swap(c["options"][i], {"type": "res", "res": {"works": 4}})
+							c["options"][i]["text"] = reward_text(c["options"][i])
 		"upgrade":
 			_ask_upgrade(p, int(reward["n"]))
 		"remove":
@@ -385,25 +397,14 @@ func _develop_targets(p: PlayerState) -> Array:
 	if rules.dev == null:
 		return out
 	for r in s.owned(p.pid):
-		var tids: Array = r["terr"].keys()
-		tids.sort()
-		for id in r.get("offer", []):
-			for tid in [""] + tids:
-				if rules.dev.can_build(p, r, id, tid, true):
-					out.append({"region": r["name"], "id": id, "tid": tid, "text": "%s in %s" % [id, Names.place(r["name"])]})
-					break
+		if rules.dev.check(p, r, "plans", "", {"free": true})["why"] == "":
+			out.append({"region": r["name"], "text": "New plans for %s" % Names.place(r["name"])})
 	return out
 
 
-## Put the development on every region card it suits, in the last of its offers.
+## From now on it can be among the plans drawn where it suits.
 func _unlock(p: PlayerState, id: String) -> void:
 	p.unlocked.append(id)
-	var types: Array = Content.table("DEVELOPMENTS")[id]["types"]
-	for r in s.owned(p.pid):
-		var offer: Array = r.get("offer", [])
-		var suits: bool = types.has("*") or types.has("charter") or r["terr"].keys().any(func(t): return types.has(s.TTYPE.get(t, "")))
-		if suits and not offer.is_empty() and not offer.has(id):
-			offer[offer.size() - 1] = id
 
 
 # ------------------------------------------------------------------ Upkeep
@@ -417,11 +418,13 @@ func upkeep(p: PlayerState) -> void:
 	var every := int(_t()["neglect_every"])
 	if s.turn % every != 0 or s.turn > int(_t()["neglect_last"]):
 		return
+	# only the estate left waiting longest loses patience, and one that rebels already never sends a second Grievance
+	var waiting: Array = p.estates.filter(func(e): return p.estate_log[e]["rose"] <= s.turn - every and p.favour[e] > 0)
+	if not waiting.is_empty():
+		waiting.sort_custom(func(a, b): return [p.estate_log[a]["rose"], p.estates.find(a)] < [p.estate_log[b]["rose"], p.estates.find(b)])
+		fall(p, waiting[0], "neglect")
 	for e in p.estates:
-		if p.estate_log[e]["rose"] <= s.turn - every:
-			fall(p, e, "neglect")
-	for e in p.estates:
-		if p.favour[e] == 0:
+		if p.favour[e] == 0 and not p.all_cards().has("I:Estate Grievance@" + e):
 			rules.iss.add(p, "Estate Grievance", e)
 
 

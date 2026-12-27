@@ -20,7 +20,7 @@
  "rail": 0.25,
  "column_units": 3,
  "block_units": 6,
- "walls": {"Capital": 3, "Garrison Town": 1, "Fort": 2},
+ "walls": {"Capital": 3, "Garrison": 1, "Fort": 2},
  "bastion_territories": 4,
  "bastion_walls": 2,
  "siege_bonus_max": 3,
@@ -36,7 +36,7 @@
  "morale_max": 3,
  "cold_share": 0.5,
  "weariness_every": 3,
- "discount": {"Pasture": {"tag": "cavalry", "works": 1}, "Garrison Town": {"tag": "infantry", "works": 1}, "Foundry": {"tag": "artillery", "works": 1}},
+ "discount": {"Garrison": {"tag": "infantry", "works": 1}},
  "pirate_seats": 4,
  "cpu_generals": {"War": ["Marshal", "Cavalier"], "Build": ["Stalwart", "Sapper"], "Trade": ["Quartermaster", "Stalwart"], "Explore": ["Pathfinder", "Drillmaster"]}
 },

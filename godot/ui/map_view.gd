@@ -25,7 +25,7 @@ const TERRAIN_COL := {"plains": Color("#e0dcae"), "steppe": Color("#e6d7a8"), "u
 const LAKE := Color("#9fbdd2")
 const RIVER := Color("#5b82a8")
 const NEUTRAL := {"wild": Color("#e8dfc4"), "kingdom": Color("#c3c4bd"), "militarist": Color("#b6ada5"),
-	"gp": Color("#a29e9a"), "lordship": Color("#d8cdab"), "capital": Color("#ffffff")}
+	"city": Color("#b9a5b4"), "gp": Color("#a29e9a"), "lordship": Color("#d8cdab"), "capital": Color("#ffffff")}
 
 
 func _ready() -> void:
@@ -180,6 +180,8 @@ func _draw_territories() -> void:
 					col = col.lerp(state.players[h["owner"]].color, 0.6)
 				elif h["kind"] in ["kingdom", "militarist"]:
 					col = col.lerp(Color("#8a8f99"), 0.4)
+				elif h["kind"] == "city":
+					col = col.lerp(Color("#8d6f86"), 0.5)
 				elif h["kind"] == "gp":
 					col = col.lerp(Color("#5e5a57"), 0.5)
 			var poly := wedge(tid)

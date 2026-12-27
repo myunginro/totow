@@ -6,6 +6,9 @@
 extends Control
 
 const Names := preload("res://ui/names.gd")
+const RegionParts := preload("res://ui/region_parts.gd")
+const LandMarks := preload("res://ui/land_marks.gd")
+const SHUT := Color("#d3cfc4")     # land of the region that is not of the holding
 const SHADES := [1.0, 0.84, 1.14, 0.92, 0.76, 1.2]
 const PIC := 34.0
 const PAD := 17.0
@@ -24,19 +27,23 @@ static var _grounds := {}          # region, grid and size -> the parchment's pi
 var geo := {}
 var _state
 var base := Color("#d9cfae")
-var types := {}                    # tid -> type name
 var numerals := {}                 # tid -> "I"
+var locked := {}                   # tid -> its entry of ui/region_parts.gd
 var lit := ""
 var chosen := ""
 var _fit := Transform2D.IDENTITY
 var _ground: Control
 
 
-## `flow`: map3d's flowing ground, or null (the flat map: the hexes are only smoothed).
-func setup(state, rn: String, colour: Color, flow) -> void:
+## `flow`: map3d's flowing ground, or null (the flat map: the hexes are only smoothed). `others`: the rest of the
+## geographic region, as ui/region_parts.gd gives it, drawn locked (unexplored land is left off).
+func setup(state, rn: String, colour: Color, flow, others: Array = []) -> void:
 	base = colour
-	geo = outlines(state, rn, flow)
-	types = state.TTYPE
+	locked = {}
+	for e in others:
+		if e["known"]:
+			locked[e["tid"]] = e
+	geo = outlines(state, rn, flow, locked.keys())
 	_state = state
 	custom_minimum_size = Vector2(0, 190)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -205,6 +212,8 @@ func _gui_input(ev: InputEvent) -> void:
 
 func _get_tooltip(at: Vector2) -> String:
 	var tid := territory_at(at)
+	if locked.has(tid):
+		return "%s\n%s" % [Names.territory(_state, tid), locked[tid]["said"]]
 	return "" if tid == "" else "%s. %s" % [numerals.get(tid, ""), Names.territory(_state, tid)]
 
 
@@ -245,7 +254,7 @@ func _draw() -> void:
 	for f in fills:
 		var tid: String = f[1]
 		var pts: PackedVector2Array = _fit * PackedVector2Array(f[2]["pts"])
-		var col := tone(tid)
+		var col := SHUT if locked.has(tid) else tone(tid)
 		if f[2]["hole"]:
 			if f[2]["other"] == "~sea":
 				col = WATER
@@ -262,11 +271,14 @@ func _draw() -> void:
 		draw_polyline(ring, Color(col.darkened(0.4), 0.22), 6.0, true)
 	for arc in geo["arcs"]:
 		var pts: PackedVector2Array = _fit * PackedVector2Array(arc["pts"])
-		if arc["inner"]:
+		if arc["inner"] and locked.has(arc["sides"][0]) == locked.has(arc["sides"][1]):
 			_dashes(pts, Color(INK, 0.85), 1.5)
 			continue
 		if arc["sea"]:
 			_water(pts, arc["away"])
+		elif arc["inner"]:        # where the holding ends inside its region
+			draw_polyline(pts, INK, 1.6, true)
+			continue
 		draw_polyline(pts, INK, 2.3, true)
 		draw_polyline(Transform2D(0.0, Vector2(0.7, 0.5)) * pts, Color(INK, 0.35), 1.0, true)
 	for tid in [chosen, lit]:
@@ -282,8 +294,43 @@ func _draw() -> void:
 			continue
 		var at := spot(tid)
 		var s := clampf(float(geo["room"][tid]) * _fit.x.x * 2.3, 26.0, PIC)
-		draw_texture_rect(FM.place(types.get(tid, "")), Rect2(at - Vector2.ONE * s * 0.5, Vector2.ONE * s), false)
-		numeral(self, at + Vector2(-s * 0.5 - 2.0, -s * 0.32), numerals.get(tid, ""), tone(tid))
+		if locked.has(tid):
+			_draw_shut(at, minf(s, 22.0), locked[tid])
+			continue
+		_draw_given(tid, at, s)
+
+
+## What the patch gives on a slip of paper, its place's emblem above, its numeral at the slip's end.
+func _draw_given(tid: String, at: Vector2, s: float) -> void:
+	var parts := LandMarks.pieces(LandMarks.goods_of(_state, tid))
+	var px := clampf(s * 0.52, 14.0, 17.0)
+	var w := LandMarks.goods_width(parts, px)
+	var em := LandMarks.emblem(_state, tid)
+	var up := at + Vector2(0, -px * 0.6 if em != null else 0.0)
+	if em != null:
+		var e := clampf(s * 0.8, 22.0, 26.0)
+		draw_texture_rect(em, Rect2(up + Vector2(-e * 0.5, -e * 0.5), Vector2.ONE * e), false)
+	var slip := Rect2(at.x - w * 0.5 - 3.0, at.y + (px * 0.25 if em != null else -px * 0.5) - 2.0, w + 6.0, px + 4.0)
+	draw_rect(slip, Color(FM.LIGHT, 0.88))
+	draw_rect(slip, Color(INK, 0.55), false, 1.0)
+	LandMarks.draw_goods(self, slip.get_center(), parts, px)
+	numeral(self, Vector2(slip.position.x - 8.0, slip.get_center().y), numerals.get(tid, ""), tone(tid))
+
+
+## A lock on land that is not the holding's, its main good, and its holder's crest or an empty ring.
+func _draw_shut(at: Vector2, s: float, e: Dictionary) -> void:
+	var emblem = e["emblem"]
+	draw_texture_rect(FM.icon("locked"), Rect2(at - Vector2(s * 1.5, s * 0.5), Vector2.ONE * s), false)
+	draw_texture_rect(FM.icon(e["good"]), Rect2(at - Vector2(s * 0.5, s * 0.5), Vector2.ONE * s), false)
+	var mid := at + Vector2(s, 0)
+	if e["city"]:
+		LandMarks.draw_city(self, Rect2(mid - Vector2.ONE * s * 0.5, Vector2.ONE * s))
+		return
+	if emblem == null:
+		RegionParts.ring(self, mid, s * 0.34)
+		return
+	var wide := Vector2(emblem.get_size()) * (s / maxf(emblem.get_width(), emblem.get_height()))
+	draw_texture_rect(emblem, Rect2(mid - wide * 0.5, wide), false)
 
 
 ## The shared key: a roman numeral on a disc of the patch's own tone.
@@ -365,12 +412,15 @@ static func shapes(state, rns: Array, flow = null) -> Dictionary:
 
 ## {"tids", "loops": {tid: [{pts, area, hole, other}]}, "arcs": [{pts, inner, sea, away}], "spot": {tid: point},
 ## "room": {tid: how far the spot is from the border}, "box"}: in map units, computed once per region.
-static func outlines(state, rn: String, flow) -> Dictionary:
+static func outlines(state, rn: String, flow, extra: Array = []) -> Dictionary:
 	var mh = state.mhex
 	if mh == null or not state.regions.has(rn):
 		return {}
 	var tids: Array = state.regions[rn].get("terr", {}).keys()
 	tids.sort()
+	var more := extra.duplicate()      # after the holding's own, so that their tones stay as they were
+	more.sort()
+	tids.append_array(more)
 	var sig := "%d %s %s %d %d" % [state.world_seed, rn, flow != null, mh.keys.size(), hash(tids.map(func(t): return mh.hexes_of.get(t, [])))]
 	if _kept.has(sig):
 		return _kept[sig]
@@ -462,7 +512,7 @@ static func outlines(state, rn: String, flow) -> Dictionary:
 		var first: Dictionary = edges[arc["edges"][0]]
 		# which side of the line the sea is on: the territory's sides run one way round it
 		var forward: bool = arc["path"][0] == first["a"] and arc["path"][1] == first["b"]
-		out["arcs"].append({"pts": arc["pts"], "inner": tids.has(pair[1]), "sea": pair[1] == "~sea",
+		out["arcs"].append({"pts": arc["pts"], "inner": tids.has(pair[1]), "sides": pair, "sea": pair[1] == "~sea",
 			"away": 1.0 if forward else -1.0})
 
 	# the loops of each territory, out of its arcs

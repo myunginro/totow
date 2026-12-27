@@ -70,8 +70,6 @@ static func peace(s: GameState, x: Dictionary) -> String:
 			return "reparations (6 %s over 3 rounds)" % goods_name(x.get("good", "gold"))
 		"honours":
 			return "Honours (2 points)"
-		"settle":
-			return "the border at " + land(s, x["tid"])
 		"embargo":
 			return "an embargo on " + s.players[int(x["against"])].civ
 	return ""

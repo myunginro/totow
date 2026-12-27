@@ -5,6 +5,9 @@ extends RefCounted
 
 const WIDE := 214.0
 const MOST := 4
+## a card's corner sign -> the keyword that explains it
+const MARKS := {"spent": "Spent", "keep": "Keep", "fleeting": "Fleeting", "levy": "Levy", "muster": "Muster",
+	"expand": "Expand", "develop": "Develop", "any": "Two actions"}
 
 static var _words: Array = []        # [{word, icon, text, re: RegEx}], the most particular first
 
@@ -30,11 +33,22 @@ static func build(card: FMCard, said := "") -> Control:
 		boxes.append(_box("Can't be played", "", card.why, FM.RED))
 	if said != "":
 		boxes.append(_box("", "", said, FM.INK))
+	if card.has_meta("locked"):
+		boxes.append(_box("Locked land", "locked", "Part of this region, but not yours.", FM.INK))
 	for n in card.get_meta("notes", []):
 		boxes.append(_box(n[0], "", n[1], FM.INK))
+	var said_already: Array = []
+	for m in card.marks:        # what its corner signs mean
+		var word: String = MARKS.get(m, "")
+		for k in words():
+			if k["word"] == word and boxes.size() < MOST:
+				boxes.append(_box(k["word"], k["icon"], k["text"], FM.INK))
+				said_already.append(word)
 	for k in terms(card.body_text):
 		if boxes.size() >= MOST:
 			break
+		if said_already.has(k["word"]):
+			continue
 		boxes.append(_box(k["word"], k["icon"], k["text"], FM.INK))
 	if boxes.is_empty():
 		return null

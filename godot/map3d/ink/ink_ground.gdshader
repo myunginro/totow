@@ -13,6 +13,10 @@ uniform float hex_lines : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 bounds = vec4(-1000.0, -1000.0, 1000.0, 1000.0);   // xz min, xz max: the drawing fades to paper there
 
 uniform ivec2 lit = ivec2(-1);           // territories lit up: under the pointer, and the chosen one
+uniform ivec2 lit_region = ivec2(-1);    // the same for whole regions
+uniform vec3 mark_own = vec3(0.2);     // the colour of the hexes a waiting order will hold
+uniform bool marking = false;            // any hex marked (mark_tex)
+uniform float hex_grid = 0.0;            // all hexes ruled, on request
 
 varying vec3 wpos;
 varying vec2 hexp;
@@ -29,6 +33,23 @@ varying float snow;
 varying float bluff;
 varying float gpx;
 varying float under;      // shade at the foot of the next tier
+varying vec4 over;        // planning marks and the lines round what is chosen: colour, strength
+
+const vec3 MARK_BLUE = vec3(0.184, 0.310, 0.498);
+const vec3 MARK_RED = vec3(0.640, 0.157, 0.110);
+const vec3 MARK_PALE = vec3(0.97, 0.95, 0.89);
+
+// Lay a colour over the marks so far.
+void lay(inout vec4 marks, vec3 col, float a) {
+	float all = marks.a + a * (1.0 - marks.a);
+	marks = vec4(mix(marks.rgb, col, a / max(all, 1e-4)), all);
+}
+
+// A line of pen on a pale edge, d pixels from its middle.
+void rule(inout vec4 marks, float d, float w, vec3 col, float a) {
+	lay(marks, MARK_PALE, (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 2.0, d)) * 0.80 * a);
+	lay(marks, col, (1.0 - smoothstep(w * 0.5 - 0.35, w * 0.5 + 0.55, d)) * a);
+}
 
 float gn(vec2 p) { return textureLod(grain_tex, p, 0.0).g; }
 float gf(vec2 p) { return textureLod(grain_tex, p, 0.0).r; }
@@ -69,8 +90,8 @@ void fragment() {
 	if (UV2.x < sea_y) {
 		// sea: pale wash, deeper offshore, with the engraver's water-lines following the coast
 		float off = smoothstep(0.0, 0.045, depth);
-		c = mix(vec3(0.80, 0.86, 0.86), vec3(0.56, 0.67, 0.72), off);
-		c = mix(c, vec3(0.48, 0.59, 0.66), smoothstep(0.45, 0.75, gn(p * 0.21)) * 0.55 * off);
+		c = mix(vec3(0.68, 0.78, 0.81), vec3(0.38, 0.53, 0.62), off);
+		c = mix(c, vec3(0.31, 0.45, 0.55), smoothstep(0.45, 0.75, gn(p * 0.21)) * 0.55 * off);
 		float slope = max(fwidth(UV2.x), 1e-5);
 		for (int i = 0; i < 3; i++) {
 			float at = 0.008 + 0.011 * float(i) + 0.0025 * float(i * i);
@@ -156,14 +177,14 @@ void fragment() {
 		bluff = max(cliff, rocky * 0.8);
 		float bed = sin(UV2.x * 60.0 + (n2 - 0.5) * 9.0 + (n1 - 0.5) * 6.0);          // tilted beds of rock
 		float tone = smoothstep(0.32, 0.68, n2 * 0.55 + n1 * 0.45 + bed * 0.07 - steep * 0.30 + 0.07);
-		vec3 grey = mix(vec3(0.45, 0.445, 0.45), vec3(0.79, 0.77, 0.73), tone);
+		vec3 grey = mix(vec3(0.27, 0.275, 0.29), vec3(0.58, 0.575, 0.565), tone);
 		vec3 sandstone = mix(vec3(0.67, 0.53, 0.39), vec3(0.89, 0.78, 0.58), tone);
 		snow = smoothstep(-0.006, 0.006, lying) * rocky;
 		float beach = (1.0 - smoothstep(0.018, 0.036, UV2.x + (n2 - 0.5) * 0.034)) * (1.0 - cliff) * (1.0 - rocky) * (1.0 - UV2.y);
 		float sandy = smoothstep(0.44, 0.54, gn(p * 0.10 + 0.7));                      // one stretch of coast is sand, the next stone
 		vec3 shingle = mix(vec3(0.66, 0.65, 0.63), vec3(0.79, 0.77, 0.72), smoothstep(0.42, 0.58, gf(p * 2.2)));
 		k *= 1.0 - max(max(beach, cliff), rocky * 0.85);
-		c = mix(c, mix(grey, mix(grey, vec3(0.72, 0.66, 0.55), 0.6), 1.0 - smoothstep(0.18, 0.34, UV2.x)), rocky);
+		c = mix(c, mix(grey, mix(grey, vec3(0.60, 0.55, 0.46), 0.45), 1.0 - smoothstep(0.18, 0.34, UV2.x)), rocky);
 		c = mix(c, mix(grey, sandstone, max(sandy, 1.0 - smoothstep(0.02, 0.10, UV2.x + 0.04))), cliff);
 		c = mix(c, mix(shingle, vec3(0.95, 0.87, 0.67), sandy), beach);
 		c = mix(c, vec3(0.975, 0.98, 0.99), snow);
@@ -304,7 +325,8 @@ void fragment() {
 	bool by_realm = false;
 	for (int i = 0; i < 7; i++) if (cell_tint(cell_near(home, i)).a > 0.0) by_realm = true;
 	if (keep < 0.5 && by_realm) keep = spill * 0.8;
-	c = sea ? mix(vec3(0.97), c, 0.60) : mix(vec3(1.0), c, mix(UNRULED, 1.0, keep));
+	keep = max(keep, rocky * 0.80);      // bare mountains keep their grey under any ruler and none
+	c = sea ? mix(vec3(0.97), c, 0.82) : mix(vec3(1.0), c, mix(UNRULED, 1.0, keep));
 	under = 0.0;
 	{      // the land in tiers, like sheets of painted paper laid on one another: a pen line at each edge, a little shade below it
 		float on = 1.0 - plan * 0.9;
@@ -323,7 +345,7 @@ void fragment() {
 		} else {
 			c = mix(c, mix(c * (0.92 + 0.10 * mod(n, 2.0) * fine), vec3(1.0), clamp((n - 3.0) * 0.045, 0.0, 0.30)), on);
 			under = (1.0 - smoothstep(0.0, 13.0, (1.0 - f) * wide)) * mix(0.55, 1.0, room) * on * (odd ? 1.0 : fine);
-			k = max(k, (1.0 - smoothstep(0.4, 1.3, f * wide)) * 0.75 * mix(0.4, 1.0, room) * on * (odd ? fine : 1.0));
+			k = max(k, (1.0 - smoothstep(0.4, 1.3, f * wide)) * TIER_PEN * mix(0.4, 1.0, room) * on * (odd ? fine : 1.0));
 		}
 	}
 	vec3 base = c;
@@ -360,8 +382,14 @@ void fragment() {
 		float dash = 1.0 - smoothstep(0.60, 0.68, abs(fract((abs(tn.y) > abs(tn.x) ? p.x : p.y) / tgap + wob * 0.15) - 0.5) * 2.0);
 		float tpx = clamp(length(vec2(dot(tn, dFdx(p)), dot(tn, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
 		ln.gb = mix(ln.gb, vec2(LINE_REACH), step(0.5, plan));       // roads and rails are left out
-		k = max(k, mix(1.0, 0.35, plan) * pen(to_terr, mix(OUTLINE, DETAIL, 0.3), tpx) * 0.85 * smoothstep(0.02, 0.12, total) * dash * smoothstep(0.02, 0.04, ln.r));
-		k = max(k, pen(to_edge, mix(OUTLINE, DETAIL, plan), epx) * mix(0.95, 0.42, plan) * smoothstep(0.02, 0.12, total) * smoothstep(0.045, 0.07, ln.r));
+		// Both keep a clean margin, where nothing else is drawn, so that they stand apart from the lines of the ground.
+		float there = smoothstep(0.02, 0.12, total);
+		float dry_e = smoothstep(0.022, 0.034, ln.r), dry_t = smoothstep(0.02, 0.04, ln.r);
+		float clear_ = max(pen(to_edge, BORDER + 5.0, epx) * dry_e, pen(to_terr, TERRITORY + 3.0, tpx) * 0.75 * dry_t) * there * (1.0 - plan);
+		k *= 1.0 - clear_ * 0.85;
+		c = mix(c, mix(c, vec3(1.0), 0.45), clear_);
+		k = max(k, mix(1.0, 0.35, plan) * pen(to_terr, TERRITORY, tpx) * there * dash * dry_t);
+		k = max(k, pen(to_edge, mix(BORDER, DETAIL, plan), epx) * mix(1.15, 0.42, plan) * there * dry_e);
 		if (river > 0.0) {
 			c = mix(c, mix(vec3(0.62, 0.74, 0.79), vec3(0.50, 0.63, 0.71), smoothstep(0.4, 0.6, gn(p * 0.5))), river);
 			k *= 1.0 - river;
@@ -387,12 +415,65 @@ void fragment() {
 	} else {
 		k = max(k, pen(to_edge, 1.2, px) * 0.35 * step(0.5, fract((p.x + p.y) * 14.0)));
 	}
-	float shown = !sea && terr == lit.x ? 1.0 : (!sea && terr == lit.y ? 0.75 : 0.0);
-	if (shown > 0.0) {      // lit up in its own shape: a glaze that deepens towards its border (map3d.gd rules the line)
+	float shown = !sea && terr == lit.x && terr != lit.y ? 1.0 : 0.0;
+	if (shown > 0.0) {      // lit up in its own shape: a glaze that deepens towards its border
 		float glow = 1.0 - smoothstep(0.0, 0.11, min(to_edge, to_terr) + wob * 0.02);
 		c = mix(c, vec3(1.0, 0.88, 0.56) * (0.55 + 0.6 * dot(c, vec3(0.33))), (0.40 + 0.35 * glow) * shown);
 	}
+	vec4 marks = vec4(0.0);
 	vec2 fog = cell_fog(hexp);
+	float drawn = smoothstep(0.42, 0.62, fog.x);      // nothing is lit on blank paper
+	float shore = abs(UV2.x - sea_y) / sl / dpr;      // pixels from the water's edge
+	if (!sea && region == lit_region.x && region != lit_region.y) lay(marks, vec3(1.0, 0.92, 0.66), 0.16 * drawn);
+	if (!sea && region == lit_region.y) {      // the chosen region is whitened, its chosen territory more; no line of its own, so no nation's colour is mistaken
+		lay(marks, vec3(1.0), (terr == lit.y ? 0.52 : 0.3) * drawn);
+	}
+	if (!sea && (marking || hex_grid > 0.0)) {
+		// The hexes as the land cuts them: each keeps to its own territory, so their sides bend with the ground and run
+		// into the borders drawn above. What pick() in flow_terrain.gd answers is the same division.
+		int own_mark = marking ? cell_mark(cell_near(home, mine)) : 0;
+		float side = 1e3, room1 = -1.0, room2 = -1.0;      // pixels to the nearest side
+		int mark_e = 0, mark_t = 0, beyond = 0;
+		vec2 c1 = cell_centre(cell_near(home, mine));
+		for (int i = 0; i < 7; i++) {
+			if (i == mine || ws[i].z <= 0.0) continue;
+			int mk = marking ? cell_mark(cell_near(home, i)) : 0;
+			if (ids[i].r != region) {
+				if (ws[i].z > room1) { room1 = ws[i].z; mark_e = mk; }
+			} else if (ids[i].g + ids[i].b * 256 != terr) {
+				if (ws[i].z > room2) { room2 = ws[i].z; mark_t = mk; }
+			} else {
+				vec2 c2 = cell_centre(cell_near(home, i));
+				vec2 to = (c2 - c1) / length(c2 - c1);
+				float d = dot((c1 + c2) * 0.5 - hexp, to);
+				vec2 n = to * bend;
+				float len = max(length(n), 1e-3);
+				n /= len;
+				float one = clamp(length(vec2(dot(n, dFdx(p)), dot(n, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
+				d = abs(d) / len / one;
+				if (d < side) { side = d; beyond = mk; }
+			}
+		}
+		if (s2.z > 0.0 && to_edge / epx < side) { side = to_edge / epx; beyond = mark_e; }
+		if (t2.z > 0.0) {
+			vec2 tn = normalize((t1.xy - t2.xy) * bend + 1e-6);
+			float one = clamp(length(vec2(dot(tn, dFdx(p)), dot(tn, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
+			if (to_terr / one < side) { side = to_terr / one; beyond = mark_t; }
+		}
+		if (shore < side) { side = shore; beyond = 0; }
+		if (own_mark > 0) {
+			bool red = own_mark >= 5;
+			float full = own_mark == 1 || own_mark == 2 ? 0.17 : own_mark == 3 ? 0.40 : own_mark == 4 ? 0.10 : own_mark == 5 ? 0.18 : own_mark == 7 ? 0.45 : 0.34;
+			float pool = 1.0 - smoothstep(0.0, 16.0, side + wob * 8.0);      // the wash gathers at the edge
+			if (own_mark == 8) lay(marks, mark_own, 0.16 * (0.80 + 0.70 * pool));
+			else lay(marks, red ? vec3(0.74, 0.25, 0.18) : vec3(0.40, 0.55, 0.76), full * (0.80 + 0.70 * pool) * (1.0 + wob * 0.5));
+		}
+		int kind = max(own_mark % 8, beyond % 8);
+		if (kind > 0) rule(marks, side, kind >= 6 ? 3.6 : (kind == 3 ? 2.8 : 2.1), kind >= 5 ? MARK_RED : MARK_BLUE, kind == 5 ? 0.75 : 1.0);
+		else if (max(own_mark, beyond) == 8) rule(marks, side, 1.7, mark_own, 0.9);
+		else if (hex_grid > 0.0) lay(marks, MARK_BLUE * 0.7, (1.0 - smoothstep(0.3, 1.1, side)) * 0.55 * hex_grid * drawn);
+	}
+	over = marks;
 	float seen = smoothstep(0.35, 0.65, fog.y + wob * 0.3);
 	c = mix(vec3(dot(c, vec3(0.33))) * 0.70 + 0.24, c, mix(0.40, 1.0, seen));
 	k *= mix(0.65, 1.0, seen);
@@ -433,5 +514,5 @@ void light() {
 	c *= mix(vec3(1.0), vec3(0.54, 0.55, 0.64), under * TIER_SHADE);
 	c = mix(c, INK, STRATA * strata * max(1.0 - smoothstep(0.26, 0.60, form), bluff * 0.5) * (1.0 - wet) * 0.8);
 	c = mix(c, INK, inkk * 0.85);
-	DIFFUSE_LIGHT += ink_lin(mix(mix(PAPER, INK, grid), c, fade));
+	DIFFUSE_LIGHT += ink_lin(mix(mix(mix(PAPER, INK, grid), c, fade), over.rgb, over.a));
 }

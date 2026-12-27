@@ -6,6 +6,9 @@ const Words := preload("res://ui/panels/words.gd")
 const PeopleView := preload("res://ui/people_view.gd")
 const Alerts := preload("res://ui/alerts.gd")
 const Bits := preload("res://ui/bits.gd")
+const LandMarks := preload("res://ui/land_marks.gd")
+## what the Exchange takes and gives
+const TRADED := ["gold", "Grain", "Materiel", "Luxuries", "Fuel"]
 const ModelPic := preload("res://ui/model_pic.gd")
 const Wonders := preload("res://ui/panels/wonders.gd")
 
@@ -13,13 +16,14 @@ const Wonders := preload("res://ui/panels/wonders.gd")
 const LINE_ICONS := {"Wonders and relics": "wonders", "Developments": "develop", "Industry": "develop", "People": "people",
 	"Armies": "men", "Units": "men", "Rail": "railway", "Wide realm": "land", "Mercenaries": "infantry", "Army supply": "move", "Morale": "morale", "Trade routes": "route",
 	"Routes to you": "trade", "Owed to you": "offer", "You owe": "debt", "Customs Tariff": "embargo"}
-const PROJECT_ICONS := {"fort": "walls", "rail": "railway", "road": "route"}
+const PROJECT_ICONS := {"Fort": "walls", "Rail": "railway"}
 
 
 static func fill(g, box: Control, p: PlayerState) -> void:
 	var cols: Array = g._columns(box, [1.75, 1.0])
 	cols[0].get_parent().add_theme_constant_override("separation", 14)
 	_ledger(g, cols[0], p)
+	_exchange(g, cols[0], p)
 	_projects(g, cols[1], p)
 	_routes(g, cols[1], p)
 	_payments(g, cols[1], p)
@@ -125,9 +129,10 @@ static func _cell(c: Control, tip: String) -> Control:
 
 static func _line_chip(label: String, n: int) -> Control:
 	var icon: Control
-	var type := ArtMap.tex("places", label)
-	if type != null:
-		icon = FM.figure(type, Vector2(22, 22))
+	if LandMarks.pic(label) != null:
+		icon = FM.figure(LandMarks.pic(label), Vector2(22, 22))
+	elif label == "Land":
+		icon = FM.icon_rect("land", 22)
 	else:
 		icon = FM.icon_rect(LINE_ICONS.get(label, "resolve"), 22)
 	return Bits.chip([icon, Bits.figure_text("%+d" % n, 14, FM.RED if n < 0 else FM.INK)], "%s %+d" % [label, n])
@@ -175,11 +180,53 @@ static func _people(g, table: GridContainer, p: PlayerState) -> void:
 	table.add_child(Control.new())
 	var feed := Bits.chip([FM.icon_rect("grain", 22), Bits.figure_text("%+d" % food["spare"] if food["spare"] != 0 else "0", 14, FM.RED if food["spare"] < 0 else FM.INK)],
 		"Grain: %d made. People need %d, armies %d. %d spare." % [food["harvest"], food["people"], food["armies"], food["spare"]])
-	feed.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	table.add_child(feed)
+	var going: Dictionary = rules.settle.parties(p)
+	var sent := Bits.chip([FM.icon_rect("caravan", 22), Bits.figure_text(str(going["n"]), 14, FM.INK if going["n"] > 0 else FM.INK_SOFT)],
+		"Homesteaders at the next Upkeep: %d%s. %d Grain each." % [going["n"], "" if going["n"] == 0 else ", to " + " and ".join(going["tids"].map(g._tname)),
+			int(rules.q["homestead"]["grain"])])
+	sent.name = "Homesteaders"
+	table.add_child(FM.row([feed, sent], 4))
 	var points := FM.row([FM.icon_rect("vp", 22), Bits.figure_text(str(counted / per), 15), FM.meter(counted % per, per, FM.GOLD, Vector2(60, 11))], 4)
 	table.add_child(_cell(points, "Prosperity: %d point%s. %d more %s for the next." % [counted / per, "" if counted / per == 1 else "s",
 		per - counted % per, "person" if per - counted % per == 1 else "people"]))
+
+
+# ------------------------------------------------------------------ the Exchange
+## Three of one good for one of another: what to give and what to get as icon toggles, and one button.
+static func _exchange(g, box: Control, p: PlayerState) -> void:
+	var rules = g.m.rules
+	if not g._my_turn():
+		return
+	var deal: Dictionary = g.get_meta("exchange", {"give": "Grain", "get": "gold"})
+	var rate: Dictionary = rules.q["exchange"]
+	g._h(box, "Exchange", 18)
+	var row := FM.row([], 6)
+	row.name = "Exchange"
+	for side in ["give", "get"]:
+		row.add_child(Bits.figure_text(str(int(rate[side])), 20))
+		var set_side: Callable = func(k):
+			var next := deal.duplicate()
+			next[side] = k
+			g.set_meta("exchange", next)
+			g.refresh()
+		var options: Array = TRADED.map(func(k): return [k, Bits.Box.GOODS[k], "%s %s" % ["Give" if side == "give" else "Get", Bits.word_of(k)]])
+		var picks := Bits.pick(options, deal[side], set_side, 22)
+		picks.name = side.capitalize()
+		picks.custom_minimum_size.x = 196
+		picks.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		row.add_child(picks)
+		if side == "give":
+			row.add_child(Bits.figure_text("→", 22))
+	var why: String = rules.why_no_exchange(p, deal["give"], deal["get"])
+	if why == "":
+		why = g.host_busy(["exchange"])
+	var b := Bits.act("exchange", "Trade", func():
+		g.send({"type": "exchange", "give": deal["give"], "get": deal["get"]})
+		g.refresh(), {"why": why, "px": 22, "width": 52.0, "tip": "Exchange %d %s for %d %s. Once a round." % [int(rate["give"]),
+			Bits.word_of(deal["give"]), int(rate["get"]), Bits.word_of(deal["get"])]})
+	b.name = "Trade"
+	row.add_child(b)
+	box.add_child(row)
 
 
 # ------------------------------------------------------------------ projects
@@ -199,8 +246,6 @@ static func _project_pic(g, pr: Dictionary) -> Control:
 		if t != null:
 			return FM.figure(t, Vector2(54, 54))
 	var what := String(pr["what"])
-	if what == "wilds":
-		return FM.figure(FM.place(String(pr.get("into", ""))), Vector2(54, 54))
 	if PROJECT_ICONS.has(what):
 		return FM.icon_rect(PROJECT_ICONS[what], 48)
 	var pic := ArtMap.tex("buildings", what)
@@ -251,7 +296,7 @@ static func _routes(g, box: Control, p: PlayerState) -> void:
 	var used: int = trade.used(p)
 	var slots: int = trade.slots(p)
 	box.add_child(Bits.pips("route", used, maxi(used, slots),
-		"%d of %d slots used. A new route is opened by playing a region with a Market Town or Harbour." % [used, slots], 24))
+		"%d of %d slots used. A new route is opened by playing a region with a Market or Harbour." % [used, slots], 24))
 	for r in s.trade:
 		if r["owner"] == p.pid:
 			box.add_child(_route(g, p, r))

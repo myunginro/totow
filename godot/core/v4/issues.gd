@@ -84,7 +84,7 @@ func price(p: PlayerState, card: String) -> Dictionary:
 	if cost.has("gold"):
 		var off: int = rules.estate_effect(p, "resolve_off")
 		if s.T.has(k[1]):
-			off += int(Content.table("TYPES").get(s.TTYPE.get(k[1], ""), {}).get("resolve_off", 0))
+			off += int(Content.table("LAND")["places"].get(s.TTYPE.get(k[1], ""), {}).get("resolve_off", 0))
 		if off != 0:
 			cost["gold"] = maxi(1, int(cost["gold"]) - off)
 	if p.held.has(card):

@@ -187,7 +187,7 @@ func _preview() -> void:
 	var kinds := {}
 	for r in w["regions"]:
 		kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
-	info.text = "%d x %d map, %d regions: %d empty, %d city-state, %d great power; %d rivers, %d lakes" % [w["W"], w["H"], w["regions"].size(), kinds.get("wild", 0), kinds.get("kingdom", 0) + kinds.get("militarist", 0), kinds.get("gp", 0), m.state.river_list.size(), m.state.lakes.size()]
+	info.text = "%d x %d map, %d regions: %d empty, %d old kingdom, %d free city, %d great power; %d rivers, %d lakes" % [w["W"], w["H"], w["regions"].size(), kinds.get("wild", 0), kinds.get("kingdom", 0) + kinds.get("militarist", 0), m.state.cities.size(), kinds.get("gp", 0), m.state.river_list.size(), m.state.lakes.size()]
 
 
 func _fit_preview() -> void:

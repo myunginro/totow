@@ -12,11 +12,12 @@
 extends RefCounted
 
 const Cards := preload("res://map3d/ink/cards.gd")
+const Developments := preload("res://core/v4/developments.gd")
 const Parts := preload("parts.gd")
 const Recipes := preload("recipes.gd")
 const InkLook := preload("res://map3d/ink/ink_look.gd")
 
-## TTYPE -> structure. Wilds are natural ground (the terrain layer draws them).
+## What a territory looks like (developments.look) -> structure.
 const TYPE_KIND := {
 	"Farmland": "farmland", "Pasture": "pasture", "Plantation": "plantation", "Forest": "forest_camp", "Mine": "mine",
 	"Mill Town": "mill_town", "Foundry": "foundry", "Market Town": "market_town", "Harbour": "harbour",
@@ -473,7 +474,7 @@ static func _emit(out: Array, used: Dictionary, tid: String, what: Array, site: 
 
 ## Which things stand in this territory, by slot.
 static func _wanted(state, mh, tid: String, r: Dictionary, inland: Dictionary, shore: Dictionary) -> void:
-	var ty: String = state.TTYPE.get(tid, "")
+	var ty: String = Developments.look(state, tid)
 	if TYPE_KIND.has(ty):
 		_put(inland, shore, S_MAIN, TYPE_KIND[ty])
 	var devs: Array = []
@@ -493,6 +494,8 @@ static func _wanted(state, mh, tid: String, r: Dictionary, inland: Dictionary, s
 	if people >= TOWN_SIZES[0]:
 		_put(inland, shore, S_TOWN, "settlement", TOWN_SIZES.filter(func(n): return people >= n).size())
 	_put(inland, shore, S_PREBUILT, dev_kind(_marks(state, "prebuilt").get(tid, "")))
+	if _marks(state, "cities").has(tid):        # a free city's seat is walled
+		_put(inland, shore, S_FORT, "fort")
 	var wonder: Dictionary = _marks(state, "wonders").get(tid, {})
 	if wonder.get("found", false):
 		_put(inland, shore, S_WONDER, wonder_kind(wonder.get("name", "")), 2 if wonder.get("restored", false) else 1)
@@ -514,7 +517,6 @@ static func _wanted(state, mh, tid: String, r: Dictionary, inland: Dictionary, s
 	if r.get("rail", false):
 		_put(inland, shore, S_RAIL, "rail_station")
 	_put(inland, shore, S_CHARTER, dev_kind(r.get("charter", "")))
-	_put(inland, shore, S_EXTRA, dev_kind(r.get("extra", "")))
 
 
 ## A table of the state by territory; empty in a state that doesn't have it.

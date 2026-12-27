@@ -23,7 +23,7 @@ static func world(v: Control, w: Dictionary, label_w: float, slider_w: float) ->
 	v.add_child(slider_row("Far shores", 0.0, 0.7, 0.05, w, "far_frac", label_w, slider_w))
 	v.add_child(slider_row("Ocean gap", 2, 6, 1, w, "ocean_gap", label_w, slider_w))
 	v.add_child(slider_row("Islands", 0, 10, 1, w, "islands", label_w, slider_w))
-	v.add_child(slider_row("City-states", 0.5, 4.0, 0.1, w, "minors", label_w, slider_w))
+	v.add_child(slider_row("Old kingdoms", 0.5, 4.0, 0.1, w, "minors", label_w, slider_w))
 	v.add_child(UIKit.row([name_label("Great powers", label_w), UIKit.option(["Auto", "None", "1", "2", "3"], int(w["great_powers"]) + 1,
 		func(i): w["great_powers"] = i - 1)]))
 

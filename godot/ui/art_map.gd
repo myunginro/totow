@@ -2,6 +2,7 @@
 ## Every lookup falls back to something sensible, so missing pictures never break a screen.
 class_name ArtMap
 extends RefCounted
+const Developments := preload("res://core/v4/developments.gd")
 
 static var _c := {}
 
@@ -114,7 +115,7 @@ static func region(s: GameState, r: Dictionary) -> Texture2D:
 	var types := {}
 	var ters := {}
 	for t in r["terr"]:
-		var ty: String = s.TTYPE.get(t, "")
+		var ty: String = Developments.look(s, t)
 		types[ty] = types.get(ty, 0) + 1
 		var te: String = s.TT.get(t, "plains")
 		ters[te] = ters.get(te, 0) + 1
@@ -144,6 +145,11 @@ static func court(name: String, e: Dictionary) -> Texture2D:
 		[["college", "expedition", "discovery"], "actions", "academy"], [["seek_circle", "mages", "rite"], "events", "ritual"],
 		[["route", "route_slot", "market", "subs", "gold_per_route"], "actions", "port"], [["gold"], "actions", "gold"],
 		[["reputation"], "actions", "summit"], [["calm", "purge", "cure", "policy"], "actions", "decree"]]
+	# action cards go by what they do
+	var deed := {"muster": "troops", "voyage": "port", "plans": "construction", "rail": "rail",
+		"levy": "gold", "overproduce": "factory", "monopoly": "gold", "progress": "summit"}
+	if e.has("act"):
+		return tex("events", "border") if e["act"] == "expand" else tex("actions", deed[e["act"]])
 	for row in by:
 		for k in row[0]:
 			if e.has(k):

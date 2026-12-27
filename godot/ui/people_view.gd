@@ -99,10 +99,8 @@ static func project_name(s: GameState, pr: Dictionary) -> String:
 	match pr["kind"]:
 		"restore":
 			return "Restore %s" % s.wonders.get(pr["tid"], {}).get("name", "a wonder")
-		"build":
-			if pr["what"] == "wilds":
-				return "Clear into %s" % pr["into"]
-			return {"fort": "Fort", "rail": "Railway", "road": "Road"}.get(pr["what"], pr["what"])
+	if pr["what"] == "Rail":
+		return "Railway"
 	return String(pr["what"])
 
 

@@ -24,7 +24,7 @@ content.json. New v4 content goes in `data/v4/<module>.json`. All tuning numbers
 
 | File | Tables |
 | --- | --- |
-| `core.json` | `V4` (numbers), `TYPES` (territory types), `CARDS4`, `ISSUES4`, `MARKET` |
+| `core.json` | `V4` (numbers), `LAND` (what territories give), `CARDS4`, `ISSUES4`, `MARKET` |
 | `developments.json` | `DEVELOPMENTS`, `DEV_COST` |
 | `war.json` | `WAR`, `GENERALS4`, `UNITS4` (name -> {works, goods, power, move, role, gate, tags, sea, guns, hull, note}) |
 | `estates.json` | `ESTATES4` (28 estates: like, hate, grievance, patronage, tree) |
@@ -91,7 +91,7 @@ Each is `extends RefCounted`, no `class_name` (load with `preload`), `var s: Gam
 | `veil` | `core/v4/veil.gd` | Reserve, circles, rites, strain, Rifts, Horrors | `setup()`, `court(p, r)`, `rite(p, r, over, target)`, `upkeep()`, `spend(n)` |
 | `king` | `core/v4/kingdoms.gd` | old kingdoms: relations, arrears, Patron, annex, decline | `setup()`, `pay_arrears(p, k)`, `patron(k) -> int`, `annex(p, k)`, `upkeep()` |
 | `ppl` | `core/v4/people.gd` | people, food, growth, staffing, Fuel, projects, besieged land | section 13 |
-| `settle` | `core/v4/settle.gd` | Expand by land and sea, border disputes, first landings | `range_of(p, r, target) -> [lo, hi]`, `expand(p, r, target)`, `headings(p, r)`, `voyage(p, r, heading)`, `upkeep()` |
+| `settle` | `core/v4/settle.gd` | Expand by land and sea, homesteaders, races for land, first landings (section 16) | `range_of(p, r, target) -> [lo, hi]`, `expand(p, r, target)`, `headings(p, r)`, `voyage(p, r, heading)`, `upkeep()` |
 
 Not a module on `rules`: `core/v4/foresight.gd` (static, read-only) predicts what a play or order would raise and what the estates would say to it, for the notes under their portraits: `of_play(rules, p, card, action, arg)`, `of_order(rules, p, kind, args)`, `reactions(rules, p, deeds)`. A new event, objective check or order that estates care about needs a line there too.
 
@@ -373,3 +373,63 @@ outside the growth limit, and may get a settler from spare Grain in the same rou
 - The code is `core/v4/supply.gd`, called through `rules.ppl`. While a pick that needs Gold waits, land and wages can't take that Gold. An unanswered choice lapses when the round resolves.
 - Not charged: developments on a region card (charter and extra slots), which have no idle state.
 - An idle sink keeps the old marks (`s.prebuilt_cold` for buildings that came with the land): `cold` on a building or a unit, `p.rail_cold`. A cold unit has half power and move, whichever good it lacks.
+
+## 15. After the first playtest (Dec 26)
+
+- Neglect: `est.upkeep()` drops one estate a check, the one whose favour rose longest ago (ties: the nation's order). A Rebellious estate sends no second Grievance while one is in the deck.
+- `+1 Energy` comes once: taking it replaces the same reward in other choices that wait (`est._take`).
+- `score.award_least` (core.json): what an award needs. `territories_per_gold`: land upkeep beyond `free_territories`.
+- A new region's card goes on top of the deck (`tm.take_territory`, `rules.take_region`).
+- `settle._report()`: a private `settle` event with what the settlers claimed. A failed attack emits a `battle` event ("is thrown back").
+
+## 16. Land rewrite (Dec 26): the plan everyone builds to
+
+The rules are in rulebook_v4.md ("What land gives", "City-states", "Expansion and building", "Developing regions", "The Exchange"). Where older sections
+of this file disagree, this one wins. Good keys everywhere: `works`, `gold`, `Grain`, `Materiel`, `Fuel`, `Luxuries`.
+
+### Land (core/terrain.gd, core/rules.gd setup, core/v4/developments.gd, data/v4/core.json "LAND")
+- `s.land_out: {tid: {good: n}}`: what each territory gives, rolled from `world_seed` in setup, never changed after. In `Snapshot` and `net/view.gd` beside `TTYPE`.
+- `s.TTYPE[tid]` is now only the **place**: `""`, `"Harbour"`, `"Market"`, `"University"`, `"Cathedral"`, `"Garrison"` or `"Capital"`. The old types, `TYPE_CONVERT`, Wilds, `s.coal` and `dev.is_coal` are gone.
+- Rolled by `ter.assign_land()` (after the hex grid). A city-state set up later gives its land with `s.land_out[tid] = ter.roll_out(tid, points)` (seat 6, others 4) and sets its place in `TTYPE`; a seat already in `s.cities` at the roll gets 6 and a place by itself.
+- `dev.look(s, tid)` (static) is the old type name the pictures and models go by.
+- `dev.base_out(tid)` = a copy of `land_out`. `dev.makes(tid, good) -> bool`. `dev.main_good(tid) -> String` (the largest; ties by the order of the keys above).
+- `dev.rank(tid)` -> `"seat"`, `"Capital"`, `"place"`, `"rich"` or `"land"`: capacity and slots read it (`PEOPLE.base`, `PEOPLE.slots`).
+- A development's `types` holds goods and places (`"Grain"`, `"Harbour"`), or `"*"`, or `"charter"`. `dev.fits(id, tid)`: any of them in the land's goods or its place.
+- Estate objectives: `own_type` becomes `{"check": "makes", "good": g, "n": n}` (output a round from land and buildings), and `developed` takes `"goods": [...]`.
+
+### Settling (core/v4/settle.gd, data/v4/world.json "EXPAND")
+- `settle.targets(p, r) -> [tid]`; `settle.price(p, r, tid) -> int` Works; `settle.expand(p, r, tids, bonus) -> bool`, order `play`/`expand` with `arg {"tids": [1 or 2]}`. Bonus: `{"works_off": n}`.
+- `settle.parties(p) -> {"n": int, "tids": [tid]}`: the homesteaders the next Upkeep would send, for the ledger, the map and the computers. `settle.homestead()` in Upkeep sends them for every nation at once.
+- Order `homestead {"tid"}` marks where they go first (`p.homestead`, "" = nowhere special); an empty tid clears it.
+- `s.settled: {tid: [pid, turn]}`: who took free land, and when. A second nation taking it in the same round rolls through `rules.con`.
+- `hown`, `hclaim`, half-held land and border disputes are gone, with the peace term `settle` and `dip.disputed`.
+- Order `exchange {"give": good, "get": good}`: once a round, `p.exchanged = turn`. Rates in core.json `"exchange": {"give": 3, "get": 1}`.
+
+### City-states (core/v4/kingdoms.gd, data/v4/world.json "CITIES")
+- `s.cities: {seat tid: name}`, set in setup, static. A holding of one has `kind "city"` and `npc` = its name; `minor_info` works as for a kingdom.
+- `king.is_city(name)`, `king.city_of(tid) -> String` (its name if this is a seat). Score source `"City-states"`.
+- The name is `"<region id> (city)"`: `Names.kingdom` shows it as "the Free City of <title>", and `is_city` needs no state. `"city"` is one of `king.KINDS`, so `kingdom_of`, `minors`, standing, arrears, Patrons, friends, routes and annexing (6 a territory) cover it; decline does not, and a rebel never joins one.
+- `king.place_cities()` runs after `assign_land` and before the roads; `king.furnish_cities()` (developments with `"by": -1`, people) after the other setups. Wonders and circles keep off city land.
+- Placement: 2 to 4 free-land steps from the nearest nation (farther only if no such land is left), most new nations in reach first, then the most even pair of neighbours. No two cities touch, one a region.
+- Walls 2 and the 2 guard Line Infantry hold only while the city is free. Conquest adds a Disorder for each territory taken. A conquered seat keeps scoring for whoever holds it.
+
+### Develop (core/v4/developments.gd)
+- Order `play`/`develop` with `arg {"what": "plans"}`, `{"what": "fort", "tid"}` or `{"what": "rail"}`. The offer on a card, the `extra` slot, the order `build` and `why_no_build` are gone.
+- `"plans"` pays, then puts `{"kind": "plans", "options": [{"id", "tids": [where it may stand]}], "ctx": {"region", "price", "free"}}` first in `p.pending`. Answer: order `choice {"index", "picks": [tid]}`; it can't be declined. Unanswered at the end of Plan: the first, on its first land.
+- The log entry of the order keeps the drawn options (`"plans"`) and the choice's entry the draw it answers (`"answers"`), so the replay finds them.
+- `dev.plans(p, r, nth)`: seeded with `secret_seed`, turn, nation, region and the how-manieth draw there this round, so planning, replay and the host agree.
+- `dev.check(p, r, what, tid) -> {"price", "why", "project"}` is what screens and computers ask first.
+
+### Action cards (data/v4/core.json CARDS4, core/rules.gd)
+- `"does": "levy" | "muster" | "expand" | "develop" | "any"` marks a court card as an action card; a Dispatch offer always holds exactly one. `"fleeting": true`: gone if unplayed when the hand is discarded.
+- Each runs the same code as the region action (`dev.check`, `settle.expand`, muster checks) with a bonus dictionary, never a copy of it.
+- Gone, replaced by these: Call-up, Emergency Levy, Engineers' Survey stays at 1 Energy.
+
+
+### The interface for land (ui/)
+- `ui/land_marks.gd`: how every screen shows a territory: goods icons with numbers, the place's emblem, the city-state's shield.
+- `ui/panels/expand.gd`: settling in the side panel (card_group "expand"; picks in `game.gd settle_picks`); map clicks go to it.
+- Develop: `ui/panels/develop_pop.gd` (plans, Fort, Rail), then `ui/panels/plans_pop.gd` turns the pending "plans" choice over in the choice overlay (also free developments, Market, Survey, Crash Programme).
+- Court cards that do a region action are played in the side panel by `ui/panels/act_view.gd`, with the region card's popups and the boxes of `ui/pick_box.gd`; card faces carry signs for Spent, Keep, Fleeting and the action (`fm_card.gd _draw_marks`).
+- `map3d/settle_marks.gd`: homesteaders' wagons, the marked land's pin, picks and rival crests over the map.
+- The Exchange is in `ui/panels/goods.gd`; "Homesteaders first" (`game.gd _homestead_row`) sits on top of a free neighbour's region panel.

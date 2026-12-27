@@ -6,6 +6,8 @@ render_mode unshaded, cull_disabled, depth_draw_always, shadows_disabled, fog_di
 // red = ink, green = where the wash goes
 uniform sampler2D art : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float plan = 0.0;
+uniform bool marking = false;      // while planning, the trees on marked ground draw in, so that its lines show
+uniform ivec2 lit_region = ivec2(-1);
 varying vec4 tone;
 varying float seed;
 varying float stale;
@@ -18,8 +20,10 @@ void vertex() {
 	vec3 ln = line_dist(MODEL_MATRIX[3].xz);
 	if (fog.x < 0.55 || (cell_ids(cell_of(q)).a & 4) != 0 || min(ln.r, min(ln.g, ln.b)) < 0.045) s = 0.0;
 	s *= 1.0 - smoothstep(0.0, 0.9, plan);
+	float draw_in = marking && cell_mark(cell_of(q)) > 0 ? 0.5 : (cell_ids(cell_of(q)).r == lit_region.y ? 0.75 : 1.0);
+	s *= draw_in;
 	seed = fract(MODEL_MATRIX[3].x * 7.13 + MODEL_MATRIX[3].z * 3.71);
-	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX * draw_in, 1.0)).xyz;
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[1].xyz, 0.55));
 	float flip = seed > 0.5 ? -1.0 : 1.0;

@@ -125,7 +125,7 @@ static func expected(ppl, p: PlayerState, good: String) -> int:
 	if good == "gold":
 		var rules = ppl.rules
 		n += rules.law(p, "tariff") * rules.territories_of(p.pid).filter(
-				func(t): return ppl.s.TTYPE.get(t, "") in ["Market Town", "Harbour"]).size()
+				func(t): return ppl.s.TTYPE.get(t, "") in ["Market", "Harbour"]).size()
 		for r in ppl.s.trade:
 			if r.get("state", "") != "standing" or r.get("cut", false):
 				continue

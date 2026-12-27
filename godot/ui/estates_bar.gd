@@ -74,17 +74,16 @@ static func want(need: Dictionary) -> Array:
 				return [GOOD_ICON.get(key, "gold"), {"gold": "Spend Gold", "works": "Spend Works"}.get(key, "Spend")]
 			if need["event"] == "built" and match_.get("family", "") == "rider":
 				return ["cavalry", "Riders"]
-			if need["event"] == "built" and match_.has("type"):
+			if need["event"] == "built" and match_.has("goods"):
 				return ["works", "Industry"]
 			return EVENTS.get(need["event"], UNKNOWN)
 		"have":
 			var key: String = need["key"]
 			return [GOOD_ICON.get(key, "gold"), {"gold": "Hold Gold", "Grain": "Hold Grain", "reputation": "Reputation"}.get(key, "Hold")]
+		"makes":
+			return [GOOD_ICON.get(need["good"], "gold"), "Make %s" % ("Works" if need["good"] == "works" else String(need["good"]))]
 		"own_type":
-			var first: String = need["types"][0]
-			if first in ["Farmland", "Pasture"]:
-				return ["grain", "Farms"]
-			return ["works", "Mines"] if first == "Mine" else ["m_yield", "Towns"]
+			return ["m_yield", "Places"]
 	return CHECKS.get(need["check"], UNKNOWN)
 
 
@@ -335,7 +334,8 @@ func _process(delta: float) -> void:
 		changed = true
 	if not _flash.is_empty():
 		_flash_left -= delta
-		if _flash_left <= 0.0:
+		# small talk gives way to a popup; a warning stays over it
+		if _flash_left <= 0.0 or (_flash[0].get("plain", false) and (g.overlay != null or g.menu != "")):
 			_flash = []
 			changed = true
 	if changed:

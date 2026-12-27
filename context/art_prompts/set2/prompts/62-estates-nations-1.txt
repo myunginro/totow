@@ -1,0 +1,31 @@
+JOB 62: estates-nations-1
+Save as: context/art_out/estates-nations-1.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/0013115a-image.png
+  Image 3: context/reference/d0f66f29-image.png
+
+----- PROMPT -----
+Asset: figures for ten estates, each the proud voice of one group in an invented nation.
+Input images: Image 1 sets line, wash and colour. Images 2 and 3 are the figures already in the game: match their pose, size, light and finish, so that old and new sit side by side, but draw new faces. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a figure about 60 to 200 pixels high in the interface.
+Rules: one person to the waist, turned three-quarters to the right, chin up; same head size and eye level in every cell; one telling object in the hands; plain ground, no scenery behind; invented people who resemble no real person; women and men, old and young, many peoples.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Industrialists: a stout factory owner in a top hat and fur collar, a small model locomotive in the hand.
+2. Great Houses: a haughty prince in half-armour over a court coat, one hand on a sword hilt with a house ring.
+3. Caravan Masters: a weathered desert trader in a wrapped scarf, holding a brass compass.
+4. Shareholders: a sharp-eyed woman in a dark tailored suit, a fan of blank share papers in the hand.
+5. Spire Wardens: a tall woman in a high copper collar and soot-dark coat, holding a great iron key.
+6. Holy Sisterhood: a calm elder in a plain white hood, a sheaf of wheat in her arms.
+7. Undying Court: a pale, very old courtier in faded silk and thin gold chains, holding a small lamp.
+8. Archivists of the Great See: a shaven-headed scholar in grey robes, feeding a long roll of punched paper through the hands.
+9. Vault-Keepers: a broad woman in a bronze-plated apron, a ring of heavy vault keys at the shoulder.
+10. Calculating Foundries: a thin engineer with round glasses, a brass calculating machine under the arm.
+Cells 11 to 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

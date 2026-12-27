@@ -127,56 +127,218 @@ func init_terrain() -> void:
 				s.blocked[e] = true
 	_repair_connectivity()
 	_make_rivers(rng, geos, gadj, elev)
-	assign_types(rng, tids)
 	s.stats["rivers"] = s.river_list.size()
 	s.stats["passes"] = s.passes.size()
 	tm.recompute()
 
 
-const URBAN_TYPE := {"Market Town": "Market Town", "University Town": "University Town", "Garrison Town": "Garrison Town",
-	"Cathedral City": "Cathedral Town", "Railway Hub": "Mill Town", "Fortress City": "Garrison Town", "Old Mint": "Market Town"}
-const TYPE_ODDS := {
-	"plains": [["Farmland", 45], ["Pasture", 12], ["Mill Town", 9], ["Prospect", 4], ["Post Town", 4], ["University Town", 3], ["Wilds", 23]],
-	"steppe": [["Pasture", 50], ["Farmland", 15], ["Prospect", 8], ["Wilds", 27]],
-	"forest": [["Forest", 65], ["Wilds", 25], ["Farmland", 10]],
-	"jungle": [["Forest", 45], ["Plantation", 35], ["Wilds", 20]],
-	"hills": [["Mine", 30], ["Quarry", 20], ["Vineyard", 15], ["Pasture", 10], ["Wilds", 25]],
-	"mountains": [["Mine", 55], ["Wilds", 45]],
-	"marsh": [["Marsh", 100]],
-	"urban": [["Market Town", 40], ["University Town", 15], ["Mill Town", 20], ["Garrison Town", 12], ["Cathedral Town", 13]]}
-
-
-## Every territory gets a type (what it does): from its terrain, its region's character and whether it is coastal.
-func assign_types(rng: RandomNumberGenerator, tids: Array) -> void:
+# ================================================================== what the land gives
+## Every territory's output and special place, from the world seed alone. Comes after the hex grid (for the coast) and
+## the homes (for a fair start).
+func assign_land() -> void:
+	var L: Dictionary = Content.table("LAND")
+	s.land_out = {}
 	s.TTYPE = {}
+	var coast := _coast()
+	var tids: Array = s.T.keys()
+	tids.sort()
 	for tid in tids:
-		var t: Dictionary = s.T[tid]
-		var r0: Dictionary = s.regions[t["geo"]]
-		var ter: String = s.TT[tid]
-		var ty := ""
-		if ter == "urban" and r0["kind"] == "capital":
-			ty = "Capital"
-		elif ter == "urban" and URBAN_TYPE.has(r0["rtype"]):
-			ty = URBAN_TYPE[r0["rtype"]]
-		elif not r0["seas"].is_empty() and ter in ["plains", "steppe", "urban", "forest"] and rng.randf() < 0.3:
-			ty = "Harbour" if rng.randf() < 0.45 else "Fishery"
-		else:
-			var odds: Array = TYPE_ODDS.get(ter, TYPE_ODDS["plains"])
-			var tot := 0
-			for o in odds:
-				tot += int(o[1])
-			var x := rng.randi_range(1, tot)
-			for o in odds:
-				x -= int(o[1])
-				if x <= 0:
-					ty = o[0]
-					break
-		s.TTYPE[tid] = ty
+		var rich: bool = posmod(hash([s.world_seed, tid, "rich"]), 1000) < int(float(L["rich_share"]) * 1000.0)
+		s.TTYPE[tid] = _roll_place(tid, coast.has(tid))
+		s.land_out[tid] = roll_out(tid, int(L["points"]["seat" if s.cities.has(tid) else ("rich" if rich else "land")]), coast.has(tid))
+	_capitals(coast)
+	for p in s.players:
+		_fair_home(p, coast)
 	var cnt := {}
-	for tid in s.TTYPE:
-		cnt[s.TTYPE[tid]] = cnt.get(s.TTYPE[tid], 0) + 1
+	for tid in tids:
+		if s.TTYPE[tid] != "":
+			cnt[s.TTYPE[tid]] = cnt.get(s.TTYPE[tid], 0) + 1
 	for k in cnt:
 		s.stats["ttype_" + k] = cnt[k]
+
+
+## One territory's output of `points`: a main good by its ground, often with 1 of a second.
+func roll_out(tid: String, points: int, coastal := false) -> Dictionary:
+	var L: Dictionary = Content.table("LAND")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([s.world_seed, tid, "out"])
+	var w := _tilt(tid, coastal)
+	var main: String = _weighted(rng, w)
+	var out := {main: points}
+	if rng.randf() < float(L["second_share"]):
+		w.erase(main)
+		out[main] -= 1
+		out[_weighted(rng, w)] = 1
+	return out
+
+
+## {good: weight} for a territory's ground; a coast leans to Gold and Works.
+func _tilt(tid: String, coastal: bool) -> Dictionary:
+	var L: Dictionary = Content.table("LAND")
+	var w: Dictionary = L["weights"].get(s.TT.get(tid, "plains"), L["weights"]["plains"]).duplicate()
+	if coastal:
+		for g in L["coast"]:
+			w[g] = float(w.get(g, 0)) + float(L["coast"][g])
+	return w
+
+
+## A key of {key: weight}. The order of the table's keys is the order in the file, the same everywhere.
+static func _weighted(rng: RandomNumberGenerator, w: Dictionary) -> String:
+	var tot := 0.0
+	for k in w:
+		tot += float(w[k])
+	var x := rng.randf() * tot
+	var last := ""
+	for k in w:
+		if float(w[k]) <= 0.0:
+			continue
+		last = k
+		x -= float(w[k])
+		if x < 0.0:
+			break
+	return last
+
+
+func _roll_place(tid: String, coastal: bool) -> String:
+	var L: Dictionary = Content.table("LAND")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([s.world_seed, tid, "place"])
+	if not s.cities.has(tid) and rng.randf() >= float(L["place_share"]):
+		return ""
+	var w := {}
+	for k in L["places"]:
+		if coastal or k != "Harbour":
+			w[k] = float(L["places"][k].get("weight", 0))
+	return _weighted(rng, w)
+
+
+## Territories that touch a sea ships can sail, as navy.seas_of judges it.
+func _coast() -> Dictionary:
+	var mh: MiniHex = s.mhex
+	var wet := {}
+	for sea in mh.sea_of:
+		for i in mh.sea_of[sea]:
+			wet[i] = true
+	var out := {}
+	for tid in mh.hexes_of:
+		if mh.hexes_of[tid].any(func(i): return MiniHex.neighbours(mh.keys[i]).any(func(k): return wet.has(mh.index.get(k, -1)))):
+			out[tid] = true
+	return out
+
+
+## Exactly one Capital in each capital region: in the town, but not on the only coast a home has.
+func _capitals(coast: Dictionary) -> void:
+	var names: Array = s.regions.keys()
+	names.sort()
+	for n in names:
+		var r: Dictionary = s.regions[n]
+		if r["kind"] != "capital" or r["terr"].is_empty():
+			continue
+		var shores := 0
+		for other in (s.owned(r["owner"]) if int(r["owner"]) >= 0 else [r]):
+			shores += other["terr"].keys().filter(func(t): return coast.has(t)).size()
+		var terr: Array = r["terr"].keys()
+		terr.sort_custom(func(a, b): return [coast.has(a) and shores < 2, s.TT.get(a, "") != "urban", a] \
+				< [coast.has(b) and shores < 2, s.TT.get(b, "") != "urban", b])
+		var cap: String = terr[0]
+		s.TTYPE[cap] = "Capital"
+		s.land_out[cap] = roll_out(cap, int(Content.table("LAND")["points"]["Capital"]), coast.has(cap))
+
+
+## A nation's home land makes the same staples as every other's, plus what its size adds, and has one Harbour if
+## it touches the sea anywhere but at the Capital.
+func _fair_home(p: PlayerState, coast: Dictionary) -> void:
+	var L: Dictionary = Content.table("LAND")
+	var tids: Array = []
+	for r in s.owned(p.pid):
+		tids.append_array(r["terr"].keys())
+	if tids.is_empty():
+		return
+	tids.sort()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([s.world_seed, p.capital, "home"])
+
+	var ports: Array = []
+	for tid in tids:
+		if s.TTYPE[tid] == "Harbour":
+			s.TTYPE[tid] = ""
+		if coast.has(tid) and s.TTYPE[tid] != "Capital":
+			ports.append(tid)
+	if not ports.is_empty():
+		s.TTYPE[ports[rng.randi_range(0, ports.size() - 1)]] = "Harbour"
+
+	# how much each territory gives, and how much of each good that makes
+	var size := {}
+	var sum := 0
+	for tid in tids:
+		size[tid] = 0
+		for g in s.land_out[tid]:
+			size[tid] += int(s.land_out[tid][g])
+		sum += size[tid]
+	var goods: Dictionary = L["home"].duplicate()
+	var least := 0
+	for g in goods:
+		goods[g] = int(goods[g])
+		least += goods[g]
+	var order: Array = tids.filter(func(t): return s.TTYPE[t] != "Capital")
+	_shuffle(order, rng)
+	for i in maxi(0, least - sum):
+		size[order[i % order.size()] if not order.is_empty() else tids[0]] += 1
+	var extras: Array = L["goods"].duplicate()
+	_shuffle(extras, rng)
+	for i in maxi(0, sum - least):
+		var g: String = extras[i % extras.size()]
+		goods[g] = int(goods.get(g, 0)) + 1
+
+	# the best of many ways to share it out: few territories with three goods, each good where the ground favours it
+	order.sort_custom(func(a, b): return [size[a], b] > [size[b], a])
+	var caps: Array = tids.filter(func(t): return s.TTYPE[t] == "Capital")
+	var best := {}
+	var best_score := -INF
+	for _try in int(L["home_tries"]):
+		var left: Dictionary = goods.duplicate()
+		var got := {}
+		var score := 0.0
+		for tid in caps + order:
+			var w := _tilt(tid, coast.has(tid))
+			var tot := 0.0
+			for g in w:
+				tot += float(w[g])
+			var out: Dictionary = {}
+			var need: int = size[tid]
+			if caps.has(tid):
+				for g in L["capital_least"]:
+					var n := mini(mini(int(L["capital_least"][g]), int(left.get(g, 0))), need)
+					out[g] = n
+					left[g] -= n
+					need -= n
+			var second := 1 if need > 2 and rng.randf() < float(L["second_share"]) else 0
+			while need > 0:
+				var chunk := maxi(1, need - second)
+				var pick := {}
+				for g in left:
+					if left[g] > 0:
+						pick[g] = (float(w.get(g, 0)) + 0.2) * left[g] * (1.0 if left[g] >= chunk else 0.2)
+				if pick.is_empty():
+					break
+				var g: String = _weighted(rng, pick)
+				var n := mini(chunk, int(left[g]))
+				out[g] = int(out.get(g, 0)) + n
+				left[g] -= n
+				need -= n
+				second = 0
+			for g in out:
+				score += out[g] * float(w.get(g, 0)) / tot
+			if not caps.has(tid):
+				score -= 3.0 * maxi(0, out.size() - 2)
+				if out.values().max() < 2:
+					score -= 3.0
+			got[tid] = out
+		if score > best_score:
+			best_score = score
+			best = got
+	for tid in tids:
+		s.land_out[tid] = best[tid]
 
 
 func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
@@ -731,7 +893,6 @@ func expand_extra(p: PlayerState, target: String, n: int) -> int:
 ## towns. Anyone may use a road. Rails are laid by their owner along the roads of a region. Fighting wears both out
 ## mini-hex by mini-hex: three battles over the same hex and it is gone until rebuilt.
 const ROAD_COST := {"plains": 1.0, "steppe": 1.0, "urban": 1.0, "forest": 2.0, "hills": 2.0, "marsh": 3.0, "jungle": 3.0, "mountains": 4.5}
-const TOWN_TYPES := ["Market Town", "Mill Town", "Post Town", "Garrison Town", "Cathedral Town", "University Town", "Harbour"]
 const WEAR_LIMIT := 3
 var _road_link := {}
 
@@ -841,7 +1002,7 @@ func build_roads() -> void:
 		var r: Dictionary = s.regions.get(s.T[t]["h"], {})
 		if not r.is_empty() and (r["kind"] == "capital" or r.get("seat", false)) and _is_main(t, r) and hub_of(t) >= 0:
 			nodes.append(hub_of(t))
-		elif TOWN_TYPES.has(s.TTYPE.get(t, "")) or s.TT.get(t, "") == "urban":
+		elif s.TTYPE.get(t, "") != "" or s.TT.get(t, "") == "urban":
 			towns.append(hub_of(t))
 	for h in towns:
 		if h >= 0 and nodes.all(func(n): return mh.centre[n].distance_to(mh.centre[h]) > TOWN_SPACING):

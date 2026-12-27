@@ -6,26 +6,29 @@ const Bits := preload("res://ui/bits.gd")
 
 ## source -> what earns it, in the rulebook's order
 const SOURCES := {
-	"Realm": "1 per 4 territories owned. Held.",
-	"Development": "1 per 8 people. Held.",
+	"Realm": "1 per %d territories owned. Held.",
+	"Development": "1 per %d people. Held.",
 	"Commerce": "1 per trade route you sent to another nation, up to 4. Held.",
 	"Conquest": "2 per territory you Claimed and have held for 3 Upkeeps since.",
 	"Honours": "2 per Honours peace term. Kept.",
+	"City-states": "2 per free city whose seat we hold. Held.",
 	"Wonders": "2 per wonder held, 3 if restored. Held.",
 	"Estates": "2 when your own estate first reaches favour 5. Kept.",
 	"Discovery": "1 per first landing on a coast, up to 3 (kept), and 1 per relic (held).",
 	"Rifts": "1 per Rift closed outside your land. Kept.",
 	"Reputation": "1 at Reputation 7, 2 at 9.",
 	"Titles": "1 for each of these you hold: Pacifist, Peace Broker, Conqueror.",
-	"Grand Army": "2 to the single leader in units.",
-	"Grand Fleet": "2 to the single leader in warships.",
-	"Grand Railway": "2 to the single leader in rail.",
+	"Grand Army": "2 to the single leader in units, with 8 or more.",
+	"Grand Fleet": "2 to the single leader in warships, with 3 or more.",
+	"Grand Railway": "2 to the single leader in rail, with 6 or more.",
 	"Plan bonus": "1 per 2 points from your plan's sources, up to 3.",
 	"Debt": "-1 per Debt Due you carry.",
 }
+## source -> the score rule whose number its text takes
+const PER := {"Realm": "realm_per", "Development": "people_per"}
 ## source -> [icon, colour of its stretch of a bar]; one not listed gets a crown
 const LOOK := {"Realm": ["land", "6e7d45"], "Development": ["people", "8a6648"], "Commerce": ["trade", "c8972f"],
-	"Conquest": ["occupied", "b4453a"], "Honours": ["honours", "d9b65c"], "Wonders": ["wonders", "72589a"],
+	"Conquest": ["occupied", "b4453a"], "Honours": ["honours", "d9b65c"], "City-states": ["walls", "7a5c74"], "Wonders": ["wonders", "72589a"],
 	"Estates": ["estates", "4d7c74"], "Discovery": ["voyage", "3f5f86"], "Rifts": ["veil", "9a6fb0"], "Reputation": ["reputation", "93a865"],
 	"Titles": ["favour", "b08a3e"],
 	"Grand Army": ["infantry", "7d3b32"], "Grand Fleet": ["ship", "2c4560"], "Grand Railway": ["railway", "55504a"],
@@ -36,6 +39,11 @@ const TITLE_LOOK := {"Pacifist": ["peace", false], "Peace Broker": ["offer", fal
 	"Militarist": ["infantry", false], "Conqueror": ["land", false], "Oathbreaker": ["broken", true], "Tyrant": ["burn", true]}
 ## award -> what it counts, and its icon
 const AWARD_UNIT := {"Grand Army": ["units", "infantry"], "Grand Fleet": ["warships", "ship"], "Grand Railway": ["rail", "railway"]}
+
+
+static func _earns(g, source: String) -> String:
+	var text: String = SOURCES.get(source, "")
+	return text % int(g.m.rules.q["score"][PER[source]]) if PER.has(source) else text
 
 
 static func fill(g, box: Control, p: PlayerState) -> void:
@@ -120,7 +128,7 @@ static func _ours(g, box: Control, p: PlayerState) -> void:
 		sw.custom_minimum_size = Vector2(7, 24)
 		var n := int(p.vp_src[k])
 		legend.add_child(Bits.chip([sw, FM.icon_rect(look[0], 24), Bits.figure_text(str(n) if n > 0 else "−%d" % -n, 16, FM.RED if n < 0 else FM.INK)],
-			"%s: %d\n%s" % [k, n, SOURCES.get(k, "")]))
+			"%s: %d\n%s" % [k, n, _earns(g, k)]))
 	if legend.get_child_count() == 0:
 		legend.add_child(Bits.chip([FM.icon_rect("vp", 22), Bits.figure_text("0", 16, FM.INK_SOFT)], "No points yet."))
 	var plan := _plan(g, p)

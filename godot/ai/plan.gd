@@ -1,4 +1,4 @@
-## The computer's round: which cards, builds and courtings to fit into its Energy and Works together. Works left
+## The computer's round: which cards, restorings and courtings to fit into its Energy and Works together. Works left
 ## over are lost, except what open projects can take, so only that much of them counts. Anything whose Works are
 ## short may be opened as a project instead: goods now, labour later.
 extends RefCounted
@@ -47,8 +47,9 @@ static func turn(c: Dictionary) -> void:
 				continue
 			var works: float = p.works
 			if rules.order(p, item["kind"], item["args"]):
-				if item["args"].get("action", "") in ["expand", "voyage"]:
+				if item["kind"] == "play" and rules.step_of({"kind": "play", "args": item["args"]}) == 2:
 					held_works += int(works - p.works)
+					cache.clear()        # the land just aimed at is no other card's choice
 				held.erase(item["args"].get("card", ""))
 			else:
 				failed[item["id"]] = true
@@ -220,7 +221,7 @@ static func _discard_pays(c: Dictionary, card: String) -> float:
 
 ## May this play be opened as a project?
 static func _develops(play: Dictionary) -> bool:
-	return play["action"] == "develop" or (play["action"] == "card" and play["arg"].has("region"))
+	return play["action"] == "develop" or (play["action"] == "card" and play["arg"].has("what"))
 
 
 ## rules.check_play, asked once a turn where the answer is the same for every target: settlers' and ships'
@@ -229,7 +230,7 @@ static func _check(c: Dictionary, cache: Dictionary, play: Dictionary) -> Dictio
 	var action: String = play["action"]
 	if not action in ["expand", "voyage"]:
 		return c["rules"].check_play(c["p"], play["card"], action, play["arg"])
-	var key: String = play["card"] + "|" + action
+	var key: String = play["card"] + "|" + action + str(play["arg"].get("tids", ""))
 	if not cache.has(key):
 		cache[key] = c["rules"].check_play(c["p"], play["card"], action, play["arg"])
 	return cache[key]
@@ -263,25 +264,16 @@ static func _courts(c: Dictionary, out: Array, failed: Dictionary) -> void:
 			out.append([item])
 
 
-## Forts, rail, roads, Wilds and wonders: no Energy, only Works and goods.
+## Wonders to restore: no Energy, only Works and goods.
 static func _builds(c: Dictionary, out: Array, failed: Dictionary) -> void:
-	var found: Array = []
-	var best := {}
-	for item in _sites(c, failed):
-		if item["kind"] == "restore":
-			found.append(item)
-			continue
-		var what: String = item["args"]["what"]
-		if not best.has(what) or item["value"] > best[what]["value"]:
-			best[what] = item
-	found.append_array(best.values())
+	var found := _sites(c, failed)
 	found.sort_custom(func(a, b): return a["value"] > b["value"])
 	for item in found.slice(0, 4):
 		out.append([item])
 
 
-## Every build and restoring worth something. `spare`: labour would else be lost, so a quiet border may be walled.
-static func _sites(c: Dictionary, failed: Dictionary, spare := false) -> Array:
+## Every restoring worth something.
+static func _sites(c: Dictionary, failed: Dictionary) -> Array:
 	var rules = c["rules"]
 	var s: GameState = c["s"]
 	var p: PlayerState = c["p"]
@@ -299,60 +291,10 @@ static func _sites(c: Dictionary, failed: Dictionary, spare := false) -> Array:
 		var item := _item(c, "restore", {"tid": tid}, value, 0, check["price"], {}, later)
 		if not failed.has(item["id"]) and item["value"] > 0.0:
 			found.append(item)
-	var lands: Array = rules.territories_of(p.pid)
-	lands.sort()
-	var types: Array = lands.map(func(t): return s.TTYPE.get(t, ""))
-	var trader: bool = types.has("Market Town") or types.has("Harbour")
-	for tid in lands:
-		for what in ["fort", "rail", "road", "wilds"]:
-			var args := {"what": what, "tid": tid}
-			var v := 0.0
-			match what:
-				"fort":
-					if c["threat"].has(tid):
-						v = float(w["fort"])
-					elif spare and _on_border(c, tid):
-						v = float(w["fort_border"])
-				"rail":
-					v = float(w["rail"]) * (1.5 if p.focus == "build" else 1.0) + Cpu.estates_value(c, [["rail_built", {"tid": tid}]])
-					# cold rail is no use, and each one laid burns more
-					if Needs.coming(c, "Fuel") <= int(c["fuel"]["need"]):
-						continue
-				"road":
-					if s.mhex.hexes_of.get(tid, []).any(func(i): return s.road.has(i) or s.rail.has(i)):
-						continue
-					v = float(w["road"])
-				"wilds":
-					if s.TTYPE.get(tid, "") != "Wilds":
-						continue
-					var rich := -1.0
-					for into in Content.table("TYPES")["Wilds"]["into"].get(s.TT.get(tid, "plains"), []):
-						var yearly := Needs.yearly(c, Content.table("TYPES")[into].get("out", {}))
-						# a town can wait while the nation wants bread
-						if into == "Market Town" and not trader and c["want_grain"] == 0:
-							yearly += float(w["market_town"])
-						if yearly > rich:
-							rich = yearly
-							args["into"] = into
-					v = float(w["wilds"]) + rich * float(w["output"]) * maxf(0.0, c["horizon"] - 1)
-			if v <= 0.0 or rules.why_no_build(p, what, tid, args.get("into", "")) != "":
-				continue
-			var price: Dictionary = rules.build_cost(p, what)
-			var rounds := Needs.wait(c, maxi(int(price.get("works", 0)), int(p.works) + 1))
-			var later: float = v * Needs.in_time(c, rounds) if c["slots"] > 0 and what in ["fort", "wilds"] else -INF
-			var item := _item(c, "build", args, v, 0, price, {}, later)
-			if not failed.has(item["id"]) and item["value"] > 0.0:
-				found.append(item)
 	return found
 
 
-## Is another nation or kingdom next door?
-static func _on_border(c: Dictionary, tid: String) -> bool:
-	var rules = c["rules"]
-	return c["s"].T[tid]["adj"].keys().any(func(u): return rules.ter.holder(u) != null and rules.owner_of(u) != c["p"].pid)
-
-
-## Labour nothing has claimed is lost at Upkeep, so build with it, or begin a project that will take it: the best
+## Labour nothing has claimed is lost at Upkeep, so restore with it, or begin a project that will take it: the best
 ## such thing, one after another. `held` is labour that orders replayed after the builds still need.
 static func _soak(c: Dictionary, held: int) -> void:
 	var rules = c["rules"]
@@ -365,7 +307,7 @@ static func _soak(c: Dictionary, held: int) -> void:
 			return
 		var best := {}
 		var top := 0.0
-		for item in _sites(c, failed, true):
+		for item in _sites(c, failed):
 			var works := int(item["need"][0])
 			var v: float = item["value"]
 			if works > int(p.works):

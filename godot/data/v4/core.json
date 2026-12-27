@@ -12,8 +12,8 @@
    "Conscripts"
   ],
   "units_per_grain": 2,
-  "free_territories": 10,
-  "gold_per_extra_territory": 1,
+  "free_territories": 12,
+  "territories_per_gold": 3,
   "debt_per": 3,
   "merc_wage": 1,
   "max_round": 14,
@@ -28,46 +28,44 @@
   "region_energy": {
    "levy": 1,
    "muster": 1,
-   "expand": 2,
-   "voyage": 2,
-   "develop": 2,
+   "expand": 1,
+   "voyage": 1,
+   "develop": 1,
    "caravan": 1
   },
   "restless_energy": 1,
-  "region_plus_slots": 1,
-  "expand": {
-   "works": 3,
-   "Grain": 1
-  },
   "voyage": {
    "gold": 3,
-   "works": 3,
-   "Grain": 1
+   "works": 3
   },
-  "build": {
-   "wilds": {
-    "works": 3
-   },
-   "rail": {
-    "works": 3,
-    "Materiel": 1
-   },
+  "homestead": {
+   "grain": 3,
+   "max": 1
+  },
+  "exchange": {
+   "give": 3,
+   "get": 1
+  },
+  "develop": {
    "fort": {
     "works": 3,
     "Materiel": 1
    },
-   "road": {
-    "works": 1
-   }
+   "rail": {
+    "works": 3,
+    "Materiel": 2
+   },
+   "see": 3
   },
   "ruin_share": 0.5,
   "loot_share": 0.5,
   "score": {
-   "realm_per": 4,
+   "realm_per": 8,
    "route": 1,
    "route_max": 4,
    "conquest": 2,
    "conquest_after": 3,
+   "city": 2,
    "wonder": 2,
    "wonder_restored": 3,
    "discovery_max": 3,
@@ -83,15 +81,21 @@
     ]
    ],
    "award": 2,
+   "award_least": {
+    "Grand Army": 8,
+    "Grand Fleet": 3,
+    "Grand Railway": 6
+   },
    "plan_per": 2,
    "plan_max": 3,
    "debt": -1,
-   "people_per": 8
+   "people_per": 24
   },
   "plan_sources": {
    "war": [
     "Conquest",
-    "Honours"
+    "Honours",
+    "City-states"
    ],
    "explore": [
     "Discovery",
@@ -106,7 +110,6 @@
    ]
   },
   "offer_size": 3,
-  "dev_offer": 4,
   "skip_gold": 1,
   "market_chance": 0.2,
   "market_wares": 5,
@@ -150,7 +153,7 @@
    ]
   },
   "prebuilt": {
-   "University Town": "Telegraph Office",
+   "University": "Telegraph Office",
    "Harbour": "Customs House"
   },
   "prebuilt_share": 0.4,
@@ -159,137 +162,34 @@
   "draw_max": 8,
   "strike_restless": 2
  },
- "TYPES": {
-  "Farmland": {
-   "out": {
-    "Grain": 2
-   },
-   "text": "Grain surplus makes expansion bigger."
+ "LAND": {
+  "goods": ["works", "gold", "Grain", "Materiel", "Fuel", "Luxuries"],
+  "points": {"land": 2, "rich": 3, "Capital": 5, "seat": 6},
+  "rich_share": 0.2,
+  "place_share": 0.2,
+  "second_share": 0.75,
+  "weights": {
+   "plains": {"Grain": 58, "works": 18, "gold": 12, "Materiel": 5, "Fuel": 5, "Luxuries": 6},
+   "steppe": {"Grain": 55, "works": 15, "gold": 8, "Materiel": 8, "Fuel": 12, "Luxuries": 5},
+   "forest": {"Materiel": 35, "works": 38, "Grain": 8, "Fuel": 12, "Luxuries": 10, "gold": 2},
+   "jungle": {"Luxuries": 55, "works": 17, "Grain": 15, "Materiel": 8, "Fuel": 5},
+   "hills": {"Materiel": 36, "Fuel": 28, "works": 18, "Grain": 8, "Luxuries": 12, "gold": 2},
+   "mountains": {"Materiel": 46, "Fuel": 32, "works": 18, "gold": 4},
+   "marsh": {"Fuel": 32, "Materiel": 24, "Grain": 24, "works": 14, "Luxuries": 6},
+   "urban": {"works": 45, "gold": 35, "Grain": 8, "Luxuries": 12, "Materiel": 6}
   },
-  "Pasture": {
-   "out": {
-    "Grain": 1
-   },
-   "text": "Cavalry cost 1 Works less."
+  "coast": {"gold": 16, "works": 12, "Luxuries": 5},
+  "places": {
+   "Harbour": {"weight": 90, "text": "Builds ships and Merchantmen, sends voyages; +1 route slot."},
+   "Market": {"weight": 30, "text": "Sends Caravans; +1 route slot."},
+   "University": {"weight": 12, "text": "+1 card in your Dispatch.", "draft": 1},
+   "Cathedral": {"weight": 12, "text": "Resolving an Issue here costs 1 less.", "resolve_off": 1},
+   "Garrison": {"weight": 16, "text": "Walls 1; infantry cost 1 Works less."},
+   "Capital": {"weight": 0, "text": "Walls 3."}
   },
-  "Mine": {
-   "out": {
-    "Materiel": 2
-   },
-   "text": "Hills or mountains only. Ore gives Materiel, coal gives Fuel."
-  },
-  "Forest": {
-   "out": {
-    "Materiel": 1,
-    "Fuel": 1
-   },
-   "text": "Cover in battle."
-  },
-  "Mill Town": {
-   "out": {
-    "works": 2
-   },
-   "text": "+1 base Works."
-  },
-  "Foundry": {
-   "out": {
-    "works": 1,
-    "Materiel": 1
-   },
-   "text": "Artillery cost 1 Works less. +1 base Works."
-  },
-  "Plantation": {
-   "out": {
-    "Luxuries": 1
-   },
-   "text": ""
-  },
-  "Market Town": {
-   "out": {
-    "gold": 1
-   },
-   "text": "Sends Caravans; +1 route slot. +1 base Works."
-  },
-  "Harbour": {
-   "out": {
-    "gold": 1
-   },
-   "text": "Builds ships, sends voyages. +1 base Works."
-  },
-  "Garrison Town": {
-   "out": {},
-   "text": "Walls 1; infantry cost 1 Works less. +1 base Works."
-  },
-  "University Town": {
-   "out": {
-    "works": 1
-   },
-   "text": "+1 card in your Dispatch. +1 base Works.",
-   "draft": 1
-  },
-  "Cathedral Town": {
-   "out": {
-    "gold": 1
-   },
-   "text": "Resolving an Issue here costs 1 less. +1 base Works.",
-   "resolve_off": 1
-  },
-  "Capital": {
-   "out": {
-    "Grain": 1,
-    "works": 2,
-    "gold": 1,
-    "Fuel": 1
-   },
-   "text": "Walls 3. +1 base Works."
-  },
-  "Wilds": {
-   "out": {},
-   "text": "Develop into any type its ground allows.",
-   "into": {
-    "plains": [
-     "Farmland",
-     "Pasture",
-     "Mill Town",
-     "Market Town"
-    ],
-    "steppe": [
-     "Pasture",
-     "Farmland"
-    ],
-    "urban": [
-     "Mill Town",
-     "Market Town"
-    ],
-    "forest": [
-     "Forest",
-     "Plantation"
-    ],
-    "hills": [
-     "Mine",
-     "Pasture",
-     "Foundry"
-    ],
-    "marsh": [
-     "Farmland",
-     "Pasture"
-    ],
-    "jungle": [
-     "Plantation",
-     "Forest"
-    ],
-    "mountains": [
-     "Mine"
-    ]
-   }
-  }
- },
- "TYPE_CONVERT": {
-  "Vineyard": "Plantation",
-  "Quarry": "Mine",
-  "Prospect": "Mine",
-  "Post Town": "Market Town",
-  "Marsh": "Wilds"
+  "home": {"works": 6, "Grain": 4, "Materiel": 3, "Fuel": 2, "gold": 2},
+  "capital_least": {"works": 2, "Grain": 1},
+  "home_tries": 60
  },
  "CARDS4": {
   "Ministry": {
@@ -348,17 +248,18 @@
    "tags": [
     "intrigue"
    ],
+   "fleeting": true,
    "effect": {
     "op": "Dossier"
    },
-   "text": "50% odds: see a rival's hand and ledger. Exposed if it fails.",
+   "text": "50% odds: see a rival's hand and ledger. Exposed if it fails. Fleeting.",
    "news": "A clerk at a foreign ministry is deep in debt.",
    "plus": {
     "effect": {
      "op": "Dossier",
      "draw": 1
     },
-    "text": "50% odds: see a rival's hand and ledger. Draw 1."
+    "text": "50% odds: see a rival's hand and ledger. Draw 1. Fleeting."
    }
   },
   "Steal": {
@@ -521,7 +422,7 @@
     "law": true,
     "build_off": 2
    },
-   "text": "Law: building costs 2 Works less.",
+   "text": "Law: Develop costs 2 Works less.",
    "news": "The unemployed march on the ministry and ask for shovels."
   },
   "Customs Tariff": {
@@ -536,7 +437,7 @@
     "law": true,
     "tariff": 1
    },
-   "text": "Law: +1 Gold each Upkeep per Market Town and Harbour.",
+   "text": "Law: +1 Gold each Upkeep per Market and Harbour.",
    "news": "Merchants grumble that the customs sheds stand half empty."
   },
   "Poor Laws": {
@@ -564,7 +465,7 @@
     "law": true,
     "foundry_out": 1
    },
-   "text": "Law: +1 Materiel from each Foundry.",
+   "text": "Law: +1 Materiel from each territory that mainly makes Materiel.",
    "news": "A foundry owner is ruined, and the state is offered the keys."
   },
   "Factory Act": {
@@ -693,6 +594,7 @@
     "restless",
     "rich"
    ],
+   "fleeting": true,
    "effect": {
     "cost": {
      "gold": 2
@@ -700,14 +602,14 @@
     "calm": 2,
     "draw": 1
    },
-   "text": "Pay 2 Gold: 2 Restless territories turn Loyal; draw a card.",
+   "text": "Pay 2 Gold: 2 Restless territories turn Loyal; draw a card. Fleeting.",
    "news": "A hard winter fills the church porches.",
    "plus": {
     "effect": {
      "calm": 2,
      "draw": 1
     },
-    "text": "2 Restless territories turn Loyal; draw a card."
+    "text": "2 Restless territories turn Loyal; draw a card. Fleeting."
    }
   },
   "Amnesty": {
@@ -907,32 +809,6 @@
     "text": "Pay 6 Gold: hire 2 mercenary units at your capital."
    }
   },
-  "Call-up": {
-   "energy": 1,
-   "rarity": "common",
-   "kind": "war",
-   "tags": [
-    "war"
-   ],
-   "effect": {
-    "units": [
-     "Levy",
-     "Levy"
-    ]
-   },
-   "text": "Raise 2 Militia at your capital.",
-   "news": "The reserve rolls have been copied out afresh.",
-   "plus": {
-    "effect": {
-     "units": [
-      "Levy",
-      "Levy",
-      "Conscripts"
-     ]
-    },
-    "text": "Raise 2 Militia and a Line Infantry at your capital."
-   }
-  },
   "Field Hospital": {
    "energy": 1,
    "rarity": "common",
@@ -985,17 +861,16 @@
     "grain_short"
    ],
    "effect": {
-    "expand_bonus": 2,
-    "expand_free_grain": 1
+    "expand_off": 3
    },
-   "text": "Your next Expand claims +2 mini-hexes and costs no Grain.",
+   "text": "Your next Expand costs 3 Works less.",
    "news": "A monsoon drives refugees out of the southern provinces; migrants gather at our border.",
    "plus": {
     "effect": {
-     "expand_bonus": 3,
-     "expand_free_grain": 1
+     "expand_off": 3,
+     "expand_more": 1
     },
-    "text": "Your next Expand claims +3 mini-hexes and costs no Grain."
+    "text": "Your next Expand costs 3 Works less and may take a third territory."
    }
   },
   "Survey Ship": {
@@ -1048,21 +923,21 @@
     "expand"
    ],
    "effect": {
-    "expand_bonus": 1,
+    "expand_off": 2,
     "gain": {
      "works": 2
     }
    },
-   "text": "Your next Expand claims +1 mini-hex; +2 Works.",
+   "text": "Your next Expand costs 2 Works less; +2 Works.",
    "news": "Old soldiers petition for farms on the frontier.",
    "plus": {
     "effect": {
-     "expand_bonus": 2,
+     "expand_off": 3,
      "gain": {
       "works": 3
      }
     },
-    "text": "Your next Expand claims +2 mini-hexes; +3 Works."
+    "text": "Your next Expand costs 3 Works less; +3 Works."
    }
   },
   "Trade Fair": {
@@ -1103,6 +978,7 @@
     "harbour",
     "rich"
    ],
+   "fleeting": true,
    "effect": {
     "cost": {
      "gold": 2
@@ -1111,7 +987,7 @@
      "Luxuries": 2
     }
    },
-   "text": "Pay 2 Gold: +2 Luxuries.",
+   "text": "Pay 2 Gold: +2 Luxuries. Fleeting.",
    "news": "A ship without papers is riding at anchor.",
    "plus": {
     "effect": {
@@ -1122,7 +998,7 @@
       "Luxuries": 2
      }
     },
-    "text": "Pay 1 Gold: +2 Luxuries."
+    "text": "Pay 1 Gold: +2 Luxuries. Fleeting."
    }
   },
   "Grain Merchants": {
@@ -1403,27 +1279,290 @@
    "text": "A nation open to you gains 1 Energy next round.",
    "news": "Wagons for a friend wait at the border post."
   },
-  "Emergency Levy": {
-   "energy": 2,
+  "Overproduction": {
+   "energy": 0,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "poor",
+    "grain_short"
+   ],
+   "does": "levy",
+   "fleeting": true,
+   "effect": {
+    "act": "overproduce",
+    "morale": -1
+   },
+   "text": "One territory pays its output twice; its region loses 1 morale. Fleeting.",
+   "news": "The overseers promise a double shift if asked tonight.",
+   "plus": {
+    "effect": {
+     "act": "overproduce"
+    },
+    "text": "One territory pays its output twice. Fleeting."
+   }
+  },
+  "Harvest Festival": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "restless",
+    "rich"
+   ],
+   "does": "levy",
+   "effect": {
+    "act": "levy",
+    "morale": 1
+   },
+   "text": "Levy a region; it gains 1 morale.",
+   "news": "The villages are stringing lanterns for the harvest.",
+   "plus": {
+    "effect": {
+     "act": "levy",
+     "morale": 2
+    },
+    "text": "Levy a region; it gains 2 morale."
+   }
+  },
+  "Crown Monopoly": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "trade",
+   "tags": [
+    "rich",
+    "routes"
+   ],
+   "does": "levy",
+   "effect": {
+    "act": "monopoly",
+    "max": 6
+   },
+   "text": "Name a good: each territory of yours that makes it pays 1, up to 6.",
+   "news": "A syndicate asks for the sole right to sell.",
+   "plus": {
+    "effect": {
+     "act": "monopoly",
+     "max": 9
+    },
+    "text": "Name a good: each territory of yours that makes it pays 1, up to 9."
+   }
+  },
+  "Emergency Conscription": {
+   "energy": 0,
+   "rarity": "common",
+   "kind": "war",
+   "tags": [
+    "war"
+   ],
+   "does": "muster",
+   "fleeting": true,
+   "effect": {
+    "act": "muster",
+    "most": 3,
+    "works_off": 1,
+    "morale": -1
+   },
+   "text": "Muster up to 3 units in a region, each 1 Works cheaper; it loses 1 morale. Fleeting.",
+   "news": "Criers call every able hand to the square.",
+   "plus": {
+    "effect": {
+     "act": "muster",
+     "most": 4,
+     "works_off": 1,
+     "morale": -1
+    },
+    "text": "Muster up to 4 units in a region, each 1 Works cheaper; it loses 1 morale. Fleeting."
+   }
+  },
+  "Old Regiments": {
+   "energy": 1,
    "rarity": "uncommon",
    "kind": "war",
    "tags": [
     "war"
    ],
+   "does": "muster",
    "effect": {
-    "units": [
-     "Levy",
-     "Levy",
-     "Levy"
-    ]
+    "act": "muster",
+    "any": true
    },
-   "text": "Raise 3 Militia at your capital. Or pay 1 Energy and 3 Gold.",
-   "news": "Criers call every able hand to the square.",
-   "or": {
-    "energy": 1,
-    "cost": {
-     "gold": 3
-    }
+   "text": "Muster in a region, any units you know, whatever buildings it lacks.",
+   "news": "Veterans of the last war still drill on the green.",
+   "plus": {
+    "effect": {
+     "act": "muster",
+     "any": true,
+     "works_off": 1
+    },
+    "text": "Muster in a region, any units you know, whatever buildings it lacks, each 1 Works cheaper."
+   }
+  },
+  "Land Rush": {
+   "energy": 0,
+   "rarity": "common",
+   "kind": "exploration",
+   "tags": [
+    "expand"
+   ],
+   "does": "expand",
+   "fleeting": true,
+   "effect": {
+    "act": "expand",
+    "works_off": 2
+   },
+   "text": "Take 1 free territory beside your land, for 2 Works less. Fleeting.",
+   "news": "Wagons are lining up at the edge of the maps.",
+   "plus": {
+    "effect": {
+     "act": "expand",
+     "works_off": 3
+    },
+    "text": "Take 1 free territory beside your land, for 3 Works less. Fleeting."
+   }
+  },
+  "Garrison Colony": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "exploration",
+   "tags": [
+    "expand",
+    "war"
+   ],
+   "does": "expand",
+   "effect": {
+    "act": "expand",
+    "militia": 2
+   },
+   "text": "Take 1 free territory beside your land; 2 Militia come with it.",
+   "news": "Discharged soldiers ask for land of their own.",
+   "plus": {
+    "effect": {
+     "act": "expand",
+     "militia": 3
+    },
+    "text": "Take 1 free territory beside your land; 3 Militia come with it."
+   }
+  },
+  "Royal Charter": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "exploration",
+   "tags": [
+    "harbour"
+   ],
+   "does": "expand",
+   "effect": {
+    "act": "voyage",
+    "no_gold": true,
+    "people": 3
+   },
+   "text": "Send a voyage for no Gold; the colony starts with 3 people.",
+   "news": "A company of adventurers begs a seal.",
+   "plus": {
+    "effect": {
+     "act": "voyage",
+     "no_gold": true,
+     "people": 4
+    },
+    "text": "Send a voyage for no Gold; the colony starts with 4 people."
+   }
+  },
+  "Crash Programme": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "poor"
+   ],
+   "does": "develop",
+   "fleeting": true,
+   "effect": {
+    "act": "plans",
+    "works_only": true,
+    "issue": "Debt Due"
+   },
+   "text": "New plans in a region, for Works only. Take a Debt Due Issue. Fleeting.",
+   "news": "Contractors offer to start now and bill later.",
+   "plus": {
+    "effect": {
+     "act": "plans",
+     "works_only": true,
+     "see": 4,
+     "issue": "Debt Due"
+    },
+    "text": "New plans in a region, see 4, for Works only. Take a Debt Due Issue. Fleeting."
+   }
+  },
+  "World's Fair": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "rich"
+   ],
+   "does": "develop",
+   "effect": {
+    "act": "plans",
+    "see": 5
+   },
+   "text": "New plans in a region: see 5 instead of 3.",
+   "news": "Engineers of every nation have asked for a pavilion.",
+   "plus": {
+    "effect": {
+     "act": "plans",
+     "see": 6
+    },
+    "text": "New plans in a region: see 6 instead of 3."
+   }
+  },
+  "Railway Mania": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build"
+   ],
+   "does": "develop",
+   "effect": {
+    "act": "rail",
+    "no": "Materiel",
+    "draw": 1
+   },
+   "text": "Lay Rail in a region for no Materiel; draw a card.",
+   "news": "Every town wants a station and will pay for the iron.",
+   "plus": {
+    "effect": {
+     "act": "rail",
+     "no": "Materiel",
+     "draw": 2
+    },
+    "text": "Lay Rail in a region for no Materiel; draw 2 cards."
+   }
+  },
+  "Royal Progress": {
+   "energy": 2,
+   "rarity": "rare",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "war",
+    "expand"
+   ],
+   "does": "any",
+   "effect": {
+    "act": "progress"
+   },
+   "text": "Take two different actions in one region.",
+   "news": "The court is packing for a tour of the provinces.",
+   "plus": {
+    "effect": {
+     "act": "progress",
+     "draw": 1
+    },
+    "text": "Take two different actions in one region; draw a card."
    }
   }
  },
@@ -1581,20 +1720,12 @@
  },
  "PEOPLE": {
   "base": {
-   "Wilds": 1,
    "land": 3,
-   "town": 5,
-   "Capital": 8
+   "rich": 4,
+   "place": 5,
+   "Capital": 8,
+   "seat": 10
   },
-  "towns": [
-   "Mill Town",
-   "Foundry",
-   "Market Town",
-   "Harbour",
-   "Garrison Town",
-   "University Town",
-   "Cathedral Town"
-  ],
   "start": 2,
   "start_capital": 5,
   "per_grain": 5,
@@ -1603,16 +1734,16 @@
   "new_land": 1,
   "muster_per": 3,
   "garrison_per": 3,
-  "big_town": 6,
+  "big_town": 8,
   "max_projects": 2,
   "slots": {
-   "land": 1,
-   "town": 2,
-   "Capital": 3
+   "land": 2,
+   "rich": 2,
+   "place": 2,
+   "Capital": 3,
+   "seat": 3
   },
-  "base_works": 1,
   "rail_per_fuel": 2,
-  "coal_share": 0.25,
   "settle": {
    "gap": 1.0,
    "road": 1.0,

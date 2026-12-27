@@ -59,6 +59,8 @@ func _find_spots() -> void:
 			owner[n] = r["owner"]
 		elif r["kind"] in ["kingdom", "militarist", "gp"]:
 			owner[n] = n
+		elif r["kind"] == "city":
+			owner[n] = r["npc"]
 	var sig := hash([owner, s.T, map.fog_vals])
 	if sig == _spots_sig:
 		return
@@ -113,7 +115,7 @@ func _find_spots() -> void:
 			var c: Vector2 = map.mh.centre[map.mh.index[k]]
 			if at == Vector2.INF or c.distance_squared_to(mid) < at.distance_squared_to(mid):
 				at = c
-		_spots.append([who if who is int else -1, s.players[who].civ if who is int else Names.place(who), at, hi - lo])
+		_spots.append([who if who is int else -1, s.players[who].civ if who is int else Names.place(who).trim_prefix("the "), at, hi - lo])
 
 
 func _on_screen(p: Vector3) -> Variant:

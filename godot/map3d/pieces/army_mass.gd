@@ -68,12 +68,13 @@ static func _shared(color: Color) -> Array:
 static func _materials(color: Color) -> Array:
 	var strong := Color.from_hsv(color.h, minf(1.0, color.s * 1.1), clampf(color.v * 1.12, 0.35, 0.92))
 	var out := [InkLook.make(MEN, {"mute": 0.0, "lift": 0.25, "body": 1.0})]
-	for ring in [[Color("#fbf7ea"), 0.0165, 2.5, 1], [strong, 0.0105, 1.5, 2]]:
+	for ring in [[Color("#fbf7ea"), 0.0165, 2.5, 1, 8.0], [strong, 0.0105, 1.5, 2, 5.0]]:
 		var mat := ShaderMaterial.new()
 		mat.shader = RING
 		mat.set_shader_parameter("pigment", ring[0])
 		mat.set_shader_parameter("wide", ring[1])
 		mat.set_shader_parameter("least", ring[2])
+		mat.set_shader_parameter("most", ring[4])
 		mat.render_priority = ring[3]
 		out.append(mat)
 	return out
@@ -161,11 +162,40 @@ func _make(far: bool) -> void:
 		count = PLACES.get(_kind, FOOT)[1].size()
 		var cloth := Color.from_hsv(_color.h, minf(1.0, _color.s * 1.15), minf(1.0, _color.v * 1.25))      # small men need stronger coats
 		_mm.mesh = UnitBodies.light_mesh(_kind, cloth, 1500 if far else 3000)
-		_ring_mm.mesh = UnitBodies.light_mesh(_kind, cloth, 1500)
+		_ring_mm.mesh = _hull(_kind, UnitBodies.light_mesh(_kind, cloth, 1500 if far else 9000), far)      # a coarser body loses limbs, and their line
 	if _mm.instance_count != count:
 		_mm.instance_count = count
 		_ring_mm.instance_count = count
 	_stood = []
+
+
+static var _hulls := {}         # kind|far -> its body for the ring
+
+## The body with one normal at each point, the mean of its faces': swollen, it stays whole instead of coming apart at
+## every hard edge.
+static func _hull(kind: String, body: ArrayMesh, far: bool) -> ArrayMesh:
+	var key := "%s|%s" % [kind, far]
+	if _hulls.has(key):
+		return _hulls[key]
+	var out := ArrayMesh.new()
+	for n in body.get_surface_count():
+		var arr := body.surface_get_arrays(n)
+		var at: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var way: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var sum := {}
+		for i in at.size():
+			var k := Vector3i((at[i] * 2000.0).round())
+			sum[k] = sum.get(k, Vector3.ZERO) + way[i]
+		for i in at.size():
+			var mean: Vector3 = sum[Vector3i((at[i] * 2000.0).round())]
+			if mean.length_squared() > 1e-6:
+				way[i] = mean.normalized()
+		arr[Mesh.ARRAY_NORMAL] = way
+		for x in [Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR]:
+			arr[x] = null
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_hulls[key] = out
+	return out
 
 
 # ------------------------------------------------------------------ counters

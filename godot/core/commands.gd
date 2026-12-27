@@ -30,17 +30,16 @@ static func apply(m: Match, pid: int, cmd: Dictionary) -> bool:
 const _PEACE := {"p!": "S", "tid": "S", "against": "I", "good": "S"}
 const _TERM := {"t!": "S", "good": "S", "n": "I", "rounds": "I", "tid": "S", "region": "S", "id": "I", "peace": [_PEACE]}
 const _OFFER := {"from": "I", "to!": "I", "give": [_TERM], "get": [_TERM], "threat": "S"}
-const _ARG := {"units": ["S"], "tid": "S", "target": "S|I", "heading": "S", "id": "S", "region": "S", "unit": "S",
-	"issue": "S", "op": "S", "what": "S", "pid": "I", "army": "I", "over": "B", "call": "B",
+const _ARG := {"units": ["S"], "tid": "S", "tids": ["S"], "target": "S|I", "heading": "S", "id": "S", "region": "S", "unit": "S",
+	"issue": "S", "op": "S", "what": "S", "good": "S", "action": "S", "pid": "I", "army": "I", "over": "B", "call": "B",
 	"dest": {"to!": "S", "sea!": "B"}}
 const _THEN := {"action": "S", "arg": _ARG}
 const SHAPES := {
 	"play": {"card!": "S", "action!": "S", "arg": "ARG"},
-	"build": {"what!": "S", "tid!": "S", "into": "S"},
 	"march": {"army!": "I", "hex!": "C", "cover": ["C"], "storm": "B"},
 	"hold": {"army!": "I"}, "entrench": {"army!": "I"}, "burn": {"army!": "I"},
 	"raze": {"army!": "I", "id": "S"},
-	"priority": {"region": "S"}, "rename": {"army!": "I", "name!": "S"},
+	"priority": {"region": "S"}, "homestead": {"tid": "S"}, "exchange": {"give!": "S", "get!": "S"}, "rename": {"army!": "I", "name!": "S"},
 	"sail": {"fleet!": "I", "to!": "S"}, "mission": {"fleet!": "I", "mission!": "S"},
 	"embark": {"army!": "I", "fleet!": "I", "to!": "S"},
 	"claim": {"army!": "I"},

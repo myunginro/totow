@@ -4,7 +4,7 @@
 ## A deed is {"event", "info", "n", "sure", "later"}. `sure` is false when it hangs on a battle, a roll or another
 ## nation's consent; `later` when it comes in a later round (or, for Works flowing into a project, at Upkeep).
 ## Some events here are not the rules' own, only a change in something an objective counts: "gained" {key, n},
-## "units_added" and "ships_added" {n}, "wilds_made" {tid, type}, "route_standing".
+## "units_added" and "ships_added" {n}, "route_standing".
 extends RefCounted
 
 const Voice := preload("res://core/v4/estate_voice.gd")
@@ -69,12 +69,12 @@ static func _region(out: Array, rules, p: PlayerState, r: Dictionary, action: St
 				_add(out, "ships_added", {"n": ships})
 		"expand":
 			_paid(out, c["price"])
-			_settlers(out, rules, p, r, arg.get("target", ""))
+			_settlers(out, arg.get("tids", []))
 		"voyage":
 			_paid(out, c["price"])
 			_add(out, "coast_landed", {}, false)
 		"develop":
-			_develop(out, rules, p, r, arg.get("id", ""), arg.get("tid", ""), c["price"], c["project"])
+			_develop(out, rules, p, arg.get("what", ""), arg.get("tid", ""), c["price"], c["project"])
 		"caravan":
 			var dest: Dictionary = arg.get("dest", {})
 			_paid(out, c["price"])
@@ -87,31 +87,21 @@ static func _on_play(out: Array, rules, r: Dictionary) -> void:
 	_gained(out, "gold", rules.dev.total(r, "gold"))
 
 
-## Settlers may win a territory when the most they can claim would give over half of it.
-static func _settlers(out: Array, rules, p: PlayerState, r: Dictionary, target: String) -> void:
-	var most: int = rules.settle.range_of(p, r, target, rules.expand_bonus(p, r))[1]
-	var aims: Array = [target] if target != "" else rules.settle.targets(p, r)
-	var within: Array = aims.filter(func(tid): return (int(rules.settle._held(tid, p.pid)) + most) * 2 \
-		> rules.s.mhex.hexes_of.get(tid, []).size())
-	if within.is_empty():
-		return
-	# which territory it would be is only known when there is just one
-	_add(out, "territory_gained", {"tid": within[0], "how": "expand"} if within.size() == 1 else {"how": "expand"}, false)
+static func _settlers(out: Array, tids: Array) -> void:
+	for tid in tids:
+		_add(out, "territory_gained", {"tid": tid, "how": "expand"}, false)
 
 
-## A development, paid now or opened as a project.
-static func _develop(out: Array, rules, p: PlayerState, r: Dictionary, id: String, tid: String, price: Dictionary,
-		project: bool) -> void:
+## A Develop, paid now or opened as a project. Which plan comes of it is not known yet.
+static func _develop(out: Array, rules, p: PlayerState, what: String, tid: String, price: Dictionary, project: bool) -> void:
 	if project:
-		_project(out, rules, p, tid, price)
+		_project(out, rules, p, tid if what == "fort" else "", price)
 	else:
 		_paid(out, price)
-	_built(out, rules, id, tid, project)
-
-
-static func _built(out: Array, rules, id: String, tid: String, later: bool) -> void:
-	_add(out, "built", {"id": id, "tid": tid, "family": rules.dev.estate_family(id),
-		"type": rules.s.TTYPE.get(tid, "")}, true, later)
+	if what == "plans":
+		_add(out, "built", {"id": "", "tid": "", "family": "", "goods": []}, false, project)
+	elif what == "rail":
+		_add(out, "rail_built", {"tid": tid}, true, project)
 
 
 ## A project takes its goods now; this round's spare labour flows in at Upkeep.
@@ -129,8 +119,10 @@ static func _court_card(out: Array, rules, p: PlayerState, name: String, arg: Di
 	if e.has("survey"):
 		for k in e.get("gain", {}):
 			_gained(out, k, int(e["gain"][k]))
-		var r: Dictionary = rules.s.regions.get(arg.get("region", ""), {})
-		_develop(out, rules, p, r, arg.get("id", ""), arg.get("tid", ""), c["price"], c["project"])
+		_develop(out, rules, p, arg.get("what", ""), arg.get("tid", ""), c["price"], c["project"])
+		return
+	if e.has("act"):
+		_act_card(out, rules, p, e, arg, c)
 		return
 	if e.has("op"):
 		# only what success would bring: how it goes is not known
@@ -150,6 +142,29 @@ static func _court_card(out: Array, rules, p: PlayerState, name: String, arg: Di
 		var cured: String = rules._cure_target(p, e["cure"], arg)
 		if cured != "":
 			_add(out, "issue_resolved", {"name": rules.iss.parts(cured)[0]})
+
+
+## An action card does what its action does.
+static func _act_card(out: Array, rules, p: PlayerState, e: Dictionary, arg: Dictionary, c: Dictionary) -> void:
+	match e["act"]:
+		"overproduce":
+			var got: Dictionary = rules.dev.territory_output(arg.get("tid", ""))
+			for k in got:
+				_gained(out, k, int(got[k]) * 2)
+			return
+		"monopoly":
+			_gained(out, arg.get("good", ""), mini(rules._makers(p, arg.get("good", "")).size(), int(e["max"])))
+			return
+	var r: Dictionary = rules.s.regions.get(arg.get("region", ""), {})
+	var action: String = {"levy": "levy", "muster": "muster", "expand": "expand", "voyage": "voyage", "plans": "develop",
+		"rail": "develop", "progress": arg.get("action", "")}[e["act"]]
+	var args := arg.duplicate()
+	if e["act"] in ["plans", "rail"]:
+		args["what"] = e["act"]
+	_region(out, rules, p, r, action, args, c)
+	if e["act"] == "progress":
+		var then: Dictionary = arg.get("then", {})
+		_region(out, rules, p, r, then.get("action", ""), then.get("arg", {}), {"price": {}, "project": false})
 
 
 ## A circle's rite, checked as Veil.rite() checks it.
@@ -189,8 +204,6 @@ static func of_order(rules, p: PlayerState, kind: String, args: Dictionary) -> A
 	match kind:
 		"play":
 			return of_play(rules, p, args.get("card", ""), args.get("action", ""), args.get("arg", {}))
-		"build":
-			_build(out, rules, p, args.get("what", ""), args.get("tid", ""), args.get("into", ""))
 		"march":
 			_march(out, rules, p, args)
 		"embark":
@@ -228,21 +241,6 @@ static func of_order(rules, p: PlayerState, kind: String, args: Dictionary) -> A
 		"choice":
 			_choice(out, rules, p, args)
 	return out
-
-
-static func _build(out: Array, rules, p: PlayerState, what: String, tid: String, into: String) -> void:
-	var c: Dictionary = rules.check_build(p, what, tid, into)
-	if c["why"] != "":
-		return
-	var later: bool = c["project"]
-	if later:
-		_project(out, rules, p, tid, c["price"])
-	else:
-		_paid(out, c["price"])
-	if what == "rail":
-		_add(out, "rail_built", {"tid": tid}, true, later)
-	elif what == "wilds":
-		_add(out, "wilds_made", {"tid": tid, "type": into}, true, later)
 
 
 ## Ending on another nation's land occupies it; ending on an enemy army means a fight. Either is a hostile act.
@@ -353,8 +351,6 @@ static func deal_deeds(rules, p: PlayerState, gives: Array, takes: Array, rival:
 							_add(out, side[1], {"tid": y["tid"], "how": "claim"}, sure)
 							if side[1] == "territory_gained":
 								_add(out, "claimed", {"tid": y["tid"]}, sure)
-						elif y["p"] == "settle" and side[1] == "territory_gained":
-							_add(out, "territory_gained", {"tid": y["tid"], "how": "expand"}, false)
 				"nap", "border":
 					var spec: Dictionary = Content.table("DIPLOMACY")["treaties"][x["t"]]
 					signed[spec["name"]] = maxi(int(signed.get(spec["name"], 0)), rules.dip.rounds_of(x))
@@ -396,14 +392,14 @@ static func _choice(out: Array, rules, p: PlayerState, args: Dictionary) -> void
 			if opt != null and ctx.get("module", "") == "disp" and p.gold >= int(ctx.get("price", 0)):
 				_paid(out, {"gold": int(ctx["price"])})
 				if ctx["then"] == "dev":
-					_built(out, rules, opt["id"], opt["tid"], false)
+					_add(out, "built", {"id": "", "tid": "", "family": "", "goods": []}, false)
 				elif ctx["then"] == "merc":
 					_add(out, "units_added", {"n": 1})
 		"reward":
 			if opt == null:
 				return
 			if ctx.get("act", "") == "develop":
-				_built(out, rules, opt["id"], opt["tid"], false)
+				_add(out, "built", {"id": "", "tid": "", "family": "", "goods": []}, false)
 			elif opt.get("type", "") == "res":
 				for k in opt["res"]:
 					_gained(out, k, int(opt["res"][k]))
@@ -550,11 +546,12 @@ static func _moved(rules, p: PlayerState, need: Dictionary, have: int, deeds: Ar
 			"own_type":
 				if kind in ["territory_gained", "territory_lost"] and need["types"].has(s.TTYPE.get(tid, "")):
 					add = 1 if kind == "territory_gained" else -1
-				elif kind == "wilds_made" and need["types"].has(info.get("type", "")):
-					add = 1
+			"makes":
+				if kind in ["territory_gained", "territory_lost"] and tid != "":
+					add = int(rules.dev.base_out(tid).get(need["good"], 0)) * (1 if kind == "territory_gained" else -1)
 			"developed":
-				var types: Array = need["types"]
-				if tid != "" and not seen.has(tid) and (types.is_empty() or types.has(s.TTYPE.get(tid, ""))):
+				var goods: Array = need["goods"]
+				if tid != "" and not seen.has(tid) and (goods.is_empty() or goods.any(func(g): return rules.dev.makes(tid, g))):
 					if (kind == "built" and not rules.est._developed(tid)) or (kind == "territory_gained" and rules.est._developed(tid)):
 						seen[tid] = true
 						add = 1

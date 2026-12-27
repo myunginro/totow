@@ -1,0 +1,33 @@
+JOB 59: cards-actions
+Save as: context/art_out/cards-actions.png
+Size: landscape 1536×1024, or the largest offered in that shape
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/fd0a0f36-image.png
+  Image 3: context/reference/9829ddae-image.png
+
+----- PROMPT -----
+Asset: action card pictures.
+Input images: Image 1 (Calden plate) sets line, wash and colour, above all its city view. Images 2 and 3 are older action and event pictures: subjects and mood only, with less hatching and cleaner outlines. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: paintings in the window of a playing card, 150 to 500 pixels wide.
+Layout: one wide picture holding exactly 4 columns and 4 rows of equal cells, each 3 wide to 2 tall, separated by straight, plain white gutters about 12 pixels wide. Each used cell is one complete small painting that fills its cell to the edges. No frames, no labels. Cells are listed left to right, top to bottom.
+Rules for each painting: one clear subject, large and in the middle, because the card windows cut off the corners; simple background in pale washes; two or three main colours; its meaning readable at 150 pixels. No two paintings alike in shape. Faces and clothes varied: men and women, many peoples, no real nation's uniform.
+Cells:
+1. Overproduction: a factory at night with every window lit and every chimney smoking, crates spilling out of its doors.
+2. Harvest Festival: a wreath of wheat on a pole, people dancing round it, a table of bread and fruit.
+3. Crown Monopoly: a guarded warehouse door with a crown carved above it, sacks and barrels chained together.
+4. Emergency Conscription: townspeople in work clothes being handed rifles from the back of a cart.
+5. Old Regiments: grey-bearded veterans in outdated, faded uniforms falling into line under a tattered plain banner.
+6. Land Rush: riders and wagons racing across open prairie towards a row of stakes, dust behind them.
+7. Garrison Colony: a small log stockade on a hill, two militia on watch, a farm plot inside.
+8. Royal Charter: a tall ship leaving harbour, in front a hand holding out a rolled charter with a red seal.
+9. Crash Programme: engineers working by lamplight over a huge drawing, a half-built machine behind, a clock on the wall without numbers.
+10. World's Fair: a great glass and iron pavilion with an enormous wheel beside it, crowds and pennants.
+11. Railway Mania: a gang laying track towards the horizon, a locomotive waiting close behind.
+12. Royal Progress: a gilded open carriage with outriders passing through a village street, people bowing.
+Cells 13 to 16: leave completely white and empty.
+Background: gutters and empty cells flat pure white #ffffff.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

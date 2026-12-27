@@ -25,6 +25,11 @@ Cells:
 8. The Court Mask: a serene golden half-mask.
 9. The Broken Sceptre: a jewelled sceptre snapped in two.
 10. The Pentagramaticon: a five-sided metal book with interlocking plates.
-Cells 11 to 16: leave completely empty.
+11. Iron Crown of Aio: a heavy, plain crown of black iron with blunt points.
+12. The Treasury Seal: a square gold seal block with a lion-shaped grip.
+13. The Clockwork Calendar: a round brass calendar of nested rings and small gears.
+14. The Archive Vault: a small, thick, iron-bound chest full of scrolls, its lid open.
+15. Iron Discipline: an old iron gauntlet closed round a short rod.
+Cell 16: leave completely empty.
 Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
 Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

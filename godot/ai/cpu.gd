@@ -8,6 +8,7 @@ const Supply := preload("res://core/v4/supply.gd")
 
 ## Estate objectives counted from the board, and the events that bring them closer.
 const NEED_EVENTS := {"territories": "territory_gained", "regions": "territory_gained", "own_type": "territory_gained",
+	"makes": "territory_gained",
 	"coast": "territory_gained", "developed": "built", "big_towns": "town_grown", "routes": "route_opened",
 	"units": "mustered", "ships": "warship_built", "treaties": "treaty_signed"}
 
@@ -237,7 +238,6 @@ static func develop_value(c: Dictionary, r: Dictionary, id: String, tid: String,
 	var d: Dictionary = rules.dev.data(id)
 	var e: Dictionary = d.get("effect", {})
 	var rounds := maxf(0.0, c["horizon"] - 1 - wait)
-	var type: String = c["s"].TTYPE.get(tid, "")
 	var full := false
 	var newcomer := 0.0
 	if tid != "":
@@ -280,7 +280,7 @@ static func develop_value(c: Dictionary, r: Dictionary, id: String, tid: String,
 		v = float(w["development"]) * 0.5 + earns * float(w["output"]) * rounds
 		if e.has("no_hunger") and c["food"]["short"] > 0:
 			v += float(w["hunger"])
-	v += newcomer + estates_value(c, [["built", {"id": id, "tid": tid, "type": type, "family": rules.dev.estate_family(id)}]])
+	v += newcomer + estates_value(c, [["built", {"id": id, "tid": tid, "goods": c["s"].land_out.get(tid, {}).keys(), "family": rules.dev.estate_family(id)}]])
 	return v * Needs.in_time(c, wait)
 
 
@@ -371,21 +371,76 @@ static func play_value(c: Dictionary, play: Dictionary) -> float:
 			var units: Array = arg["units"]
 			return rider + muster_value(c, units, arg.get("tid", "")) + estates_value(c, [["mustered", {"unit": units[0]}]])
 		"expand":
-			var span: Array = rules.settle.range_of(p, r, arg.get("target", ""), rules.expand_bonus(p, r))
-			var v: float = (span[0] + span[1]) * 0.5 * float(w["hex"]) * (float(w["explore"]) if p.focus == "explore" else 1.0)
-			var tid: String = arg.get("target", "")
-			if tid != "":
-				v += Needs.yearly(c, rules.dev.base_out(tid)) + rules.ppl.count(tid) * Needs.person(c)
+			var v := 0.0
+			for tid in arg.get("tids", []):
+				v += land_value(c, tid) * (float(w["explore"]) if p.focus == "explore" else 1.0)
 			return rider + v * minf(1.0, c["left"] / 3.0) + estates_value(c, [["territory_gained", {}]]) * 0.4
 		"voyage":
 			if c["left"] <= 2 or s.voyages.any(func(x): return x.get("pid", x.get("owner", -1)) == p.pid):
 				return 0.0
 			return rider + float(w["voyage"]) * (float(w["explore"]) if p.focus == "explore" else 1.0)
 		"develop":
-			return rider + develop_value(c, r, arg.get("id", ""), arg.get("tid", ""), play.get("wait", 0))
+			return rider + develop_choice_value(c, r, arg.get("what", ""), arg.get("tid", ""), play.get("wait", 0))
 		"caravan":
 			return rider + route_value(c, arg)
 	return 0.0
+
+
+## What a free territory is worth: what it yields while the game lasts, a new person, a region card if the region
+## is new to us, and more if a rival could get it first.
+static func land_value(c: Dictionary, tid: String) -> float:
+	var rules = c["rules"]
+	var s: GameState = c["s"]
+	var p: PlayerState = c["p"]
+	var w: Dictionary = c["w"]
+	var v := float(w["land"]) + Needs.person(c) + point(c) / float(rules.q["score"]["realm_per"])
+	v += Needs.yearly(c, rules.dev.base_out(tid)) * clampf(c["horizon"] - 1.0, 0.0, float(w["land_rounds"]))
+	if rules.tm.holding_of(s.T[tid]["geo"], p.pid).is_empty():
+		v += float(w["new_region"])
+	if s.T[tid]["adj"].keys().any(func(u): return rules.owner_of(u) >= 0 and rules.owner_of(u) != p.pid):
+		v += float(w["contested"])
+	return v
+
+
+## Mark the best neighbouring land for the homesteaders.
+static func homestead(c: Dictionary) -> void:
+	var rules = c["rules"]
+	var p: PlayerState = c["p"]
+	var best := ""
+	var top := -INF
+	for tid in rules.settle.frontier(p):
+		var v := land_value(c, tid)
+		if v > top:
+			top = v
+			best = tid
+	if best != "" and best != p.homestead:
+		rules.order(p, "homestead", {"tid": best})
+
+
+## Trade a heap for something we are short of.
+static func exchange(c: Dictionary) -> void:
+	var rules = c["rules"]
+	var rich := ""
+	var most := float(c["w"]["exchange_above"])
+	for k in ["gold", "Grain", "Materiel", "Fuel", "Luxuries"]:
+		var spare := Needs.spendable(c, k)
+		if spare > most:
+			most = spare
+			rich = k
+	if rich == "":
+		return
+	var want := ""
+	var worst := 0.0
+	for k in ["Grain", "Materiel", "Fuel", "gold"]:
+		var have := Needs.stored(c, k) + Needs.coming(c, k)
+		var lack: float = Needs.due(c, k) - have
+		if k in ["Materiel", "Fuel"]:          # plans and units ask for them
+			lack = maxf(lack, 2.0 - have)
+		if k != rich and lack > worst:
+			worst = lack
+			want = k
+	if want != "" and rules.order(c["p"], "exchange", {"give": rich, "get": want}):
+		Needs.reckon(c)
 
 
 ## `arg` carries the destination's printed terms: income, rounds there, risk, rumour.
@@ -439,14 +494,17 @@ static func court_value(c: Dictionary, name: String, arg: Dictionary, wait := 0)
 				v += a["units"].filter(func(u): return u["hp"] < 8.0).size() * float(w["heal"])
 	if (e.has("edge") or e.has("march")) and (not c["wars"].is_empty() or c["target"] >= 0) and units_of(c) > 0:
 		v += float(w["edge"])
-	if e.has("expand_bonus"):
-		v += float(e["expand_bonus"]) * float(w["hex"]) * (1.5 if p.focus == "explore" else 0.7)
+	if (e.has("expand_off") or e.has("expand_more")) and c["frontier"] > 0:
+		var saved := float(e.get("expand_off", 0)) + float(e.get("expand_more", 0)) * float(w["land"]) / 2.0
+		v += saved * (1.5 if p.focus == "explore" else 1.0)
 	if e.has("voyage_free_gold") and s.owned(p.pid).any(func(r): return not r["seas"].is_empty()):
 		v += 2.0 * price(c, "gold")
 	if e.has("reputation"):
 		v += rep_value(c, int(e["reputation"]))
 	if e.has("survey"):
-		v += develop_value(c, s.regions[arg["region"]], arg.get("id", ""), arg.get("tid", ""), wait)
+		v += develop_choice_value(c, s.regions[arg["region"]], arg.get("what", ""), arg.get("tid", ""), wait)
+	if e.has("act"):
+		v += act_value(c, e, arg, wait)
 	if e.has("reveal_wonder"):
 		v += 1.0
 	if e.has("relic"):
@@ -469,6 +527,141 @@ static func court_value(c: Dictionary, name: String, arg: Dictionary, wait := 0)
 		v += (1.0 - chance) * (rep_value(c, int(Content.table("DIPLOMACY")["reputation"]["exposed"])) - float(w["exposed"]) \
 				+ estates_value(c, [["intrigue_exposed", {"in": int(arg["pid"])}]]))
 	return v
+
+
+## What an action card does: its region action, and its twist.
+static func act_value(c: Dictionary, e: Dictionary, arg: Dictionary, wait := 0) -> float:
+	var rules = c["rules"]
+	var s: GameState = c["s"]
+	var p: PlayerState = c["p"]
+	var w: Dictionary = c["w"]
+	match e["act"]:
+		"overproduce":
+			var got := without_works(rules.dev.territory_output(arg["tid"]))
+			return Needs.worth_in(c, got) * 2.0 - _morale_cost(c, s.regions[s.T[arg["tid"]]["h"]], int(e.get("morale", 0)))
+		"monopoly":
+			return Needs.worth_in(c, without_works({arg["good"]: mini(rules._makers(p, arg["good"]).size(), int(e["max"]))}))
+	var r: Dictionary = s.regions[arg["region"]]
+	var card := "R:" + String(r["name"])
+	var v := -_morale_cost(c, r, int(e.get("morale", 0)))
+	match e["act"]:
+		"levy":
+			v += play_value(c, {"card": card, "action": "levy", "arg": {}})
+		"muster":
+			v += muster_value(c, arg["units"], arg.get("tid", "")) + estates_value(c, [["mustered", {"unit": arg["units"][0]}]])
+		"expand":
+			v += play_value(c, {"card": card, "action": "expand", "arg": arg})
+			for i in int(e.get("militia", 0)):
+				v += unit_value(c, "Levy")
+		"voyage":
+			var sail := play_value(c, {"card": card, "action": "voyage", "arg": arg})
+			if sail > 0.0:
+				v += sail + float(e.get("people", 0)) * Needs.person(c)
+		"plans":
+			# a wider choice is worth a little more
+			v += plans_value(c, r, wait) * (1.0 + 0.1 * maxi(0, int(e.get("see", 3)) - 3))
+		"rail":
+			v += rail_value(c, r)
+		"progress":
+			var then: Dictionary = arg["then"]
+			v += play_value(c, {"card": card, "action": arg["action"], "arg": arg}) \
+					+ play_value(c, {"card": card, "action": then["action"], "arg": then.get("arg", {})})
+	return v
+
+
+## What a step of the region's morale is worth: a share of what it gives while the game lasts.
+static func _morale_cost(c: Dictionary, r: Dictionary, n: int) -> float:
+	if n == 0:
+		return 0.0
+	var yearly: float = Needs.yearly(c, c["rules"].dev.region_output(r))
+	return -n * maxf(0.5, yearly * float(c["w"]["morale_share"]) * minf(3.0, c["left"]))
+
+
+## Every way an action card could be worth playing.
+static func act_options(c: Dictionary, card: String, e: Dictionary) -> Array:
+	var rules = c["rules"]
+	var s: GameState = c["s"]
+	var p: PlayerState = c["p"]
+	var args: Array = []
+	var regions: Array = s.owned(p.pid).duplicate()
+	regions.sort_custom(func(a, b): return a["name"] < b["name"])
+	match e["act"]:
+		"overproduce":
+			var lands: Array = rules.territories_of(p.pid).filter(func(t): return not rules.dev.territory_output(t).is_empty())
+			lands.sort_custom(func(a, b):
+				var x := Needs.worth_in(c, rules.dev.territory_output(a))
+				var y := Needs.worth_in(c, rules.dev.territory_output(b))
+				return x > y if x != y else a < b)
+			args = lands.slice(0, 3).map(func(t): return {"tid": t})
+		"monopoly":
+			for good in Content.table("LAND")["goods"]:
+				if not rules._makers(p, good).is_empty():
+					args.append({"good": good})
+		"levy":
+			args = regions.map(func(r): return {"region": r["name"]})
+		"plans", "rail":
+			args = regions.map(func(r): return {"region": r["name"], "what": e["act"]})
+		"muster":
+			var rank := func(r: Dictionary) -> int:
+				var n := 0
+				for tid in r["terr"]:
+					n += rules.ppl.count(tid) + (100 if c["threat"].has(tid) else 0)
+				return n
+			var by: Array = regions.duplicate()
+			by.sort_custom(func(a, b): return rank.call(a) > rank.call(b) if rank.call(a) != rank.call(b) else a["name"] < b["name"])
+			rules.war.terms = rules._muster_bonus(e)
+			for r in by.slice(0, 2):
+				for play in musters(c, card, r, int(e.get("most", 0))):
+					args.append(play["arg"].merged({"region": r["name"]}))
+			rules.war.terms = {}
+		"expand":
+			var seen := {}
+			for r in regions:
+				for tid in rules.settle.targets(p, r):
+					if not seen.has(tid):
+						seen[tid] = r["name"]
+			var open: Array = seen.keys()
+			var worth_of := {}
+			for tid in open:
+				worth_of[tid] = land_value(c, tid)
+			open.sort_custom(func(a, b): return [worth_of[a], a] > [worth_of[b], b])
+			args = open.slice(0, 3).map(func(t): return {"region": seen[t], "tids": [t]})
+		"voyage":
+			for r in regions:
+				for h in rules.settle.headings(p, r):
+					args.append({"region": r["name"], "heading": h})
+		"progress":
+			var by: Array = regions.duplicate()
+			by.sort_custom(func(a, b):
+				var x := Needs.worth_in(c, rules.dev.region_output(a))
+				var y := Needs.worth_in(c, rules.dev.region_output(b))
+				return x > y if x != y else a["name"] < b["name"])
+			for r in by.slice(0, 2):
+				args.append_array(_progress(c, r))
+	return args.map(func(a): return {"card": card, "action": "card", "arg": a})
+
+
+## The best two different things to do in r, from the best of each.
+static func _progress(c: Dictionary, r: Dictionary) -> Array:
+	var best := {}       # action -> [worth, arg]
+	for play in options(c, "R:" + String(r["name"])):
+		if play["action"] == "caravan" or (play["action"] == "voyage" and c["left"] <= 2):
+			continue
+		var v := play_value(c, play)
+		if not best.has(play["action"]) or v > best[play["action"]][0]:
+			best[play["action"]] = [v, play["arg"]]
+	var actions: Array = best.keys()
+	actions.sort_custom(func(a, b): return best[a][0] > best[b][0] if best[a][0] != best[b][0] else a < b)
+	actions = actions.slice(0, 3)
+	var out: Array = []
+	for i in actions.size():
+		for j in actions.size():
+			if i == j:
+				continue
+			var arg: Dictionary = best[actions[i]][1].duplicate()
+			arg.merge({"region": r["name"], "action": actions[i], "then": {"action": actions[j], "arg": best[actions[j]][1]}}, true)
+			out.append({"region": r["name"]}.merged(arg))
+	return out
 
 
 ## Labour thrown at an open project: what it shortens the wait by, and more for finishing it.
@@ -498,9 +691,9 @@ static func law_value(c: Dictionary, name: String, arg: Dictionary, restless: in
 		"Poor Laws":
 			return law * minf(2.0, restless)
 		"Customs Tariff":
-			return law * 0.4 * (types.count("Market Town") + types.count("Harbour"))
+			return law * 0.4 * (types.count("Market") + types.count("Harbour"))
 		"Nationalize the Foundries":
-			return law * 0.6 * types.count("Foundry")
+			return law * 0.6 * rules.territories_of(p.pid).filter(func(t): return rules.dev.main_good(t) == "Materiel").size()
 		"Company Charter":
 			return law if rules.trade.used(p) >= rules.trade.slots(p) else law * 0.3
 	return law
@@ -614,6 +807,17 @@ static func yields(c: Dictionary, play: Dictionary) -> Dictionary:
 		return out
 	if play["action"] == "card" and not card.begins_with("C:" + rules.RITE):
 		var e: Dictionary = rules.card_effect(c["p"], card.substr(2))
+		var arg: Dictionary = play["arg"]
+		match e.get("act", ""):
+			"overproduce":
+				var got: Dictionary = rules.dev.territory_output(arg["tid"]).duplicate()
+				for k in got:
+					got[k] *= 2
+				return got
+			"monopoly":
+				return {arg["good"]: mini(rules._makers(c["p"], arg["good"]).size(), int(e["max"]))}
+			"levy":
+				return yields(c, {"card": "R:" + String(arg["region"]), "action": "levy", "arg": {}})
 		return e.get("gain", {}).merged({"energy": e.get("energy", 0)})
 	return {}
 
@@ -631,12 +835,17 @@ static func options(c: Dictionary, card: String) -> Array:
 			return out
 		out.append({"card": card, "action": "levy", "arg": {}})
 		out.append_array(musters(c, card, r))
-		var aims: Array = [""]
+		# the best three, alone and in pairs
 		var open: Array = rules.settle.targets(p, r)
-		open.sort_custom(func(a, b): return Needs.yearly(c, rules.dev.base_out(a)) > Needs.yearly(c, rules.dev.base_out(b)))
-		aims.append_array(open.slice(0, 3))
-		for t in aims:
-			out.append({"card": card, "action": "expand", "arg": {"target": t}})
+		var worth_of := {}
+		for tid in open:
+			worth_of[tid] = land_value(c, tid)
+		open.sort_custom(func(a, b): return [worth_of[a], a] > [worth_of[b], b])
+		open = open.slice(0, 3)
+		for i in open.size():
+			out.append({"card": card, "action": "expand", "arg": {"tids": [open[i]]}})
+			for j in range(i + 1, open.size()):
+				out.append({"card": card, "action": "expand", "arg": {"tids": [open[i], open[j]]}})
 		for h in rules.settle.headings(p, r):
 			out.append({"card": card, "action": "voyage", "arg": {"heading": h}})
 		for pair in sites(c, r):
@@ -656,6 +865,8 @@ static func options(c: Dictionary, card: String) -> Array:
 			return spy_options(c, card, e["op"])
 		if e.has("muster_x"):
 			return mobilise(c, card)
+		if e.has("act"):
+			return act_options(c, card, e)
 		if e.has("works_x"):
 			return public_works(c, card, int(e["works_x"]))
 	for pair in rules._choices(p, card):
@@ -706,26 +917,96 @@ static func public_works(c: Dictionary, card: String, each: int) -> Array:
 	return out
 
 
-## Each offered development on the territory that would make most of it, or in the card's own slot.
+## The Develop choices worth asking about: new plans, a Fort where it is wanted, Rail.
 static func sites(c: Dictionary, r: Dictionary) -> Array:
 	var rules = c["rules"]
-	var p: PlayerState = c["p"]
 	var tids: Array = r["terr"].keys()
 	tids.sort()
 	var out: Array = []
-	for id in r.get("offer", []):
-		var best := {}
+	if plans_value(c, r) > 0.0:
+		out.append({"what": "plans"})
+	var best := ""
+	var top := 0.0
+	for tid in tids:
+		var v := fort_value(c, tid)
+		if v > top and rules.dev.check(c["p"], r, "fort", tid)["why"] == "":
+			top = v
+			best = tid
+	if best != "":
+		out.append({"what": "fort", "tid": best})
+	if rail_value(c, r) > 0.0:
+		out.append({"what": "rail"})
+	return out
+
+
+## The average worth of what could be drawn for this holding, the rarer drawn less often.
+static func plans_value(c: Dictionary, r: Dictionary, wait := 0) -> float:
+	var rules = c["rules"]
+	var all: Dictionary = rules.dev.possible(c["p"], r)
+	var by := {}       # rarity -> worths
+	for id in all:
 		var top := -INF
-		for tid in tids + [""]:
-			if rules.dev.why_not(p, r, id, tid) != "":
+		for tid in all[id]:
+			top = maxf(top, develop_value(c, r, id, tid, wait))
+		by.get_or_add(rules.dev.data(id)["rarity"], []).append(top)
+	var weights: Dictionary = Content.table("DEV_RARITY")
+	var v := 0.0
+	var total := 0.0
+	for k in by:
+		var share: float = weights.get(k, 0.0)
+		for x in by[k]:
+			v += x * share / by[k].size()
+		total += share
+	return v / total if total > 0.0 else 0.0
+
+
+## Walls are wanted where an enemy stands, and a little on a quiet border.
+static func fort_value(c: Dictionary, tid: String) -> float:
+	var rules = c["rules"]
+	var w: Dictionary = c["w"]
+	if c["threat"].has(tid):
+		return float(w["fort"])
+	var border: bool = c["s"].T[tid]["adj"].keys().any(func(u): return rules.ter.holder(u) != null and rules.owner_of(u) != c["p"].pid)
+	return float(w["fort_border"]) if border else 0.0
+
+
+static func rail_value(c: Dictionary, r: Dictionary) -> float:
+	var rules = c["rules"]
+	var p: PlayerState = c["p"]
+	var lack: Array = rules.dev.unrailed(r)
+	# cold rail is no use, and each one laid burns more
+	if lack.is_empty() or Needs.coming(c, "Fuel") <= int(c["fuel"]["need"]):
+		return 0.0
+	return float(c["w"]["rail"]) * mini(lack.size(), 3) * (1.5 if p.focus == "build" else 1.0) \
+			+ estates_value(c, [["rail_built", {"tid": lack[0]}]])
+
+
+static func develop_choice_value(c: Dictionary, r: Dictionary, what: String, tid: String, wait := 0) -> float:
+	match what:
+		"plans":
+			return plans_value(c, r, wait)
+		"fort":
+			return fort_value(c, tid)
+		"rail":
+			return rail_value(c, r)
+	return 0.0
+
+
+## Which of the drawn plans, and where: {"index", "tid"}.
+static func plan_pick(rules, p: PlayerState, options: Array, ctx: Dictionary) -> Dictionary:
+	var c := context(rules, p)
+	var r: Dictionary = rules.s.regions.get(ctx["region"], {})
+	var best := {"index": 0, "tid": options[0]["tids"][0]}
+	var top := -INF
+	for i in options.size():
+		for tid in options[i]["tids"]:
+			if not rules.dev.can_stand(p, r, options[i]["id"], tid):
 				continue
-			var v := develop_value(c, r, id, tid) - worth(c, without_works(rules.dev.cost(r, tid)))
+			var v := develop_value(c, r, options[i]["id"], tid)
 			if v > top:
 				top = v
-				best = {"id": id, "tid": tid}
-		if not best.is_empty():
-			out.append(best)
-	return out
+				best = {"index": i, "tid": tid}
+	return best
 
 
 ## The kinds of unit worth asking about: the three strongest buys and the two that give most for their Works.
@@ -747,10 +1028,10 @@ static func _picks(c: Dictionary, roster: Array) -> Array:
 
 ## Musters from a region card: one unit, as many as this round's Works pay for, half of what there is room and
 ## food for, and all of it.
-static func musters(c: Dictionary, card: String, r: Dictionary) -> Array:
+static func musters(c: Dictionary, card: String, r: Dictionary, most_of := 0) -> Array:
 	var rules = c["rules"]
 	var p: PlayerState = c["p"]
-	var cap: int = rules.ppl.muster_cap(p, r)
+	var cap: int = most_of if most_of > 0 else rules.ppl.muster_cap(p, r)
 	var mouths := Needs.mouths(c)
 	var held: Array = r["terr"].keys().filter(func(t): return c["threat"].has(t))
 	held.sort()
@@ -867,9 +1148,12 @@ static func holdings(c: Dictionary) -> void:
 		if rules.king.why_annex(p, k) == "":
 			if p.gold >= rules.king.annex_cost(k):
 				rules.order(p, "annex", {"kingdom": k})
-		elif not paid and (p.focus in ["trade", "explore"] or rep_value(c, 1) > 4.0) and p.gold > 12.0 and s.get_rel(p.pid, k) < int(Content.table("KINGDOMS")["annex_at"]) \
-				and rules.king.why_arrears(p, k) == "" and borders(rules, p, k):
-			paid = rules.order(p, "arrears", {"kingdom": k})
+		elif not paid and s.get_rel(p.pid, k) < int(Content.table("KINGDOMS")["annex_at"]) and rules.king.why_arrears(p, k) == "":
+			# a city is worth 2 points: one that already leans our way is worth courting from anywhere
+			var courting: bool = rules.king.is_city(k) and p.gold >= float(c["w"]["court_city_gold"]) \
+					and (rules.king.patron(k) == p.pid or s.get_rel(p.pid, k) >= int(Content.table("KINGDOMS")["patron_at"]) - 1)
+			if courting or ((p.focus in ["trade", "explore"] or rep_value(c, 1) > 4.0) and p.gold > 12.0 and borders(rules, p, k)):
+				paid = rules.order(p, "arrears", {"kingdom": k})
 
 
 ## Does any of p's land touch this holder's (a nation or a kingdom)?
@@ -895,6 +1179,8 @@ static func decide(rules, p: PlayerState, kind: String, choices: Array, ctx: Dic
 			return shop.ware(rules, p, choices)
 		"card":
 			return shop.target(rules, p, choices, str(ctx.get("then", "")))
+		"plans":
+			return plan_pick(rules, p, choices, ctx)
 	return choices[0]
 
 

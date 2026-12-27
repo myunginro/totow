@@ -24,7 +24,8 @@ func setup() -> void:
 			for u in s.T[tid]["adj"]:
 				barred[s.T[u]["geo"]] = true
 			barred[s.T[tid]["geo"]] = true
-	var pool: Array = s.T.keys().filter(func(t): return not barred.has(s.T[t]["geo"]) and s.mhex.hexes_of.has(t))
+	var pool: Array = s.T.keys().filter(func(t): return not barred.has(s.T[t]["geo"]) and s.mhex.hexes_of.has(t) \
+			and s.regions[s.T[t]["h"]]["kind"] != "city")
 	pool.sort()
 	s.wonders = {}
 	for k in ceili(s.seats / float(q["per_players"])):

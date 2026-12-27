@@ -1,0 +1,36 @@
+JOB 61: icon-k-morale-titles
+Save as: context/art_out/icon-k-morale-titles.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/main_resource_bar.png
+  Image 3: context/art_out/icon-a-counters-v2.png
+
+----- PROMPT -----
+Asset: icon sheet K, "Morale and titles".
+Input images: Image 1 (Calden plate) is the overall style, above all its "Principal Resources" icons. Image 2 (resource bar) shows the icons' line, colour and simplicity. If an approved counters sheet is supplied, match its hand exactly: broken pen line, hatching, dusty colour. Use the images for style only; do not copy their layout or text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: small interface icons, shown at 18 to 48 pixels.
+Icon rules: one clear object per icon, drawn like an engraving in an old manual, not like a cartoon, sticker, mobile-game icon or clip art. The ink line is dry and slightly broken, about 2.5% of the icon's width at the edge and thinner inside, and it varies in weight; never one even, thick black contour. Shade with fine pen hatching, not with shiny highlights or smooth shading. Real proportions, nothing puffy or rounded off. At most three colours, thin and dusty, with bare paper left in the lights. No ground, no scenery, no backing disc. All icons on the sheet share the same line weight, size and level of detail, as if one person drew them in one sitting.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Mutinous: a small blank red pennant, torn to rags, its pole snapped.
+2. Sullen: the same blank pennant in brown, hanging limp, one tear.
+3. Steady: the same blank pennant in grey-blue, half lifted.
+4. Content: the same blank pennant in olive, flying.
+5. Eager: the same blank pennant in gold, streaming full, a small wreath on the pole's tip.
+6. Pacifist medal: a round silver medal showing an olive branch, on a pale blue ribbon.
+7. Peace Broker medal: a round gold medal showing two clasped hands, on a white and blue ribbon.
+8. Merchant Prince medal: a round gold medal showing a sailing ship, on an ochre ribbon.
+9. Militarist medal: a cross-shaped iron medal with crossed rifles, on a red ribbon.
+10. Conqueror medal: a gold star medal showing a tower, on a red and gold ribbon.
+11. Oathbreaker mark: a tarnished medal cracked across, on a frayed grey ribbon.
+12. Tyrant mark: a black iron medal showing a clenched fist, on a black ribbon.
+13. Grand Army trophy: a silver cup with crossed swords behind it.
+14. Grand Fleet trophy: a silver cup with an anchor behind it.
+15. Grand Railway trophy: a silver cup with a locomotive wheel behind it.
+Cell 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

@@ -28,16 +28,17 @@ static func card(rules: Rules, p: PlayerState, c: String) -> Dictionary:
 	return {"name": c, "text": ""}
 
 
-## A region's land and what it yields, for the face of its card.
+## A region's land, for its card: what it gives (the face draws these as icons) and its special places.
 static func _land(rules: Rules, r: Dictionary) -> String:
 	if r.is_empty():
 		return ""
-	var types := {}
-	for tid in r["terr"]:
-		var ty: String = rules.s.TTYPE.get(tid, "")
-		types[ty] = types.get(ty, 0) + 1
-	var parts: Array = types.keys().map(func(k): return "%s ×%d" % [k, types[k]] if types[k] > 1 else k)
 	var got: Dictionary = rules.dev.region_output(r) if rules.dev != null else {}
 	var gives: Array = got.keys().filter(func(k): return got[k] > 0).map(func(k): return "%d %s" % [got[k], {"gold": "Gold", "works": "Works"}.get(k, k)])
-	return "%s. Yields %s. Expand, Develop: %d Energy." % [", ".join(parts), ", ".join(gives) if not gives.is_empty() else "nothing",
-		rules.region_cost(rules.s.players[r["owner"]], r, "expand")]
+	var places := {}
+	for tid in r["terr"]:
+		var place: String = rules.s.TTYPE.get(tid, "")
+		if place != "":
+			places[place] = int(places.get(place, 0)) + 1
+	var said: Array = places.keys().map(func(k): return "%s ×%d" % [k, places[k]] if places[k] > 1 else k)
+	var out := "%s." % (", ".join(gives) if not gives.is_empty() else "Gives nothing")
+	return out + (" %s." % ", ".join(said) if not said.is_empty() else "")

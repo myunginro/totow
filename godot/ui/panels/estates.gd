@@ -16,7 +16,7 @@ const EVENT_ICONS := {"treaty_signed": ["peace"], "peace_signed": ["peace"], "tr
 const UNKNOWN_EVENT := ["estates"]
 ## what patronage or rebellion changes -> [icons, how its number is written: "+" as it is, "-" turned round, "x2"]
 const EFFECTS := {"security": [["hold", "agent"], "+"], "upkeep_gold": [["timer", "gold"], "+"], "upkeep_works": [["timer", "works"], "+"],
-	"upkeep_Materiel": [["timer", "steel"], "+"], "expand_plus": [["expand"], "+"], "resolve_off": [["resolve", "gold"], "-"],
+	"upkeep_Materiel": [["timer", "steel"], "+"], "expand_off": [["expand", "works"], "-"], "resolve_off": [["resolve", "gold"], "-"],
 	"muster_off": [["muster", "works"], "-"], "muster_double": [["muster"], "x2"], "ship_off": [["ship", "works"], "-"],
 	"develop_off": [["develop", "works"], "-"], "build_off": [["building", "works"], "-"], "route_slots": [["route"], "+"],
 	"route_pay": [["route", "gold"], "+"], "dispatch_plus": [["card"], "+"], "attack": [["strength", "agent"], "+"]}

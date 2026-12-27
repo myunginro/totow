@@ -18,7 +18,7 @@
  "withdraw_rounds": 2,
  "offer_lock": 45,
  "answer_lock": 15,
- "war_score": {"reparations": 3, "honours": 4, "settle": 2, "embargo": 2},
+ "war_score": {"reparations": 3, "honours": 4, "embargo": 2},
  "break_score": 3,
  "reparations": {"gold": 6, "rounds": 3},
  "honours_battles": 2,
@@ -27,7 +27,7 @@
  "bastion_floor": 3,
  "debt_per": 3,
  "cpu": {"gold": 1.0, "Grain": 1.0, "Materiel": 1.2, "Luxuries": 1.2, "Fuel": 1.2, "scarce": 1.5, "scarce_below": 2, "later": 0.8,
-  "territory": 8, "capital": 30, "honours_won": 8, "honours_lost": 10, "settle": 4, "merchant": 5, "embargo": 4, "embargo_enemy": 5,
+  "territory": 8, "capital": 30, "honours_won": 8, "honours_lost": 10, "merchant": 5, "embargo": 4, "embargo_enemy": 5,
   "nap": 2, "nap_weaker": 4, "nap_bound": 1, "border": 1.5, "border_open": 2, "forgive": 1, "withdraw": 3, "withdraw_empty": 0.5, "spare": 2,
   "relations": 0.5, "grievance": -3, "threat": 2, "hated": 100, "peace_base": 3, "peace_score": 1.5, "peace_round": 1.0}
 },
@@ -39,7 +39,7 @@
 "ROUTES": {
  "caravan": {"works": 3, "gold": 2},
  "merchantman": {"works": 4, "gold": 2},
- "dest_types": ["Capital", "Market Town", "Harbour", "University Town", "Cathedral Town", "Garrison Town", "Mill Town"],
+ "dest_people": 4,
  "offer": 4,
  "income": {"base": 1, "per_people": 3, "max": 4},
  "gain_share": 0.5,

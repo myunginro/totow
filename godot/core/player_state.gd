@@ -39,6 +39,8 @@ var works_penalty: int = 0         # taken from the next Works paid
 
 # people
 var priority: String = ""          # the region new people settle first
+var homestead: String = ""         # the free territory homesteaders are to take first
+var exchanged: int = -1            # the round of the last trade at the Exchange
 var harvest: int = 0               # Grain brought in this round, less what was given away
 var hunger: int = 0                # rounds in a row that people went short
 var rail_cold: bool = false        # no Fuel for the rail this round

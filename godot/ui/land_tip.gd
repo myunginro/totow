@@ -4,6 +4,7 @@ extends RefCounted
 
 const War := preload("res://core/v4/war.gd")
 const March := preload("res://core/v4/march.gd")
+const LandMarks := preload("res://ui/land_marks.gd")
 const WIDE := 260.0
 const STATES := {"besieged": ["Besieged", true], "restless": ["Restless", true], "occupied": ["Occupied", true],
 	"hungry": ["Hungry", true], "building": ["Building", false], "wonders": ["Wonder", false], "vp": ["Claimed", false], "place:Circle": ["Magic circle", false]}
@@ -12,7 +13,7 @@ const STATES := {"besieged": ["Besieged", true], "restless": ["Restless", true],
 ## Is the board free for the map to answer the pointer? Not while marching, picking, dragging or under a popup.
 static func open_to(g) -> bool:
 	return g.map3d != null and g.map3d.mh != null and g.picking.is_empty() and g.march_pin.is_empty() and g.march_field.get("range", {}).is_empty() \
-		and g.drag_layer == null and g.menu == "" and g.overlay == null and g.choices.sheet == null and g.pile_view == null and g.results == null \
+		and g.drag_layer == null and g.menu == "" and g.overlay == null and g.develop_pop.sheet == null and g.pile_view == null and g.results == null \
 		and g.confirm_box == null and (g.handover == null or not g.handover.visible) and not g.game_menu.is_open() \
 		and (g.online == null or not g.online.blocks()) \
 		and not [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE].any(Input.is_mouse_button_pressed)
@@ -44,36 +45,37 @@ static func make(g, tid: String) -> Control:
 	var rules = g.m.rules
 	var land: Dictionary = g._land_gives(tid)
 	var seen := _in_sight(g, tid)
-	var type: String = s.TTYPE.get(tid, "Land")
 	var ground: String = s.TT.get(tid, "plains")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
-	var pic := FM.figure(FM.place(type), Vector2(40, 40))
+	var place := LandMarks.place_of(s, tid)
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", -2)
 	names.add_child(FM.label(g._tname(tid), 17, FM.INK, "strong"))
-	names.add_child(FM.label("%s · %s" % [type, ground], 13, FM.INK_SOFT, "italic"))
-	v.add_child(FM.row([pic, names], 8))
+	names.add_child(FM.label(("%s · %s" % [place, ground]) if place != "" else ground, 13, FM.INK_SOFT, "italic"))
+	v.add_child(names)
+	# what it gives, large: the thing a territory is known by
+	var goods: Dictionary = land.get("goods", {}) if seen else LandMarks.goods_of(s, tid)
+	var gives := LandMarks.row(s, tid, goods, 26)
+	gives.name = "Gives"
+	if goods.is_empty():
+		gives.add_child(FM.label("Gives nothing", 14, FM.INK_SOFT))
+	v.add_child(gives)
 	if seen:
 		var people := FM.row([FM.icon_rect("people", 20), FM.label("%d/%d" % [rules.ppl.count(tid), rules.ppl.capacity(tid)], 15, FM.INK, "strong")], 4)
-		var holder := FM.label(rules.holder_name(tid), 14, FM.INK_SOFT)
+		var who: String = rules.holder_name(tid)
+		var holder := FM.label(who.left(1).to_upper() + who.substr(1), 14, FM.INK_SOFT)
 		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		holder.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var head := FM.row([people, holder], 16)
+		if LandMarks.is_city(s, tid) and rules.owner_of(tid) < 0:
+			head.add_child(LandMarks.city_mark(22))
 		var region: String = s.T[tid]["h"]
 		if s.regions[region].has("morale"):
 			var step: int = rules.morale.of(region)
 			head.add_child(g.Bits.morale(step, "", 20))
 			head.add_child(FM.label(rules.morale.mood(region), 13, FM.RED if step <= 1 else FM.INK_SOFT, "italic"))
 		v.add_child(head)
-		var goods: Dictionary = land.get("goods", {})
-		var out := FM.row([], 10)
-		for k in goods:
-			if int(goods[k]) != 0:
-				out.add_child(_chip(g.Bits.Box.GOODS.get(k, k), "%+d" % int(goods[k]), FM.INK if goods[k] > 0 else FM.RED))
-		if out.get_child_count() == 0:
-			out.add_child(FM.label("Gives nothing", 14, FM.INK_SOFT))
-		v.add_child(out)
 	var states := _flow()
 	for mark in land.get("marks", []):
 		if STATES.has(mark):
@@ -161,9 +163,8 @@ static func _effects(g, tid: String, seen: bool) -> Control:
 	var cheap: Dictionary = w["discount"].get(type, {})
 	if not cheap.is_empty():
 		add.call("works", "%s −%d Works" % [String(cheap["tag"]).capitalize(), int(cheap["works"])], true)
-	var rough := int(Content.table("EXPAND").get("rough", {}).get(ground, 0))
-	if rough > 0 and rules.ter.holder(tid) == null:
-		add.call("expand", "Settlers claim %d fewer" % rough, false)
+	if rules.settle != null and rules.settle._open(tid):
+		add.call("expand", "Settle: %d Works" % rules.settle.costs([tid], {})[0], true)
 	return flow
 
 

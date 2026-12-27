@@ -26,7 +26,7 @@ func _check_models() -> void:
 	_ok(devs.keys().all(func(d): return kinds.has(Structures.dev_kind(d))), "%d developments have a model" % devs.size())
 	_ok(wonders.keys().all(func(w): return kinds.has(Structures.wonder_kind(w)) and Structures.max_variant(Structures.wonder_kind(w)) == 2),
 			"%d wonders have a ruined and a restored model" % wonders.size())
-	_ok(Content.table("TYPES").keys().all(func(t): return t == "Wilds" or kinds.has(Structures.TYPE_KIND.get(t, ""))), "every territory type but Wilds has a model")
+	_ok(Structures.TYPE_KIND.values().all(func(k): return kinds.has(k)), "every look of a territory has a model")
 	_ok(Structures.PLOTS.all(func(k): return kinds.has(k)), "every plot belongs to a structure")
 	for k in kinds:
 		for v in range(1, Structures.max_variant(k) + 1):

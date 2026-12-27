@@ -19,10 +19,9 @@ static func num(key: String) -> Variant:
 	return Content.table("PEOPLE")[key]
 
 
-## Starting people, and which Mines are coal.
+## Starting people.
 func setup() -> void:
 	s.people = {}
-	s.coal = {}
 	for tid in s.T:
 		var h: Variant = rules.ter.holder(tid)
 		var n := 0
@@ -31,8 +30,6 @@ func setup() -> void:
 		elif h is String:
 			n = base_capacity(tid)
 		s.people[tid] = n
-		if s.TTYPE.get(tid, "") == "Mine" and rules.dev.is_coal(tid):
-			s.coal[tid] = true
 
 
 ## Land changed hands: a nation's new territory has at least one person, wild land has none.
@@ -48,10 +45,6 @@ func settle_new() -> void:
 # ================================================================== counting
 func count(tid: String) -> int:
 	return int(s.people.get(tid, 0))
-
-
-func is_town(tid: String) -> bool:
-	return num("towns").has(s.TTYPE.get(tid, ""))
 
 
 ## People of a territory who live off the land, when it has that many.
@@ -75,13 +68,9 @@ func tally(key: String, n: float = 1.0) -> void:
 		s.stat(key, n)
 
 
-## Room a territory has by its type alone.
+## Room a territory has by its land alone.
 func base_capacity(tid: String) -> int:
-	var type: String = s.TTYPE.get(tid, "")
-	var by: Dictionary = num("base")
-	if by.has(type):
-		return int(by[type])
-	return int(by["town" if is_town(tid) else "land"])
+	return int(num("base")[rules.dev.rank(tid)])
 
 
 ## Base plus the housing of every standing development.
@@ -234,7 +223,9 @@ static func _goods(cost: Dictionary) -> Dictionary:
 func may_start(p: PlayerState, tid: String, cost: Dictionary) -> String:
 	if int(cost.get("works", 0)) <= labour(p, tid):
 		return "You can pay for this now."
-	if projects(p).size() >= int(num("max_projects")):
+	# plans paid as a project but not yet chosen will be one
+	var chosen: int = p.pending.filter(func(c): return c["kind"] == "plans" and c["ctx"]["project"]).size()
+	if projects(p).size() + chosen >= int(num("max_projects")):
 		return "You already have %d projects open." % int(num("max_projects"))
 	if not can_pay_at(p, tid, _goods(cost)):
 		return "You can't pay its goods: " + Rules._spell(_goods(cost)) + "."
@@ -246,13 +237,19 @@ func start(p: PlayerState, project: Dictionary) -> bool:
 	var tid: String = project.get("tid", "")
 	if may_start(p, tid, project["cost"]) != "" or not pay_at(p, tid, _goods(project["cost"])):
 		return false
+	open(p, project)
+	return true
+
+
+## Open a project whose goods are paid.
+func open(p: PlayerState, project: Dictionary) -> void:
+	var tid: String = project.get("tid", "")
 	var full := {"id": s.next_id, "pid": p.pid, "kind": "", "tid": tid, "region": "", "what": "", "into": "",
 		"cost": {}, "left": int(project["cost"]["works"])}
 	full.merge(project.duplicate(true), true)
 	s.next_id += 1
 	s.projects.append(full)
 	s.emit("project", {"pid": p.pid, "at": full["tid"] if full["tid"] != "" else full["region"], "text": "%s begins work on %s" % [p.civ, _project_name(full)]})
-	return true
 
 
 func _project_name(x: Dictionary) -> String:
@@ -260,8 +257,8 @@ func _project_name(x: Dictionary) -> String:
 	match x["kind"]:
 		"restore":
 			return "%s in %s" % [s.wonders[x["tid"]]["name"], where]
-		"build":
-			return "a %s in %s" % [{"wilds": x["into"], "fort": "Fort", "rail": "railway", "road": "road"}[x["what"]], where]
+	if x["what"] == "Rail":
+		return "a railway in %s" % where
 	return "a %s in %s" % [x["what"], where]
 
 
@@ -304,9 +301,6 @@ func _finish(p: PlayerState, x: Dictionary) -> void:
 	match x["kind"]:
 		"develop":
 			rules.dev.finish(p, x)
-		"build":
-			if rules.why_no_build(p, x["what"], x["tid"], x["into"]) == "":
-				rules.finish_build(p, x["what"], x["tid"], x["into"])
 		"restore":
 			if not s.wonders[x["tid"]]["restored"]:
 				rules.won.finish(p, x["tid"])

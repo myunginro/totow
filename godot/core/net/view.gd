@@ -8,17 +8,17 @@ const Snapshot := preload("res://core/snapshot.gd")
 # ------------------------------------------------------------------ GameState
 ## Sent as they are.
 const PUBLIC := ["world_seed", "seats", "W", "H", "turn", "rounds", "region_names", "wars", "minors", "minor_info", "epoch",
-	"firsts", "over", "gsize", "hown", "hclaim", "veil", "TTYPE", "road", "rail", "road_links", "rail_links", "hres",
-	"people", "coal", "prebuilt", "occ", "occ_since", "restless", "TT"]
+	"firsts", "over", "gsize", "veil", "TTYPE", "road", "rail", "road_links", "rail_links",
+	"people", "prebuilt", "occ", "occ_since", "restless", "TT"]
 ## Sent cut down to what the seat may know (see for_seat). "people" is also named above: it is cut below.
 const FILTERED := ["regions", "players", "voyages", "armies", "fleets", "rel", "stats", "log_lines", "T",
 	"devs", "people", "projects", "sieged_spent", "prebuilt_cold", "wonders", "trade", "treaties", "offers", "payments",
 	"grievances", "claims", "playback", "explored", "route_offers", "ledger_cache"]
 ## Never sent.
-const SECRET := ["secret_seed", "rng", "next_id", "log_who", "stores", "wprog"]
+const SECRET := ["secret_seed", "rng", "next_id", "log_who", "stores", "wprog", "settled"]
 ## Never change after setup: sent once, at the start.
 const STATIC := ["mhex", "orig_size", "elev", "blocked", "passes", "rivers", "river_banks", "river_list", "lakes",
-	"lake_banks", "seas"]
+	"lake_banks", "seas", "land_out", "cities"]
 const MHEX_SKIP := ["om", "flow"]
 
 # ------------------------------------------------------------------ PlayerState
@@ -26,7 +26,7 @@ const P_PUBLIC := ["pid", "civ", "is_cpu", "color", "capital", "estates", "reput
 	"wonders", "favour", "patronage", "routes", "networks", "titles", "deeds"]
 ## One's own only.
 const P_OWN := ["focus", "personality", "deck", "hand", "discard", "upgrades", "keep_cards", "policies", "boons",
-	"unlocked", "gold", "works", "energy", "energy_spent", "energy_next", "stored", "drawn", "cards_played", "held", "stock", "works_penalty", "priority", "harvest", "hunger", "rail_cold",
+	"unlocked", "gold", "works", "energy", "energy_spent", "energy_next", "stored", "drawn", "cards_played", "held", "stock", "works_penalty", "priority", "homestead", "exchanged", "harvest", "hunger", "rail_cold",
 	"objectives", "estate_log", "peace_rounds", "dossiers", "pending", "ledger"]
 ## A fresh Dossier adds these.
 const P_DOSSIER := ["hand", "gold", "stock", "works"]
@@ -152,9 +152,6 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 	for n in s.regions:
 		var r: Dictionary = s.regions[n].duplicate(true)
 		r["want_order"] = []
-		r["drawn"] = 0
-		if not seen_regions.has(n):
-			r["offer"] = []
 		regions[n] = r
 	out["regions"] = regions
 	var T := {}

@@ -1,24 +1,9 @@
 {
  "EXPAND": {
-  "base": 3,
-  "spread": 2,
-  "min": 3,
-  "max": 7,
-  "grain_per_hex": 3,
-  "grain_max": 2,
-  "rough": {
-   "forest": 1,
-   "hills": 1,
-   "marsh": 1,
-   "jungle": 1,
-   "mountains": 2
-  }
+  "sizes": [[6, 2], [12, 4], [999, 6]],
+  "max_tids": 2
  },
  "VOYAGES": {
-  "hexes": [
-   3,
-   5
-  ],
   "min_distance": 6,
   "round_reach": 30
  },
@@ -561,5 +546,26 @@
   "decline_chance": 0.04,
   "decline_late_round": 8,
   "decline_late_chance": 0.12
+ },
+ "CITIES": {
+  "per_player": 1,
+  "sizes": {"1": 0.5, "2": 0.3, "3": 0.2},
+  "min_dist": 2,
+  "max_dist": 4,
+  "coast_share": 0.5,
+  "seat_gold": 2,
+  "places": ["Market", "University", "Cathedral", "Garrison"],
+  "devs": {
+   "Harbour": ["Customs House", "Drydock", "Telegraph Office"],
+   "Market": ["Customs House", "Chapel", "Telegraph Office"],
+   "University": ["Observatory", "Military Academy", "Public School"],
+   "Cathedral": ["Chapel", "Governor's Palace", "Telegraph Office"],
+   "Garrison": ["Barracks", "Military Academy", "Artillery Park"]
+  },
+  "people": 8,
+  "people_other": 3,
+  "walls": 2,
+  "guard": 2,
+  "annex_gold_each": 6
  }
 }

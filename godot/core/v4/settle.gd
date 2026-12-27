@@ -1,15 +1,18 @@
-## Expanding by land and sea, first landings and border disputes (rulebook v4: Expansion and building).
-## While a nation plans, expand() and voyage() only pay; land is claimed when the order replays at resolve.
+## Taking free land: settlers, homesteaders and ships (rulebook v4: Expansion and building). Land is taken whole.
+## While a nation plans, expand() and voyage() only pay; the land is taken when the order replays at resolve.
 extends RefCounted
 
 const Names := preload("res://ui/names.gd")
 
 const HEADINGS := ["E", "NE", "NW", "W", "SW", "SE"]
-const KINGDOM_KINDS := ["kingdom", "militarist", "gp"]
+const HELD_KINDS := ["kingdom", "militarist", "gp", "city"]
 
 var s: GameState
 var rules
 var _memo := {}                  # what a planning nation has already worked out; rules.order() clears it
+var _aimed := {}                 # [pid, tid] -> turn: land a planned Expand has paid for and not yet taken
+var _near := {}                  # tid -> the territories touching it by land (the grid never changes)
+var _claims := {}                # tid -> [{"pid", "paid", "by"}], until close() decides who has it
 
 
 func _init(state: GameState, r) -> void:
@@ -17,214 +20,208 @@ func _init(state: GameState, r) -> void:
 	rules = r
 
 
-# ------------------------------------------------------------------ by land
-## Neighbouring territories of region r that settlers from it could be aimed at.
-func targets(p: PlayerState, r: Dictionary) -> Array:
-	var out: Array = []
-	for tid in r["terr"]:
-		for u in s.T[tid]["adj"]:
-			if not out.has(u) and _open(u) and _free_hexes(u) > 0:
-				out.append(u)
-	out.sort()
-	return out if not _reachable(p, r).is_empty() else []
-
-
-## Fewest and most mini-hexes an Expand from r would claim. target "" lets the settlers spread.
-## bonus: {"hexes": int, "no_grain": bool}. [0, 0] when there is nowhere to go.
-func range_of(p: PlayerState, r: Dictionary, target: String = "", bonus: Dictionary = {}) -> Array:
-	if _reachable(p, r).is_empty():
-		return [0, 0]
-	var t: Dictionary = Content.table("EXPAND")
-	var f := _factor(p, r, target, bonus)
-	var extra := int(bonus.get("hexes", 0))
-	var lo := clampi(int(t["base"]) + f, int(t["min"]), int(t["max"])) + extra
-	var hi := clampi(int(t["base"]) + int(t["spread"]) + f, int(t["min"]), int(t["max"])) + extra
-	return [lo, hi]
-
-
-## Send settlers from region r, aimed at a neighbouring territory or "" for anywhere.
-func expand(p: PlayerState, r: Dictionary, target: String = "", bonus: Dictionary = {}) -> bool:
-	if _reachable(p, r).is_empty() or (target != "" and not targets(p, r).has(target)):
-		return false
-	var cost: Dictionary = Content.table("V4")["expand"].duplicate()
-	if bonus.get("no_grain", false):
-		cost.erase("Grain")
-	if not rules.can_pay(p, cost):
-		return false
-	var t: Dictionary = Content.table("EXPAND")
-	var rng := _rng([p.pid, r["name"], target, "expand"])
-	var f := _factor(p, r, target, bonus)
-	var n := clampi(int(t["base"]) + rng.randi_range(0, int(t["spread"])) + f, int(t["min"]), int(t["max"])) + int(bonus.get("hexes", 0))
-	rules.pay(p, cost)
-	if not rules.planning:
-		_grow(p, _front(p, r), n, target, rng)
-	return true
-
-
-func _factor(p: PlayerState, r: Dictionary, target: String, bonus: Dictionary) -> int:
-	var t: Dictionary = Content.table("EXPAND")
-	var grain_cost: int = 0 if bonus.get("no_grain", false) else int(Content.table("V4")["expand"]["Grain"])
-	# only Grain that neither people nor armies will eat
-	var food: Dictionary = rules.ppl.food(p)
-	var spare: int = int(p.stock.get("Grain", 0)) - grain_cost - int(food["people"]) - int(food["armies"])
-	var f := clampi(floori(spare / float(t["grain_per_hex"])), 0, int(t["grain_max"]))
-	var border := _reachable(p, r)
-	if target != "":
-		border = border.filter(func(i): return s.mhex.tid[i] == target)
-	if border.any(func(i): return s.road.has(i) or s.rail.has(i)):
-		f += 1
-	var rough := 9
-	for tid in ([target] if target != "" else border.map(func(i): return s.mhex.tid[i])):
-		rough = mini(rough, int(t["rough"].get(s.TT.get(tid, "plains"), 0)))
-	return f - (rough if rough < 9 else 0)
-
-
-## Mini-hexes settlers from r set out from: the region's land and the nation's claims that touch it.
-func _front(p: PlayerState, r: Dictionary) -> Dictionary:
-	var out := {}
-	var near := {}
-	for tid in r["terr"]:
-		for i in s.mhex.hexes_of.get(tid, []):
-			out[i] = true
-		for u in s.T[tid]["adj"]:
-			near[u] = true
-	for tid in near:
-		if rules.owner_of(tid) < 0:
-			for i in s.mhex.hexes_of.get(tid, []):
-				if s.hown.get(i, -1) == p.pid:
-					out[i] = true
-	return out
-
-
-## Free mini-hexes the settlers can step onto at once.
-func _reachable(p: PlayerState, r: Dictionary) -> Array:
-	if not rules.planning:
-		return _candidates(p, _front(p, r))
-	var key := "%d|%s" % [p.pid, r["name"]]
-	if not _memo.has(key):
-		_memo[key] = _candidates(p, _front(p, r))
-	return _memo[key]
-
-
 func forget() -> void:
 	_memo.clear()
 
 
-## Wild territory: nobody owns it and no old kingdom holds it.
+# ------------------------------------------------------------------ by land
+## Free territories that border region r's land.
+func targets(p: PlayerState, r: Dictionary) -> Array:
+	var key := "%d|%s" % [p.pid, r["name"]]
+	if rules.planning and _memo.has(key):
+		return _memo[key]
+	var found := {}
+	for tid in r["terr"]:
+		for u in _beside(tid):
+			if not r["terr"].has(u) and _free(p, u):
+				found[u] = true
+	var out: Array = found.keys()
+	out.sort()
+	if rules.planning:
+		_memo[key] = out
+	return out
+
+
+## Works to settle tid from r, when it is the only pick.
+func price(p: PlayerState, r: Dictionary, tid: String) -> int:
+	return costs([tid], rules.expand_bonus(p, r))[0]
+
+
+## Works for each of tids in one Expand. bonus: {"each_off": off every territory, "works_off": off the Expand,
+## "tids_more": extra territories}. No territory costs less than 1.
+func costs(tids: Array, bonus: Dictionary) -> Array:
+	var off := int(bonus.get("works_off", 0))
+	var out: Array = []
+	for tid in tids:
+		var n := maxi(1, _size_price(tid) - int(bonus.get("each_off", 0)))
+		var cut := mini(off, n - 1)
+		off -= cut
+		out.append(n - cut)
+	return out
+
+
+func most(bonus: Dictionary) -> int:
+	return int(Content.table("EXPAND")["max_tids"]) + int(bonus.get("tids_more", 0))
+
+
+## Why r's settlers can't take tids, or "".
+func why_not(p: PlayerState, r: Dictionary, tids: Array, bonus: Dictionary) -> String:
+	var aims := targets(p, r)
+	if aims.is_empty():
+		return "No free land borders this region."
+	if tids.is_empty():
+		return "Choose where the settlers go."
+	if tids.size() > most(bonus):
+		return "Settlers can take %d territor%s at most." % [most(bonus), "y" if most(bonus) == 1 else "ies"]
+	for i in tids.size():
+		if not aims.has(tids[i]) or tids.find(tids[i]) != i:
+			return "The settlers can't take that land."
+	return ""
+
+
+func expand(p: PlayerState, r: Dictionary, tids: Array, bonus: Dictionary = {}) -> bool:
+	if why_not(p, r, tids, bonus) != "":
+		return false
+	var each := costs(tids, bonus)
+	var total := 0
+	for n in each:
+		total += n
+	if not rules.pay(p, {"works": total}):
+		return false
+	if rules.planning:
+		for tid in tids:
+			_aimed[[p.pid, tid]] = s.turn
+		_memo.clear()
+		return true
+	for i in tids.size():
+		_claim(p, tids[i], {"works": each[i]}, "settlers", {"militia": int(bonus.get("militia", 0))})
+	if not rules.replaying:
+		close()
+	return true
+
+
+func _size_price(tid: String) -> int:
+	var n: int = s.mhex.hexes_of.get(tid, []).size()
+	for row in Content.table("EXPAND")["sizes"]:
+		if n <= int(row[0]):
+			return int(row[1])
+	return int(Content.table("EXPAND")["sizes"].back()[1])
+
+
+## Territories that touch tid by land (a strait is no road for settlers).
+func _beside(tid: String) -> Array:
+	if not _near.has(tid):
+		var out := {}
+		for i in s.mhex.hexes_of.get(tid, []):
+			for k in MiniHex.neighbours(s.mhex.keys[i]):
+				var j: int = s.mhex.index.get(k, -1)
+				if j >= 0 and s.mhex.water[j] == 0 and s.mhex.tid[j] != tid and s.T.has(s.mhex.tid[j]):
+					out[s.mhex.tid[j]] = true
+		var list: Array = out.keys()
+		list.sort()
+		_near[tid] = list
+	return _near[tid]
+
+
+## Wild territory: nobody owns it and no old kingdom or city-state holds it.
 func _open(tid: String) -> bool:
 	if not s.T.has(tid) or rules.owner_of(tid) >= 0 or s.T[tid].has("rift"):
 		return false
-	return not s.regions[s.T[tid]["h"]]["kind"] in KINGDOM_KINDS
+	return not s.regions[s.T[tid]["h"]]["kind"] in HELD_KINDS
 
 
-func _free_hexes(tid: String) -> int:
-	var n := 0
-	for i in s.mhex.hexes_of.get(tid, []):
-		if not s.hown.has(i):
-			n += 1
-	return n
-
-
-## A hex can be claimed if it is free, or another nation reached it this very round (then they roll for it).
-func _claimable(p: PlayerState, i: int) -> bool:
-	if s.mhex.water[i] == 1 or not _open(s.mhex.tid[i]):
+## Open to p: wild, or taken by another nation so lately that they still roll for it.
+func _free(p: PlayerState, tid: String) -> bool:
+	if _aimed.get([p.pid, tid], -1) == s.turn and rules.planning:
 		return false
-	if not s.hown.has(i):
-		return true
-	var c: Array = s.hclaim.get(i, [-1, -1])
-	return int(c[1]) == s.turn and int(c[0]) == s.hown[i] and int(c[0]) != p.pid
+	return _open(tid) or (_claims.has(tid) and not _claims[tid].any(func(c): return c["pid"] == p.pid))
 
 
-func _candidates(p: PlayerState, front: Dictionary) -> Array:
-	var out := {}
-	for i in front:
-		for k in MiniHex.neighbours(s.mhex.keys[i]):
-			var j: int = s.mhex.index.get(k, -1)
-			if j >= 0 and not front.has(j) and _claimable(p, j):
-				out[j] = true
-	var list: Array = out.keys()
-	list.sort()
-	return list
-
-
-## Claim n mini-hexes: finish part-held territories first, then the target, then open land, shared ground last.
-func _grow(p: PlayerState, front: Dictionary, n: int, target: String, rng: RandomNumberGenerator) -> Array:
-	var claimed: Array = []
-	var touched := {}
-	for _k in n:
-		var best: Array = []
-		var tier := 9
-		for j in _candidates(p, front):
-			var t := _tier(p, s.mhex.tid[j], target)
-			if t < tier:
-				tier = t
-				best = []
-			if t == tier:
-				best.append(j)
-		if best.is_empty():
-			break
-		var pick: int = best[rng.randi_range(0, best.size() - 1)]
-		front[pick] = true
-		if _win_hex(p, pick):
-			s.hown[pick] = p.pid
-			s.hclaim[pick] = [p.pid, s.turn]
-			claimed.append(pick)
-			touched[s.mhex.tid[pick]] = true
-	_see(p, claimed)
-	for tid in touched:
-		_check_majority(p, tid)
-	return claimed
-
-
-func _tier(p: PlayerState, tid: String, target: String) -> int:
-	var mine := false
-	var theirs := false
-	for i in s.mhex.hexes_of[tid]:
-		var o: int = s.hown.get(i, -1)
-		mine = mine or o == p.pid
-		theirs = theirs or (o >= 0 and o != p.pid)
-	if mine:
-		return 0
-	if tid == target:
-		return 1
-	return 3 if theirs else 2
-
-
-## Two nations reaching one hex in the same round roll for it; more hexes nearby is an edge.
-func _win_hex(p: PlayerState, i: int) -> bool:
-	if not s.hown.has(i):
-		return true
-	var other: int = s.hown[i]
-	var a := mini(p.pid, other)
-	var b := maxi(p.pid, other)
-	var lead := _held(s.mhex.tid[i], a) - _held(s.mhex.tid[i], b)
-	var odds: float = rules.con.odds(1.0, 1.0, 1 if lead > 0 else 0, 1 if lead < 0 else 0)
-	var winner := a if rules.con.roll(odds, [i, a, b, "hex"])["won"] else b
-	return winner == p.pid
-
-
-func _held(tid: String, pid: int) -> int:
-	var n := 0
-	for i in s.mhex.hexes_of.get(tid, []):
-		if s.hown.get(i, -1) == pid:
-			n += 1
-	return n
-
-
-## Over half the hexes takes the territory; anyone else who had hexes there gets a Grievance.
-func _check_majority(p: PlayerState, tid: String) -> void:
-	if not _open(tid) or _held(tid, p.pid) * 2 <= s.mhex.hexes_of[tid].size():
+# ------------------------------------------------------------------ who has it
+## `extra`: what a card sends along, for whoever comes away with the land: {"militia": n, "people": n}.
+func _claim(p: PlayerState, tid: String, paid: Dictionary, by: String, extra: Dictionary = {}) -> void:
+	var claim := {"pid": p.pid, "paid": paid, "by": by}
+	claim.merge(extra)
+	if _claims.has(tid):
+		_claims[tid].append(claim)
 		return
-	var losers := _holders(tid)
-	losers.erase(p.pid)
-	_take(p, tid)
-	for pid in losers:
-		rules.dip.add_grievance(pid, p.pid, "a border dispute")
-
-
-func _take(p: PlayerState, tid: String) -> void:
+	_claims[tid] = [claim]
+	s.settled[tid] = [p.pid, s.turn]
 	rules.tm.take_territory(p, tid, "expand")
-	rules.event("territory_gained", p.pid, {"tid": tid, "how": "expand"})
+	if p.homestead == tid:
+		p.homestead = ""
+	_see(p, s.mhex.hexes_of.get(tid, []))
+
+
+## Every claim is in: contested land is rolled for, the losers are paid back, and only the holder hears of
+## the gain. Nations are taken in pid order, so seat order changes nothing.
+func close() -> void:
+	var tids: Array = _claims.keys()
+	tids.sort()
+	var held := {}            # pid -> the claims it came away with
+	for tid in tids:
+		var claims: Array = _claims[tid]
+		claims.sort_custom(func(a, b): return a["pid"] < b["pid"])
+		var win: Dictionary = claims[0]
+		for i in range(1, claims.size()):
+			var a: int = win["pid"]
+			var b: int = claims[i]["pid"]
+			var odds: float = rules.con.odds(1.0, 1.0, _edge(a, tid), _edge(b, tid))
+			if not rules.con.roll(odds, [tid, a, b, "land"])["won"]:
+				win = claims[i]
+		var winner: PlayerState = s.players[win["pid"]]
+		for c in claims:
+			if c["pid"] == winner.pid:
+				continue
+			var loser: PlayerState = s.players[c["pid"]]
+			_give_back(loser, c["paid"])
+			rules.dip.add_grievance(loser.pid, winner.pid, "a race for free land")
+			s.emit("settle", {"pid": loser.pid, "private": true, "tid": tid,
+				"text": "%s reaches %s first" % [winner.civ, Names.territory(s, tid)]})
+		if rules.owner_of(tid) != winner.pid:
+			rules.tm.take_territory(winner, tid, "expand")
+			_see(winner, s.mhex.hexes_of.get(tid, []))
+		s.settled[tid] = [winner.pid, s.turn]
+		if int(win.get("people", 0)) > 0:
+			rules.ppl.add(tid, int(win["people"]) - rules.ppl.count(tid))
+		if rules.war != null:
+			for i in int(win.get("militia", 0)):
+				rules.war.add_unit(winner.pid, tid, "Levy")
+		if not held.has(winner.pid):
+			held[winner.pid] = []
+		held[winner.pid].append([tid, win["by"]])
+	_claims.clear()
+	var pids: Array = held.keys()
+	pids.sort()
+	for pid in pids:
+		var p: PlayerState = s.players[pid]
+		var said := {}                  # by -> names
+		for x in held[pid]:
+			var tid: String = x[0]
+			rules.event("territory_gained", pid, {"tid": tid, "how": "expand"})
+			if x[1] == "ship":
+				_landed(p, tid)
+			if not said.has(x[1]):
+				said[x[1]] = []
+			said[x[1]].append(Names.territory(s, tid))
+		for by in said:
+			s.emit("settle", {"pid": pid, "private": true, "tid": held[pid][0][0],
+				"text": "%s take %s" % [{"settlers": "Settlers", "homesteaders": "Homesteaders", "ship": "Colonists"}[by],
+					" and ".join(said[by])]})
+
+
+## +1 for each neighbouring territory the nation owned before this round.
+func _edge(pid: int, tid: String) -> int:
+	return _beside(tid).filter(func(u): return rules.owner_of(u) == pid and s.settled.get(u, [-1, -1])[1] != s.turn).size()
+
+
+func _give_back(p: PlayerState, paid: Dictionary) -> void:
+	for k in paid:
+		# during the orders this round's labour is about to lapse, so the Works come back with next round's
+		if k == "works" and rules.replaying:
+			p.works_penalty -= int(paid[k])
+		else:
+			rules.gain(p, k, paid[k])
 
 
 func _see(p: PlayerState, hexes: Array) -> void:
@@ -236,6 +233,86 @@ func _see(p: PlayerState, hexes: Array) -> void:
 	s.explored[p.pid] = mem
 	rules.won.scan()
 	rules.veil.scan()
+
+
+# ------------------------------------------------------------------ homesteaders
+## The homesteaders the next Upkeep would send, as things stand: {"n": parties, "tids": where they go}.
+func parties(p: PlayerState) -> Dictionary:
+	var out := {"n": 0, "tids": []}
+	var tids := _frontier(p)
+	if tids.is_empty():
+		return out
+	# the store after this Upkeep's meal, then the meal after it with the people this one brings
+	var coming: Dictionary = rules.ppl.forecast(p)
+	var counts: Dictionary = rules.ppl._counts(p)
+	for tid in coming["arrive"]:
+		counts[tid] = int(counts.get(tid, 0)) + 1
+	for tid in coming["leave"]:
+		counts[tid] = int(counts.get(tid, 0)) - 1
+	var meal: Dictionary = rules.ppl._meals(p, counts, 0)
+	var store: int = int(p.stock.get("Grain", 0.0)) + rules.ppl.coming(p, "Grain") - int(rules.ppl.food(p)["eaten"])
+	store -= mini(maxi(0, store), int(rules.ppl.running(p).get("Grain", {}).get("need", 0)))
+	out["tids"] = tids.slice(0, _count(p, store - int(meal["people"]) - int(meal["armies"]), 2))
+	out["n"] = out["tids"].size()
+	return out
+
+
+## At Upkeep, after the meals: every nation's parties set out at once.
+func homestead() -> void:
+	var sent: Array = []
+	for p in s.players:
+		if s.owned(p.pid).is_empty():
+			continue
+		var tids := _frontier(p)
+		if tids.is_empty():
+			continue
+		var food: Dictionary = rules.ppl.food(p)
+		var spare: int = int(p.stock.get("Grain", 0.0)) - int(food["people"]) - int(food["armies"])
+		sent.append([p, tids.slice(0, _count(p, spare, 1))])
+	for x in sent:
+		for tid in x[1]:
+			var paid := {"Grain": int(rules.q["homestead"]["grain"])}
+			rules.pay(x[0], paid)
+			_claim(x[0], tid, paid, "homesteaders")
+	close()
+
+
+## Parties for `spare` Grain, keeping back what deals still take. `due` is the fewest rounds a payment must
+## have left to fall after the Upkeep reckoned.
+func _count(p: PlayerState, spare: int, due: int) -> int:
+	var owed := 0
+	for pay_ in s.payments:
+		if int(pay_.get("left", 1)) >= due:
+			if pay_["from"] == p.pid:
+				owed += int(pay_["what"].get("Grain", 0))
+			elif pay_["to"] == p.pid:
+				owed -= int(pay_["what"].get("Grain", 0))
+	var t: Dictionary = rules.q["homestead"]
+	return clampi(floori((spare - maxi(0, owed)) / float(t["grain"])), 0, int(t["max"]))
+
+
+## Free land beside p's own, in the order parties take it: the marked one, then the smallest, then the one
+## touching most of p's land.
+func _frontier(p: PlayerState) -> Array:
+	var found := {}
+	for tid in rules.territories_of(p.pid):
+		if s.occ.has(tid):
+			continue
+		for u in _beside(tid):
+			if _open(u) and not (rules.planning and _aimed.get([p.pid, u], -1) == s.turn):
+				found[u] = true
+	var keys := {}
+	for tid in found:
+		keys[tid] = [0 if tid == p.homestead else 1, s.mhex.hexes_of.get(tid, []).size(),
+			-_beside(tid).filter(func(u): return rules.owner_of(u) == p.pid).size(), tid]
+	var out: Array = found.keys()
+	out.sort_custom(func(a, b): return keys[a] < keys[b])
+	return out
+
+
+## The free land p's homesteaders could be sent to, in the order they would take it.
+func frontier(p: PlayerState) -> Array:
+	return _frontier(p)
 
 
 # ------------------------------------------------------------------ by sea
@@ -260,14 +337,12 @@ func headings(p: PlayerState, r: Dictionary) -> Array:
 	return out
 
 
-## Send a ship from a Harbour in region r. bonus: {"hexes": int, "no_grain": bool, "no_gold": bool}.
+## Send a ship from a Harbour in region r. bonus: {"no_gold": bool}.
 func voyage(p: PlayerState, r: Dictionary, heading: String, bonus: Dictionary = {}) -> bool:
 	if not headings(p, r).has(heading):
 		return false
 	var v: Dictionary = Content.table("VOYAGES")
 	var cost: Dictionary = Content.table("V4")["voyage"].duplicate()
-	if bonus.get("no_grain", false):
-		cost.erase("Grain")
 	if bonus.get("no_gold", false):
 		cost.erase("gold")
 	if not rules.can_pay(p, cost):
@@ -275,9 +350,8 @@ func voyage(p: PlayerState, r: Dictionary, heading: String, bonus: Dictionary = 
 	rules.pay(p, cost)
 	if rules.planning:
 		return true
-	var rng := _rng([p.pid, r["name"], heading, "voyage"])
-	var trip := {"pid": p.pid, "heading": heading, "gold": int(cost.get("gold", 0)), "arrive": s.turn,
-		"hexes": rng.randi_range(int(v["hexes"][0]), int(v["hexes"][1])) + int(bonus.get("hexes", 0))}
+	var trip := {"pid": p.pid, "heading": heading, "gold": int(cost.get("gold", 0)), "works": int(cost.get("works", 0)),
+		"arrive": s.turn, "people": int(bonus.get("people", 0))}
 	trip["from"] = _harbour_waters(r)[0]
 	var found := _landfall(p, trip)
 	if found.is_empty():
@@ -292,6 +366,8 @@ func voyage(p: PlayerState, r: Dictionary, heading: String, bonus: Dictionary = 
 		s.voyages.append(trip)
 	else:
 		_land(p, trip, found["coast"])
+		if not rules.replaying:
+			close()
 	return true
 
 
@@ -307,6 +383,7 @@ func _land_voyages() -> void:
 			_return_home(p, trip)
 		else:
 			_land(p, trip, found["coast"])
+	close()
 
 
 func _return_home(p: PlayerState, trip: Dictionary) -> void:
@@ -315,24 +392,21 @@ func _return_home(p: PlayerState, trip: Dictionary) -> void:
 
 
 func _land(p: PlayerState, trip: Dictionary, coast: int) -> void:
-	var tid: String = s.mhex.tid[coast]
+	_claim(p, s.mhex.tid[coast], {"gold": int(trip["gold"]), "works": int(trip.get("works", 0))}, "ship",
+		{"people": int(trip.get("people", 0))})
+
+
+## The first nation to take land on a coast scores for it.
+func _landed(p: PlayerState, tid: String) -> void:
+	if s.T[tid].has("landed"):
+		return
 	var geo: String = s.T[tid]["geo"]
-	var first: bool = not s.T[tid].has("landed")
-	var claimed: Array = [coast] if _win_hex(p, coast) else []
-	for i in claimed:
-		s.hown[i] = p.pid
-		s.hclaim[i] = [p.pid, s.turn]
-	var front := {coast: true}
-	claimed.append_array(_grow(p, front, int(trip["hexes"]) - 1, tid, _rng([p.pid, coast, "landing"])))
-	_see(p, claimed)
-	_check_majority(p, tid)
-	if first and not claimed.is_empty():
-		for u in s.T:
-			if s.T[u]["geo"] == geo:
-				s.T[u]["landed"] = p.pid
-		p.kept["Discovery"] = int(p.kept.get("Discovery", 0)) + 1
-		rules.event("coast_landed", p.pid, {"tid": tid})
-		s.emit("voyage", {"pid": p.pid, "text": "%s is first to land at %s" % [p.civ, Names.territory(s, tid)]})
+	for u in s.T:
+		if s.T[u]["geo"] == geo:
+			s.T[u]["landed"] = p.pid
+	p.kept["Discovery"] = int(p.kept.get("Discovery", 0)) + 1
+	rules.event("coast_landed", p.pid, {"tid": tid})
+	s.emit("voyage", {"pid": p.pid, "text": "%s is first to land at %s" % [p.civ, Names.territory(s, tid)]})
 
 
 ## Sea mini-hexes off the region's Harbours.
@@ -390,7 +464,7 @@ func _landfall(p: PlayerState, trip: Dictionary) -> Dictionary:
 			continue
 		for k in MiniHex.neighbours(s.mhex.keys[i]):
 			var j: int = s.mhex.index.get(k, -1)
-			if j >= 0 and s.mhex.tid[j] != "" and not found.has(s.mhex.tid[j]) and _claimable(p, j):
+			if j >= 0 and s.mhex.water[j] == 0 and not found.has(s.mhex.tid[j]) and _free(p, s.mhex.tid[j]):
 				var path: Array = [i]
 				while sea["prev"].has(path[0]):
 					path.push_front(sea["prev"][path[0]])
@@ -403,7 +477,7 @@ func _landfall(p: PlayerState, trip: Dictionary) -> Dictionary:
 func _roomiest(found: Dictionary) -> Dictionary:
 	var best := ""
 	for tid in found:
-		if best == "" or _free_hexes(tid) > _free_hexes(best):
+		if best == "" or s.mhex.hexes_of[tid].size() > s.mhex.hexes_of[best].size():
 			best = tid
 	return found.get(best, {})
 
@@ -427,79 +501,7 @@ func _blocked(p: PlayerState, path: Array) -> bool:
 	return danger
 
 
-# ------------------------------------------------------------------ border disputes
-func _holders(tid: String) -> Dictionary:
-	var out := {}
-	for i in s.mhex.hexes_of.get(tid, []):
-		var o: int = s.hown.get(i, -1)
-		if o >= 0:
-			out[o] = int(out.get(o, 0)) + 1
-	return out
-
-
-## Unowned territories where two or more nations hold mini-hexes: [{"tid", "holders": {pid: hexes}}].
-func disputes() -> Array:
-	var out: Array = []
-	var seen := {}
-	for i in s.hown:
-		var tid: String = s.mhex.tid[i]
-		if seen.has(tid) or not _open(tid):
-			continue
-		seen[tid] = true
-		var holders := _holders(tid)
-		if holders.size() >= 2:
-			out.append({"tid": tid, "holders": holders})
-	return out
-
-
-## The dispute is decided for winner (by agreement or contest): every claimed hex there becomes theirs.
-func settle_dispute(tid: String, winner: int) -> bool:
-	if not _open(tid) or _holders(tid).size() < 2:
-		return false
-	for i in s.mhex.hexes_of[tid]:
-		if s.hown.has(i):
-			s.hown[i] = winner
-	if _held(tid, winner) * 2 > s.mhex.hexes_of[tid].size():
-		_take(s.players[winner], tid)
-	return true
-
-
-func _strength(tid: String, pid: int) -> float:
-	var total := 0.0
-	for a in s.armies:
-		if a["owner"] == pid and a.get("ter", "") == tid:
-			total += rules.war.strength(a["units"])
-	return total
-
-
-## A disputed territory with an army on it is fought over at the shown odds.
-func _contests() -> void:
-	for d in disputes():
-		var tid: String = d["tid"]
-		var sides: Array = d["holders"].keys()
-		sides.sort_custom(func(a, b): return [_strength(tid, a), d["holders"][a], b] > [_strength(tid, b), d["holders"][b], a])
-		var att: int = sides[0]
-		var def: int = sides[1]
-		var att_s := _strength(tid, att)
-		if att_s <= 0.0:
-			continue
-		var more: int = d["holders"][att] - d["holders"][def]
-		var odds: float = rules.con.odds(att_s, maxf(1.0, _strength(tid, def)), 1 if more > 0 else 0, 1 if more < 0 else 0)
-		var winner: int = att if rules.con.roll(odds, [tid, att, def, "dispute"])["won"] else def
-		var loser := def if winner == att else att
-		s.emit("dispute", {"text": "Border dispute over %s: %s wins (%d%% odds)" % [Names.territory(s, tid), s.players[winner].civ,
-			roundi(100.0 * (odds if winner == att else 1.0 - odds))]})
-		settle_dispute(tid, winner)
-		rules.dip.add_grievance(loser, winner, "a border dispute")
-
-
-## Upkeep: long voyages land, and disputes with armies present are fought.
+## Upkeep: long voyages land, then the homesteaders set out.
 func upkeep() -> void:
 	_land_voyages()
-	_contests()
-
-
-func _rng(ids: Array) -> RandomNumberGenerator:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([s.secret_seed, s.turn] + ids)
-	return rng
+	homestead()

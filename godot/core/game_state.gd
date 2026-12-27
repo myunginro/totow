@@ -34,13 +34,13 @@ var T: Dictionary = {}           # territory id "<region>#k" -> {geo, k, h (hold
 var gsize: Dictionary = {}       # region -> territories it has now (lakes take some away)
 var orig_size: Dictionary = {}   # region -> territories it was cut into (for hex-side lookups)
 var mhex = null                  # MiniHex grid (static after setup)
-var hown: Dictionary = {}        # mini-hex index -> owner pid (claimed hexes)
-var hclaim: Dictionary = {}      # mini-hex -> [pid, round] when claimed
+var settled: Dictionary = {}     # tid -> [pid, round]: who last took it as free land
 var veil := -1.0                 # the finite Veil Reserve (-1 = not in use)
-var TTYPE: Dictionary = {}       # territory -> territory type (Farmland, Mine, Harbour, ...)
+var TTYPE: Dictionary = {}       # territory -> its special place: "", "Harbour", "Market", ..., "Capital"
+var land_out: Dictionary = {}    # territory -> {good: n} the land gives; rolled in setup, never changed
+var cities: Dictionary = {}      # city-state seat territory -> the city's name; static after setup
 var road: Dictionary = {}        # mini-hex -> wear (roads come with the world)
 var rail: Dictionary = {}        # mini-hex -> wear (rails are built)
-var hres: Dictionary = {}        # mini-hex -> resource it offers; read by the map
 var stores: Dictionary = {}      # read by the map
 var wprog: Dictionary = {}       # read by the map
 var road_links: Dictionary = {}  # Vector2i(hex, hex) -> true: which road hexes join (for drawing)
@@ -48,7 +48,6 @@ var rail_links: Dictionary = {}
 # rulebook v4 (context/docs/v4_build.md, section 3)
 var devs: Dictionary = {}        # territory -> [{"id", "by", "from", "ruin", "cold"}] in build order
 var people: Dictionary = {}      # territory -> people living there
-var coal: Dictionary = {}        # territory -> true: a Mine that gives Fuel
 var projects: Array = []         # {"id", "pid", "kind", "tid", "region", "what", "into", "cost", "left"}, oldest first
 var sieged_spent: Dictionary = {}    # besieged territory -> {key: n} of its own output spent this round
 var prebuilt: Dictionary = {}    # territory -> development id that came with the land

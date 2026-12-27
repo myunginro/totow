@@ -31,7 +31,6 @@ Cards, buildings and units are not final: no fine-tuning of single ones yet.
 - [x] Four CPU games under the population rules (Dec 24; see implementation_audit.md)
 - [x] The first 2 people of a territory live off the land; computers farm when hungry and soak up spare Works; sim reports on people (Dec 24)
 - [x] Third pass (Dec 25): open war, Claims, supply distance, yes/no deals, causes, reputation, intrigue cards, region morale and ties, titles, Energy costs 0-3 and the cards that bend it, in the rules, the screens and the computers
-- [ ] Balance of the third pass: no CPU game has been played with it
 - [ ] Choosing 1 of 2 plans at setup
 - [x] Grievances fade after 6 rounds (`grievance_rounds`, Dec 26)
 - [ ] Watch the target of 18: reached in round 12 and 13 in two of four games
@@ -47,11 +46,17 @@ Cards, buildings and units are not final: no fine-tuning of single ones yet.
 - [ ] One shared offer/accept/refuse system for loans, ship sales and contracts
 
 ### Fleshing out mechanics
-- [ ] Make border disputes and road destruction actually happen
+- [ ] Make road destruction actually happen
 - [ ] Replace approximated nation perks and cloned special units with real ones
 - [ ] Settle which nation designs are current, and add Delavresse and Vask to the rulebook
 
 ### Balance
+- [x] First playtest: 24 computer games and one with four typed players, logged; first price changes (Dec 26, [playtest_2026_12_26.md](playtest_2026_12_26.md))
+- [x] Land without types, Expand by whole territories, homesteaders, Develop as a commitment, action cards, the Exchange and city-states, in rules, screens and computers (Dec 26; v4_build.md section 16). A guaranteed region card was rejected
+- [x] 48 computer games on the new rules; land output, Prosperity, Realm and homesteaders lowered after the first 24
+- [ ] A use for piled-up goods that costs no Energy (computers end with about 100 Materiel). Parked Dec 26: tune resource costs, or add dearer late-game things to spend goods on
+- [ ] A reason for war between neighbours (the rulebook's north star; 9 battles between nations in 24 games)
+- [ ] Computers build Forts and use Dossier, Smuggled Cargo, Company Charter and Charity
 - [x] Race target: 18, from rulebook v4 (Dec 24)
 - [ ] Rein in trade
 - [ ] Check war strength by player count, and weak Build and Explore plans (these figures predate v4)
@@ -83,10 +88,10 @@ Design: [cpu_design.md](cpu_design.md). Feature gaps: [implementation_audit.md](
 - [x] Map look J, "colour where people rule": ruled land painted in full colour, the rest left as a pen drawing, on tiers like stacked paper with a pen line and light shade (picked and built Dec 26)
 - [x] Nations as a web of relations with reputation rings; deal sheet with two trays; a named diplomat who reports (Dec 25)
 - [x] Morale flags, titles, Claims, supply and the price of starting a war on the screens (Dec 25)
-- [ ] Art for: diplomats, title medals, morale flags, the marks of pact, open border, withdraw, threat, claim and frontier
+- [ ] Art for envoys, titles and morale (prompts 61 and 64 of set 2); card pictures wait until the card list settles
 - [x] Card texts rewritten, with icons in place of the words for goods (`ui/icon_text.gd`, Dec 25)
 - [x] Loading screen, with the match and the map made on another thread; hex grid drawn as floating tiles; layer of goods over the map (Dec 25)
-- [ ] Art set 2: prompts written (`context/art_prompts/set2/`), pictures to be made in Codex, then cut and fitted
+- [ ] Art set 2: card frames, units, military buildings, land icons, nation estates and the panel frame are in (Dec 26); relics, morale and title medals, envoys, loading screen and card back still to make (`context/art_prompts/set2/`)
 - [x] Armies look like one body: massed men with one outline round them, counters as a setting (Dec 25)
 - [x] Named generals, renameable; new units may join an army in the region (Dec 25)
 - [x] Every territory has at least 2 small hexes on the map; before, up to 78 of 488 had none (`MiniHex._grow_fragments`, Dec 25)
@@ -120,7 +125,7 @@ Full findings, style guide, icons and art assets still to make: [ui_review.md](u
 - [ ] Tune the feel after the user has tried it (`_step`, `_swing` in `ui/fm_hand.gd`)
 - [x] Armies march hex by hex: range, best route on hover, click to plot, click again to go, move bar (`Terrain.march*`, Dec 23)
 - [x] Marches reach only as far as this round's move points; no routes over several rounds (Dec 23)
-- [x] March planning shows a floating grid of hex tiles (`Map3D._tile`, `plan_hex`, Dec 24)
+- [x] March planning marks the small hexes on the ground, cut as the land is (`Map3D._mark`, `flow.mark`, Dec 26; floating tiles before)
 - [x] Wide armies: up to 5 chosen, joined hexes, one a unit; thin armies fight at -1; covers block enemies and trade (`a["cover"]`, `MiniHex.footprint`, Dec 23)
 - [x] Armies and fleets lift the fog as they move, also on the way (`MiniHex.scout`, `Map3D._lift_fog`, Dec 23)
 - [x] Menus open as popups in the middle of the screen; Units menu with a card for each army (Dec 23)

@@ -164,6 +164,7 @@ var _px := PackedInt32Array()      # hex index -> its pixel in both
 var _base_px := PackedInt32Array() # _id_tex without fog and clearings
 var _land_px := {}                 # territory id -> its pixels
 var _terr_no := {}                 # territory id -> its number in id_tex
+var _region_no := {}              # region -> its number in id_tex
 var _sea_px := {}                  # sea id -> its pixels
 var _laid := 0                     # the regions these were laid out for
 var _drawing := -1                 # the worker task that works out new roads, -1 when there is none
@@ -302,9 +303,35 @@ func pick(p: Vector2) -> int:
 
 
 
-## Light up a territory under the pointer and the chosen one ("" for none).
-func light(under: String, chosen: String) -> void:
+## Light up the territory and the region under the pointer, and the chosen ones ("" for none).
+func light(under: String, chosen: String, under_region := "", chosen_region := "") -> void:
 	ground_mat.set_shader_parameter("lit", Vector2i(_terr_no.get(under, -1), _terr_no.get(chosen, -1)))
+	for m in _map_mats():
+		m.set_shader_parameter("lit_region", Vector2i(_region_no.get(under_region, -1), _region_no.get(chosen_region, -1)))
+
+
+## What a hex can be marked as while planning. Where two marks meet, the higher one rules the line between them.
+const MARK := {"range": 1, "site": 2, "spot": 3, "more": 4, "maybe": 5, "cover": 6, "lit": 6, "lit_spot": 7, "order": 8}
+var _mark_tex: ImageTexture
+
+## marks: grid key -> a kind of MARK. The ground draws them on itself, cut as the land is.
+func mark(marks: Dictionary) -> void:
+	for m in _map_mats():
+		m.set_shader_parameter("marking", not marks.is_empty())
+	if marks.is_empty():
+		return
+	var px := PackedByteArray()
+	px.resize(mh.size.x * mh.size.y)
+	for k in marks:
+		if mh.index.has(k):
+			px[(k.y - mh.lo.y) * mh.size.x + k.x - mh.lo.x] = MARK[marks[k]]
+	var img := Image.create_from_data(mh.size.x, mh.size.y, false, Image.FORMAT_R8, px)
+	if _mark_tex == null:
+		_mark_tex = ImageTexture.create_from_image(img)
+		for m in _map_mats():
+			m.set_shader_parameter("mark_tex", _mark_tex)
+	else:
+		_mark_tex.update(img)
 
 
 ## owner / highlight: territory id or sea name -> [Color, strength]; fog as MiniHex.fog(); clear: hex index -> true.
@@ -364,6 +391,7 @@ func _lay_out(holding_of: Dictionary) -> void:
 	var regions := {}
 	var terrs := {}
 	_terr_no = terrs
+	_region_no = regions
 	for i in mh.keys.size():
 		var at: Vector2i = mh.keys[i] - mh.lo
 		var o: int = at.y * w + at.x

@@ -9,7 +9,7 @@ const WIDE := 300.0
 const SPENT := FM.SEPIA
 const TAKEN := FM.SLATE
 const ORDER_ICONS := {"muster": "muster", "develop": "develop", "expand": "expand", "voyage": "voyage", "caravan": "route",
-	"levy": "levy", "card": "card", "build": "building", "restore": "wonders"}
+	"levy": "levy", "card": "card", "restore": "wonders"}
 
 var g
 var spent := 0
@@ -107,14 +107,12 @@ func _name(x: Dictionary) -> String:
 	var arg: Dictionary = args.get("arg", {})
 	match _deed(x):
 		"develop":
-			return "Develop: %s" % arg.get("id", "")
+			return "Develop: %s" % {"plans": "new plans", "fort": "Fort", "rail": "Rail"}.get(arg.get("what", ""), "")
 		"muster":
 			var units: Array = arg.get("units", [])
 			return "Muster: %s" % (Content.table("UNITS4").get(units[0], {}).get("title", units[0]) if units.size() == 1 else "%d units" % units.size())
 		"card":
 			return String(args.get("card", "")).substr(2)
-		"build":
-			return "Build: %s" % {"fort": "Fort", "rail": "railway", "road": "road"}.get(args.get("what", ""), args.get("into", ""))
 		"choice":
 			return "A reward"
 		"expand", "voyage", "caravan", "levy", "restore":

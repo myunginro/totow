@@ -964,6 +964,7 @@ func _assault(camp: Array, pid: int, tid: String) -> void:
 			war.conquer(pid, tid)
 		return
 	rules.event("battle_lost", pid, {"against": h})
+	s.emit("battle", {"pid": pid, "at": camp[0]["shape"][0], "to": [h] if h is int else [], "text": "%s is thrown back from %s (%d units lost)" % [s.players[pid].civ, Names.territory(s, tid), lost]})
 	var iss: Variant = rules.get("iss")
 	if iss != null:
 		iss.add(s.players[pid], "War Weariness")

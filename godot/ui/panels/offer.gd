@@ -5,6 +5,7 @@ extends RefCounted
 
 const Bits := preload("res://ui/bits.gd")
 const Names := preload("res://ui/names.gd")
+const LandMarks := preload("res://ui/land_marks.gd")
 const Words := preload("res://ui/panels/words.gd")
 const Diplomat := preload("res://ui/diplomat.gd")
 const RegionMap := preload("res://ui/region_map.gd")
@@ -294,8 +295,8 @@ static func _slot(g, p: PlayerState, q: PlayerState, d: Dictionary, give: bool, 
 		"land":
 			var tid: String = t["tid"]
 			var s: GameState = g.m.state
-			var pic := FM.figure(FM.place(s.TTYPE.get(tid, "")), Vector2(54, 54))
-			pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			var pic := LandMarks.row(s, tid, LandMarks.goods_of(s, tid), 22, true)
+			pic.custom_minimum_size = Vector2(96, 54)
 			v.add_child(pic)
 			var name := FM.label(Names.territory(s, tid), 14, FM.INK, "strong")
 			name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -409,18 +410,10 @@ static func _peace(g, v: VBoxContainer, p: PlayerState, q: PlayerState, t: Dicti
 				"chosen": claims > 0})
 		b.name = "claim"
 		row.add_child(b)
-		for kind in ["reparations", "honours", "settle"]:
+		for kind in ["reparations", "honours"]:
 			var term := {"p": kind}
-			if kind == "settle":
-				var at: Array = []
-				for x in g.m.rules.settle.disputes():
-					if dip.disputed(x["tid"], giver.pid, taker.pid):
-						at.append(x["tid"])
-				if at.is_empty():
-					continue
-				term["tid"] = at[0]
 			row.add_child(_term_button(g, peace, term, {"reparations": "Reparations\n6 Gold over 3 rounds", "honours":
-				"Honours\n2 points; needs two battles, once a game", "settle": "Border\nThe disputed border is settled their way"}[kind]))
+				"Honours\n2 points; needs two battles, once a game"}[kind]))
 		var third: Array = s.players.filter(func(x): return x.pid != p.pid and x.pid != q.pid)
 		if not third.is_empty():
 			var on: Array = peace.filter(func(x): return x["p"] == "embargo")
