@@ -1,0 +1,13 @@
+project,estate,contact,games,domestic,foreign,endorsement,own_score,partner_score,own_output,partner_output,provider_gold,partner_gold
+industry,none,False,16,0,0,0,27.2014,24.6981,47.2091,32.9078,46.0731,18.5276
+industry,none,True,16,0,0,0,27.2014,24.6981,47.2091,32.9078,46.0731,18.5276
+industry,conditional,False,16,0,0,0,28.244,24.6981,50.9395,32.9965,44.4581,20.446
+industry,conditional,True,16,0,0,0,28.244,24.6981,50.9395,32.9965,44.4581,20.446
+domestic,none,False,16,2,0,0,25.4104,24.545,44.1614,32.8358,47.0631,16.9922
+domestic,none,True,16,2,0,0,25.4104,24.545,44.1614,32.8358,47.0631,16.9922
+domestic,conditional,False,16,1,0,1,26.6428,24.6981,48.0914,32.8492,45.2427,17.6469
+domestic,conditional,True,16,1,0,1,26.6428,24.6981,48.0914,32.8492,45.2427,17.6469
+shared,none,False,16,2,0,0,25.4104,24.545,44.1614,32.8358,47.0631,16.9922
+shared,none,True,16,2,2,0,25.4489,24.545,44.505,35.8986,46.9427,18.5615
+shared,conditional,False,16,1,0,1,26.6428,24.6981,48.0914,32.8492,45.2427,17.6469
+shared,conditional,True,16,1,2,1,26.6814,24.6981,48.5516,35.7888,44.8448,19.5115
