@@ -1,0 +1,28 @@
+# V6 — Modular armies and directly commanded formations
+
+Replaces the default persistent-offensive-objective proposal in [strategic experiments](../v6_strategy/DESIGN.md). A planned defense may remain in place; offensives and movement require explicit orders. No production Godot changes. This is a diagnostic extension of the integrated political economy, not a new independent war economy.
+
+## Player decisions
+
+1. Build national capabilities through economic development and deckbuilding. Resource flow, industrial output, reserves, ports and transport determine which formations can be maintained. Baseline movement, attack, defense, recruitment and diplomacy do not depend on card draws.
+2. Recruit constituent units into corps/armies; composition determines capabilities and demands. Use a small set of constituent types with meaningful differences, not a catalogue of near-identical stats. Support uses physical capacity; occupation requires non-artillery components. Test actual per-component replacement, changing composition and national units later.
+3. Set spatial deployment — concentrated, line, spread, depth — and command movement, attack, withdrawal, entrenchment, rest or reorganization. The same physical strength cannot cover multiple hexes at full power. Prefer templates with controlled placement rather than manually allocating all subunits. No automatic repeated offensives.
+4. Resolve local engagements, intermediate occupation and changed economic access. War pays through relative standing, never combat or army count VP. Defeated armies should retreat physically or collapse, and captures require governance and repair.
+
+The architecture permits composition to be more than an army label, but the initial adapter recruits templates; individual recruitment and transfers are not yet implemented. Fuel load depends on constituent mix, and a paid equivalent recruitment budget gives expensive components fewer total units. The same economy still pays generic procurement and ongoing oil, manpower/maintenance abstractions; ammunition, rail-specific movement, replacement equipment, labor and infrastructure-specific army access are not yet implemented at this resolution.
+
+## Two levels of test
+
+- **Kernel**: axial contiguous hex footprints, local frontage density, local support, explicit redeployment vs reachable cells, attack probabilities, entrenched holding, occupation, readiness, dimensionless fractional attrition. Isolated tests compare equal recruitment budgets, coverage, supply, postures and archetypes. No real-world calibration.
+- **Integrated adapter**: actual 6–12 hex synthetic territories from the existing geography module. Macro formations still move through existing territory graph; each explicit paid attack can gain one adjacent local hex. Intermediate footholds persist only while a neighboring formation remains committed to the target. A connected set containing the central asset and a configurable fraction of hexes yields macro control and real integration; damage depends on whether central asset is fought over. Composition modifies oil demand and local combat. National resource conservation, contracts, reserves, trade, expansion, pacts, score and region pooling are inherited. Formations can choose reshape, plus existing direct orders. Mixed postures use template shapes selected from available cells; exact deployment anchors/footprints are assembled by the resolver, not persisted per minihex as in the intended final player-facing map. Local defensive support is capped per formation per checkpoint; a particular local contingent cannot defend the same cell twice. This is a simplified sequential randomized resolution, not simultaneous multi-front adjudication.
+
+## Experimental factors
+
+- Shared national actions vs separate allowance vs each existing formation has one explicit activation in addition to economic orders, still with shared cash and productive capacity. In per-formation mode national economic development remains order-limited. No action grants resources.
+- Legacy macro combat vs modular paid composition with a one-cell footprint vs multi-cell density; latter two also use local capture, so macro-vs-modular effects are bundled. Compare compact, line, depth, spread.
+- Compare capture threshold, routine movement/scouting cost, fuel abstraction, expanded recruitment preset availability, and no offensive orders. Test paired attack vs opportunity to invest, and mirrored defense/greed/aggression.
+- Do not conflate higher battle count (each new battle is a smaller scale) with more meaningful conflict. Assess captures, local advances, score, production, economic cost, player decision count, strategic parity and peaceful counterfactuals.
+
+## Next implementation gate
+
+Persist actual per-army hex footprints on one shared map, independent from macro territory ownership; explicit legal movement/withdrawal/rotation and partial controls, real supply reach for occupied hex groups, fair simultaneous support budgets, variable operation tempo, economic consequences tied to exact assets. Distinguish occupation from denial, avoid cheap screen spam and doomstacks. Add paid individual recruitment/reinforcement by composition and doctrine-specific economic requirements. Keep display to a small set of interpretable stats and show local strength and forecast. Only then port to initialized Godot minihex geometry, expand to fleets/overseas, reconnect voluntary final crisis, and run human/synthetic decision tests. The current imported Godot region graph does not provide actual minihex coordinates; do not fabricate them.

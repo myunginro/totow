@@ -2,6 +2,8 @@
 
 Extends [integrated systems](../v6_integration/DESIGN.md) and [political economy](../v6_political_economy/DESIGN.md). No final balance, no replacement of the existing Godot rules. See RESULTS.md for measured results.
 
+**Subsequent V6 decision:** Default automated persistent offensives are superseded by [modular armies and directly commanded formations](../v6_formations/DESIGN.md). Other strategic hypotheses and historical results below remain useful; persistent defensive posture is still a candidate.
+
 ## 1. What players are actually optimizing
 
 A nation builds productive, politically sustainable capacity which can be used in multiple ways. The value of an operation is its expected improvement in **relative economic standing** after expenditure, losses, disruption, integration and the opportunity given to neutral rivals. No war-count VP, army-count VP, or automatic reward for signing a treaty. A peaceful nation can win but should expose some contestable requirements.
