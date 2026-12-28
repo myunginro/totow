@@ -1,0 +1,3 @@
+invest,pairs,broker_fees_spot,contract_transit,spot_transit,delta_broker_gold,delta_broker_standing,delta_buyer_standing,delta_seller_standing,delta_buyer_output,delta_broker_output,delta_seller_gold,delta_broker_industry
+False,24,0.9568,18.0,4.08,2.1,0.0,7.4794,0.0,31.7647,0.0,23.3158,0
+True,24,1.1639,18.0,4.92,0.1121,0.6656,7.8147,0.0,33.5294,1.95,27.3698,2.4167

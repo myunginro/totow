@@ -1,0 +1,9 @@
+model,reserves,alternative,pairs,shock_loss,total_loss,max_loss,stock_at_shock,supplier_wealth_delta,buyer_wealth_delta,alt_wealth_delta,buyer_standing_delta,recovery,alternative_volume,spot,delivery
+contract,False,False,16,8.2059,8.2059,2.7353,0.0,-5.58,2.9541,0.0,0.0,0,0,0,0.465
+contract,False,True,16,0.9265,0.9265,0.3088,0.0,-5.58,-1.5079,6.7914,0.0,0,4.95,0,0.5297
+contract,True,False,16,3.7941,3.7941,2.7353,3.0,-5.58,4.3659,0.0,0.0,0,0,0,0.465
+contract,True,True,16,1.6765,1.6765,1.6765,3.0,-5.58,3.3962,1.6474,0.0,0,1.44,0,0.4764
+hybrid,False,False,16,7.4118,7.4118,2.4706,0.0,-5.58,2.3637,0.8446,0.0,0,0.54,0.54,0.465
+hybrid,False,True,16,0.0,0.0,0.0,0.0,-5.58,-3.2074,8.7874,0.0,0,5.58,5.58,0.465
+hybrid,True,False,16,3.0,3.0,2.4706,3.0,-5.58,3.7754,0.8446,0.0,0,0.54,0.54,0.465
+hybrid,True,True,16,0.0,0.0,0.0,3.0,-5.58,-3.2074,8.7874,0.0,0,5.58,5.58,0.465

@@ -1,0 +1,5 @@
+concessions,conflict,games,deals,deal_contracts,deal_delivery,standoffs,buyer_score,loser_score,neutral_score,settled
+False,False,24,0,0,0,8.8333,13.8325,10.5817,21.4514,0.0417
+False,True,24,0,0,0,8.8333,13.8325,10.5817,21.4514,0.0417
+True,False,24,0,0,0,8.8333,13.8325,10.5817,21.4514,0.0417
+True,True,24,1,1,2.8237,0,23.1829,14.2008,21.5438,1

@@ -111,8 +111,9 @@ class Systems:
                     self.spawn(n.id,kind,start,1.35,1)
                 if c.topology=="island":
                     ports=[s for s in sites if s.coast]
-                    pos=max(ports,key=lambda s:(any(w.edges[E.pair(s.id,j)][0]=="sea" and w.sites[j].owner>=0 for j in w.adj[s.id]),s.link)).id
-                    self.spawn(n.id,"fleet",pos,.75 if not c.frontier else 1.3,1)
+                    if ports:
+                        pos=max(ports,key=lambda s:(any(w.edges[E.pair(s.id,j)][0]=="sea" and w.sites[j].owner>=0 for j in w.adj[s.id]),s.link)).id
+                        self.spawn(n.id,"fleet",pos,.75 if not c.frontier else 1.3,1)
             self.sync_forces()
         # Initial commercial opportunity is anchored to territory; office
         # upgrades expand number of counterparties and ability to contract.
