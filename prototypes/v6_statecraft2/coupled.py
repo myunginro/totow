@@ -238,10 +238,13 @@ class Coupled(Statecraft):
         # after the concession ends. Expected useful foreign investment.
         extra=t.geology['oil']*min(.30,1-t.extraction['oil'])*E.condition(t)*t.will
         return extra>.25 and e['by'][i]['short']['oil']>.25 and e['by'][t.owner]['food']>.65
+    def institution_ready(self,i,domain,r):
+        inst=self.institutions.get((i,domain))
+        return bool(inst and inst[1]<=r and self.w.sites[inst[0]].owner==i and E.active(self.w.sites[inst[0]]))
     def options(self,i,e,r):
         out=super().options(i,e,r)
         inst=self.institutions.get((i,'commercial'))
-        commercial_ready=bool(self.c.services=='targeted' and inst and inst[1]<=r and self.w.sites[inst[0]].owner==i and E.active(self.w.sites[inst[0]]))
+        commercial_ready=bool(self.c.services=='targeted' and self.institution_ready(i,'commercial',r))
         live=sum(x.investor==i and x.end>=r for x in self.licenses)
         if self.c.foreign!='none' and r<=self.c.rounds-6 and (self.c.commercial_rule=='friction' or live<(2 if commercial_ready else 1)):
             route=E.Routing(self.w,e['groups'],e['keys'])
@@ -276,7 +279,7 @@ class Coupled(Statecraft):
                 if a.kind=='foreign-right':
                     t=self.w.sites[a.target]
                     inst=self.institutions.get((i,'commercial'))
-                    commercial_ready=bool(self.c.services=='targeted' and inst and inst[1]<=r and self.w.sites[inst[0]].owner==i and E.active(self.w.sites[inst[0]]))
+                    commercial_ready=bool(self.c.services=='targeted' and self.institution_ready(i,'commercial',r))
                     live=sum(x.investor==i and x.end>=r for x in self.licenses+new)
                     if a.target in reserved or (self.c.commercial_rule=='limit' and live>=(2 if commercial_ready else 1)) or not self.eligible_right(i,t,e,r):
                         # Refund refused project, including any marginal
@@ -285,7 +288,7 @@ class Coupled(Statecraft):
                         self.stats['foreign_refused']+=1;continue
                     reserved.add(a.target)
                     inst=self.institutions.get((i,'commercial'))
-                    accelerated=bool(self.c.services=='targeted' and inst and inst[1]<=r and self.w.sites[inst[0]].owner==i and E.active(self.w.sites[inst[0]]))
+                    accelerated=bool(self.c.services=='targeted' and self.institution_ready(i,'commercial',r))
                     delay=2-int(accelerated)
                     if self.c.commercial_rule=='friction':delay+=max(0,live-int(accelerated))
                     new.append(Right(i,t.owner,t.id,'oil',.65,r+delay,r+1+self.c.license_length,a.item,.30))
@@ -326,7 +329,7 @@ class Coupled(Statecraft):
         for p in self.deliveries:
             if p.remaining>0:continue
             inst=self.institutions.get((p.actor,'logistics'))
-            if not inst or inst[1]>r or self.w.sites[inst[0]].owner!=p.actor or not E.active(self.w.sites[inst[0]]):continue
+            if not self.institution_ready(p.actor,'logistics',r):continue
             if not owned_path(self.w,p.actor,inst[0],p.site):continue
             path=owned_path(self.w,p.actor,p.site,p.target)
             if len(path)<2 or any(j not in e['keys'] for j in path[:2]):continue
