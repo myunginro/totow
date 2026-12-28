@@ -210,16 +210,17 @@ class Routing:
             if cap>EPS:self.res[k]=self.res.get(k,0.)+cap;self.physical[k].append((a,b))
         self.original=self.res.copy()
         for a,b in self.res:self.adj[a].append(b);self.adj[b].append(a)
-    def path(self,src,dst,foreign=False):
+    def path(self,src,dst,foreign=False,transit=()):
         if src==dst:return []
         if not foreign and src[0]!=dst[0]:return None
-        owners={src[0],dst[0]};q=deque([src]);prev={src:None}
+        owners={src[0],dst[0]}|set(transit);q=deque([src]);prev={src:None}
         while q:
             a=q.popleft()
             for b in self.adj[a]:
                 if b in prev or b[0] not in owners or self.res[pair(a,b)]<EPS:continue
                 # Foreign transfer crosses the border once, no transit/re-export.
                 if foreign and src[0]!=dst[0] and a[0]==dst[0] and b[0]!=dst[0]:continue
+                if transit and a[0]!=src[0] and b[0]==src[0]:continue
                 prev[b]=a
                 if b==dst:
                     path=[]
@@ -234,7 +235,7 @@ class Routing:
         for k in path:self.res[k]-=amount
         return amount
 
-def economic(w,r,apply=True):
+def economic(w,r,apply=True,extensions=None):
     """One checkpoint. Exact commodity and gold accounting; local use first, then
     domestic routing, bilateral trade, reserve release; shared edge capacity.
     All residual unmatched inputs can be stored locally or written as waste."""
@@ -242,7 +243,7 @@ def economic(w,r,apply=True):
     # Nonintegrated sites and their reserves stay physically present but dormant.
     for s in w.sites:
         if not active(s):continue
-        k=group_key(s,c);keys[s.id]=k
+        k=extensions.key(w,s) if extensions is not None else group_key(s,c);keys[s.id]=k
         if k not in gs:gs[k]=Group(k,[])
         g=gs[k];g.sites.append(s)
         g.pop+=s.population
@@ -257,10 +258,17 @@ def economic(w,r,apply=True):
             g.production[p]+=raw;g.supply[p]+=raw
             g.stockstart[p]+=s.stock[p]
             g.reserve[p]+=min(s.stock[p],c.reserve_rate*s.warehouse*condition(s)) if c.reserves>0 else 0.
-    for n in w.nations:
-        loc=location(w,n,"land");sea=location(w,n,"sea")
-        if loc is not None:gs[keys[loc.id]].army_need+=.38*n.army
-        if sea is not None:gs[keys[sea.id]].fleet_need+=.34*n.fleet
+    if extensions is not None:
+        for site,domain,quantity in extensions.stations(w,r):
+            if site in keys:
+                g=gs[keys[site]]
+                if domain=="land":g.army_need+=quantity
+                else:g.fleet_need+=quantity
+    else:
+        for n in w.nations:
+            loc=location(w,n,"land");sea=location(w,n,"sea")
+            if loc is not None:gs[keys[loc.id]].army_need+=.38*n.army
+            if sea is not None:gs[keys[sea.id]].fleet_need+=.34*n.fleet
     for g in gs.values():
         military=g.army_need+g.fleet_need
         if c.labor!="none":
@@ -309,39 +317,42 @@ def economic(w,r,apply=True):
     gold=[n.gold for n in w.nations];gold_before=sum(gold)
     trade_by=Counter();trade_p=Counter();payments=0.;denied=0.;partners=defaultdict(set)
     score=[n.scores[-1] if n.scores else 0 for n in w.nations]
-    if c.trade!="closed":
-        for k in order:
-            g=gs[k];buyer=k[0]
-            for p in GOODS:
-                if g.demand[p]-g.got[p]<=EPS:continue
-                # Price rises with aggregate shortage; no external resource creation.
-                totneed=sum(max(0,x.demand[p]-x.got[p]) for x in gs.values())
-                totsur=sum(x.supply[p] for x in gs.values())
-                price=c.price*(.7+.65*totneed/max(.1,totneed+totsur))
-                for src in order:
-                    seller=src[0];s=gs[src]
-                    if seller==buyer or s.supply[p]<=EPS:continue
-                    need=g.demand[p]-g.got[p]
-                    if need<=EPS:break
-                    path=route.path(src,k,True)
-                    if path is None:continue
-                    retained=0.
-                    if c.reserve_policy=="target":
-                        target=.65*sum(c.reserves*z.warehouse*condition(z) for z in s.sites)
-                        retained=max(0,target-s.stockstart[p]+s.stock_draw[p])
-                    potential=min(need,max(0,s.supply[p]-retained),gold[buyer]/price)
-                    if pair(seller,buyer) in w.embargo or r-w.hostile.get(pair(seller,buyer),-99)<=2:
-                        denied+=potential;continue
-                    # Strategic trade policy withholds from an established lead
-                    # unless payment is comparatively valuable to the seller.
-                    if c.trade=="strategic" and score[buyer]>score[seller]+3 and gold[seller]>3 and p in ("oil","ore"):
-                        denied+=potential;continue
-                    q=route.move(path,potential)
-                    if q<=EPS:continue
-                    gold[buyer]-=q*price;gold[seller]+=q*price;payments+=q*price
-                    s.supply[p]-=q;g.got[p]+=q;g.imported[p]+=q;s.exported[p]+=q
-                    trade_by[buyer]+=q;trade_by[seller]+=q;trade_p[p]+=q
-                    partners[buyer].add(seller);partners[seller].add(buyer)
+    if extensions is not None and extensions.custom_market:
+        trade_by,trade_p,payments,denied,partners=extensions.market(w,r,gs,route,order,gold,apply)
+    else:
+        if c.trade!="closed":
+            for k in order:
+                g=gs[k];buyer=k[0]
+                for p in GOODS:
+                    if g.demand[p]-g.got[p]<=EPS:continue
+                    # Price rises with aggregate shortage; no external resource creation.
+                    totneed=sum(max(0,x.demand[p]-x.got[p]) for x in gs.values())
+                    totsur=sum(x.supply[p] for x in gs.values())
+                    price=c.price*(.7+.65*totneed/max(.1,totneed+totsur))
+                    for src in order:
+                        seller=src[0];s=gs[src]
+                        if seller==buyer or s.supply[p]<=EPS:continue
+                        need=g.demand[p]-g.got[p]
+                        if need<=EPS:break
+                        path=route.path(src,k,True)
+                        if path is None:continue
+                        retained=0.
+                        if c.reserve_policy=="target":
+                            target=.65*sum(c.reserves*z.warehouse*condition(z) for z in s.sites)
+                            retained=max(0,target-s.stockstart[p]+s.stock_draw[p])
+                        potential=min(need,max(0,s.supply[p]-retained),gold[buyer]/price)
+                        if pair(seller,buyer) in w.embargo or r-w.hostile.get(pair(seller,buyer),-99)<=2:
+                            denied+=potential;continue
+                        # Strategic trade policy withholds from an established lead
+                        # unless payment is comparatively valuable to the seller.
+                        if c.trade=="strategic" and score[buyer]>score[seller]+3 and gold[seller]>3 and p in ("oil","ore"):
+                            denied+=potential;continue
+                        q=route.move(path,potential)
+                        if q<=EPS:continue
+                        gold[buyer]-=q*price;gold[seller]+=q*price;payments+=q*price
+                        s.supply[p]-=q;g.got[p]+=q;g.imported[p]+=q;s.exported[p]+=q
+                        trade_by[buyer]+=q;trade_by[seller]+=q;trade_p[p]+=q
+                        partners[buyer].add(seller);partners[seller].add(buyer)
     if c.reserve_order!="stock-first":withdraw()
     # Real consumption from allocated supplies; unmatched inputs remain at
     # delivery location and may be stored. Individual commodity conservation.

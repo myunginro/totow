@@ -1,0 +1,7 @@
+kind,defended,games,capture,battles,joint,damage,peak_damage,delta_attacker,delta_defender,delta_neutral,delta_relative,positive_relative
+line,False,32,0.9062,1.1875,0,0,0.0741,5.4901,-6.0901,0.0,6.1272,1
+line,True,32,0.0625,2.125,0,0,0.0664,0.406,-0.3549,0.0,0.4857,0.75
+mobile,False,32,0.9062,1.1875,0,0,0.0823,5.5761,-6.0901,0.0,6.2131,1
+mobile,True,32,0.0625,2.1875,0,0,0.0744,0.7128,-0.3503,0.0,0.7902,0.9688
+siege,False,32,0.9375,1.0938,1.0938,0,0.2238,5.3951,-6.2869,0.0,6.0321,1
+siege,True,32,0.2188,2.3438,2.3438,0,0.1586,0.6074,-1.3828,0.0,0.8797,0.4375
