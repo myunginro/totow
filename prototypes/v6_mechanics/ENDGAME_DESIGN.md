@@ -1,0 +1,52 @@
+# V6 candidate — National Ascendancy and the Final Crisis
+
+Status: design direction for prototype; not production balance or settled terminology.
+See [ENDGAME_RESULTS.md](ENDGAME_RESULTS.md) for the simulation evidence.
+
+## Intent
+
+A nation should develop an economy that enables its particular way of exercising power. The game starts in peace; growth, specialization, limited trade and increasingly contested access to land and resources drive tension. A strong defensive economy can legitimately win without conquest, but an exposed engine should be vulnerable to a prepared rival. War is an instrument of economic and strategic disruption, not a universal VP farm. Endgame timing should emerge from development rather than a fixed checklist, and should give existing commitments to war, defense and diplomacy a chance to matter.
+
+## Three separate concepts
+
+- **National Standing** is the common victory measure. Standing consists of current operational/developed assets and matured, reversible capabilities, plus a smaller permanent component from one-time milestones. Losing an oil supply, factory, trade connection or territory can reduce active standing. Historical accomplishments remain, but cannot be repeatedly farmed by losing and regaining the same achievement. A captured and damaged site is not immediately equivalent to a fully integrated, operating one. Army size, stock hoarding and the act of declaration do not themselves award standing.
+- **Ascendancy** is eligibility to initiate the final phase. It is derived from existing conditions on the map and in the economy, held continuously over several resolution checkpoints. It is neither VP nor a spendable currency nor a hidden quest tree. A player is never locked into a route at setup and can qualify in several ways.
+- **Final Crisis** is one shared, irreversible response window. Any qualified nation can choose to initiate it. It is not a formal declaration of war, does not automatically break treaties, and does not give the initiator a scoring bonus or exclusive claim on victory. A military nation can initiate while behind, expecting to disrupt a leader; a peaceful nation can initiate while its trading network is intact, before an enemy is ready. A qualified player can wait, but other nations may declare first.
+
+## Proposed route families
+
+Four initial families; a fifth remains experimental. The requirements below are conceptual predicates on shared mechanics, not new resource tracks or final numeric thresholds.
+
+| Route | Qualifying capability | Plausible counterplay |
+| --- | --- | --- |
+| Industrial ascendancy | Sustained operating industrial throughput, linked production infrastructure, reliable supply of required inputs. Not banked currency or merely completed factories. | Deny key inputs; contest industrial sites or transportation; outdevelop the economy; defend or diversify. |
+| Territorial ascendancy | Several integrated, functional regions with complementary developed sites and logistical access. Scale with map and available opportunities, including viable overseas access where relevant. Not raw hex count or an arbitrary uninterrupted land empire. | Preempt expansion; challenge a critical region; disrupt links; compete over the same geography for different economic reasons. |
+| Commercial ascendancy | Significant recurring delivered trade, viable route infrastructure, diversified counterparties or substantively large durable trade relationships. Actual deliveries, not promises, token trades or gold transfers. | Offer alternatives, renegotiate, compete for markets or routes, selectively embargo or interdict. Mutual economic dependency makes disruption costly. |
+| Military ascendancy | A credible operational force with sustained supply, readiness and deployment infrastructure; an economy that can keep it functioning. Doctrine-neutral: supported naval power, mechanized reach, fortified defensive depth or artillery logistics may qualify through different implementations of the same readiness concept. Not raw unit count or mandatory conquests. | Contest supply and staging, mobilize, consolidate defenses, exploit investment opportunity cost, form coalitions or time a different declaration. |
+| Institutional ascendancy (experiment only) | Complementary mature institutions, knowledge and productive or administrative capacity. | Challenge the network or its dependencies; outpace its capabilities. Only retain separately if it yields real distinct decisions rather than duplicating industry. |
+
+National traits, geography and card families affect which capabilities are efficient and which are vulnerable. There is no unique victory route or route-specific score multiplier. A route should be a legible description of what the player is *already building*, not an external checklist they must pursue. Cards provide investments, efficiencies, options and strategic specialization within the shared systems; they do not simply grant ascendancy points or instant win permissions.
+
+## Timing and information
+
+1. Normal game decisions resolve, including combat, control/integration, resource deliveries, activation/maturation and standing. Evaluate all nations at the same public checkpoint before any new orders. Starting assets may need seasoning; an opening scenario must have a meaningful development phase before a declaration can be possible.
+2. A route's conditions must hold at consecutive checkpoints (test two versus three). At a lost checkpoint the qualification streak resets. Each nation sees its own qualifying conditions and status. Rivals see public economic and geopolitical signals and intelligence-derived estimates; do not expose hidden force composition or exact secret supply solely for the endgame.
+3. Qualified players can simultaneously elect to initiate the crisis. One or several declarations create the same shared event and countdown; there is no initiative or higher-score tiebreak that awards privileges. Declare publicly and reveal the route family, not every hidden component. No separate declaration currency.
+4. During the countdown, ordinary rules persist. All nations can trade, invest, defend, wage war, repair, blockade, shift alliances or seek to preserve their holdings. No forced hostility, compulsory war or arbitrary blanket economy bonus. Existing physical constraints still apply. The window should allow a prepared opponent to conduct a meaningful intervention or an economy to adapt, without guaranteeing that an unprepared army can build from nothing and conquer a continent. Test duration against the actual operation/occupation/integration lead times.
+5. Once initiated, the countdown cannot be extended, shortened, restarted or canceled by the loss of a qualification or further declarations. Defeating the initiator does not avert the end. A known latest start time automatically initiates the same shared window if nobody declares beforehand; match variants may set a different deadline at setup. Reserve the full window before the hard stop.
+6. At the final fully resolved checkpoint, highest National Standing wins, regardless of trigger route, declaring status or whether the winner ever qualified. Exact ties can be shared in the prototype; final tie policy remains open. No extra orders or score events after final resolution.
+
+## What can go wrong
+
+- Cheap expansion, token commerce or army spam becomes the universally fastest trigger; all archetypes collapse onto it. Require consequential sustained capabilities, not artificial parallel races. Geographic opportunities should vary, but a route cannot be universally optimal.
+- Early declaration crowds out the interesting middle game. Set pacing with meaningful development gates, route maturity and testable opening windows, rather than only numbers. Fully developed scenario starts differ from normal campaign openings.
+- A leading economy declares and simply fortifies the lead. This is sometimes legitimate; it becomes a problem when rivals could not foresee or meaningfully prepare. Test timing, public warnings, actual disruption and alternate supply before adding catch-up points.
+- A losing nation declares with no credible chance to win just to choose the victor. Voluntary initiation, shared outcome and fixed fallback help but do not solve multiplayer kingmaking. Test negotiated play. Consider a minimum credibility gate only if observed abuse justifies it; do not negate from-behind strategic declarations with an automatic VP-leader requirement. The numerical sweep included a relative score floor; its null effect for one heuristic is not proof it is unnecessary with humans.
+- Scoring becomes an arbitrary pile of bonuses or a positive-feedback loop. Prefer active capacity, mature capabilities and a limited permanent milestone component. Measure whether losing a supply line or industrial site changes meaningful standing rather than rewarding indiscriminate conquest.
+- A countdown simply makes peace optimal in all openings or produces mandatory total warfare. Preserve resource scarcity, overlapping territorial interests, costly trade disruption and the attack/defense/greed triangle in the normal game itself. Endgame cannot rescue a weak underlying incentive system.
+
+## Next prototype
+
+Advance **common standing + optional multiple structural qualifications + one shared countdown + clock fallback** as a testable candidate, not a proven optimum. Start with four route families and leave institutional optional. Use two versus three maturity checks; test a response window long enough for an already-supported force to contest a valuable target. In the isolated Python model the six-cycle window is a better first test than two, not a recommended number of actual game turns.
+
+Construct a small shared map with a developed industrial leader, a mobilized lower-standing challenger, a trade broker and a territorial/defensive rival. Give each conflicting economic incentives and credible protection. Test declarations both from the lead and behind, the explicit option to wait, alternative suppliers, blocking/repair, capture damage, threatened agreements and simultaneous qualification. Include a peaceful counterfactual. Evaluate actual order choices, whether each strategic option is purposeful, and whether the final outcome depends on meaningful interventions rather than turn timing or arbitrary threshold manipulation. Then decide actual economic thresholds, military doctrine equivalence, score weights and UI; do not design a full deck around this yet.
