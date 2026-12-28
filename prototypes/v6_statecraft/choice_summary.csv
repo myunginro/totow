@@ -1,0 +1,17 @@
+choice,alignment,horizon,posture,runs,own_score,margin,output,expertise,arrivals,days_saved,battles,captures
+academy,False,12,aggressive,8,33.3579,5.7938,84.7101,0.0595,5.25,0,8.5,2.125
+academy,False,12,defender,8,32.7131,1.2331,87.1986,0.0426,3.875,0,6.625,1.125
+academy,False,30,aggressive,8,39.4453,5.8946,245.1978,0.0822,12.625,0.25,36.625,7.125
+academy,False,30,defender,8,40.789,-1.0107,259.2752,0.0648,10.25,0,32.375,4.875
+academy,True,12,aggressive,8,34.9041,8.4737,86.1205,0.1802,5.125,2.875,8.875,2.125
+academy,True,12,defender,8,33.4596,2.4139,85.5676,0.1351,4.25,0.875,5.875,1.5
+academy,True,30,aggressive,8,40.7708,9.0827,265.4468,0.2246,14,5.375,37.125,6.25
+academy,True,30,defender,8,41.1773,-1.1549,258.8832,0.1983,9.5,2.625,31.375,4.75
+industry,False,12,aggressive,8,35.3826,6.7272,95.5111,0.0,4.25,0,8.625,2.5
+industry,False,12,defender,8,31.9315,0.5168,86.2603,0.0,3.625,0,6.75,1.5
+industry,False,30,aggressive,8,41.7541,7.245,281.4532,0.0,8.5,0,35.625,5.875
+industry,False,30,defender,8,42.548,1.421,264.7219,0.0,9.5,0,30.125,4.125
+industry,True,12,aggressive,8,34.9438,6.1334,94.8971,0.0,4.75,0,8.5,2.125
+industry,True,12,defender,8,31.7636,0.3644,86.3006,0.0,4,0,6.125,1.5
+industry,True,30,aggressive,8,42.6429,9.9751,291.0126,0.0,10.5,0,37.375,6.75
+industry,True,30,defender,8,41.1489,-0.8768,256.7489,0.0,13.375,0,26.75,4
