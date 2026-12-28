@@ -52,7 +52,8 @@ class Rules:
     breach_rule:str="consecutive" # or persistent while pressure maintained
     integration_rounds:int=2
     postures:tuple=() # optional per-player posture diagnostic
-    recipe_mode:str="single" # single, adaptive, two-input (no agro)
+    recipe_mode:str="single" # single, adaptive, two-input (no agro), expertise
+    commerce_standing:bool=True # legacy commercial milestone; optional removal
 
 @dataclass
 class Site:
@@ -194,7 +195,13 @@ def recipes(c):
     choices={"standard":{"food":0.,"oil":.68*(1-c.substitution),"ore":.9+.68*c.substitution}}
     if c.recipe_mode!="single":
         choices.update(heavy={"food":0.,"oil":.30,"ore":1.25},motor={"food":0.,"oil":1.05,"ore":.46})
-        if c.recipe_mode=="adaptive":choices["agro"]={"food":1.15,"oil":.35,"ore":.22}
+        if c.recipe_mode in ("adaptive","expertise"):choices["agro"]={"food":1.15,"oil":.35,"ore":.22}
+        if c.recipe_mode=="expertise":
+            # Optional experimental methods: substitute one scarce material
+            # for another; neither is a universal production multiplier.
+            choices.update(precision={"food":.15,"oil":.12,"ore":1.20},
+                           modular={"food":.15,"oil":.92,"ore":.24},
+                           bioprocess={"food":1.40,"oil":.12,"ore":.26})
     return choices
 
 class Routing:
@@ -436,7 +443,7 @@ def economic(w,r,apply=True,extensions=None):
         active_caps=set()
         if powered>=2.5:active_caps.add("industry")
         if integrated>=2 and len(ls)>=4:active_caps.add("territory")
-        if sum(imports.values())>=1.2 and sum(exports.values())>=.6:active_caps.add("commerce")
+        if c.commerce_standing and sum(imports.values())>=1.2 and sum(exports.values())>=.6:active_caps.add("commerce")
         if prod["oil"]>=3.:active_caps.add("energy")
         if food>=.95 and prod["food"]>=3.5:active_caps.add("agrarian")
         if apply:
