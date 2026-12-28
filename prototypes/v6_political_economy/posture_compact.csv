@@ -1,0 +1,13 @@
+mode,frontier,p,q,games,p_win,p_score,q_score,war,battles,captures
+baseline,False,cautious,hawk,64,0.60938,9.37512,9.24173,0.625,0.8125,0.24219
+baseline,False,greedy,cautious,64,0.46875,11.36335,11.5903,0.01562,0.01562,0.0
+baseline,False,hawk,greedy,64,0.59375,9.34711,7.77692,0.60938,0.97656,0.28125
+baseline,True,cautious,hawk,64,0.25,21.50519,26.43919,0.95312,3.02344,0.38281
+baseline,True,greedy,cautious,64,0.4375,27.51929,29.4837,0.64062,1.30469,0.125
+baseline,True,hawk,greedy,64,0.78125,28.03152,20.437,0.95312,2.92969,0.55469
+pacing,False,cautious,hawk,64,0.60938,11.07654,9.89131,0.53125,0.60938,0.10156
+pacing,False,greedy,cautious,64,0.46875,12.65993,13.19372,0.1875,0.19531,0.01562
+pacing,False,hawk,greedy,64,0.375,9.56929,10.7169,0.5,0.54688,0.09375
+pacing,True,cautious,hawk,64,0.32812,30.30051,33.11611,0.95312,2.01562,0.14062
+pacing,True,greedy,cautious,64,0.48438,30.28934,32.53698,0.78125,1.44531,0.10156
+pacing,True,hawk,greedy,64,0.65625,34.06122,29.78072,0.9375,1.9375,0.22656
