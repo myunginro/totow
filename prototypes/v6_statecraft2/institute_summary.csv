@@ -1,0 +1,17 @@
+choice,scarce,disrupt,rule,runs,score,output,gold,rights,promised,projects,completion
+academy,False,False,friction,8,24.42,64.0,55.7,0,0,0,0
+academy,False,False,limit,8,24.42,64.0,55.7,0,0,0,0
+academy,False,True,friction,8,24.42,64.0,55.7,0,0,0,0
+academy,False,True,limit,8,24.42,64.0,55.7,0,0,0,0
+academy,True,False,friction,8,16.6608,52.9988,2.009,13.0,13.0,2,2
+academy,True,False,limit,8,16.6608,52.9988,2.009,13.0,13.0,2,2
+academy,True,True,friction,8,16.6633,49.4526,2.0094,9.75,13.0,2,2
+academy,True,True,limit,8,16.6633,49.4526,2.0094,9.75,13.0,2,2
+factory,False,False,friction,8,26.2185,77.2518,51.0045,0,0,0,0
+factory,False,False,limit,8,26.2185,77.2518,51.0045,0,0,0,0
+factory,False,True,friction,8,26.2185,77.2518,51.0045,0,0,0,0
+factory,False,True,limit,8,26.2185,77.2518,51.0045,0,0,0,0
+factory,True,False,friction,8,19.3796,56.7815,2.1637,11.05,11.05,2,0
+factory,True,False,limit,8,19.36,53.4591,2.1604,5.85,5.85,1,0
+factory,True,True,friction,8,19.3793,53.3885,2.1637,7.8,11.05,2,0
+factory,True,True,limit,8,19.3691,49.7436,2.1619,2.6,5.85,1,0

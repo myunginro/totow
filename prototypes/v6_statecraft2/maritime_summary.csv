@@ -1,0 +1,13 @@
+bypass,state,asset,runs,oil_import,output,short,trade,edge_capacity
+False,open,cells,8,2.9953,3.0777,2.0184,2.9953,3.78
+False,open,old,8,2.9953,3.0777,2.0184,2.9953,3.78
+False,port-held,cells,8,0.567,0.765,4.4467,0.567,0.567
+False,port-held,old,8,2.9953,3.0777,2.0184,2.9953,3.78
+False,sea-denied,cells,8,0.756,0.945,4.2577,0.756,0.756
+False,sea-denied,old,8,0.756,0.945,4.2577,0.756,0.756
+True,open,cells,8,4.974,4.9621,0.0398,4.974,3.78
+True,open,old,8,4.974,4.9621,0.0398,4.974,3.78
+True,port-held,cells,8,2.709,2.805,2.3047,2.709,0.567
+True,port-held,old,8,4.974,4.9621,0.0398,4.974,3.78
+True,sea-denied,cells,8,2.898,2.985,2.1157,2.898,0.756
+True,sea-denied,old,8,2.898,2.985,2.1157,2.898,0.756

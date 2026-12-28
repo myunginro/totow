@@ -250,6 +250,9 @@ class CampaignLab(FormationSystems):
         if not candidates:return
         center=min(target,key=lambda p:(sum(dist(p,x) for x in target),p))
         cell=min(candidates,key=lambda p:(dist(p,center),p))
+        chooser=getattr(self,'select_attack_cell',None)
+        if chooser is not None:cell=chooser(i,j,candidates,center,e,r)
+        assert cell in candidates
         # Only use physically connected occupied cells. All attackers spend a
         # complete explicit attack order; further attacks need another order.
         aa=[]
