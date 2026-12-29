@@ -1,0 +1,75 @@
+{
+  "model": "V",
+  "original": 57.80348978107653,
+  "intervention": 58.31438925849984,
+  "original_power": 0.6239573336958445,
+  "intervention_power": 0.6239573336958445,
+  "original_actions": [
+    {
+      "kind": "attack",
+      "target": 7,
+      "item": "exploit",
+      "capacity": 2.82,
+      "cash": 0.67,
+      "card": null
+    },
+    {
+      "kind": "charter",
+      "target": 39,
+      "item": "37",
+      "capacity": 4.29,
+      "cash": 0.7,
+      "card": null
+    },
+    {
+      "kind": "charter",
+      "target": 14,
+      "item": "24",
+      "capacity": 4.29,
+      "cash": 0.7,
+      "card": null
+    },
+    {
+      "kind": "industry",
+      "target": 17,
+      "item": "heavy",
+      "capacity": 2.16,
+      "cash": 1.0,
+      "card": "Heavy process"
+    }
+  ],
+  "intervention_actions": [
+    {
+      "kind": "extract",
+      "target": 16,
+      "item": "oil",
+      "capacity": 1.38,
+      "cash": 1.0,
+      "card": null
+    },
+    {
+      "kind": "link",
+      "target": 8,
+      "item": "",
+      "capacity": 3.53,
+      "cash": 1.88,
+      "card": "Port corridor"
+    },
+    {
+      "kind": "reserve-plan",
+      "target": -1,
+      "item": "",
+      "capacity": 1.1,
+      "cash": 0.1,
+      "card": null
+    },
+    {
+      "kind": "attack",
+      "target": 7,
+      "item": "exploit",
+      "capacity": 2.82,
+      "cash": 0.67,
+      "card": null
+    }
+  ]
+}

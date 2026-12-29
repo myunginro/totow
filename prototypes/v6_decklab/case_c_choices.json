@@ -1,0 +1,50 @@
+{
+  "8": [
+    {
+      "kind": "extract",
+      "item": "oil",
+      "target": 16,
+      "card": null
+    },
+    {
+      "kind": "link",
+      "item": "",
+      "target": 8,
+      "card": "Port corridor"
+    },
+    {
+      "kind": "reserve-plan",
+      "item": "",
+      "target": -1,
+      "card": null
+    }
+  ],
+  "10": [
+    {
+      "kind": "extract",
+      "item": "oil",
+      "target": 16,
+      "card": null
+    },
+    {
+      "kind": "link",
+      "item": "",
+      "target": 8,
+      "card": null
+    }
+  ],
+  "15": [
+    {
+      "kind": "extract",
+      "item": "oil",
+      "target": 26,
+      "card": null
+    },
+    {
+      "kind": "extract",
+      "item": "oil",
+      "target": 13,
+      "card": "Oilfield complex"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "8": [
+    {
+      "kind": "extract",
+      "item": "oil",
+      "target": 36,
+      "card": null
+    },
+    {
+      "kind": "charter",
+      "item": "37",
+      "target": 39,
+      "card": "Frontier survey program"
+    },
+    {
+      "kind": "link",
+      "item": "",
+      "target": 8,
+      "card": null
+    },
+    {
+      "kind": "scout",
+      "item": "",
+      "target": 7,
+      "card": null
+    }
+  ],
+  "10": [
+    {
+      "kind": "extract",
+      "item": "oil",
+      "target": 16,
+      "card": null
+    },
+    {
+      "kind": "reserve-plan",
+      "item": "",
+      "target": -1,
+      "card": null
+    }
+  ],
+  "15": [
+    {
+      "kind": "extract",
+      "item": "oil",
+      "target": 16,
+      "card": "Resource concession"
+    },
+    {
+      "kind": "repair",
+      "item": "",
+      "target": 27,
+      "card": null
+    }
+  ]
+}

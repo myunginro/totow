@@ -1,0 +1,9 @@
+mode,map,shock,rounds,crisis,n,swap,margin,win,played,declaration,captures,battles
+J_prune vs G,continental,none,26,True,8,0.5,0.500099,0.5,25.125,0.375,2.5,6.75
+J_prune vs G,corridor,none,26,True,8,0.5,0.826043,0.625,23.375,1.0,4.75,14.0
+V_living_keep vs A2_fix,continental,none,26,True,8,0.5,-0.517114,0.5,24.0,0.5,2.125,6.25
+V_living_keep vs A2_fix,corridor,none,26,True,8,0.5,2.366616,0.5,23.875,0.625,4.375,12.625
+V_living_keep vs G,continental,none,26,True,8,0.5,4.408334,0.75,25.0,0.25,2.75,7.875
+V_living_keep vs G,corridor,none,26,True,8,0.5,1.438021,0.5,24.375,0.625,4.75,13.375
+V_living_keep vs J_prune,continental,none,26,True,8,0.5,-2.480213,0.375,25.0,0.25,3.0,7.25
+V_living_keep vs J_prune,corridor,none,26,True,8,0.5,-0.928438,0.5,24.375,0.625,4.5,13.875

@@ -1,0 +1,5 @@
+mode,shock,rounds,crisis,n,swap,margin,win,played,declaration,captures,battles
+J_prune vs G,none,26,True,16,0.5,0.663071,0.5625,24.25,0.6875,3.625,10.375
+V_living_keep vs A2_fix,none,26,True,16,0.5,0.924751,0.5,23.9375,0.5625,3.25,9.4375
+V_living_keep vs G,none,26,True,16,0.5,2.923178,0.625,24.6875,0.4375,3.75,10.625
+V_living_keep vs J_prune,none,26,True,16,0.5,-1.704325,0.4375,24.6875,0.4375,3.75,10.5625

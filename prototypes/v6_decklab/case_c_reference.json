@@ -1,0 +1,1566 @@
+[
+  {
+    "wallet": {
+      "heavy": 3.12,
+      "light": 5.81,
+      "naval": 1.24,
+      "agrarian": 0.66,
+      "civil": 3.16,
+      "rd": 0.0,
+      "flex": 12.13
+    },
+    "known": [
+      "Heavy process",
+      "Motor process",
+      "Agro process"
+    ],
+    "temporary": [
+      "Bioprocess",
+      "Rail corridor",
+      "Port corridor"
+    ],
+    "jobs": [],
+    "sites": [
+      {
+        "id": 6,
+        "region": 2,
+        "coast": true,
+        "factories": 1,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.63,
+          "oil": 0.57,
+          "ore": 3.16
+        },
+        "stocks": 1.07
+      },
+      {
+        "id": 8,
+        "region": 2,
+        "coast": true,
+        "factories": 1,
+        "pending": 1,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.0,
+          "oil": 0.88,
+          "ore": 1.34
+        },
+        "stocks": 0
+      },
+      {
+        "id": 15,
+        "region": 5,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.46,
+          "oil": 0.61,
+          "ore": 1.82
+        },
+        "stocks": 1.3
+      },
+      {
+        "id": 16,
+        "region": 5,
+        "coast": true,
+        "factories": 1,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.72,
+          "oil": 1.41,
+          "ore": 1.86
+        },
+        "stocks": 0.14
+      },
+      {
+        "id": 17,
+        "region": 5,
+        "coast": true,
+        "factories": 1,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.42,
+          "oil": 0.76,
+          "ore": 2.7
+        },
+        "stocks": 0
+      },
+      {
+        "id": 24,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.06,
+          "oil": 0.7,
+          "ore": 1.81
+        },
+        "stocks": 0.4
+      },
+      {
+        "id": 25,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.28,
+          "oil": 0.55,
+          "ore": 3.05
+        },
+        "stocks": 0.2
+      },
+      {
+        "id": 26,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 1,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.47,
+          "oil": 1.23,
+          "ore": 1.8
+        },
+        "stocks": 0.45
+      },
+      {
+        "id": 27,
+        "region": 9,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.69,
+          "oil": 1.0,
+          "ore": 2.22
+        },
+        "stocks": 1.3
+      },
+      {
+        "id": 29,
+        "region": 9,
+        "coast": true,
+        "factories": 1,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.32,
+          "oil": 0.95,
+          "ore": 2.41
+        },
+        "stocks": 0.14
+      },
+      {
+        "id": 36,
+        "region": 12,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.17,
+          "oil": 1.4,
+          "ore": 1.29
+        },
+        "stocks": 1.06
+      },
+      {
+        "id": 37,
+        "region": 12,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.09,
+          "oil": 1.03,
+          "ore": 1.27
+        },
+        "stocks": 0.2
+      },
+      {
+        "id": 38,
+        "region": 12,
+        "coast": true,
+        "factories": 1,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.19,
+          "oil": 0.79,
+          "ore": 1.73
+        },
+        "stocks": 0.14
+      }
+    ],
+    "round": 8,
+    "actor": 0,
+    "role": "industrial",
+    "capacity": 26.12,
+    "cash": 36.97,
+    "stocks": 6.41,
+    "power": 16.89,
+    "short": {
+      "food": 0,
+      "oil": 0.76,
+      "ore": 0
+    },
+    "visible": [],
+    "options": [
+      {
+        "kind": "attack",
+        "item": "exploit",
+        "target": 7,
+        "capacity": 2.82,
+        "cash": 0.67,
+        "duration": 1,
+        "unit": 1,
+        "card": null,
+        "value": 5.47
+      },
+      {
+        "kind": "attack",
+        "item": "counter",
+        "target": 7,
+        "capacity": 2.47,
+        "cash": 0.55,
+        "duration": 1,
+        "unit": 1,
+        "card": null,
+        "value": 5.13
+      },
+      {
+        "kind": "charter",
+        "item": "37",
+        "target": 39,
+        "capacity": 4.29,
+        "cash": 0.7,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 5.0
+      },
+      {
+        "kind": "charter",
+        "item": "24",
+        "target": 14,
+        "capacity": 4.29,
+        "cash": 0.7,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 4.94
+      },
+      {
+        "kind": "charter",
+        "item": "15",
+        "target": 13,
+        "capacity": 4.29,
+        "cash": 0.7,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 4.92
+      },
+      {
+        "kind": "industry",
+        "item": "standard",
+        "target": 6,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": null,
+        "value": 4.42
+      },
+      {
+        "kind": "link",
+        "item": "",
+        "target": 8,
+        "capacity": 2.6,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.28
+      },
+      {
+        "kind": "extract",
+        "item": "ore",
+        "target": 6,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.27
+      },
+      {
+        "kind": "extract",
+        "item": "oil",
+        "target": 16,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.23
+      },
+      {
+        "kind": "extract",
+        "item": "food",
+        "target": 16,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 2.76
+      },
+      {
+        "kind": "reserve-plan",
+        "item": "",
+        "target": -1,
+        "capacity": 1.1,
+        "cash": 0.1,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 2.06
+      },
+      {
+        "kind": "warehouse",
+        "item": "",
+        "target": 6,
+        "capacity": 2.2,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 1.85
+      },
+      {
+        "kind": "industry",
+        "item": "heavy",
+        "target": 6,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Heavy process",
+        "value": 4.65
+      },
+      {
+        "kind": "industry",
+        "item": "bioprocess",
+        "target": 6,
+        "capacity": 4.03,
+        "cash": 1.25,
+        "duration": 2,
+        "unit": -1,
+        "card": "Bioprocess",
+        "value": 4.63
+      },
+      {
+        "kind": "industry",
+        "item": "agro",
+        "target": 6,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Agro process",
+        "value": 4.62
+      },
+      {
+        "kind": "industry",
+        "item": "motor",
+        "target": 6,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Motor process",
+        "value": 4.2
+      },
+      {
+        "kind": "link",
+        "item": "",
+        "target": 8,
+        "capacity": 4.6,
+        "cash": 1.88,
+        "duration": 2,
+        "unit": -1,
+        "card": "Port corridor",
+        "value": 3.72
+      },
+      {
+        "kind": "retrofit",
+        "item": "bioprocess",
+        "target": 6,
+        "capacity": 2.58,
+        "cash": 0.81,
+        "duration": 2,
+        "unit": -1,
+        "card": "Bioprocess",
+        "value": 1.29
+      },
+      {
+        "kind": "retrofit",
+        "item": "heavy",
+        "target": 6,
+        "capacity": 2.3,
+        "cash": 0.65,
+        "duration": 2,
+        "unit": -1,
+        "card": "Heavy process",
+        "value": 1.09
+      },
+      {
+        "kind": "retrofit",
+        "item": "agro",
+        "target": 6,
+        "capacity": 2.3,
+        "cash": 0.65,
+        "duration": 2,
+        "unit": -1,
+        "card": "Agro process",
+        "value": 1.01
+      }
+    ],
+    "selected": [
+      {
+        "kind": "attack",
+        "target": 7,
+        "item": "exploit",
+        "capacity": 2.82,
+        "cash": 0.67,
+        "card": null
+      },
+      {
+        "kind": "charter",
+        "target": 39,
+        "item": "37",
+        "capacity": 4.29,
+        "cash": 0.7,
+        "card": null
+      },
+      {
+        "kind": "charter",
+        "target": 14,
+        "item": "24",
+        "capacity": 4.29,
+        "cash": 0.7,
+        "card": null
+      },
+      {
+        "kind": "industry",
+        "target": 17,
+        "item": "heavy",
+        "capacity": 2.16,
+        "cash": 1.0,
+        "card": "Heavy process"
+      }
+    ]
+  },
+  {
+    "wallet": {
+      "heavy": 0.02,
+      "light": 0.44,
+      "naval": 0.0,
+      "agrarian": 0.59,
+      "civil": 2.81,
+      "rd": 0.0,
+      "flex": 2.8
+    },
+    "known": [
+      "Heavy process",
+      "Motor process",
+      "Agro process"
+    ],
+    "temporary": [
+      "Precision tools",
+      "Bioprocess",
+      "Rail corridor"
+    ],
+    "jobs": [],
+    "sites": [
+      {
+        "id": 6,
+        "region": 2,
+        "coast": true,
+        "factories": 1,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.63,
+          "oil": 0.57,
+          "ore": 3.16
+        },
+        "stocks": 0.6
+      },
+      {
+        "id": 8,
+        "region": 2,
+        "coast": true,
+        "factories": 1,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.0,
+          "oil": 0.88,
+          "ore": 1.34
+        },
+        "stocks": 0
+      },
+      {
+        "id": 14,
+        "region": 4,
+        "coast": true,
+        "factories": 0,
+        "pending": 0,
+        "will": 0.77,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.53,
+          "oil": 1.07,
+          "ore": 2.42
+        },
+        "stocks": 0
+      },
+      {
+        "id": 15,
+        "region": 5,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.46,
+          "oil": 0.61,
+          "ore": 1.82
+        },
+        "stocks": 0.0
+      },
+      {
+        "id": 16,
+        "region": 5,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.72,
+          "oil": 1.41,
+          "ore": 1.86
+        },
+        "stocks": 0.32
+      },
+      {
+        "id": 17,
+        "region": 5,
+        "coast": true,
+        "factories": 2,
+        "pending": 1,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.42,
+          "oil": 0.76,
+          "ore": 2.7
+        },
+        "stocks": 0.25
+      },
+      {
+        "id": 24,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.06,
+          "oil": 0.7,
+          "ore": 1.81
+        },
+        "stocks": 0.25
+      },
+      {
+        "id": 25,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.28,
+          "oil": 0.55,
+          "ore": 3.05
+        },
+        "stocks": 0.2
+      },
+      {
+        "id": 26,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.47,
+          "oil": 1.23,
+          "ore": 1.8
+        },
+        "stocks": 0.25
+      },
+      {
+        "id": 27,
+        "region": 9,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.01,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.69,
+          "oil": 1.0,
+          "ore": 2.22
+        },
+        "stocks": 0.0
+      },
+      {
+        "id": 29,
+        "region": 9,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.32,
+          "oil": 0.95,
+          "ore": 2.41
+        },
+        "stocks": 0.8
+      },
+      {
+        "id": 36,
+        "region": 12,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.17,
+          "oil": 1.4,
+          "ore": 1.29
+        },
+        "stocks": 0.4
+      },
+      {
+        "id": 37,
+        "region": 12,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.09,
+          "oil": 1.03,
+          "ore": 1.27
+        },
+        "stocks": 0.2
+      },
+      {
+        "id": 38,
+        "region": 12,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.19,
+          "oil": 0.79,
+          "ore": 1.73
+        },
+        "stocks": 0.14
+      }
+    ],
+    "round": 10,
+    "actor": 0,
+    "role": "industrial",
+    "capacity": 6.66,
+    "cash": 29.25,
+    "stocks": 3.41,
+    "power": 0.62,
+    "short": {
+      "food": 0,
+      "oil": 14.07,
+      "ore": 0
+    },
+    "visible": [],
+    "options": [
+      {
+        "kind": "extract",
+        "item": "oil",
+        "target": 16,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 4.76
+      },
+      {
+        "kind": "administer",
+        "item": "",
+        "target": 13,
+        "capacity": 2.0,
+        "cash": 0.5,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 4.49
+      },
+      {
+        "kind": "repair",
+        "item": "",
+        "target": 27,
+        "capacity": 2,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.96
+      },
+      {
+        "kind": "link",
+        "item": "",
+        "target": 8,
+        "capacity": 2.6,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.81
+      },
+      {
+        "kind": "warehouse",
+        "item": "",
+        "target": 15,
+        "capacity": 2.2,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.48
+      },
+      {
+        "kind": "fort",
+        "item": "",
+        "target": 27,
+        "capacity": 2.8,
+        "cash": 0.8,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.28
+      },
+      {
+        "kind": "extract",
+        "item": "ore",
+        "target": 6,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.27
+      },
+      {
+        "kind": "reserve-plan",
+        "item": "",
+        "target": -1,
+        "capacity": 1.1,
+        "cash": 0.1,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.06
+      },
+      {
+        "kind": "extract",
+        "item": "food",
+        "target": 16,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 2.79
+      },
+      {
+        "kind": "industry",
+        "item": "standard",
+        "target": 14,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": null,
+        "value": 2.53
+      },
+      {
+        "kind": "mobilize",
+        "item": "cavalry",
+        "target": 27,
+        "capacity": 3.1,
+        "cash": 0.9,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 2.49
+      },
+      {
+        "kind": "stabilize",
+        "item": "",
+        "target": 14,
+        "capacity": 2,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 2.48
+      },
+      {
+        "kind": "retrofit",
+        "item": "precision",
+        "target": 36,
+        "capacity": 2.58,
+        "cash": 0.81,
+        "duration": 2,
+        "unit": -1,
+        "card": "Precision tools",
+        "value": 4.1
+      },
+      {
+        "kind": "retrofit",
+        "item": "bioprocess",
+        "target": 36,
+        "capacity": 2.58,
+        "cash": 0.81,
+        "duration": 2,
+        "unit": -1,
+        "card": "Bioprocess",
+        "value": 4.1
+      },
+      {
+        "kind": "industry",
+        "item": "precision",
+        "target": 14,
+        "capacity": 4.03,
+        "cash": 1.25,
+        "duration": 2,
+        "unit": -1,
+        "card": "Precision tools",
+        "value": 3.71
+      },
+      {
+        "kind": "industry",
+        "item": "bioprocess",
+        "target": 14,
+        "capacity": 4.03,
+        "cash": 1.25,
+        "duration": 2,
+        "unit": -1,
+        "card": "Bioprocess",
+        "value": 3.71
+      },
+      {
+        "kind": "retrofit",
+        "item": "heavy",
+        "target": 36,
+        "capacity": 2.3,
+        "cash": 0.65,
+        "duration": 2,
+        "unit": -1,
+        "card": "Heavy process",
+        "value": 2.99
+      },
+      {
+        "kind": "retrofit",
+        "item": "agro",
+        "target": 36,
+        "capacity": 2.3,
+        "cash": 0.65,
+        "duration": 2,
+        "unit": -1,
+        "card": "Agro process",
+        "value": 2.66
+      },
+      {
+        "kind": "industry",
+        "item": "heavy",
+        "target": 14,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Heavy process",
+        "value": 2.53
+      },
+      {
+        "kind": "industry",
+        "item": "motor",
+        "target": 14,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Motor process",
+        "value": 2.53
+      },
+      {
+        "kind": "industry",
+        "item": "agro",
+        "target": 14,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Agro process",
+        "value": 2.53
+      }
+    ],
+    "selected": [
+      {
+        "kind": "extract",
+        "target": 36,
+        "item": "oil",
+        "capacity": 1.56,
+        "cash": 1.0,
+        "card": null
+      },
+      {
+        "kind": "extract",
+        "target": 16,
+        "item": "oil",
+        "capacity": 1.73,
+        "cash": 1.0,
+        "card": null
+      },
+      {
+        "kind": "administer",
+        "target": 13,
+        "item": "",
+        "capacity": 2.0,
+        "cash": 0.5,
+        "card": null
+      },
+      {
+        "kind": "deploy",
+        "target": 8,
+        "item": "",
+        "capacity": 0.85,
+        "cash": 0.15,
+        "card": null
+      },
+      {
+        "kind": "deploy",
+        "target": 8,
+        "item": "",
+        "capacity": 0.85,
+        "cash": 0.15,
+        "card": null
+      }
+    ]
+  },
+  {
+    "wallet": {
+      "heavy": 1.27,
+      "light": 5.24,
+      "naval": 0.0,
+      "agrarian": 2.12,
+      "civil": 3.05,
+      "rd": 0.0,
+      "flex": 8.6
+    },
+    "known": [
+      "Heavy process",
+      "Motor process",
+      "Agro process"
+    ],
+    "temporary": [
+      "Bioprocess",
+      "Mining complex",
+      "Oilfield complex"
+    ],
+    "jobs": [],
+    "sites": [
+      {
+        "id": 6,
+        "region": 2,
+        "coast": true,
+        "factories": 1,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.01,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.63,
+          "oil": 0.57,
+          "ore": 3.16
+        },
+        "stocks": 0.0
+      },
+      {
+        "id": 13,
+        "region": 4,
+        "coast": true,
+        "factories": 0,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.22,
+          "oil": 1.13,
+          "ore": 2.14
+        },
+        "stocks": 0
+      },
+      {
+        "id": 14,
+        "region": 4,
+        "coast": true,
+        "factories": 0,
+        "pending": 0,
+        "will": 0.99,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.53,
+          "oil": 1.07,
+          "ore": 2.42
+        },
+        "stocks": 0
+      },
+      {
+        "id": 16,
+        "region": 5,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.72,
+          "oil": 1.41,
+          "ore": 1.86
+        },
+        "stocks": 0.6
+      },
+      {
+        "id": 17,
+        "region": 5,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.42,
+          "oil": 0.76,
+          "ore": 2.7
+        },
+        "stocks": 0.57
+      },
+      {
+        "id": 24,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.06,
+          "oil": 0.7,
+          "ore": 1.81
+        },
+        "stocks": 0.25
+      },
+      {
+        "id": 25,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.28,
+          "oil": 0.55,
+          "ore": 3.05
+        },
+        "stocks": 0.25
+      },
+      {
+        "id": 26,
+        "region": 8,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.47,
+          "oil": 1.23,
+          "ore": 1.8
+        },
+        "stocks": 0.9
+      },
+      {
+        "id": 29,
+        "region": 9,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 2,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.32,
+          "oil": 0.95,
+          "ore": 2.41
+        },
+        "stocks": 0.25
+      },
+      {
+        "id": 36,
+        "region": 12,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 1,
+        "warehouse": 1,
+        "resources": {
+          "food": 1.17,
+          "oil": 1.4,
+          "ore": 1.29
+        },
+        "stocks": 0.27
+      },
+      {
+        "id": 37,
+        "region": 12,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.09,
+          "oil": 1.03,
+          "ore": 1.27
+        },
+        "stocks": 0.71
+      },
+      {
+        "id": 38,
+        "region": 12,
+        "coast": true,
+        "factories": 2,
+        "pending": 0,
+        "will": 1.0,
+        "damage": 0.0,
+        "link": 0,
+        "warehouse": 0,
+        "resources": {
+          "food": 1.19,
+          "oil": 0.79,
+          "ore": 1.73
+        },
+        "stocks": 0.0
+      }
+    ],
+    "round": 15,
+    "actor": 0,
+    "role": "industrial",
+    "capacity": 20.29,
+    "cash": 18.24,
+    "stocks": 3.79,
+    "power": 12.42,
+    "short": {
+      "food": 0,
+      "oil": 3.68,
+      "ore": 0.39
+    },
+    "visible": [],
+    "options": [
+      {
+        "kind": "extract",
+        "item": "oil",
+        "target": 26,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 4.53
+      },
+      {
+        "kind": "repair",
+        "item": "",
+        "target": 6,
+        "capacity": 2,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.62
+      },
+      {
+        "kind": "extract",
+        "item": "ore",
+        "target": 14,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.52
+      },
+      {
+        "kind": "warehouse",
+        "item": "",
+        "target": 6,
+        "capacity": 2.2,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.37
+      },
+      {
+        "kind": "link",
+        "item": "",
+        "target": 37,
+        "capacity": 2.6,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 3.14
+      },
+      {
+        "kind": "industry",
+        "item": "standard",
+        "target": 13,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": null,
+        "value": 2.91
+      },
+      {
+        "kind": "extract",
+        "item": "food",
+        "target": 16,
+        "capacity": 2.3,
+        "cash": 1.0,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 2.62
+      },
+      {
+        "kind": "reserve-plan",
+        "item": "",
+        "target": -1,
+        "capacity": 1.1,
+        "cash": 0.1,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 2.06
+      },
+      {
+        "kind": "office",
+        "item": "",
+        "target": 6,
+        "capacity": 2.6,
+        "cash": 0.9,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 1.93
+      },
+      {
+        "kind": "reinforce",
+        "item": "",
+        "target": 6,
+        "capacity": 2.5,
+        "cash": 0.6,
+        "duration": 1,
+        "unit": 0,
+        "card": null,
+        "value": 0.36
+      },
+      {
+        "kind": "mobilize",
+        "item": "cavalry",
+        "target": 29,
+        "capacity": 3.1,
+        "cash": 0.9,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 0.05
+      },
+      {
+        "kind": "mobilize",
+        "item": "balanced",
+        "target": 29,
+        "capacity": 3.1,
+        "cash": 0.9,
+        "duration": 1,
+        "unit": -1,
+        "card": null,
+        "value": 0.04
+      },
+      {
+        "kind": "extract",
+        "item": "oil",
+        "target": 13,
+        "capacity": 4.07,
+        "cash": 1.88,
+        "duration": 2,
+        "unit": -1,
+        "card": "Oilfield complex",
+        "value": 4.68
+      },
+      {
+        "kind": "industry",
+        "item": "bioprocess",
+        "target": 13,
+        "capacity": 4.03,
+        "cash": 1.25,
+        "duration": 2,
+        "unit": -1,
+        "card": "Bioprocess",
+        "value": 4.61
+      },
+      {
+        "kind": "industry",
+        "item": "agro",
+        "target": 13,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Agro process",
+        "value": 4.08
+      },
+      {
+        "kind": "industry",
+        "item": "heavy",
+        "target": 13,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Heavy process",
+        "value": 3.91
+      },
+      {
+        "kind": "extract",
+        "item": "ore",
+        "target": 13,
+        "capacity": 4.07,
+        "cash": 1.88,
+        "duration": 2,
+        "unit": -1,
+        "card": "Mining complex",
+        "value": 3.8
+      },
+      {
+        "kind": "retrofit",
+        "item": "bioprocess",
+        "target": 36,
+        "capacity": 2.58,
+        "cash": 0.81,
+        "duration": 2,
+        "unit": -1,
+        "card": "Bioprocess",
+        "value": 3.5
+      },
+      {
+        "kind": "retrofit",
+        "item": "agro",
+        "target": 36,
+        "capacity": 2.3,
+        "cash": 0.65,
+        "duration": 2,
+        "unit": -1,
+        "card": "Agro process",
+        "value": 2.57
+      },
+      {
+        "kind": "industry",
+        "item": "motor",
+        "target": 13,
+        "capacity": 3.6,
+        "cash": 1.0,
+        "duration": 2,
+        "unit": -1,
+        "card": "Motor process",
+        "value": 2.53
+      },
+      {
+        "kind": "retrofit",
+        "item": "heavy",
+        "target": 6,
+        "capacity": 2.3,
+        "cash": 0.65,
+        "duration": 2,
+        "unit": -1,
+        "card": "Heavy process",
+        "value": 1.98
+      }
+    ],
+    "selected": [
+      {
+        "kind": "extract",
+        "target": 13,
+        "item": "oil",
+        "capacity": 4.07,
+        "cash": 1.88,
+        "card": "Oilfield complex"
+      },
+      {
+        "kind": "industry",
+        "target": 13,
+        "item": "bioprocess",
+        "capacity": 4.03,
+        "cash": 1.25,
+        "card": "Bioprocess"
+      },
+      {
+        "kind": "extract",
+        "target": 37,
+        "item": "oil",
+        "capacity": 1.38,
+        "cash": 1.0,
+        "card": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "8": [
+    {"kind":"extract","item":"oil","target":36,"card":null},
+    {"kind":"link","item":"","target":8,"card":null},
+    {"kind":"retrofit","item":"agro","target":6,"card":"Agro process"}
+  ],
+  "10": [
+    {"kind":"extract","item":"oil","target":39,"card":null},
+    {"kind":"link","item":"","target":8,"card":null}
+  ],
+  "15": [
+    {"kind":"extract","item":"oil","target":26,"card":null},
+    {"kind":"mobilize","item":"rifles","target":39,"card":null}
+  ]
+}

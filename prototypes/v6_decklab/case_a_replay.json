@@ -1,0 +1,75 @@
+{
+  "model": "A2_fix",
+  "original": 53.53693201804281,
+  "intervention": 49.612866146902284,
+  "original_power": 1.2425962280718905,
+  "intervention_power": 1.2425962280718905,
+  "original_actions": [
+    {
+      "kind": "attack",
+      "target": 7,
+      "item": "exploit",
+      "capacity": 2.82,
+      "cash": 0.67,
+      "card": null
+    },
+    {
+      "kind": "charter",
+      "target": 39,
+      "item": "37",
+      "capacity": 4.29,
+      "cash": 0.7,
+      "card": null
+    },
+    {
+      "kind": "charter",
+      "target": 14,
+      "item": "24",
+      "capacity": 4.29,
+      "cash": 0.7,
+      "card": null
+    },
+    {
+      "kind": "industry",
+      "target": 17,
+      "item": "heavy",
+      "capacity": 2.17,
+      "cash": 1.0,
+      "card": "Heavy process"
+    }
+  ],
+  "intervention_actions": [
+    {
+      "kind": "extract",
+      "target": 36,
+      "item": "oil",
+      "capacity": 1.38,
+      "cash": 1.0,
+      "card": null
+    },
+    {
+      "kind": "link",
+      "target": 8,
+      "item": "",
+      "capacity": 1.56,
+      "cash": 1.0,
+      "card": null
+    },
+    {
+      "kind": "retrofit",
+      "target": 6,
+      "item": "agro",
+      "capacity": 2.27,
+      "cash": 0.65,
+      "card": "Agro process"
+    },
+    {
+      "kind": "attack",
+      "target": 7,
+      "item": "exploit",
+      "capacity": 2.82,
+      "cash": 0.67,
+      "card": null
+    }
+  ]
+}
