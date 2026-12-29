@@ -1,0 +1,11 @@
+mode,map,shock,rounds,crisis,n,flip,margin,win,battles,captures,assets,played
+V_bundle vs V_slice,continental,none,26,True,8,0.5,2.88479,0.625,5.125,2.0,7.75,25.875
+V_bundle vs V_slice,corridor,none,26,True,8,0.5,4.333427,0.5,13.375,4.0,16.375,23.125
+V_slice vs G_bundle,continental,none,26,True,8,0.5,-9.904449,0.125,6.5,2.75,4.125,26.0
+V_slice vs G_bundle,corridor,none,26,True,8,0.5,-11.262034,0.375,13.25,4.125,11.25,22.625
+V_slice vs J_bundle,continental,none,26,True,8,0.5,-4.490288,0.375,6.75,2.375,3.75,26.0
+V_slice vs J_bundle,corridor,none,26,True,8,0.5,-17.456287,0.25,11.875,3.25,9.25,22.25
+V_slice vs ordinary_bundle,continental,none,26,True,8,0.5,0.875307,0.5,6.125,2.375,14.125,25.5
+V_slice vs ordinary_bundle,corridor,none,26,True,8,0.5,-3.951609,0.375,10.25,3.0,27.875,22.75
+V_slice_direct vs V_slice,continental,none,26,True,8,0.5,1.292077,0.625,6.125,2.375,6.25,26.0
+V_slice_direct vs V_slice,corridor,none,26,True,8,0.5,5.772504,0.75,12.625,3.875,16.5,23.375

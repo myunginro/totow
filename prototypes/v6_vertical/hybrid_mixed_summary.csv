@@ -1,0 +1,4 @@
+mode,shock,rounds,crisis,n,flip,margin,win,assets,played
+hybrid vs G_bundle,none,26,True,12,0.5,-0.403423,0.583333,1.75,24.0
+hybrid vs J_bundle,none,26,True,12,0.5,-0.481668,0.5,1.833333,24.0
+hybrid vs V_bundle,none,26,True,12,0.5,2.315627,0.5,5.25,24.416667

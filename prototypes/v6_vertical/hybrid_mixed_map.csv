@@ -1,0 +1,7 @@
+mode,map,shock,rounds,crisis,n,flip,margin,win,assets,played
+hybrid vs G_bundle,continental,none,26,True,6,0.5,1.732624,0.666667,1.166667,26.0
+hybrid vs G_bundle,corridor,none,26,True,6,0.5,-2.539471,0.5,2.333333,22.0
+hybrid vs J_bundle,continental,none,26,True,6,0.5,1.120736,0.666667,1.666667,26.0
+hybrid vs J_bundle,corridor,none,26,True,6,0.5,-2.084072,0.333333,2.0,22.0
+hybrid vs V_bundle,continental,none,26,True,6,0.5,3.566712,0.5,4.5,25.833333
+hybrid vs V_bundle,corridor,none,26,True,6,0.5,1.064542,0.5,6.0,23.0

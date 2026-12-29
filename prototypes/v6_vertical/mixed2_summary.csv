@@ -1,0 +1,6 @@
+mode,shock,rounds,crisis,n,flip,margin,win,battles,captures,assets,played
+V_bundle vs G_bundle,none,26,True,16,0.5,-0.221451,0.5,8.8125,2.875,3.3125,24.0
+V_bundle vs J_bundle,none,26,True,16,0.5,-4.449231,0.1875,9.125,3.0625,3.75,23.875
+V_bundle vs ordinary_bundle,none,26,True,16,0.5,0.750881,0.625,9.0,2.5625,18.8125,24.25
+V_slice_direct vs G_bundle,none,26,True,16,0.5,-0.365477,0.5,9.3125,2.9375,4.125,24.25
+V_slice_direct vs J_bundle,none,26,True,16,0.5,-2.286339,0.375,9.1875,3.1875,4.0625,23.625

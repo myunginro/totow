@@ -1,0 +1,6 @@
+mode,pairs,abs_score_delta,recipe_tv,knowledge_jaccard_distance,installation_count_l1
+G_bundle,18,0.0,0.0,0.0,0
+V,18,5.379652,0.166374,0.1819,0.222222
+V_bundle,18,6.095249,0.319864,0.308796,4.111111
+V_slice,18,8.581554,0.28838,0.337456,3.333333
+V_slice_direct,18,7.552227,0.310037,0.294444,3.888889
