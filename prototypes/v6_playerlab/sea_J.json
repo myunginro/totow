@@ -1,0 +1,17 @@
+{
+  "5": [
+    "extract|oil|24|None|-1",
+    "shipyard||15|Port syndicate|-1",
+    "industry|standard|25|Industrial consortium|-1"
+  ],
+  "9": [
+    "mobilize|rifles|27|Mobilization contract|-1",
+    "extract|oil|27|None|-1",
+    "industry|standard|17|Cash conservation|-1"
+  ],
+  "13": [
+    "extract|food|25|None|-1",
+    "extract|food|17|None|-1",
+    "link||25|None|-1"
+  ]
+}

@@ -1,0 +1,2936 @@
+{
+ "round": 9,
+ "role": "industrial",
+ "slots": 3,
+ "cash": 4.93,
+ "capacity": {
+  "heavy": 0.69,
+  "light": 0.27,
+  "naval": 0.8,
+  "agrarian": 0.39,
+  "civil": 2.05,
+  "rd": 0.0,
+  "flex": 5.87
+ },
+ "power": 6.82,
+ "score": 22.86,
+ "short": {
+  "food": 0,
+  "oil": 4.85,
+  "ore": 1.26
+ },
+ "imports": {
+  "food": 0.02,
+  "oil": 1.27,
+  "ore": 0.0
+ },
+ "surplus": {
+  "food": 0,
+  "oil": 0,
+  "ore": 0
+ },
+ "known": [
+  "Heavy process",
+  "Motor process",
+  "Agro process"
+ ],
+ "temporary": [
+  "Bioprocess"
+ ],
+ "contracts": [
+  "Port syndicate",
+  "Agrarian cooperative"
+ ],
+ "sites": [
+  {
+   "id": 24,
+   "region": 8,
+   "coast": true,
+   "pop": 1.5,
+   "factory": 3,
+   "pending": 1,
+   "link": 1,
+   "warehouse": 1,
+   "fort": 0,
+   "damage": 0.0,
+   "will": 1.0,
+   "integration": 0,
+   "geology": {
+    "food": 1.18,
+    "oil": 0.55,
+    "ore": 1.65
+   },
+   "extract": {
+    "food": 0.6,
+    "oil": 0.0,
+    "ore": 0.6
+   },
+   "raw": {
+    "food": 0.3,
+    "oil": 1.25,
+    "ore": 0.57
+   },
+   "equipment": {
+    "works": 0.6,
+    "arms": 0.4,
+    "naval": 0.5
+   },
+   "installed": [],
+   "neighbors": [
+    [
+     14,
+     1,
+     "land"
+    ],
+    [
+     26,
+     0,
+     "land"
+    ],
+    [
+     25,
+     0,
+     "land"
+    ]
+   ]
+  },
+  {
+   "id": 25,
+   "region": 8,
+   "coast": true,
+   "pop": 1.5,
+   "factory": 2,
+   "pending": 0,
+   "link": 0,
+   "warehouse": 0,
+   "fort": 0,
+   "damage": 0.0,
+   "will": 1.0,
+   "integration": 0,
+   "geology": {
+    "food": 1.03,
+    "oil": 1.03,
+    "ore": 1.63
+   },
+   "extract": {
+    "food": 0.6,
+    "oil": 0.0,
+    "ore": 0.6
+   },
+   "raw": {
+    "food": 0.0,
+    "oil": 0.0,
+    "ore": 0.0
+   },
+   "equipment": {
+    "works": 0.11,
+    "arms": 0.41
+   },
+   "installed": [],
+   "neighbors": [
+    [
+     27,
+     3,
+     "land"
+    ],
+    [
+     17,
+     3,
+     "land"
+    ],
+    [
+     24,
+     0,
+     "land"
+    ],
+    [
+     26,
+     0,
+     "land"
+    ]
+   ]
+  },
+  {
+   "id": 26,
+   "region": 8,
+   "coast": true,
+   "pop": 1.7,
+   "factory": 2,
+   "pending": 0,
+   "link": 0,
+   "warehouse": 0,
+   "fort": 0,
+   "damage": 0.0,
+   "will": 1.0,
+   "integration": 0,
+   "geology": {
+    "food": 1.06,
+    "oil": 1.22,
+    "ore": 2.44
+   },
+   "extract": {
+    "food": 0.6,
+    "oil": 0.0,
+    "ore": 0.6
+   },
+   "raw": {
+    "food": 0.0,
+    "oil": 0.0,
+    "ore": 0.0
+   },
+   "equipment": {
+    "arms": 0.21,
+    "works": 0.14
+   },
+   "installed": [],
+   "neighbors": [
+    [
+     24,
+     0,
+     "land"
+    ],
+    [
+     25,
+     0,
+     "land"
+    ],
+    [
+     36,
+     0,
+     "land"
+    ]
+   ]
+  },
+  {
+   "id": 36,
+   "region": 12,
+   "coast": true,
+   "pop": 1.47,
+   "factory": 3,
+   "pending": 1,
+   "link": 1,
+   "warehouse": 1,
+   "fort": 0,
+   "damage": 0.0,
+   "will": 1.0,
+   "integration": 0,
+   "geology": {
+    "food": 1.45,
+    "oil": 0.64,
+    "ore": 2.02
+   },
+   "extract": {
+    "food": 0.6,
+    "oil": 0.0,
+    "ore": 0.6
+   },
+   "raw": {
+    "food": 0.99,
+    "oil": 0.84,
+    "ore": 2.5
+   },
+   "equipment": {
+    "works": 0.63,
+    "arms": 0.45
+   },
+   "installed": [
+    "tools"
+   ],
+   "neighbors": [
+    [
+     26,
+     0,
+     "land"
+    ],
+    [
+     37,
+     0,
+     "land"
+    ],
+    [
+     38,
+     0,
+     "land"
+    ]
+   ]
+  },
+  {
+   "id": 37,
+   "region": 12,
+   "coast": true,
+   "pop": 1.89,
+   "factory": 2,
+   "pending": 0,
+   "link": 0,
+   "warehouse": 0,
+   "fort": 0,
+   "damage": 0.0,
+   "will": 1.0,
+   "integration": 0,
+   "geology": {
+    "food": 1.2,
+    "oil": 0.84,
+    "ore": 2.74
+   },
+   "extract": {
+    "food": 0.6,
+    "oil": 0.0,
+    "ore": 0.6
+   },
+   "raw": {
+    "food": 0.0,
+    "oil": 0.0,
+    "ore": 0.0
+   },
+   "equipment": {
+    "arms": 0.19,
+    "works": 0.33
+   },
+   "installed": [],
+   "neighbors": [
+    [
+     29,
+     3,
+     "land"
+    ],
+    [
+     36,
+     0,
+     "land"
+    ],
+    [
+     38,
+     0,
+     "land"
+    ],
+    [
+     39,
+     0,
+     "land"
+    ]
+   ]
+  },
+  {
+   "id": 38,
+   "region": 12,
+   "coast": true,
+   "pop": 1.71,
+   "factory": 2,
+   "pending": 0,
+   "link": 0,
+   "warehouse": 0,
+   "fort": 0,
+   "damage": 0.0,
+   "will": 1.0,
+   "integration": 0,
+   "geology": {
+    "food": 1.47,
+    "oil": 1.09,
+    "ore": 2.76
+   },
+   "extract": {
+    "food": 0.6,
+    "oil": 0.0,
+    "ore": 0.6
+   },
+   "raw": {
+    "food": 0.0,
+    "oil": 0.0,
+    "ore": 0.0
+   },
+   "equipment": {
+    "works": 0.14,
+    "arms": 0.27
+   },
+   "installed": [
+    "assembly"
+   ],
+   "neighbors": [
+    [
+     36,
+     0,
+     "land"
+    ],
+    [
+     37,
+     0,
+     "land"
+    ]
+   ]
+  },
+  {
+   "id": 39,
+   "region": 13,
+   "coast": true,
+   "pop": 1.9,
+   "factory": 2,
+   "pending": 0,
+   "link": 1,
+   "warehouse": 1,
+   "fort": 0,
+   "damage": 0.0,
+   "will": 1.0,
+   "integration": 0,
+   "geology": {
+    "food": 1.29,
+    "oil": 1.03,
+    "ore": 1.54
+   },
+   "extract": {
+    "food": 0.6,
+    "oil": 0.0,
+    "ore": 0.6
+   },
+   "raw": {
+    "food": 0.85,
+    "oil": 0.0,
+    "ore": 2.5
+   },
+   "equipment": {
+    "works": 1.16,
+    "arms": 0.13
+   },
+   "installed": [],
+   "neighbors": [
+    [
+     29,
+     3,
+     "land"
+    ],
+    [
+     37,
+     0,
+     "land"
+    ],
+    [
+     40,
+     2,
+     "land"
+    ],
+    [
+     41,
+     0,
+     "land"
+    ]
+   ]
+  },
+  {
+   "id": 41,
+   "region": 13,
+   "coast": true,
+   "pop": 1.42,
+   "factory": 2,
+   "pending": 1,
+   "link": 0,
+   "warehouse": 0,
+   "fort": 0,
+   "damage": 0.0,
+   "will": 1.0,
+   "integration": 0,
+   "geology": {
+    "food": 0.89,
+    "oil": 1.19,
+    "ore": 3.01
+   },
+   "extract": {
+    "food": 0.6,
+    "oil": 0.0,
+    "ore": 0.6
+   },
+   "raw": {
+    "food": 0.0,
+    "oil": 0.0,
+    "ore": 0.0
+   },
+   "equipment": {
+    "works": 0.0
+   },
+   "installed": [],
+   "neighbors": [
+    [
+     39,
+     0,
+     "land"
+    ],
+    [
+     40,
+     2,
+     "land"
+    ]
+   ]
+  }
+ ],
+ "units": [
+  {
+   "id": 0,
+   "kind": "line",
+   "site": 39,
+   "size": 0.87,
+   "readiness": 0.0
+  },
+  {
+   "id": 1,
+   "kind": "mobile",
+   "site": 39,
+   "size": 0.78,
+   "readiness": 0.0
+  }
+ ],
+ "ongoing": [],
+ "previous_realized": {
+  "5": [
+   "facility|assembly|industry|standard|38|Equipment assembly line|-1",
+   "extract|oil|26|None|-1"
+  ]
+ },
+ "projects": [
+  {
+   "kind": "demobilize",
+   "item": "",
+   "sites": [
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "demobilize||39|None|0",
+       "kind": "demobilize",
+       "item": "",
+       "target": 39,
+       "card": null,
+       "unit": 0,
+       "total": 1.0,
+       "first": 1.0,
+       "cash": 0.0,
+       "sector": "flex",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "extract",
+   "item": "food",
+   "sites": [
+    {
+     "target": 24,
+     "variants": [
+      {
+       "id": "extract|food|24|Agrarian cooperative|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 24,
+       "card": "Agrarian cooperative",
+       "unit": -1,
+       "total": 1.86,
+       "first": 1.86,
+       "cash": 0.58,
+       "sector": "agrarian",
+       "turns": 1
+      },
+      {
+       "id": "extract|food|24|None|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 24,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "extract|food|25|Agrarian cooperative|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 25,
+       "card": "Agrarian cooperative",
+       "unit": -1,
+       "total": 1.86,
+       "first": 1.86,
+       "cash": 0.58,
+       "sector": "agrarian",
+       "turns": 1
+      },
+      {
+       "id": "extract|food|25|None|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 25,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "extract|food|26|Agrarian cooperative|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 26,
+       "card": "Agrarian cooperative",
+       "unit": -1,
+       "total": 1.86,
+       "first": 1.86,
+       "cash": 0.58,
+       "sector": "agrarian",
+       "turns": 1
+      },
+      {
+       "id": "extract|food|26|None|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 26,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 36,
+     "variants": [
+      {
+       "id": "extract|food|36|Agrarian cooperative|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 36,
+       "card": "Agrarian cooperative",
+       "unit": -1,
+       "total": 1.63,
+       "first": 1.63,
+       "cash": 0.58,
+       "sector": "agrarian",
+       "turns": 1
+      },
+      {
+       "id": "extract|food|36|None|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 36,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "extract|food|37|Agrarian cooperative|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 37,
+       "card": "Agrarian cooperative",
+       "unit": -1,
+       "total": 1.63,
+       "first": 1.63,
+       "cash": 0.58,
+       "sector": "agrarian",
+       "turns": 1
+      },
+      {
+       "id": "extract|food|37|None|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 37,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "extract|food|38|Agrarian cooperative|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 38,
+       "card": "Agrarian cooperative",
+       "unit": -1,
+       "total": 1.63,
+       "first": 1.63,
+       "cash": 0.58,
+       "sector": "agrarian",
+       "turns": 1
+      },
+      {
+       "id": "extract|food|38|None|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 38,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "extract|food|39|Agrarian cooperative|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 39,
+       "card": "Agrarian cooperative",
+       "unit": -1,
+       "total": 1.63,
+       "first": 1.63,
+       "cash": 0.58,
+       "sector": "agrarian",
+       "turns": 1
+      },
+      {
+       "id": "extract|food|39|None|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 39,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "extract|food|41|Agrarian cooperative|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 41,
+       "card": "Agrarian cooperative",
+       "unit": -1,
+       "total": 1.63,
+       "first": 1.63,
+       "cash": 0.58,
+       "sector": "agrarian",
+       "turns": 1
+      },
+      {
+       "id": "extract|food|41|None|-1",
+       "kind": "extract",
+       "item": "food",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "extract",
+   "item": "oil",
+   "sites": [
+    {
+     "target": 24,
+     "variants": [
+      {
+       "id": "extract|oil|24|None|-1",
+       "kind": "extract",
+       "item": "oil",
+       "target": 24,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "extract|oil|25|None|-1",
+       "kind": "extract",
+       "item": "oil",
+       "target": 25,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "extract|oil|26|None|-1",
+       "kind": "extract",
+       "item": "oil",
+       "target": 26,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 36,
+     "variants": [
+      {
+       "id": "extract|oil|36|None|-1",
+       "kind": "extract",
+       "item": "oil",
+       "target": 36,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "extract|oil|37|None|-1",
+       "kind": "extract",
+       "item": "oil",
+       "target": 37,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "extract|oil|38|None|-1",
+       "kind": "extract",
+       "item": "oil",
+       "target": 38,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "extract|oil|39|None|-1",
+       "kind": "extract",
+       "item": "oil",
+       "target": 39,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "extract|oil|41|None|-1",
+       "kind": "extract",
+       "item": "oil",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "extract",
+   "item": "ore",
+   "sites": [
+    {
+     "target": 24,
+     "variants": [
+      {
+       "id": "extract|ore|24|None|-1",
+       "kind": "extract",
+       "item": "ore",
+       "target": 24,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "extract|ore|25|None|-1",
+       "kind": "extract",
+       "item": "ore",
+       "target": 25,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "extract|ore|26|None|-1",
+       "kind": "extract",
+       "item": "ore",
+       "target": 26,
+       "card": null,
+       "unit": -1,
+       "total": 1.45,
+       "first": 1.45,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 36,
+     "variants": [
+      {
+       "id": "extract|ore|36|None|-1",
+       "kind": "extract",
+       "item": "ore",
+       "target": 36,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "extract|ore|37|None|-1",
+       "kind": "extract",
+       "item": "ore",
+       "target": 37,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "extract|ore|38|None|-1",
+       "kind": "extract",
+       "item": "ore",
+       "target": 38,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "extract|ore|39|None|-1",
+       "kind": "extract",
+       "item": "ore",
+       "target": 39,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "extract|ore|41|None|-1",
+       "kind": "extract",
+       "item": "ore",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 1.38,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "industry",
+   "item": "agro",
+   "sites": [
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "industry|agro|25|Agro process|-1",
+       "kind": "industry",
+       "item": "agro",
+       "target": 25,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "industry|agro|26|Agro process|-1",
+       "kind": "industry",
+       "item": "agro",
+       "target": 26,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "industry|agro|37|Agro process|-1",
+       "kind": "industry",
+       "item": "agro",
+       "target": 37,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "industry|agro|38|Agro process|-1",
+       "kind": "industry",
+       "item": "agro",
+       "target": 38,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "industry|agro|39|Agro process|-1",
+       "kind": "industry",
+       "item": "agro",
+       "target": 39,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 2.44,
+       "first": 1.22,
+       "cash": 1.0,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "industry",
+   "item": "bioprocess",
+   "sites": [
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "industry|bioprocess|25|Bioprocess|-1",
+       "kind": "industry",
+       "item": "bioprocess",
+       "target": 25,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 3.18,
+       "first": 1.59,
+       "cash": 1.25,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "industry|bioprocess|26|Bioprocess|-1",
+       "kind": "industry",
+       "item": "bioprocess",
+       "target": 26,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 3.18,
+       "first": 1.59,
+       "cash": 1.25,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "industry|bioprocess|37|Bioprocess|-1",
+       "kind": "industry",
+       "item": "bioprocess",
+       "target": 37,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 2.93,
+       "first": 1.46,
+       "cash": 1.25,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "industry|bioprocess|38|Bioprocess|-1",
+       "kind": "industry",
+       "item": "bioprocess",
+       "target": 38,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 2.93,
+       "first": 1.46,
+       "cash": 1.25,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "industry|bioprocess|39|Bioprocess|-1",
+       "kind": "industry",
+       "item": "bioprocess",
+       "target": 39,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 2.87,
+       "first": 1.44,
+       "cash": 1.25,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "industry",
+   "item": "heavy",
+   "sites": [
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "industry|heavy|25|Heavy process|-1",
+       "kind": "industry",
+       "item": "heavy",
+       "target": 25,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "industry|heavy|26|Heavy process|-1",
+       "kind": "industry",
+       "item": "heavy",
+       "target": 26,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "industry|heavy|37|Heavy process|-1",
+       "kind": "industry",
+       "item": "heavy",
+       "target": 37,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "industry|heavy|38|Heavy process|-1",
+       "kind": "industry",
+       "item": "heavy",
+       "target": 38,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "industry|heavy|39|Heavy process|-1",
+       "kind": "industry",
+       "item": "heavy",
+       "target": 39,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 2.44,
+       "first": 1.22,
+       "cash": 1.0,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "industry",
+   "item": "motor",
+   "sites": [
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "industry|motor|25|Motor process|-1",
+       "kind": "industry",
+       "item": "motor",
+       "target": 25,
+       "card": "Motor process",
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "industry|motor|26|Motor process|-1",
+       "kind": "industry",
+       "item": "motor",
+       "target": 26,
+       "card": "Motor process",
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "industry|motor|37|Motor process|-1",
+       "kind": "industry",
+       "item": "motor",
+       "target": 37,
+       "card": "Motor process",
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "industry|motor|38|Motor process|-1",
+       "kind": "industry",
+       "item": "motor",
+       "target": 38,
+       "card": "Motor process",
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "industry|motor|39|Motor process|-1",
+       "kind": "industry",
+       "item": "motor",
+       "target": 39,
+       "card": "Motor process",
+       "unit": -1,
+       "total": 2.44,
+       "first": 1.22,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "industry",
+   "item": "standard",
+   "sites": [
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "industry|standard|25|None|-1",
+       "kind": "industry",
+       "item": "standard",
+       "target": 25,
+       "card": null,
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "industry|standard|26|None|-1",
+       "kind": "industry",
+       "item": "standard",
+       "target": 26,
+       "card": null,
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "industry|standard|37|None|-1",
+       "kind": "industry",
+       "item": "standard",
+       "target": 37,
+       "card": null,
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "industry|standard|38|None|-1",
+       "kind": "industry",
+       "item": "standard",
+       "target": 38,
+       "card": null,
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "industry|standard|39|None|-1",
+       "kind": "industry",
+       "item": "standard",
+       "target": 39,
+       "card": null,
+       "unit": -1,
+       "total": 2.44,
+       "first": 1.22,
+       "cash": 1.0,
+       "sector": "light",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "link",
+   "item": "",
+   "sites": [
+    {
+     "target": 24,
+     "variants": [
+      {
+       "id": "link||24|None|-1",
+       "kind": "link",
+       "item": "",
+       "target": 24,
+       "card": null,
+       "unit": -1,
+       "total": 1.75,
+       "first": 1.75,
+       "cash": 1.0,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "link||24|Port syndicate|-1",
+       "kind": "link",
+       "item": "",
+       "target": 24,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.45,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "link||25|None|-1",
+       "kind": "link",
+       "item": "",
+       "target": 25,
+       "card": null,
+       "unit": -1,
+       "total": 1.75,
+       "first": 1.75,
+       "cash": 1.0,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "link||25|Port syndicate|-1",
+       "kind": "link",
+       "item": "",
+       "target": 25,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.45,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "link||26|None|-1",
+       "kind": "link",
+       "item": "",
+       "target": 26,
+       "card": null,
+       "unit": -1,
+       "total": 1.75,
+       "first": 1.75,
+       "cash": 1.0,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "link||26|Port syndicate|-1",
+       "kind": "link",
+       "item": "",
+       "target": 26,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.45,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 36,
+     "variants": [
+      {
+       "id": "link||36|None|-1",
+       "kind": "link",
+       "item": "",
+       "target": 36,
+       "card": null,
+       "unit": -1,
+       "total": 1.56,
+       "first": 1.56,
+       "cash": 1.0,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "link||36|Port syndicate|-1",
+       "kind": "link",
+       "item": "",
+       "target": 36,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.45,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "link||37|None|-1",
+       "kind": "link",
+       "item": "",
+       "target": 37,
+       "card": null,
+       "unit": -1,
+       "total": 1.56,
+       "first": 1.56,
+       "cash": 1.0,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "link||37|Port syndicate|-1",
+       "kind": "link",
+       "item": "",
+       "target": 37,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.45,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "link||38|None|-1",
+       "kind": "link",
+       "item": "",
+       "target": 38,
+       "card": null,
+       "unit": -1,
+       "total": 1.56,
+       "first": 1.56,
+       "cash": 1.0,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "link||38|Port syndicate|-1",
+       "kind": "link",
+       "item": "",
+       "target": 38,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.45,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "link||39|None|-1",
+       "kind": "link",
+       "item": "",
+       "target": 39,
+       "card": null,
+       "unit": -1,
+       "total": 1.56,
+       "first": 1.56,
+       "cash": 1.0,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "link||39|Port syndicate|-1",
+       "kind": "link",
+       "item": "",
+       "target": 39,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.45,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "link||41|None|-1",
+       "kind": "link",
+       "item": "",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 1.56,
+       "first": 1.56,
+       "cash": 1.0,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "link||41|Port syndicate|-1",
+       "kind": "link",
+       "item": "",
+       "target": 41,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.45,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mobilize",
+   "item": "armor",
+   "sites": [
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "mobilize|armor|41|None|-1",
+       "kind": "mobilize",
+       "item": "armor",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 2.97,
+       "first": 2.97,
+       "cash": 0.9,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mobilize",
+   "item": "balanced",
+   "sites": [
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "mobilize|balanced|41|None|-1",
+       "kind": "mobilize",
+       "item": "balanced",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 2.97,
+       "first": 2.97,
+       "cash": 0.9,
+       "sector": "light",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mobilize",
+   "item": "cavalry",
+   "sites": [
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "mobilize|cavalry|41|None|-1",
+       "kind": "mobilize",
+       "item": "cavalry",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 2.97,
+       "first": 2.97,
+       "cash": 0.9,
+       "sector": "light",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mobilize",
+   "item": "guns",
+   "sites": [
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "mobilize|guns|41|None|-1",
+       "kind": "mobilize",
+       "item": "guns",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 2.97,
+       "first": 2.97,
+       "cash": 0.9,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mobilize",
+   "item": "line",
+   "sites": [
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "mobilize|line|41|None|-1",
+       "kind": "mobilize",
+       "item": "line",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 2.97,
+       "first": 2.97,
+       "cash": 0.9,
+       "sector": "light",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mobilize",
+   "item": "mobile",
+   "sites": [
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "mobilize|mobile|41|None|-1",
+       "kind": "mobilize",
+       "item": "mobile",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 2.97,
+       "first": 2.97,
+       "cash": 0.9,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mobilize",
+   "item": "rifles",
+   "sites": [
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "mobilize|rifles|41|None|-1",
+       "kind": "mobilize",
+       "item": "rifles",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 2.97,
+       "first": 2.97,
+       "cash": 0.9,
+       "sector": "light",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "mobilize",
+   "item": "siege",
+   "sites": [
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "mobilize|siege|41|None|-1",
+       "kind": "mobilize",
+       "item": "siege",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 2.97,
+       "first": 2.97,
+       "cash": 0.9,
+       "sector": "heavy",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "office",
+   "item": "",
+   "sites": [
+    {
+     "target": 24,
+     "variants": [
+      {
+       "id": "office||24|None|-1",
+       "kind": "office",
+       "item": "",
+       "target": 24,
+       "card": null,
+       "unit": -1,
+       "total": 1.75,
+       "first": 1.75,
+       "cash": 0.9,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "office||24|Port syndicate|-1",
+       "kind": "office",
+       "item": "",
+       "target": 24,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.3,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 36,
+     "variants": [
+      {
+       "id": "office||36|None|-1",
+       "kind": "office",
+       "item": "",
+       "target": 36,
+       "card": null,
+       "unit": -1,
+       "total": 1.56,
+       "first": 1.56,
+       "cash": 0.9,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "office||36|Port syndicate|-1",
+       "kind": "office",
+       "item": "",
+       "target": 36,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.3,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "office||39|None|-1",
+       "kind": "office",
+       "item": "",
+       "target": 39,
+       "card": null,
+       "unit": -1,
+       "total": 1.56,
+       "first": 1.56,
+       "cash": 0.9,
+       "sector": "naval",
+       "turns": 1
+      },
+      {
+       "id": "office||39|Port syndicate|-1",
+       "kind": "office",
+       "item": "",
+       "target": 39,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.25,
+       "first": 1.25,
+       "cash": 1.3,
+       "sector": "naval",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "research",
+   "item": "",
+   "sites": [
+    {
+     "target": 36,
+     "variants": [
+      {
+       "id": "research-cap|10|36|R&D Agricultural improvement|-1",
+       "kind": "research-cap",
+       "item": "10",
+       "target": 36,
+       "card": "R&D Agricultural improvement",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|11|36|R&D Port corridor|-1",
+       "kind": "research-cap",
+       "item": "11",
+       "target": 36,
+       "card": "R&D Port corridor",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|12|36|R&D Commercial district|-1",
+       "kind": "research-cap",
+       "item": "12",
+       "target": 36,
+       "card": "R&D Commercial district",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|13|36|R&D Precision workshop|-1",
+       "kind": "research-cap",
+       "item": "13",
+       "target": 36,
+       "card": "R&D Precision workshop",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|14|36|R&D Equipment assembly line|-1",
+       "kind": "research-cap",
+       "item": "14",
+       "target": 36,
+       "card": "R&D Equipment assembly line",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|15|36|R&D Irrigation works|-1",
+       "kind": "research-cap",
+       "item": "15",
+       "target": 36,
+       "card": "R&D Irrigation works",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|16|36|R&D Deep extraction works|-1",
+       "kind": "research-cap",
+       "item": "16",
+       "target": 36,
+       "card": "R&D Deep extraction works",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|17|36|R&D Ore beneficiation|-1",
+       "kind": "research-cap",
+       "item": "17",
+       "target": 36,
+       "card": "R&D Ore beneficiation",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|18|36|R&D Rail freight terminal|-1",
+       "kind": "research-cap",
+       "item": "18",
+       "target": 36,
+       "card": "R&D Rail freight terminal",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|19|36|R&D Port cargo terminal|-1",
+       "kind": "research-cap",
+       "item": "19",
+       "target": 36,
+       "card": "R&D Port cargo terminal",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|20|36|R&D Regional reserve depot|-1",
+       "kind": "research-cap",
+       "item": "20",
+       "target": 36,
+       "card": "R&D Regional reserve depot",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|21|36|R&D Dry dock|-1",
+       "kind": "research-cap",
+       "item": "21",
+       "target": 36,
+       "card": "R&D Dry dock",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|22|36|R&D Settlement bureau|-1",
+       "kind": "research-cap",
+       "item": "22",
+       "target": 36,
+       "card": "R&D Settlement bureau",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|23|36|R&D Engineering institute|-1",
+       "kind": "research-cap",
+       "item": "23",
+       "target": 36,
+       "card": "R&D Engineering institute",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|3|36|R&D Precision tools|-1",
+       "kind": "research-cap",
+       "item": "3",
+       "target": 36,
+       "card": "R&D Precision tools",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|4|36|R&D Modular process|-1",
+       "kind": "research-cap",
+       "item": "4",
+       "target": 36,
+       "card": "R&D Modular process",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|5|36|R&D Bioprocess|-1",
+       "kind": "research-cap",
+       "item": "5",
+       "target": 36,
+       "card": "R&D Bioprocess",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|6|36|R&D Rail corridor|-1",
+       "kind": "research-cap",
+       "item": "6",
+       "target": 36,
+       "card": "R&D Rail corridor",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|7|36|R&D Distributed depot|-1",
+       "kind": "research-cap",
+       "item": "7",
+       "target": 36,
+       "card": "R&D Distributed depot",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|8|36|R&D Mining complex|-1",
+       "kind": "research-cap",
+       "item": "8",
+       "target": 36,
+       "card": "R&D Mining complex",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      },
+      {
+       "id": "research-cap|9|36|R&D Oilfield complex|-1",
+       "kind": "research-cap",
+       "item": "9",
+       "target": 36,
+       "card": "R&D Oilfield complex",
+       "unit": -1,
+       "total": 2.4,
+       "first": 1.2,
+       "cash": 0.7,
+       "sector": "flex",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "reserve-plan",
+   "item": "",
+   "sites": [
+    {
+     "target": -1,
+     "variants": [
+      {
+       "id": "reserve-plan||-1|None|-1",
+       "kind": "reserve-plan",
+       "item": "",
+       "target": -1,
+       "card": null,
+       "unit": -1,
+       "total": 1.1,
+       "first": 1.1,
+       "cash": 0.1,
+       "sector": "flex",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "retrofit",
+   "item": "agro",
+   "sites": [
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "retrofit|agro|25|Agro process|-1",
+       "kind": "retrofit",
+       "item": "agro",
+       "target": 25,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 1.45,
+       "first": 0.72,
+       "cash": 0.65,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "retrofit|agro|26|Agro process|-1",
+       "kind": "retrofit",
+       "item": "agro",
+       "target": 26,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 1.45,
+       "first": 0.72,
+       "cash": 0.65,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "retrofit|agro|37|Agro process|-1",
+       "kind": "retrofit",
+       "item": "agro",
+       "target": 37,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 1.38,
+       "first": 0.69,
+       "cash": 0.65,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "retrofit|agro|38|Agro process|-1",
+       "kind": "retrofit",
+       "item": "agro",
+       "target": 38,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 1.38,
+       "first": 0.69,
+       "cash": 0.65,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "retrofit|agro|39|Agro process|-1",
+       "kind": "retrofit",
+       "item": "agro",
+       "target": 39,
+       "card": "Agro process",
+       "unit": -1,
+       "total": 1.38,
+       "first": 0.69,
+       "cash": 0.65,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "retrofit",
+   "item": "bioprocess",
+   "sites": [
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "retrofit|bioprocess|25|Bioprocess|-1",
+       "kind": "retrofit",
+       "item": "bioprocess",
+       "target": 25,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 1.73,
+       "first": 0.86,
+       "cash": 0.81,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "retrofit|bioprocess|26|Bioprocess|-1",
+       "kind": "retrofit",
+       "item": "bioprocess",
+       "target": 26,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 1.73,
+       "first": 0.86,
+       "cash": 0.81,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "retrofit|bioprocess|37|Bioprocess|-1",
+       "kind": "retrofit",
+       "item": "bioprocess",
+       "target": 37,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 1.55,
+       "first": 0.77,
+       "cash": 0.81,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "retrofit|bioprocess|38|Bioprocess|-1",
+       "kind": "retrofit",
+       "item": "bioprocess",
+       "target": 38,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 1.55,
+       "first": 0.77,
+       "cash": 0.81,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "retrofit|bioprocess|39|Bioprocess|-1",
+       "kind": "retrofit",
+       "item": "bioprocess",
+       "target": 39,
+       "card": "Bioprocess",
+       "unit": -1,
+       "total": 1.55,
+       "first": 0.77,
+       "cash": 0.81,
+       "sector": "agrarian",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "retrofit",
+   "item": "heavy",
+   "sites": [
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "retrofit|heavy|25|Heavy process|-1",
+       "kind": "retrofit",
+       "item": "heavy",
+       "target": 25,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 1.45,
+       "first": 0.72,
+       "cash": 0.65,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "retrofit|heavy|26|Heavy process|-1",
+       "kind": "retrofit",
+       "item": "heavy",
+       "target": 26,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 1.45,
+       "first": 0.72,
+       "cash": 0.65,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "retrofit|heavy|37|Heavy process|-1",
+       "kind": "retrofit",
+       "item": "heavy",
+       "target": 37,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 1.38,
+       "first": 0.69,
+       "cash": 0.65,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "retrofit|heavy|38|Heavy process|-1",
+       "kind": "retrofit",
+       "item": "heavy",
+       "target": 38,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 1.38,
+       "first": 0.69,
+       "cash": 0.65,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "retrofit|heavy|39|Heavy process|-1",
+       "kind": "retrofit",
+       "item": "heavy",
+       "target": 39,
+       "card": "Heavy process",
+       "unit": -1,
+       "total": 1.38,
+       "first": 0.69,
+       "cash": 0.65,
+       "sector": "heavy",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shipyard",
+   "item": "",
+   "sites": [
+    {
+     "target": 24,
+     "variants": [
+      {
+       "id": "shipyard||24|None|-1",
+       "kind": "shipyard",
+       "item": "",
+       "target": 24,
+       "card": null,
+       "unit": -1,
+       "total": 2.75,
+       "first": 1.38,
+       "cash": 0.9,
+       "sector": "naval",
+       "turns": 2
+      },
+      {
+       "id": "shipyard||24|Port syndicate|-1",
+       "kind": "shipyard",
+       "item": "",
+       "target": 24,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 2.03,
+       "first": 1.02,
+       "cash": 1.3,
+       "sector": "naval",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 36,
+     "variants": [
+      {
+       "id": "shipyard||36|None|-1",
+       "kind": "shipyard",
+       "item": "",
+       "target": 36,
+       "card": null,
+       "unit": -1,
+       "total": 2.5,
+       "first": 1.25,
+       "cash": 0.9,
+       "sector": "naval",
+       "turns": 2
+      },
+      {
+       "id": "shipyard||36|Port syndicate|-1",
+       "kind": "shipyard",
+       "item": "",
+       "target": 36,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.78,
+       "first": 0.89,
+       "cash": 1.3,
+       "sector": "naval",
+       "turns": 2
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "shipyard||39|None|-1",
+       "kind": "shipyard",
+       "item": "",
+       "target": 39,
+       "card": null,
+       "unit": -1,
+       "total": 2.44,
+       "first": 1.22,
+       "cash": 0.9,
+       "sector": "naval",
+       "turns": 2
+      },
+      {
+       "id": "shipyard||39|Port syndicate|-1",
+       "kind": "shipyard",
+       "item": "",
+       "target": 39,
+       "card": "Port syndicate",
+       "unit": -1,
+       "total": 1.73,
+       "first": 0.86,
+       "cash": 1.3,
+       "sector": "naval",
+       "turns": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "warehouse",
+   "item": "",
+   "sites": [
+    {
+     "target": 24,
+     "variants": [
+      {
+       "id": "warehouse||24|None|-1",
+       "kind": "warehouse",
+       "item": "",
+       "target": 24,
+       "card": null,
+       "unit": -1,
+       "total": 1.35,
+       "first": 1.35,
+       "cash": 1.0,
+       "sector": "civil",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 25,
+     "variants": [
+      {
+       "id": "warehouse||25|None|-1",
+       "kind": "warehouse",
+       "item": "",
+       "target": 25,
+       "card": null,
+       "unit": -1,
+       "total": 1.35,
+       "first": 1.35,
+       "cash": 1.0,
+       "sector": "civil",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 26,
+     "variants": [
+      {
+       "id": "warehouse||26|None|-1",
+       "kind": "warehouse",
+       "item": "",
+       "target": 26,
+       "card": null,
+       "unit": -1,
+       "total": 1.35,
+       "first": 1.35,
+       "cash": 1.0,
+       "sector": "civil",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 36,
+     "variants": [
+      {
+       "id": "warehouse||36|None|-1",
+       "kind": "warehouse",
+       "item": "",
+       "target": 36,
+       "card": null,
+       "unit": -1,
+       "total": 1.32,
+       "first": 1.32,
+       "cash": 1.0,
+       "sector": "civil",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 37,
+     "variants": [
+      {
+       "id": "warehouse||37|None|-1",
+       "kind": "warehouse",
+       "item": "",
+       "target": 37,
+       "card": null,
+       "unit": -1,
+       "total": 1.32,
+       "first": 1.32,
+       "cash": 1.0,
+       "sector": "civil",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 38,
+     "variants": [
+      {
+       "id": "warehouse||38|None|-1",
+       "kind": "warehouse",
+       "item": "",
+       "target": 38,
+       "card": null,
+       "unit": -1,
+       "total": 1.32,
+       "first": 1.32,
+       "cash": 1.0,
+       "sector": "civil",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 39,
+     "variants": [
+      {
+       "id": "warehouse||39|None|-1",
+       "kind": "warehouse",
+       "item": "",
+       "target": 39,
+       "card": null,
+       "unit": -1,
+       "total": 1.32,
+       "first": 1.32,
+       "cash": 1.0,
+       "sector": "civil",
+       "turns": 1
+      }
+     ]
+    },
+    {
+     "target": 41,
+     "variants": [
+      {
+       "id": "warehouse||41|None|-1",
+       "kind": "warehouse",
+       "item": "",
+       "target": 41,
+       "card": null,
+       "unit": -1,
+       "total": 1.32,
+       "first": 1.32,
+       "cash": 1.0,
+       "sector": "civil",
+       "turns": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

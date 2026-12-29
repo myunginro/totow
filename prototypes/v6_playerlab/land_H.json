@@ -1,0 +1,15 @@
+{
+  "5": [
+    "extract|oil|26|None|-1",
+    "facility|assembly|industry|standard|38|Equipment assembly line|-1",
+    "industry|standard|41|Industrial consortium|-1"
+  ],
+  "9": [
+    "extract|oil|26|None|-1",
+    "extract|oil|39|None|-1",
+    "extract|ore|38|None|-1"
+  ],
+  "13": [
+    "extract|oil|38|Oilfield complex|-1"
+  ]
+}

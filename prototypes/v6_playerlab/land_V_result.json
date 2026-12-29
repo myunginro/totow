@@ -1,0 +1,69 @@
+{
+ "mode": "V",
+ "scenario": "land",
+ "score": 36.42,
+ "rank": 4,
+ "power": 6.7,
+ "readiness": 1.11,
+ "last_power": 12.15,
+ "final_will": 0.66,
+ "sites": 6,
+ "known": [
+  "Heavy process",
+  "Motor process",
+  "Agro process",
+  "Precision tools"
+ ],
+ "assets": {
+  "24": [
+   "terminal"
+  ],
+  "25": [
+   "tools"
+  ],
+  "26": [
+   "terminal"
+  ],
+  "36": [
+   "terminal",
+   "tools"
+  ],
+  "37": [
+   "bureau",
+   "terminal"
+  ],
+  "38": [
+   "assembly"
+  ]
+ },
+ "realized": {
+  "5": [
+   "facility|assembly|industry|standard|38|Equipment assembly line|-1",
+   "extract|oil|26|None|-1"
+  ],
+  "9": [
+   "extract|oil|26|None|-1",
+   "extract|oil|39|None|-1",
+   "extract|ore|38|None|-1"
+  ],
+  "13": [
+   "extract|oil|26|None|-1"
+  ]
+ },
+ "requested": {
+  "5": [
+   "extract|oil|26|None|-1",
+   "facility|assembly|industry|standard|38|Equipment assembly line|-1"
+  ],
+  "9": [
+   "extract|oil|26|None|-1",
+   "extract|oil|39|None|-1",
+   "extract|ore|38|None|-1"
+  ],
+  "13": [
+   "extract|oil|26|None|-1"
+  ]
+ },
+ "capacity_residual": 1.9984014443252818e-15,
+ "stock_residual": 9.947598300641403e-14
+}

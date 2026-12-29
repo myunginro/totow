@@ -1,0 +1,22 @@
+{
+ "5": {
+  "actions": [
+   "industry|motor|0|Motor process|-1",
+   "extract|food|5|Land improvement|-1"
+  ],
+  "retention": "hold"
+ },
+ "6": {
+  "actions": [
+   "industry|modular|2|Modular process|-1"
+  ],
+  "retention": "release"
+ },
+ "7": {
+  "actions": [
+   "extract|oil|2|None|-1",
+   "warehouse||2|None|-1"
+  ],
+  "retention": "release"
+ }
+}

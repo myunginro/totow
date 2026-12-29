@@ -1,0 +1,17 @@
+{
+  "5": [
+    "extract|oil|24|None|-1",
+    "facility|dock|27|Dry dock|-1",
+    "industry|motor|25|Motor process|-1"
+  ],
+  "9": [
+    "extract|oil|27|None|-1",
+    "extract|oil|15|None|-1",
+    "extract|oil|17|None|-1"
+  ],
+  "13": [
+    "extract|ore|25|None|-1",
+    "shipyard||27|None|-1",
+    "reinforce||16|None|0"
+  ]
+}

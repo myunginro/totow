@@ -1,0 +1,16 @@
+{
+  "5": [
+    "extract|oil|26|None|-1",
+    "industry|standard|38|Industrial consortium|-1",
+    "industry|motor|39|Motor process|-1"
+  ],
+  "9": [
+    "extract|oil|26|None|-1",
+    "extract|oil|39|None|-1",
+    "extract|oil|38|None|-1"
+  ],
+  "13": [
+    "extract|oil|26|None|-1",
+    "extract|oil|38|None|-1"
+  ]
+}

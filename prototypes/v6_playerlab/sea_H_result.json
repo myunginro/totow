@@ -1,0 +1,63 @@
+{
+ "mode": "H",
+ "scenario": "sea",
+ "score": 30.02,
+ "rank": 3,
+ "power": 9.03,
+ "readiness": 3.77,
+ "last_power": 8.48,
+ "final_will": 0.33,
+ "sites": 10,
+ "known": [
+  "Heavy process",
+  "Motor process",
+  "Agro process"
+ ],
+ "assets": {
+  "24": [
+   "depot"
+  ],
+  "27": [
+   "terminal"
+  ],
+  "28": [
+   "terminal"
+  ]
+ },
+ "realized": {
+  "5": [
+   "extract|oil|24|None|-1",
+   "facility|depot|24|Regional reserve depot|-1",
+   "industry|motor|25|Motor process|-1"
+  ],
+  "9": [
+   "extract|oil|27|None|-1",
+   "extract|oil|15|None|-1",
+   "extract|oil|17|None|-1"
+  ],
+  "13": [
+   "extract|oil|14|None|-1",
+   "extract|oil|26|None|-1",
+   "link||25|Rail bond|-1"
+  ]
+ },
+ "requested": {
+  "5": [
+   "extract|oil|24|None|-1",
+   "facility|depot|24|Regional reserve depot|-1",
+   "industry|motor|25|Motor process|-1"
+  ],
+  "9": [
+   "extract|oil|27|None|-1",
+   "extract|oil|15|None|-1",
+   "extract|oil|17|None|-1"
+  ],
+  "13": [
+   "extract|oil|14|None|-1",
+   "extract|oil|26|None|-1",
+   "link||25|Rail bond|-1"
+  ]
+ },
+ "capacity_residual": 2.220446049250313e-15,
+ "stock_residual": 6.572520305780927e-14
+}

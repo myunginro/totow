@@ -1,0 +1,57 @@
+{
+ "mode": "V",
+ "scenario": "sea",
+ "score": 37.22,
+ "rank": 2,
+ "power": 10.36,
+ "readiness": 3.46,
+ "last_power": 11.13,
+ "final_will": 0.31,
+ "sites": 11,
+ "known": [
+  "Heavy process",
+  "Motor process",
+  "Agro process"
+ ],
+ "assets": {
+  "27": [
+   "dock"
+  ]
+ },
+ "realized": {
+  "5": [
+   "extract|oil|24|None|-1",
+   "facility|dock|27|Dry dock|-1",
+   "industry|motor|25|Motor process|-1"
+  ],
+  "9": [
+   "extract|oil|27|None|-1",
+   "extract|oil|15|None|-1",
+   "extract|oil|17|None|-1"
+  ],
+  "13": [
+   "extract|ore|25|None|-1",
+   "shipyard||27|None|-1",
+   "reinforce||16|None|0"
+  ]
+ },
+ "requested": {
+  "5": [
+   "extract|oil|24|None|-1",
+   "facility|dock|27|Dry dock|-1",
+   "industry|motor|25|Motor process|-1"
+  ],
+  "9": [
+   "extract|oil|27|None|-1",
+   "extract|oil|15|None|-1",
+   "extract|oil|17|None|-1"
+  ],
+  "13": [
+   "extract|ore|25|None|-1",
+   "shipyard||27|None|-1",
+   "reinforce||16|None|0"
+  ]
+ },
+ "capacity_residual": 2.6645352591003757e-15,
+ "stock_residual": 1.9539925233402755e-14
+}

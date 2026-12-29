@@ -1,0 +1,17 @@
+{
+  "5": [
+    "extract|oil|24|None|-1",
+    "facility|depot|24|Regional reserve depot|-1",
+    "industry|motor|25|Motor process|-1"
+  ],
+  "9": [
+    "extract|oil|27|None|-1",
+    "extract|oil|15|None|-1",
+    "extract|oil|17|None|-1"
+  ],
+  "13": [
+    "extract|oil|14|None|-1",
+    "extract|oil|26|None|-1",
+    "link||25|Rail bond|-1"
+  ]
+}

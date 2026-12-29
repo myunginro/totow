@@ -1,0 +1,46 @@
+{
+ "score": 17.54,
+ "rank": 2,
+ "mean_readiness": 0.81,
+ "known": [
+  "Heavy process",
+  "Motor process",
+  "Agro process",
+  "Rail corridor"
+ ],
+ "realized": {
+  "5": [
+   "industry|motor|0|Motor process|-1",
+   "extract|food|5|Land improvement|-1"
+  ],
+  "6": [
+   "industry|modular|2|Modular process|-1"
+  ],
+  "7": [
+   "extract|oil|2|None|-1",
+   "warehouse||2|None|-1"
+  ]
+ },
+ "retention": {
+  "5": {
+   "choice": "hold",
+   "available_next": "Modular process"
+  },
+  "6": {
+   "choice": "release",
+   "available_next": null
+  },
+  "7": {
+   "choice": "release",
+   "available_next": null
+  }
+ },
+ "assets": {
+  "1": [
+   "tools"
+  ],
+  "9": [
+   "institute"
+  ]
+ }
+}

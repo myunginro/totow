@@ -1,0 +1,54 @@
+{
+ "mode": "J",
+ "scenario": "sea",
+ "score": 38.66,
+ "rank": 2,
+ "power": 10.12,
+ "readiness": 3.01,
+ "last_power": 11.26,
+ "final_will": 0.34,
+ "sites": 11,
+ "known": [
+  "Heavy process",
+  "Motor process",
+  "Agro process",
+  "Precision tools"
+ ],
+ "assets": {},
+ "realized": {
+  "5": [
+   "extract|oil|24|None|-1",
+   "shipyard||15|Port syndicate|-1",
+   "industry|standard|25|Industrial consortium|-1"
+  ],
+  "9": [
+   "mobilize|rifles|27|Mobilization contract|-1",
+   "extract|oil|27|None|-1",
+   "industry|standard|17|Cash conservation|-1"
+  ],
+  "13": [
+   "extract|food|25|None|-1",
+   "extract|food|17|None|-1",
+   "link||25|None|-1"
+  ]
+ },
+ "requested": {
+  "5": [
+   "extract|oil|24|None|-1",
+   "shipyard||15|Port syndicate|-1",
+   "industry|standard|25|Industrial consortium|-1"
+  ],
+  "9": [
+   "mobilize|rifles|27|Mobilization contract|-1",
+   "extract|oil|27|None|-1",
+   "industry|standard|17|Cash conservation|-1"
+  ],
+  "13": [
+   "extract|food|25|None|-1",
+   "extract|food|17|None|-1",
+   "link||25|None|-1"
+  ]
+ },
+ "capacity_residual": 2.220446049250313e-15,
+ "stock_residual": 5.1514348342607263e-14
+}
