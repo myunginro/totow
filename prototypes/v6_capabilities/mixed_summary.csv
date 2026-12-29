@@ -1,0 +1,11 @@
+mode,other,developed,runs,swap,margin,win,starts,other_starts
+G_generic,A2_generic,False,12,0.5,-1.96765,0.5,20.33333,12.33333
+G_generic,A2_generic,True,12,0.5,3.28189,0.66667,27.91667,15.41667
+G_generic,C2_generic,False,12,0.5,-3.42435,0.25,20.75,15
+G_generic,C2_generic,True,12,0.5,-1.83973,0.41667,29.66667,17.25
+G_generic,G_elastic,False,12,0.5,0.5795,0.5,20.25,19.41667
+G_generic,G_elastic,True,12,0.5,2.61645,0.5,26.83333,29.41667
+G_generic,G_expertise,False,12,0.5,0.35456,0.5,19.83333,18
+G_generic,G_expertise,True,12,0.5,-0.69144,0.5,26.83333,30.91667
+G_generic,baseline,False,12,0.5,1.28434,0.58333,18.33333,0
+G_generic,baseline,True,12,0.5,-8.02529,0.5,28.25,0
