@@ -1,0 +1,2 @@
+[('pA_A', 6, 13, 13), ('pA_B', 6, 13, 13), ('pB_A', 6, 12, 12), ('pB_B', 6, 12, 12), ('pC_A', 6, 11, 10), ('pC_B', 6, 11, 10), ('multi_parallel', 20, 44, 44)]
+all seven exact replay passed

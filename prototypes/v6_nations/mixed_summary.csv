@@ -1,0 +1,4 @@
+mode,asym,shock,n,score,power,readiness,start_power,start_plants,start_short_oil,short_oil,short_food,short_ore,imports,exports,used,installs,rd,temp_near,menu,portfolio_family_share,partner_count,trade_concentration,cap_error,stock_error
+G,physical,none,32,25.5178,4.3145,2.74955,2.61919,3.3125,0.514,1.33123,1.42394,0.21591,1.23521,1.12427,0.0,0.0,2.125,0.0,24.61269,0.0,2.03125,0.67672,0.0,0.0
+V_plan,physical,none,32,24.88657,4.4068,2.7452,2.61919,3.3125,0.514,1.21797,1.46018,0.22944,1.26446,1.22758,3.65625,0.25,1.6875,0.24767,26.13164,0.63189,2.21875,0.68678,0.0,0.0
+fresh3,physical,none,32,24.7883,4.23243,2.70311,2.61919,3.3125,0.514,1.197,1.41769,0.17533,1.1934,1.34122,3.0625,0.34375,1.75,0.20794,26.46793,0.0,2.09375,0.6293,0.0,0.0

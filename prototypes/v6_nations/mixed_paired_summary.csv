@@ -1,0 +1,4 @@
+mode,opp,n,score,score_positive
+G,V_plan,4,1.79355,3
+G,fresh3,4,-1.11209,1
+V_plan,fresh3,4,0.2518,1

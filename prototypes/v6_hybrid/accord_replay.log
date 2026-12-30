@@ -1,0 +1,36 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_hybrid/accord_replay.py", line 65, in <module>
+    path,_,mids=qroute;bill=self.freight(route,path,con.buyer,con.seller,mids);total=con.price+sum(bill.values())
+    ^^^^^^
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_hybrid/accord_replay.py", line 58, in main
+    remain=con.qty;actual=0.;p=con.good
+  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_minimal/reference.py", line 238, in run_reference
+    s.resolve_orders(e,r)
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_hybrid/live.py", line 89, in resolve_orders
+    # Publish every independent private planning snapshot before any
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_acquisition/study.py", line 141, in resolve_orders
+    super().resolve_orders(e,r)
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_vertical/vertical.py", line 427, in resolve_orders
+    super().resolve_orders(e,r)
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_production/production.py", line 287, in resolve_orders
+    super().resolve_orders(e,r)
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_capabilities/capabilities.py", line 364, in resolve_orders
+    full=[self._plan(i,e,r,raw[i]) for i in range(self.c.actors)]
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_hybrid/hybrid_lab.py", line 96, in _plan
+    result=super()._plan(i,e,r,raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_acquisition/study.py", line 156, in _plan
+    result=super()._plan(i,e,r,raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_vertical/vertical.py", line 412, in _plan
+    chosen,starts,done,paid,cash=super()._plan(i,e,r,raw)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_decklab/lab.py", line 369, in _plan
+    self.phase_metrics(i,e,r,raw,variants,wallet,cash,reserved,eligible)
+  File "/workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_hybrid/live.py", line 69, in phase_metrics
+    if time.time()-start>360:raise TimeoutError(str(path))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: /workspace/scratch/a1dfbbff2a00/repo/prototypes/v6_hybrid/runs/accord_replay/r11_p3

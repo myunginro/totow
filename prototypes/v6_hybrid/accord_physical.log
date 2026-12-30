@@ -1,0 +1,76 @@
+{
+ "accords": {
+  "0": [
+   "oil:0:1:0.5:1.1:2",
+   "pact:0:1:2",
+   "oil:0:2:0.5:1.1:2",
+   "pact:0:2:2",
+   "oil:0:3:0.5:1.1:2",
+   "pact:0:3:2"
+  ],
+  "1": [
+   "oil:0:1:0.5:1.1:2",
+   "pact:0:1:2"
+  ],
+  "2": [
+   "oil:0:2:0.5:1.1:2",
+   "pact:0:2:2"
+  ],
+  "3": [
+   "oil:0:3:0.5:1.1:2",
+   "pact:0:3:2"
+  ]
+ },
+ "log": [
+  {
+   "term": "pact:0:1:2",
+   "status": "accepted",
+   "end": 13
+  },
+  {
+   "term": "pact:0:2:2",
+   "status": "accepted",
+   "end": 13
+  },
+  {
+   "term": "pact:0:3:2",
+   "status": "accepted",
+   "end": 13
+  },
+  {
+   "term": "oil:0:1:0.5:1.1:2",
+   "status": "rejected",
+   "reason": "no accessible route"
+  },
+  {
+   "term": "oil:0:2:0.5:1.1:2",
+   "status": "accepted",
+   "contract": 0,
+   "delivered": 1.0,
+   "promised": 1.0,
+   "price": 1.1,
+   "payment": 1.1
+  },
+  {
+   "term": "oil:0:3:0.5:1.1:2",
+   "status": "accepted",
+   "contract": 1,
+   "delivered": 1.0,
+   "promised": 1.0,
+   "price": 1.1,
+   "payment": 1.1
+  }
+ ],
+ "scores": [
+  36.64372098911248,
+  21.38779466181462,
+  32.802121021590494,
+  36.807073321665804
+ ],
+ "original": [
+  31.427035287669764,
+  21.38779466181462,
+  29.33459236514627,
+  27.389135565981967
+ ]
+}
