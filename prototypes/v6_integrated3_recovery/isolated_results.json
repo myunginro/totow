@@ -1,0 +1,78 @@
+{
+  "maintenance": {
+    "assertions": 665,
+    "cases": 90,
+    "sample": {
+      "proportional": [
+        {
+          "kind": "rifle",
+          "fit": 0.775,
+          "amount": 0.352
+        },
+        {
+          "kind": "engineer",
+          "fit": 0.775,
+          "amount": 0.088
+        },
+        {
+          "kind": "artillery",
+          "fit": 0.775,
+          "amount": 0.457
+        },
+        {
+          "kind": "armor",
+          "fit": 0.775,
+          "amount": 0.554
+        }
+      ],
+      "front": [
+        {
+          "kind": "rifle",
+          "fit": 1,
+          "amount": 0.703
+        },
+        {
+          "kind": "engineer",
+          "fit": 1,
+          "amount": 0.176
+        },
+        {
+          "kind": "artillery",
+          "fit": 0.677,
+          "amount": 0.258
+        },
+        {
+          "kind": "armor",
+          "fit": 0.677,
+          "amount": 0.313
+        }
+      ],
+      "heavy": [
+        {
+          "kind": "rifle",
+          "fit": 0.55,
+          "amount": 0
+        },
+        {
+          "kind": "engineer",
+          "fit": 0.55,
+          "amount": 0
+        },
+        {
+          "kind": "artillery",
+          "fit": 0.873,
+          "amount": 0.656
+        },
+        {
+          "kind": "armor",
+          "fit": 0.873,
+          "amount": 0.794
+        }
+      ]
+    }
+  },
+  "compact": {
+    "assertions": 289,
+    "thresholdCombinations": 36
+  }
+}
