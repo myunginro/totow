@@ -1,0 +1,11 @@
+test_all_campaigns (test_loop.Test.test_all_campaigns) ... ok
+test_denial_no_annex_and_counterclear (test_loop.Test.test_denial_no_annex_and_counterclear) ... ok
+test_dry_trade_no_state_change (test_loop.Test.test_dry_trade_no_state_change) ... ok
+test_limited_peace_preview_no_mutation (test_loop.Test.test_limited_peace_preview_no_mutation) ... ok
+test_replay (test_loop.Test.test_replay) ... ok
+test_reserve_is_actual_stock (test_loop.Test.test_reserve_is_actual_stock) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.826s
+
+OK
