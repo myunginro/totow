@@ -1,0 +1,542 @@
+{
+  "status": "existing catalogue export; baseline quote before location and mode modifiers, not final balance or fixed cost for all designs",
+  "designs": [
+    {
+      "id": 0,
+      "name": "Heavy process",
+      "family": "heavy",
+      "kind": "industry",
+      "item": "heavy",
+      "tier": 1,
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 1,
+      "name": "Motor process",
+      "family": "light",
+      "kind": "industry",
+      "item": "motor",
+      "tier": 1,
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Agro process",
+      "family": "agrarian",
+      "kind": "industry",
+      "item": "agro",
+      "tier": 1,
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Precision tools",
+      "family": "heavy",
+      "kind": "industry",
+      "item": "precision",
+      "tier": 2,
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Modular process",
+      "family": "light",
+      "kind": "industry",
+      "item": "modular",
+      "tier": 2,
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Bioprocess",
+      "family": "agrarian",
+      "kind": "industry",
+      "item": "bioprocess",
+      "tier": 2,
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Rail corridor",
+      "family": "civil",
+      "kind": "link",
+      "item": "",
+      "tier": 1,
+      "description": "Improve physical land connectivity.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 7,
+      "name": "Distributed depot",
+      "family": "civil",
+      "kind": "warehouse",
+      "item": "",
+      "tier": 1,
+      "description": "Expand local stock capacity, with real storage and route needs.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Mining complex",
+      "family": "heavy",
+      "kind": "extract",
+      "item": "ore",
+      "tier": 1,
+      "description": "Improve local extraction of ore from viable deposits.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 9,
+      "name": "Oilfield complex",
+      "family": "heavy",
+      "kind": "extract",
+      "item": "oil",
+      "tier": 1,
+      "description": "Improve local extraction of oil from viable deposits.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 10,
+      "name": "Agricultural improvement",
+      "family": "agrarian",
+      "kind": "extract",
+      "item": "food",
+      "tier": 1,
+      "description": "Improve local extraction of food from viable deposits.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 11,
+      "name": "Port corridor",
+      "family": "naval",
+      "kind": "link",
+      "item": "",
+      "tier": 1,
+      "description": "Improve physical sea connectivity.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 12,
+      "name": "Commercial district",
+      "family": "naval",
+      "kind": "office",
+      "item": "",
+      "tier": 1,
+      "description": "Develop a local commercial office; contractual shipments still require actual routes and surplus.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      }
+    },
+    {
+      "id": 13,
+      "name": "Precision workshop",
+      "family": "heavy",
+      "kind": "facility",
+      "item": "tools",
+      "tier": 2,
+      "description": "Works manufacture: use less paid capacity at a powered plant.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 3.1,
+        "cash": 0.9,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 14,
+      "name": "Equipment assembly line",
+      "family": "light",
+      "kind": "facility",
+      "item": "assembly",
+      "tier": 2,
+      "description": "Arms manufacture: lower paid capacity cost at a powered plant.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 3.0,
+        "cash": 0.9,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 15,
+      "name": "Irrigation works",
+      "family": "agrarian",
+      "kind": "facility",
+      "item": "irrigation",
+      "tier": 2,
+      "description": "Improve actual extraction of food from existing productive farmland.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 2.5,
+        "cash": 0.75,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 16,
+      "name": "Deep extraction works",
+      "family": "heavy",
+      "kind": "facility",
+      "item": "drilling",
+      "tier": 2,
+      "description": "Improve actual oil extraction at an existing producing site.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 3.0,
+        "cash": 0.9,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 17,
+      "name": "Ore beneficiation",
+      "family": "heavy",
+      "kind": "facility",
+      "item": "oreworks",
+      "tier": 2,
+      "description": "Improve existing ore extraction; no ore from empty land.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 2.8,
+        "cash": 0.8,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 18,
+      "name": "Rail freight terminal",
+      "family": "civil",
+      "kind": "facility",
+      "item": "terminal",
+      "tier": 2,
+      "description": "Increase capacity of adjacent land freight edges.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 2.7,
+        "cash": 0.85,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 19,
+      "name": "Port cargo terminal",
+      "family": "naval",
+      "kind": "facility",
+      "item": "port",
+      "tier": 2,
+      "description": "Increase capacity on adjacent sea freight edges.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 3.1,
+        "cash": 1.0,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 20,
+      "name": "Regional reserve depot",
+      "family": "civil",
+      "kind": "facility",
+      "item": "depot",
+      "tier": 2,
+      "description": "Expand local raw and manufactured reserve space.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 2.5,
+        "cash": 0.8,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 21,
+      "name": "Dry dock",
+      "family": "naval",
+      "kind": "facility",
+      "item": "dock",
+      "tier": 2,
+      "description": "Reduce paid naval manufacture costs at an active coastal plant.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 3.5,
+        "cash": 1.1,
+        "checkpoints": 3,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 22,
+      "name": "Settlement bureau",
+      "family": "civil",
+      "kind": "facility",
+      "item": "bureau",
+      "tier": 2,
+      "description": "Accelerate integration of one adjacent controlled territory per checkpoint.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 2.4,
+        "cash": 0.75,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    },
+    {
+      "id": 23,
+      "name": "Engineering institute",
+      "family": "rd",
+      "kind": "facility",
+      "item": "institute",
+      "tier": 2,
+      "description": "Allows paid R&D at a local institute; actual practice can lower cost.",
+      "directed_knowledge": {
+        "work": 2.4,
+        "checkpoints": 2
+      },
+      "specialist": {
+        "temporary_project_fee": 1.12,
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5
+      },
+      "base_project": {
+        "work": 2.8,
+        "cash": 0.9,
+        "checkpoints": 2,
+        "upkeep_cash": 0.1
+      }
+    }
+  ]
+}
