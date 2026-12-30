@@ -1,0 +1,22 @@
+test_restriction_only_spot_not_contract (test_bundles.TestBundles.test_restriction_only_spot_not_contract) ... ok
+test_selective_gateway_nodes (test_bundles.TestBundles.test_selective_gateway_nodes) ... ok
+test_paid_plan_preserves_existing_contract (test_bundles.TestBundles.test_paid_plan_preserves_existing_contract) ... ok
+test_reference_parity (test_bundles.TestBundles.test_reference_parity) ... ok
+test_forecast_immutable_and_replay (test_bundles.TestBundles.test_forecast_immutable_and_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 94.040s
+
+OK
+test_all_campaigns (test_bundles.TestBundles.test_all_campaigns) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.138s
+
+OK
+test_exposed_cut (test_bundles.TestBundles.test_exposed_cut) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.519s
+
+OK

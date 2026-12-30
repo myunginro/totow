@@ -1,0 +1,156 @@
+Total 168 max audit 1.4566126083082054e-13
+
+NORMAL A fixed
+R {'n': 4, 'flip': 0, 'clock': 0, 'captures': 26, 'compacts': 50, 'specials': 16, 'restrict': 0, 'power': 0.0, 'food': 0.0, 'trade': 0.0, 'spot': 0.0, 'ready': 0.0, 'will': 0.0, 'stocks': 0.0, 'groups': 0.0, 'short': 0.0, 'waste': 0.0, 'hops': 0.0, 'concentration': 0.0, 'mean_margin': 0.0, 'link_orders': 0}
+L {'n': 4, 'flip': 0, 'clock': 2, 'captures': 23, 'compacts': 33, 'specials': 14, 'restrict': 0, 'power': 0.0013, 'food': 0.003, 'trade': -0.1, 'spot': -0.1282, 'ready': 0.0018, 'will': 0.0008, 'stocks': -0.2627, 'groups': -0.1477, 'short': -0.0048, 'waste': -0.1973, 'hops': -0.2684, 'concentration': 0.0257, 'mean_margin': -0.7938, 'link_orders': -1}
+H {'n': 4, 'flip': 2, 'clock': 1, 'captures': 22, 'compacts': 65, 'specials': 13, 'restrict': 0, 'power': 0.2316, 'food': -0.0062, 'trade': -0.4602, 'spot': -0.4868, 'ready': -0.0313, 'will': -0.0112, 'stocks': -2.9537, 'groups': 27.1818, 'short': 0.0251, 'waste': 0.0693, 'hops': 1.6329, 'concentration': 0.0531, 'mean_margin': -1.9969, 'link_orders': -5}
+S {'n': 4, 'flip': 3, 'clock': 1, 'captures': 21, 'compacts': 73, 'specials': 14, 'restrict': 6, 'power': 0.2589, 'food': -0.0054, 'trade': -0.3896, 'spot': -0.4294, 'ready': -0.0337, 'will': -0.0107, 'stocks': -2.8992, 'groups': 27.2045, 'short': 0.0201, 'waste': -0.1869, 'hops': 1.6469, 'concentration': 0.0603, 'mean_margin': -1.8139, 'link_orders': -4.75}
+M {'n': 4, 'flip': 0, 'clock': 2, 'captures': 19, 'compacts': 46, 'specials': 8, 'restrict': 0, 'power': 0.2558, 'food': 0.0043, 'trade': -0.1886, 'spot': -0.2661, 'ready': -0.0577, 'will': 0.001, 'stocks': -1.8824, 'groups': 14.0909, 'short': 0.0682, 'waste': -0.2797, 'hops': 1.1776, 'concentration': 0.0946, 'mean_margin': -0.9392, 'link_orders': -2.25}
+N {'n': 4, 'flip': 1, 'clock': 2, 'captures': 14, 'compacts': 49, 'specials': 11, 'restrict': 12, 'power': 0.3042, 'food': 0.0025, 'trade': -0.2576, 'spot': -0.3318, 'ready': -0.0573, 'will': 0.0015, 'stocks': -2.0003, 'groups': 14.0455, 'short': 0.1254, 'waste': -0.6089, 'hops': 1.0906, 'concentration': 0.0289, 'mean_margin': -1.0495, 'link_orders': -3.75}
+
+NORMAL A adaptive
+R {'n': 4, 'flip': 0, 'clock': 0, 'captures': 25, 'compacts': 47, 'specials': 17, 'restrict': 0, 'power': 0.0, 'food': 0.0, 'trade': 0.0, 'spot': 0.0, 'ready': 0.0, 'will': 0.0, 'stocks': 0.0, 'groups': 0.0, 'short': 0.0, 'waste': 0.0, 'hops': 0.0, 'concentration': 0.0, 'mean_margin': 0.0, 'link_orders': 0}
+L {'n': 4, 'flip': 0, 'clock': 2, 'captures': 23, 'compacts': 33, 'specials': 14, 'restrict': 0, 'power': -0.0079, 'food': 0.0032, 'trade': -0.0011, 'spot': -0.0404, 'ready': 0.0022, 'will': 0.0011, 'stocks': -0.2242, 'groups': -0.2386, 'short': -0.0084, 'waste': -0.1301, 'hops': -0.2626, 'concentration': -0.0144, 'mean_margin': -0.6177, 'link_orders': -0.25}
+H {'n': 4, 'flip': 2, 'clock': 1, 'captures': 22, 'compacts': 65, 'specials': 12, 'restrict': 0, 'power': 0.2333, 'food': -0.0062, 'trade': -0.328, 'spot': -0.3865, 'ready': -0.0385, 'will': -0.0087, 'stocks': -2.9058, 'groups': 27.0795, 'short': 0.0201, 'waste': -0.0143, 'hops': 1.6439, 'concentration': 0.0183, 'mean_margin': -1.7884, 'link_orders': -3.75}
+S {'n': 4, 'flip': 3, 'clock': 1, 'captures': 21, 'compacts': 73, 'specials': 12, 'restrict': 7, 'power': 0.2556, 'food': -0.0061, 'trade': -0.3065, 'spot': -0.339, 'ready': -0.0392, 'will': -0.0087, 'stocks': -2.8666, 'groups': 27.1136, 'short': 0.0228, 'waste': -0.127, 'hops': 1.6822, 'concentration': 0.0238, 'mean_margin': -1.6128, 'link_orders': -3.75}
+M {'n': 4, 'flip': 0, 'clock': 2, 'captures': 19, 'compacts': 43, 'specials': 8, 'restrict': 0, 'power': 0.2485, 'food': 0.0046, 'trade': -0.0867, 'spot': -0.1681, 'ready': -0.0578, 'will': 0.0013, 'stocks': -1.8406, 'groups': 14.0, 'short': 0.0611, 'waste': -0.2465, 'hops': 1.1701, 'concentration': 0.0733, 'mean_margin': -0.7574, 'link_orders': -1.75}
+N {'n': 4, 'flip': 1, 'clock': 2, 'captures': 14, 'compacts': 45, 'specials': 11, 'restrict': 12, 'power': 0.2945, 'food': 0.0027, 'trade': -0.1705, 'spot': -0.2529, 'ready': -0.0572, 'will': 0.0015, 'stocks': -1.9626, 'groups': 13.9545, 'short': 0.1126, 'waste': -0.5444, 'hops': 1.1008, 'concentration': 0.0068, 'mean_margin': -0.8687, 'link_orders': -3.25}
+
+ADAPTIVE v FIXED A
+R {'n': 4, 'flip': 0, 'clock': 0, 'captures': 25, 'compacts': 47, 'specials': 17, 'restrict': 0, 'power': 0.0092, 'food': -0.0002, 'trade': -0.0989, 'spot': -0.0878, 'ready': -0.0004, 'will': -0.0003, 'stocks': -0.0385, 'groups': 0.0909, 'short': 0.0036, 'waste': -0.0673, 'hops': -0.0059, 'concentration': 0.0401, 'mean_margin': -0.1762, 'link_orders': -0.75}
+L {'n': 4, 'flip': 0, 'clock': 0, 'captures': 23, 'compacts': 33, 'specials': 14, 'restrict': 0, 'power': 0.0, 'food': 0.0, 'trade': 0.0, 'spot': 0.0, 'ready': 0.0, 'will': 0.0, 'stocks': 0.0, 'groups': 0.0, 'short': 0.0, 'waste': 0.0, 'hops': 0.0, 'concentration': 0.0, 'mean_margin': 0.0, 'link_orders': 0}
+H {'n': 4, 'flip': 0, 'clock': 0, 'captures': 22, 'compacts': 65, 'specials': 12, 'restrict': 0, 'power': 0.0108, 'food': -0.0001, 'trade': 0.0333, 'spot': 0.0124, 'ready': -0.0076, 'will': 0.0023, 'stocks': 0.0094, 'groups': -0.0114, 'short': -0.0014, 'waste': -0.1508, 'hops': 0.0051, 'concentration': 0.0053, 'mean_margin': 0.0324, 'link_orders': 0.5}
+S {'n': 4, 'flip': 0, 'clock': 0, 'captures': 21, 'compacts': 73, 'specials': 12, 'restrict': 7, 'power': 0.0059, 'food': -0.0009, 'trade': -0.0158, 'spot': 0.0025, 'ready': -0.006, 'will': 0.0016, 'stocks': -0.0059, 'groups': 0.0, 'short': 0.0063, 'waste': -0.0073, 'hops': 0.0294, 'concentration': 0.0036, 'mean_margin': 0.025, 'link_orders': 0.25}
+M {'n': 4, 'flip': 0, 'clock': 0, 'captures': 19, 'compacts': 43, 'specials': 8, 'restrict': 0, 'power': 0.0019, 'food': 0.0001, 'trade': 0.003, 'spot': 0.0102, 'ready': -0.0005, 'will': 0.0001, 'stocks': 0.0032, 'groups': 0.0, 'short': -0.0035, 'waste': -0.034, 'hops': -0.0134, 'concentration': 0.0188, 'mean_margin': 0.0057, 'link_orders': -0.25}
+N {'n': 4, 'flip': 0, 'clock': 0, 'captures': 14, 'compacts': 45, 'specials': 11, 'restrict': 12, 'power': -0.0006, 'food': 0.0, 'trade': -0.0118, 'spot': -0.0089, 'ready': -0.0003, 'will': -0.0003, 'stocks': -0.0008, 'groups': 0.0, 'short': -0.0091, 'waste': -0.0028, 'hops': 0.0043, 'concentration': 0.0181, 'mean_margin': 0.0047, 'link_orders': -0.25}
+
+NORMAL B fixed
+R {'n': 4, 'flip': 0, 'clock': 0, 'captures': 25, 'compacts': 52, 'specials': 19, 'restrict': 0, 'power': 0.0, 'food': 0.0, 'trade': 0.0, 'spot': 0.0, 'ready': 0.0, 'will': 0.0, 'stocks': 0.0, 'groups': 0.0, 'short': 0.0, 'waste': 0.0, 'hops': 0.0, 'concentration': 0.0, 'mean_margin': 0.0, 'link_orders': 0}
+L {'n': 4, 'flip': 1, 'clock': 2, 'captures': 23, 'compacts': 39, 'specials': 19, 'restrict': 0, 'power': 0.0088, 'food': 0.001, 'trade': -0.1633, 'spot': -0.1749, 'ready': -0.0015, 'will': 0.0018, 'stocks': -0.2428, 'groups': -0.0673, 'short': 0.0073, 'waste': 0.1366, 'hops': -0.0674, 'concentration': 0.0634, 'mean_margin': -0.3525, 'link_orders': 0.75}
+H {'n': 4, 'flip': 2, 'clock': 3, 'captures': 24, 'compacts': 70, 'specials': 12, 'restrict': 0, 'power': 0.2463, 'food': -0.0086, 'trade': -0.5739, 'spot': -0.5887, 'ready': -0.0331, 'will': -0.0094, 'stocks': -3.0133, 'groups': 27.4868, 'short': 0.0954, 'waste': 0.1173, 'hops': 1.5864, 'concentration': 0.1182, 'mean_margin': -1.422, 'link_orders': -4.25}
+S {'n': 4, 'flip': 3, 'clock': 2, 'captures': 23, 'compacts': 74, 'specials': 12, 'restrict': 6, 'power': 0.2754, 'food': -0.008, 'trade': -0.4669, 'spot': -0.5227, 'ready': -0.0359, 'will': -0.0095, 'stocks': -2.9667, 'groups': 27.4755, 'short': 0.0678, 'waste': -0.1973, 'hops': 1.5502, 'concentration': 0.0986, 'mean_margin': -1.3224, 'link_orders': -4.5}
+M {'n': 4, 'flip': 0, 'clock': 3, 'captures': 17, 'compacts': 47, 'specials': 10, 'restrict': 0, 'power': 0.2944, 'food': 0.0, 'trade': -0.3279, 'spot': -0.4132, 'ready': -0.0613, 'will': 0.0089, 'stocks': -1.8594, 'groups': 14.0227, 'short': 0.1319, 'waste': -0.5085, 'hops': 1.2725, 'concentration': 0.0948, 'mean_margin': -0.5591, 'link_orders': -2}
+N {'n': 4, 'flip': 1, 'clock': 3, 'captures': 15, 'compacts': 48, 'specials': 10, 'restrict': 10, 'power': 0.3134, 'food': 0.0003, 'trade': -0.3429, 'spot': -0.422, 'ready': -0.059, 'will': 0.007, 'stocks': -1.971, 'groups': 14.1856, 'short': 0.1792, 'waste': -0.6551, 'hops': 1.3933, 'concentration': 0.0458, 'mean_margin': -0.604, 'link_orders': -2.75}
+
+NORMAL B adaptive
+R {'n': 4, 'flip': 0, 'clock': 0, 'captures': 24, 'compacts': 46, 'specials': 21, 'restrict': 0, 'power': 0.0, 'food': 0.0, 'trade': 0.0, 'spot': 0.0, 'ready': 0.0, 'will': 0.0, 'stocks': 0.0, 'groups': 0.0, 'short': 0.0, 'waste': 0.0, 'hops': 0.0, 'concentration': 0.0, 'mean_margin': 0.0, 'link_orders': 0}
+L {'n': 4, 'flip': 1, 'clock': 2, 'captures': 24, 'compacts': 40, 'specials': 16, 'restrict': 0, 'power': 0.0045, 'food': 0.0022, 'trade': -0.0468, 'spot': -0.0858, 'ready': -0.0022, 'will': -0.0005, 'stocks': -0.1571, 'groups': -0.1651, 'short': -0.0001, 'waste': 0.044, 'hops': -0.0926, 'concentration': 0.052, 'mean_margin': -0.1751, 'link_orders': 1.75}
+H {'n': 4, 'flip': 2, 'clock': 3, 'captures': 24, 'compacts': 70, 'specials': 12, 'restrict': 0, 'power': 0.2436, 'food': -0.0101, 'trade': -0.4423, 'spot': -0.4841, 'ready': -0.0396, 'will': -0.0103, 'stocks': -2.9453, 'groups': 27.3845, 'short': 0.0851, 'waste': 0.0212, 'hops': 1.7314, 'concentration': 0.0643, 'mean_margin': -1.2192, 'link_orders': -3.25}
+S {'n': 4, 'flip': 3, 'clock': 2, 'captures': 23, 'compacts': 75, 'specials': 13, 'restrict': 6, 'power': 0.2658, 'food': -0.0078, 'trade': -0.3787, 'spot': -0.402, 'ready': -0.0404, 'will': -0.0069, 'stocks': -2.9067, 'groups': 27.3845, 'short': 0.0754, 'waste': -0.1082, 'hops': 1.5626, 'concentration': 0.0612, 'mean_margin': -1.1583, 'link_orders': -3.75}
+M {'n': 4, 'flip': 0, 'clock': 3, 'captures': 17, 'compacts': 47, 'specials': 10, 'restrict': 0, 'power': 0.291, 'food': -0.0004, 'trade': -0.2323, 'spot': -0.3139, 'ready': -0.0586, 'will': 0.006, 'stocks': -1.7987, 'groups': 13.9318, 'short': 0.1257, 'waste': -0.515, 'hops': 1.2309, 'concentration': 0.0646, 'mean_margin': -0.3581, 'link_orders': -1}
+N {'n': 4, 'flip': 1, 'clock': 3, 'captures': 15, 'compacts': 44, 'specials': 10, 'restrict': 10, 'power': 0.3076, 'food': 0.0003, 'trade': -0.2474, 'spot': -0.3121, 'ready': -0.0599, 'will': 0.0053, 'stocks': -1.9146, 'groups': 14.0947, 'short': 0.1664, 'waste': -0.6448, 'hops': 1.3715, 'concentration': 0.0231, 'mean_margin': -0.4353, 'link_orders': -2.25}
+
+ADAPTIVE v FIXED B
+R {'n': 4, 'flip': 0, 'clock': 0, 'captures': 24, 'compacts': 46, 'specials': 21, 'restrict': 0, 'power': 0.0035, 'food': -0.0, 'trade': -0.1362, 'spot': -0.1372, 'ready': 0.0007, 'will': 0.0018, 'stocks': -0.0548, 'groups': 0.0978, 'short': 0.0043, 'waste': -0.0053, 'hops': 0.0222, 'concentration': 0.0353, 'mean_margin': -0.1758, 'link_orders': -0.75}
+L {'n': 4, 'flip': 0, 'clock': 0, 'captures': 24, 'compacts': 40, 'specials': 16, 'restrict': 0, 'power': -0.0032, 'food': 0.0011, 'trade': -0.0174, 'spot': -0.0446, 'ready': 0.0, 'will': -0.0006, 'stocks': 0.0419, 'groups': 0.0, 'short': -0.0029, 'waste': -0.1009, 'hops': -0.0138, 'concentration': 0.0234, 'mean_margin': 0.0012, 'link_orders': 0}
+H {'n': 4, 'flip': 1, 'clock': 0, 'captures': 24, 'compacts': 70, 'specials': 12, 'restrict': 0, 'power': -0.0072, 'food': -0.0018, 'trade': 0.0238, 'spot': -0.0151, 'ready': -0.0054, 'will': -0.0013, 'stocks': 0.0126, 'groups': -0.0114, 'short': 0.0056, 'waste': -0.1027, 'hops': 0.1296, 'concentration': -0.0007, 'mean_margin': 0.059, 'link_orders': 0.75}
+S {'n': 4, 'flip': 0, 'clock': 0, 'captures': 23, 'compacts': 75, 'specials': 13, 'restrict': 6, 'power': -0.0042, 'food': 0.0002, 'trade': -0.0213, 'spot': 0.005, 'ready': -0.0038, 'will': 0.0038, 'stocks': 0.0007, 'groups': 0.0, 'short': 0.0136, 'waste': 0.0687, 'hops': 0.0337, 'concentration': 0.0057, 'mean_margin': -0.0057, 'link_orders': 0}
+M {'n': 4, 'flip': 0, 'clock': 0, 'captures': 17, 'compacts': 47, 'specials': 10, 'restrict': 0, 'power': 0.0019, 'food': -0.0005, 'trade': -0.0139, 'spot': -0.0163, 'ready': 0.0033, 'will': -0.0016, 'stocks': 0.0015, 'groups': 0.0, 'short': -0.0002, 'waste': -0.027, 'hops': -0.0204, 'concentration': 0.0128, 'mean_margin': 0.0312, 'link_orders': 0.25}
+N {'n': 4, 'flip': 0, 'clock': 0, 'captures': 15, 'compacts': 44, 'specials': 10, 'restrict': 10, 'power': -0.0004, 'food': -0.0, 'trade': -0.014, 'spot': -0.0057, 'ready': -0.0003, 'will': -0.0005, 'stocks': -0.0029, 'groups': 0.0, 'short': -0.0068, 'waste': -0.0102, 'hops': -0.0005, 'concentration': 0.0203, 'mean_margin': -0.0011, 'link_orders': -0.25}
+
+ISOLATED PAIRS normal adaptive
+L R A {'n': 4, 'flip': 0, 'clock': 2, 'captures': 23, 'compacts': 33, 'specials': 14, 'restrict': 0, 'power': -0.0079, 'food': 0.0032, 'trade': -0.0011, 'spot': -0.0404, 'ready': 0.0022, 'will': 0.0011, 'stocks': -0.2242, 'groups': -0.2386, 'short': -0.0084, 'waste': -0.1301, 'hops': -0.2626, 'concentration': -0.0144, 'mean_margin': -0.6177, 'link_orders': -0.25}
+L R B {'n': 4, 'flip': 1, 'clock': 2, 'captures': 24, 'compacts': 40, 'specials': 16, 'restrict': 0, 'power': 0.0045, 'food': 0.0022, 'trade': -0.0468, 'spot': -0.0858, 'ready': -0.0022, 'will': -0.0005, 'stocks': -0.1571, 'groups': -0.1651, 'short': -0.0001, 'waste': 0.044, 'hops': -0.0926, 'concentration': 0.052, 'mean_margin': -0.1751, 'link_orders': 1.75}
+H L A {'n': 4, 'flip': 2, 'clock': 2, 'captures': 22, 'compacts': 65, 'specials': 12, 'restrict': 0, 'power': 0.2542, 'food': -0.0094, 'trade': -0.3135, 'spot': -0.3328, 'ready': -0.0404, 'will': -0.0083, 'stocks': -2.6897, 'groups': 27.5417, 'short': 0.0248, 'waste': 0.0008, 'hops': 1.8916, 'concentration': 0.0304, 'mean_margin': -1.24, 'link_orders': -3}
+H L B {'n': 4, 'flip': 1, 'clock': 3, 'captures': 24, 'compacts': 70, 'specials': 12, 'restrict': 0, 'power': 0.2626, 'food': -0.013, 'trade': -0.4021, 'spot': -0.4026, 'ready': -0.0373, 'will': -0.0083, 'stocks': -2.7774, 'groups': 27.6189, 'short': 0.0832, 'waste': -0.0471, 'hops': 1.827, 'concentration': 0.0049, 'mean_margin': -1.0936, 'link_orders': -5}
+M L A {'n': 4, 'flip': 0, 'clock': 3, 'captures': 19, 'compacts': 43, 'specials': 8, 'restrict': 0, 'power': 0.2524, 'food': 0.0016, 'trade': -0.079, 'spot': -0.0991, 'ready': -0.0601, 'will': 0.0002, 'stocks': -1.5909, 'groups': 14.3991, 'short': 0.0627, 'waste': -0.2144, 'hops': 1.4483, 'concentration': 0.073, 'mean_margin': -0.1266, 'link_orders': -2.75}
+M L B {'n': 4, 'flip': 1, 'clock': 4, 'captures': 17, 'compacts': 47, 'specials': 10, 'restrict': 0, 'power': 0.3021, 'food': -0.0031, 'trade': -0.1698, 'spot': -0.2077, 'ready': -0.0584, 'will': 0.005, 'stocks': -1.6627, 'groups': 14.1364, 'short': 0.1301, 'waste': -0.4962, 'hops': 1.2938, 'concentration': 0.0244, 'mean_margin': -0.264, 'link_orders': -2.75}
+S H A {'n': 4, 'flip': 2, 'clock': 0, 'captures': 21, 'compacts': 73, 'specials': 12, 'restrict': 7, 'power': 0.0228, 'food': -0.0, 'trade': 0.0148, 'spot': 0.0406, 'ready': 0.0011, 'will': -0.0001, 'stocks': 0.0384, 'groups': 0.0341, 'short': 0.0033, 'waste': -0.1055, 'hops': 0.0463, 'concentration': 0.008, 'mean_margin': 0.1735, 'link_orders': 0}
+S H B {'n': 4, 'flip': 1, 'clock': 1, 'captures': 23, 'compacts': 75, 'specials': 13, 'restrict': 6, 'power': 0.0225, 'food': 0.0026, 'trade': 0.0656, 'spot': 0.0841, 'ready': -0.0006, 'will': 0.0035, 'stocks': 0.0385, 'groups': -0.0, 'short': -0.0099, 'waste': -0.1384, 'hops': -0.1587, 'concentration': -0.0071, 'mean_margin': 0.0609, 'link_orders': -0.5}
+N M A {'n': 4, 'flip': 1, 'clock': 0, 'captures': 14, 'compacts': 45, 'specials': 11, 'restrict': 12, 'power': 0.059, 'food': -0.0028, 'trade': -0.0046, 'spot': -0.0583, 'ready': 0.0006, 'will': -0.0022, 'stocks': -0.1447, 'groups': 0.0009, 'short': 0.0475, 'waste': -0.4202, 'hops': -0.1142, 'concentration': -0.0527, 'mean_margin': -0.1409, 'link_orders': -1.5}
+N M B {'n': 4, 'flip': 1, 'clock': 1, 'captures': 15, 'compacts': 44, 'specials': 10, 'restrict': 10, 'power': 0.0228, 'food': 0.0014, 'trade': 0.0064, 'spot': 0.0221, 'ready': -0.0001, 'will': 0.0006, 'stocks': -0.1068, 'groups': 0.0114, 'short': 0.0292, 'waste': -0.2054, 'hops': 0.064, 'concentration': -0.0306, 'mean_margin': -0.0623, 'link_orders': -1.25}
+M H A {'n': 4, 'flip': 2, 'clock': 2, 'captures': 19, 'compacts': 43, 'specials': 8, 'restrict': 0, 'power': 0.0003, 'food': 0.0108, 'trade': 0.2212, 'spot': 0.2108, 'ready': -0.0202, 'will': 0.0086, 'stocks': 1.0929, 'groups': -13.1951, 'short': 0.039, 'waste': -0.1787, 'hops': -0.4599, 'concentration': 0.0499, 'mean_margin': 1.113, 'link_orders': 0.5}
+M H B {'n': 4, 'flip': 2, 'clock': 2, 'captures': 17, 'compacts': 47, 'specials': 10, 'restrict': 0, 'power': 0.0477, 'food': 0.0097, 'trade': 0.1635, 'spot': 0.1435, 'ready': -0.02, 'will': 0.0153, 'stocks': 1.1199, 'groups': -13.1448, 'short': 0.0588, 'waste': -0.3836, 'hops': -0.5303, 'concentration': 0.0151, 'mean_margin': 0.6947, 'link_orders': 2.75}
+
+CUT actor0 mean R17-19 power/import changes relative own no cut; pairs A/B pooled
+R 4 0.0 0.0 0
+L 4 0.0394 -0.0213 0
+H 4 0.0054 -0.2461 1
+S 4 0.0 -0.2461 0
+M 4 0.0 0.0 0
+N 4 0.0 -0.1649 0
+
+G control adaptive same bundle A/B pooled
+R {'n': 4, 'flip': 1, 'clock': 1, 'captures': 25, 'compacts': 34, 'specials': 0, 'restrict': 0, 'power': -0.1694, 'food': -0.0018, 'trade': -0.412, 'spot': -0.4494, 'ready': -0.0071, 'will': -0.0087, 'stocks': -0.1, 'groups': -0.1591, 'short': 0.0014, 'waste': 0.8341, 'hops': 0.1113, 'concentration': -0.0181, 'mean_margin': -0.573, 'link_orders': 0}
+L {'n': 4, 'flip': 0, 'clock': 2, 'captures': 24, 'compacts': 38, 'specials': 0, 'restrict': 0, 'power': -0.0107, 'food': -0.003, 'trade': -0.3124, 'spot': -0.2692, 'ready': 0.0007, 'will': -0.0014, 'stocks': -0.4605, 'groups': 0.25, 'short': -0.0083, 'waste': 0.3302, 'hops': 0.099, 'concentration': -0.0027, 'mean_margin': -0.2295, 'link_orders': -2.5}
+H {'n': 4, 'flip': 3, 'clock': 0, 'captures': 21, 'compacts': 81, 'specials': 0, 'restrict': 0, 'power': 0.0822, 'food': 0.0078, 'trade': 0.0198, 'spot': -0.0311, 'ready': 0.0084, 'will': 0.021, 'stocks': -0.2551, 'groups': 0.3636, 'short': 0.1376, 'waste': -0.1506, 'hops': -0.0314, 'concentration': 0.0303, 'mean_margin': -0.0438, 'link_orders': -2}
+S {'n': 4, 'flip': 1, 'clock': 1, 'captures': 21, 'compacts': 101, 'specials': 0, 'restrict': 7, 'power': -0.0311, 'food': 0.0065, 'trade': -0.0419, 'spot': -0.1112, 'ready': 0.0147, 'will': 0.0179, 'stocks': -0.4861, 'groups': 0.3182, 'short': 0.1969, 'waste': 0.2696, 'hops': 0.0924, 'concentration': 0.0227, 'mean_margin': -0.3053, 'link_orders': -0.25}
+M {'n': 4, 'flip': 0, 'clock': 0, 'captures': 24, 'compacts': 55, 'specials': 0, 'restrict': 0, 'power': -0.0152, 'food': 0.0009, 'trade': -0.0552, 'spot': -0.0205, 'ready': 0.0006, 'will': -0.0064, 'stocks': 0.0675, 'groups': 0.0795, 'short': 0.0086, 'waste': 0.0377, 'hops': 0.0575, 'concentration': -0.0051, 'mean_margin': 0.044, 'link_orders': 0.25}
+N {'n': 4, 'flip': 1, 'clock': 0, 'captures': 24, 'compacts': 59, 'specials': 0, 'restrict': 13, 'power': 0.0074, 'food': 0.0, 'trade': -0.0714, 'spot': -0.0151, 'ready': 0.0, 'will': 0.0012, 'stocks': 0.1196, 'groups': 0.0114, 'short': -0.0191, 'waste': -0.2456, 'hops': 0.0691, 'concentration': 0.0019, 'mean_margin': 0.1421, 'link_orders': 0.75}
+
+Forecasts in normal adaptive hybrid (paid link same site/current checkpoint as proxy)
+R quotes 109 positive 6 changed physical output or trade cash 60 same-site paid 2 orders 125
+L quotes 132 positive 2 changed physical output or trade cash 63 same-site paid 0 orders 143
+H quotes 166 positive 2 changed physical output or trade cash 65 same-site paid 0 orders 106
+S quotes 163 positive 2 changed physical output or trade cash 64 same-site paid 0 orders 100
+M quotes 143 positive 0 changed physical output or trade cash 52 same-site paid 0 orders 113
+N quotes 150 positive 0 changed physical output or trade cash 57 same-site paid 0 orders 102
+
+Restrict episodes and actual previous 3 vs next 3 affected spot quantity, not a causal counterfactual
+[751, 'developed', 'A', 'S'] 4 1 maneuver 3 commercial oil 4.023 0 0.6
+[751, 'developed', 'A', 'S'] 16 2 expansion 1 maneuver ore 1.423 0 0.6
+[751, 'developed', 'B', 'S'] 4 1 maneuver 3 commercial oil 4.023 0 0.6
+[751, 'developed', 'B', 'S'] 16 2 expansion 1 maneuver ore 1.423 0 0.6
+[752, 'island_asym', 'A', 'S'] 8 1 expansion 2 commercial oil 0.416 0 0.0
+[752, 'island_asym', 'B', 'S'] 8 1 expansion 2 commercial oil 0.416 0 0.0
+[753, 'maritime', 'A', 'S'] 9 4 fortress 3 industrial ore 0.694 0 1.8
+[753, 'maritime', 'A', 'S'] 21 4 fortress 0 expansion ore 0.559 0 0
+[753, 'maritime', 'B', 'S'] 9 4 fortress 3 industrial ore 0.694 0 1.8
+[753, 'maritime', 'B', 'S'] 20 4 fortress 0 expansion ore 1.013 0 0
+[754, 'eight', 'A', 'S'] 19 0 commercial 7 siege ore 0.456 0 0
+[754, 'eight', 'A', 'S'] 23 7 siege 2 industrial ore 0.668 0 0
+[754, 'eight', 'B', 'S'] 17 5 expansion 4 maneuver oil 1.535 0 0.693
+[751, 'developed', 'A', 'N'] 4 1 maneuver 3 commercial oil 4.623 0 0.6
+[751, 'developed', 'A', 'N'] 18 3 commercial 1 maneuver ore 2.215 0 0
+[751, 'developed', 'B', 'N'] 4 1 maneuver 3 commercial oil 4.623 0 0.6
+[751, 'developed', 'B', 'N'] 17 3 commercial 1 maneuver ore 1.302 0 0
+[752, 'island_asym', 'A', 'N'] 20 3 siege 1 expansion ore 0.936 0 0
+[752, 'island_asym', 'A', 'N'] 21 0 maneuver 1 expansion ore 0.941 0 0
+[753, 'maritime', 'A', 'N'] 9 4 fortress 3 industrial ore 0.995 0 1.281
+[753, 'maritime', 'A', 'N'] 16 0 expansion 3 industrial ore 0.457 0 0
+[753, 'maritime', 'A', 'N'] 16 4 fortress 3 industrial ore 2.126 0 0.6
+[753, 'maritime', 'A', 'N'] 17 2 siege 3 industrial ore 0.592 0 0
+[753, 'maritime', 'A', 'N'] 21 4 fortress 3 industrial ore 0.494 0 0
+[753, 'maritime', 'B', 'N'] 9 4 fortress 3 industrial ore 0.995 0 1.281
+[753, 'maritime', 'B', 'N'] 16 0 expansion 3 industrial ore 0.457 0 0
+[753, 'maritime', 'B', 'N'] 16 4 fortress 3 industrial ore 2.126 0 0.6
+[753, 'maritime', 'B', 'N'] 17 2 siege 3 industrial ore 0.592 0 0
+[753, 'maritime', 'B', 'N'] 20 4 fortress 3 industrial ore 0.436 0 1.2
+[754, 'eight', 'A', 'N'] 7 5 expansion 4 maneuver oil 1.625 0 0
+[754, 'eight', 'A', 'N'] 15 5 expansion 2 industrial oil 1.37 0 0
+[754, 'eight', 'A', 'N'] 23 4 maneuver 2 industrial ore 1.567 0 1.775
+[754, 'eight', 'B', 'N'] 7 5 expansion 4 maneuver oil 1.625 0 0
+[754, 'eight', 'B', 'N'] 15 5 expansion 2 industrial oil 1.37 0 0
+[754, 'eight', 'B', 'N'] 23 4 maneuver 2 industrial ore 1.327 0 0
+
+Role-linked common-end standing delta vs same R, normal adaptive hybrid (not independent)
+L {'fortress': (6, 0.878), 'maneuver': (8, -1.246), 'expansion': (8, 0.369), 'commercial': (10, 1.019), 'siege': (8, 0.939), 'industrial': (4, -3.988)}
+H {'fortress': (6, 3.616), 'maneuver': (8, -0.441), 'expansion': (8, 0.82), 'commercial': (10, 0.646), 'siege': (8, -0.75), 'industrial': (4, -6.295)}
+S {'fortress': (6, 2.441), 'maneuver': (8, -0.673), 'expansion': (8, 2.029), 'commercial': (10, 0.344), 'siege': (8, -0.281), 'industrial': (4, -6.673)}
+M {'fortress': (6, 0.072), 'maneuver': (8, -0.831), 'expansion': (8, 2.59), 'commercial': (10, -0.523), 'siege': (8, -0.664), 'industrial': (4, -0.991)}
+N {'fortress': (6, 0.144), 'maneuver': (8, -2.243), 'expansion': (8, 3.703), 'commercial': (10, -0.48), 'siege': (8, -0.096), 'industrial': (4, -1.744)}
+
+EXPOSURE-TARGETED CUT, matched own no cut (actor selected using R14-16 exposure only)
+R 4 of 4 prior exposure, power, imports, margin deltas 1.8979 -0.4846 -1.5319 -0.0968 flip 0
+L 4 of 4 prior exposure, power, imports, margin deltas 0.4763 -0.2425 -0.8834 0.3699 flip 0
+H 2 of 4 prior exposure, power, imports, margin deltas 1.4114 -0.7237 -0.5933 0.7875 flip 1
+S 3 of 4 prior exposure, power, imports, margin deltas 0.7186 -0.0226 -0.5145 -0.6268 flip 0
+M 4 of 4 prior exposure, power, imports, margin deltas 0.9963 -0.3465 -1.8954 0.156 flip 0
+N 4 of 4 prior exposure, power, imports, margin deltas 1.336 -0.0062 -1.1272 0.8409 flip 0
+
+FIRST PAID RESTRICTION vs matched no-option sibling (matched opening, ensuing policy trajectories)
+[751, 'developed', 'A', 'S'] 4 1 3 oil prefix True power [0.0, 0.0] imports [0.0, 0.0] gold [1.533, 0.0] seller margin delta -9.49 winner 1 -> 2
+[751, 'developed', 'B', 'S'] 4 1 3 oil prefix True power [0.0, 0.0] imports [0.0, 0.0] gold [1.533, 0.0] seller margin delta -4.44 winner 1 -> 2
+[752, 'island_asym', 'A', 'S'] 8 1 2 oil prefix True power [0.0, 0.0] imports [0.0, 0.0] gold [-1.91, 0.0] seller margin delta 0.0 winner 2 -> 2
+[752, 'island_asym', 'B', 'S'] 8 1 2 oil prefix True power [0.0, 0.0] imports [0.0, 0.0] gold [-1.556, 0.0] seller margin delta 1.17 winner 2 -> 2
+[753, 'maritime', 'A', 'S'] 9 4 3 ore prefix True power [0.0, 0.0] imports [0.0, -0.016] gold [1.143, 0.01] seller margin delta -1.55 winner 0 -> 2
+[753, 'maritime', 'B', 'S'] 9 4 3 ore prefix True power [0.0, 0.0] imports [0.0, -0.016] gold [1.143, 0.01] seller margin delta -3.29 winner 2 -> 2
+[754, 'eight', 'A', 'S'] 19 0 7 ore prefix True power [0.0, -0.0] imports [-0.075, -0.0] gold [-0.175, 0.001] seller margin delta 1.52 winner 2 -> 2
+[754, 'eight', 'B', 'S'] 17 5 4 oil prefix True power [0.0, -0.136] imports [0.0, -0.06] gold [2.601, 0.048] seller margin delta -0.01 winner 2 -> 2
+[751, 'developed', 'A', 'N'] 4 1 3 oil prefix True power [0.0, -0.134] imports [0.0, -0.091] gold [1.192, -0.055] seller margin delta -9.99 winner 1 -> 2
+[751, 'developed', 'B', 'N'] 4 1 3 oil prefix True power [0.0, -0.134] imports [0.0, -0.091] gold [1.192, -0.055] seller margin delta -6.15 winner 1 -> 2
+[752, 'island_asym', 'A', 'N'] 20 3 1 ore prefix True power [-0.233, 0.0] imports [0.016, -0.63] gold [-0.779, 0.98] seller margin delta -0.14 winner 1 -> 1
+[753, 'maritime', 'A', 'N'] 9 4 3 ore prefix True power [0.0, 0.0] imports [0.0, 0.0] gold [0.167, -0.0] seller margin delta 0.23 winner 3 -> 3
+[753, 'maritime', 'B', 'N'] 9 4 3 ore prefix True power [0.0, 0.0] imports [0.0, 0.0] gold [0.167, -0.0] seller margin delta 0.05 winner 3 -> 3
+[754, 'eight', 'A', 'N'] 7 5 4 oil prefix True power [0.0, -0.383] imports [0.142, -0.556] gold [-1.418, 0.18] seller margin delta 0.76 winner 2 -> 2
+[754, 'eight', 'B', 'N'] 7 5 4 oil prefix True power [0.0, -0.383] imports [0.142, -0.556] gold [-1.418, 0.18] seller margin delta 0.06 winner 2 -> 2
