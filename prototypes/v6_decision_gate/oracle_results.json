@@ -1,0 +1,578 @@
+{
+  "assertions": 30,
+  "records": [
+    {
+      "case": "importer",
+      "policy": "expected",
+      "selected": "reserve",
+      "plans": [
+        {
+          "id": "reserve",
+          "margins": [
+            3,
+            2,
+            -2
+          ],
+          "expected": 1.5,
+          "worst": -2,
+          "maxRegret": 2,
+          "utility": 1.5
+        },
+        {
+          "id": "refit",
+          "margins": [
+            2,
+            1,
+            -1
+          ],
+          "expected": 1,
+          "worst": -1,
+          "maxRegret": 3,
+          "utility": 1
+        },
+        {
+          "id": "firm",
+          "margins": [
+            5,
+            -8,
+            -3
+          ],
+          "expected": -0.25,
+          "worst": -8,
+          "maxRegret": 10,
+          "utility": -0.25
+        },
+        {
+          "id": "capture",
+          "margins": [
+            -2,
+            -10,
+            -11
+          ],
+          "expected": -6.25,
+          "worst": -11,
+          "maxRegret": 12,
+          "utility": -6.25
+        }
+      ]
+    },
+    {
+      "case": "importer",
+      "policy": "downside",
+      "selected": "reserve",
+      "plans": [
+        {
+          "id": "reserve",
+          "margins": [
+            3,
+            2,
+            -2
+          ],
+          "expected": 1.5,
+          "worst": -2,
+          "maxRegret": 2,
+          "utility": 0.625
+        },
+        {
+          "id": "refit",
+          "margins": [
+            2,
+            1,
+            -1
+          ],
+          "expected": 1,
+          "worst": -1,
+          "maxRegret": 3,
+          "utility": 0.5
+        },
+        {
+          "id": "firm",
+          "margins": [
+            5,
+            -8,
+            -3
+          ],
+          "expected": -0.25,
+          "worst": -8,
+          "maxRegret": 10,
+          "utility": -2.1875
+        },
+        {
+          "id": "capture",
+          "margins": [
+            -2,
+            -10,
+            -11
+          ],
+          "expected": -6.25,
+          "worst": -11,
+          "maxRegret": 12,
+          "utility": -7.4375
+        }
+      ]
+    },
+    {
+      "case": "importer",
+      "policy": "minimax-regret",
+      "selected": "reserve",
+      "plans": [
+        {
+          "id": "reserve",
+          "margins": [
+            3,
+            2,
+            -2
+          ],
+          "expected": 1.5,
+          "worst": -2,
+          "maxRegret": 2,
+          "utility": -2
+        },
+        {
+          "id": "refit",
+          "margins": [
+            2,
+            1,
+            -1
+          ],
+          "expected": 1,
+          "worst": -1,
+          "maxRegret": 3,
+          "utility": -3
+        },
+        {
+          "id": "firm",
+          "margins": [
+            5,
+            -8,
+            -3
+          ],
+          "expected": -0.25,
+          "worst": -8,
+          "maxRegret": 10,
+          "utility": -10
+        },
+        {
+          "id": "capture",
+          "margins": [
+            -2,
+            -10,
+            -11
+          ],
+          "expected": -6.25,
+          "worst": -11,
+          "maxRegret": 12,
+          "utility": -12
+        }
+      ]
+    },
+    {
+      "case": "exporter",
+      "policy": "expected",
+      "selected": "commercial",
+      "plans": [
+        {
+          "id": "commercial",
+          "margins": [
+            3,
+            1,
+            2
+          ],
+          "expected": 2.25,
+          "worst": 1,
+          "maxRegret": 0,
+          "utility": 2.25
+        },
+        {
+          "id": "build",
+          "margins": [
+            1,
+            -3,
+            -1
+          ],
+          "expected": -0.5,
+          "worst": -3,
+          "maxRegret": 4,
+          "utility": -0.5
+        },
+        {
+          "id": "war",
+          "margins": [
+            -3,
+            -8,
+            -6
+          ],
+          "expected": -5,
+          "worst": -8,
+          "maxRegret": 9,
+          "utility": -5
+        }
+      ]
+    },
+    {
+      "case": "exporter",
+      "policy": "downside",
+      "selected": "commercial",
+      "plans": [
+        {
+          "id": "commercial",
+          "margins": [
+            3,
+            1,
+            2
+          ],
+          "expected": 2.25,
+          "worst": 1,
+          "maxRegret": 0,
+          "utility": 1.9375
+        },
+        {
+          "id": "build",
+          "margins": [
+            1,
+            -3,
+            -1
+          ],
+          "expected": -0.5,
+          "worst": -3,
+          "maxRegret": 4,
+          "utility": -1.125
+        },
+        {
+          "id": "war",
+          "margins": [
+            -3,
+            -8,
+            -6
+          ],
+          "expected": -5,
+          "worst": -8,
+          "maxRegret": 9,
+          "utility": -5.75
+        }
+      ]
+    },
+    {
+      "case": "exporter",
+      "policy": "minimax-regret",
+      "selected": "commercial",
+      "plans": [
+        {
+          "id": "commercial",
+          "margins": [
+            3,
+            1,
+            2
+          ],
+          "expected": 2.25,
+          "worst": 1,
+          "maxRegret": 0,
+          "utility": 0
+        },
+        {
+          "id": "build",
+          "margins": [
+            1,
+            -3,
+            -1
+          ],
+          "expected": -0.5,
+          "worst": -3,
+          "maxRegret": 4,
+          "utility": -4
+        },
+        {
+          "id": "war",
+          "margins": [
+            -3,
+            -8,
+            -6
+          ],
+          "expected": -5,
+          "worst": -8,
+          "maxRegret": 9,
+          "utility": -9
+        }
+      ]
+    },
+    {
+      "case": "border",
+      "policy": "expected",
+      "selected": "repair_defend",
+      "plans": [
+        {
+          "id": "repair_defend",
+          "margins": [
+            2,
+            0,
+            1
+          ],
+          "expected": 1.25,
+          "worst": 0,
+          "maxRegret": 1,
+          "utility": 1.25
+        },
+        {
+          "id": "annex",
+          "margins": [
+            3,
+            -5,
+            -5
+          ],
+          "expected": -1,
+          "worst": -5,
+          "maxRegret": 6,
+          "utility": -1
+        },
+        {
+          "id": "peace",
+          "margins": [
+            0,
+            -4,
+            -5
+          ],
+          "expected": -2.25,
+          "worst": -5,
+          "maxRegret": 6,
+          "utility": -2.25
+        }
+      ]
+    },
+    {
+      "case": "border",
+      "policy": "downside",
+      "selected": "repair_defend",
+      "plans": [
+        {
+          "id": "repair_defend",
+          "margins": [
+            2,
+            0,
+            1
+          ],
+          "expected": 1.25,
+          "worst": 0,
+          "maxRegret": 1,
+          "utility": 0.9375
+        },
+        {
+          "id": "annex",
+          "margins": [
+            3,
+            -5,
+            -5
+          ],
+          "expected": -1,
+          "worst": -5,
+          "maxRegret": 6,
+          "utility": -2
+        },
+        {
+          "id": "peace",
+          "margins": [
+            0,
+            -4,
+            -5
+          ],
+          "expected": -2.25,
+          "worst": -5,
+          "maxRegret": 6,
+          "utility": -2.9375
+        }
+      ]
+    },
+    {
+      "case": "border",
+      "policy": "minimax-regret",
+      "selected": "repair_defend",
+      "plans": [
+        {
+          "id": "repair_defend",
+          "margins": [
+            2,
+            0,
+            1
+          ],
+          "expected": 1.25,
+          "worst": 0,
+          "maxRegret": 1,
+          "utility": -1
+        },
+        {
+          "id": "annex",
+          "margins": [
+            3,
+            -5,
+            -5
+          ],
+          "expected": -1,
+          "worst": -5,
+          "maxRegret": 6,
+          "utility": -6
+        },
+        {
+          "id": "peace",
+          "margins": [
+            0,
+            -4,
+            -5
+          ],
+          "expected": -2.25,
+          "worst": -5,
+          "maxRegret": 6,
+          "utility": -6
+        }
+      ]
+    },
+    {
+      "case": "third_party",
+      "policy": "expected",
+      "selected": "develop",
+      "plans": [
+        {
+          "id": "develop",
+          "margins": [
+            1,
+            0,
+            -1
+          ],
+          "expected": 0.25,
+          "worst": -1,
+          "maxRegret": 0,
+          "utility": 0.25
+        },
+        {
+          "id": "attack",
+          "margins": [
+            -3,
+            -4,
+            -4
+          ],
+          "expected": -3.5,
+          "worst": -4,
+          "maxRegret": 4,
+          "utility": -3.5
+        }
+      ]
+    },
+    {
+      "case": "third_party",
+      "policy": "downside",
+      "selected": "develop",
+      "plans": [
+        {
+          "id": "develop",
+          "margins": [
+            1,
+            0,
+            -1
+          ],
+          "expected": 0.25,
+          "worst": -1,
+          "maxRegret": 0,
+          "utility": -0.0625
+        },
+        {
+          "id": "attack",
+          "margins": [
+            -3,
+            -4,
+            -4
+          ],
+          "expected": -3.5,
+          "worst": -4,
+          "maxRegret": 4,
+          "utility": -3.625
+        }
+      ]
+    },
+    {
+      "case": "third_party",
+      "policy": "minimax-regret",
+      "selected": "develop",
+      "plans": [
+        {
+          "id": "develop",
+          "margins": [
+            1,
+            0,
+            -1
+          ],
+          "expected": 0.25,
+          "worst": -1,
+          "maxRegret": 0,
+          "utility": 0
+        },
+        {
+          "id": "attack",
+          "margins": [
+            -3,
+            -4,
+            -4
+          ],
+          "expected": -3.5,
+          "worst": -4,
+          "maxRegret": 4,
+          "utility": -4
+        }
+      ]
+    },
+    {
+      "case": "consent",
+      "policy": "expected",
+      "selected": "legal",
+      "plans": [
+        {
+          "id": "legal",
+          "margins": [
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "worst": 1,
+          "maxRegret": 0,
+          "utility": 1
+        }
+      ]
+    },
+    {
+      "case": "consent",
+      "policy": "downside",
+      "selected": "legal",
+      "plans": [
+        {
+          "id": "legal",
+          "margins": [
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "worst": 1,
+          "maxRegret": 0,
+          "utility": 1
+        }
+      ]
+    },
+    {
+      "case": "consent",
+      "policy": "minimax-regret",
+      "selected": "legal",
+      "plans": [
+        {
+          "id": "legal",
+          "margins": [
+            1,
+            1,
+            1
+          ],
+          "expected": 1,
+          "worst": 1,
+          "maxRegret": 0,
+          "utility": 0
+        }
+      ]
+    }
+  ]
+}
