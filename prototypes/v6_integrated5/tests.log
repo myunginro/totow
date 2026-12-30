@@ -1,0 +1,8 @@
+test_campaigns (test_adaptive.TestAdaptive.test_campaigns) ... ok
+test_forecasting_no_material_mutation (test_adaptive.TestAdaptive.test_forecasting_no_material_mutation) ... ok
+test_replay (test_adaptive.TestAdaptive.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.106s
+
+OK

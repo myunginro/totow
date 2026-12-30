@@ -1,0 +1,41 @@
+campaigns 126 opportunity groups 13 of 18
+A n 5
+develop common -3.506 terminal -3.506 better/tie/worse 1 1 3 focus wins 0 baseline wins 1
+bargain common -1.011 terminal -1.011 better/tie/worse 2 0 3 focus wins 0 baseline wins 1
+capture common -0.625 terminal -1.003 better/tie/worse 2 0 3 focus wins 0 baseline wins 1
+pressure common -1.058 terminal -1.47 better/tie/worse 2 0 3 focus wins 0 baseline wins 1
+adaptive common -0.976 terminal -0.976 better/tie/worse 2 0 3 focus wins 1 baseline wins 1
+expected common -0.976 terminal -0.976 better/tie/worse 2 0 3 focus wins 1 baseline wins 1
+adaptive choices {'capture': 8, 'develop': 5, 'baseline': 17, 'defend': 2, 'bargain': 1, 'reserve': 4} available {'baseline': 37, 'develop': 26, 'capture': 20, 'pressure': 20, 'defend': 4, 'bargain': 8, 'reserve': 4} switches 18
+expected choices {'capture': 8, 'develop': 5, 'baseline': 17, 'defend': 2, 'bargain': 1, 'reserve': 4} available {'baseline': 37, 'develop': 26, 'capture': 20, 'pressure': 20, 'defend': 4, 'bargain': 8, 'reserve': 4} switches 18
+B n 4
+develop common -2.377 terminal -2.377 better/tie/worse 1 1 2 focus wins 0 baseline wins 0
+bargain common -0.454 terminal -0.891 better/tie/worse 3 0 1 focus wins 0 baseline wins 0
+capture common -0.374 terminal -0.374 better/tie/worse 2 0 2 focus wins 0 baseline wins 0
+pressure common -3.51 terminal -3.51 better/tie/worse 1 0 3 focus wins 0 baseline wins 0
+adaptive common -0.524 terminal -0.524 better/tie/worse 2 0 2 focus wins 1 baseline wins 0
+expected common -0.524 terminal -0.524 better/tie/worse 2 0 2 focus wins 1 baseline wins 0
+adaptive choices {'develop': 6, 'baseline': 17, 'capture': 4, 'defend': 1, 'bargain': 2, 'reserve': 3} available {'baseline': 33, 'develop': 24, 'capture': 13, 'pressure': 13, 'defend': 3, 'bargain': 6, 'reserve': 5} switches 16
+expected choices {'develop': 6, 'baseline': 17, 'capture': 4, 'defend': 1, 'bargain': 2, 'reserve': 3} available {'baseline': 33, 'develop': 24, 'capture': 13, 'pressure': 13, 'defend': 3, 'bargain': 6, 'reserve': 5} switches 16
+C n 4
+develop common -2.013 terminal -2.013 better/tie/worse 1 0 3 focus wins 0 baseline wins 0
+bargain common -3.513 terminal -3.513 better/tie/worse 0 0 4 focus wins 0 baseline wins 0
+capture common -0.998 terminal -0.998 better/tie/worse 1 0 3 focus wins 1 baseline wins 0
+pressure common -2.745 terminal -2.745 better/tie/worse 1 0 3 focus wins 1 baseline wins 0
+adaptive common -2.261 terminal -2.261 better/tie/worse 1 0 3 focus wins 1 baseline wins 0
+expected common -1.01 terminal -1.01 better/tie/worse 1 0 3 focus wins 1 baseline wins 0
+adaptive choices {'capture': 7, 'baseline': 22, 'develop': 4, 'defend': 1, 'reserve': 2} available {'baseline': 36, 'develop': 22, 'capture': 19, 'pressure': 19, 'defend': 4, 'bargain': 3, 'reserve': 2} switches 15
+expected choices {'capture': 9, 'develop': 5, 'baseline': 19, 'defend': 1, 'reserve': 2} available {'baseline': 36, 'develop': 22, 'capture': 19, 'pressure': 19, 'defend': 4, 'bargain': 3, 'reserve': 2} switches 13
+(732, 'island_asym', 'A') oil focus 2 base margin 0.34 adaptive delta 4.52 expected delta 4.52 adaptive plan capture,capture,capture,develop,develop,baseline,baseline
+(732, 'island_asym', 'C') oil focus 2 base margin -0.59 adaptive delta 1.41 expected delta 6.42 adaptive plan capture,baseline,develop,baseline,capture,baseline,baseline,baseline,baseline
+(733, 'maritime', 'A') oil focus 1 base margin -30.72 adaptive delta 0.58 expected delta 0.58 adaptive plan capture,capture,develop,develop,develop,baseline,baseline
+(733, 'maritime', 'B') oil focus 1 base margin -29.02 adaptive delta 0.09 expected delta 0.09 adaptive plan develop,develop,develop,develop,baseline,baseline,baseline
+(733, 'maritime', 'C') oil focus 1 base margin -29.58 adaptive delta -2.09 expected delta -2.09 adaptive plan capture,capture,develop,develop,develop,baseline,baseline,baseline,baseline
+(734, 'eight', 'A') food focus 4 base margin -30.86 adaptive delta -0.97 expected delta -0.97 adaptive plan capture,capture,baseline,defend,baseline,baseline,baseline
+(734, 'eight', 'B') food focus 4 base margin -28.93 adaptive delta -0.54 expected delta -0.54 adaptive plan capture,capture,baseline,defend,baseline,baseline,baseline,baseline
+(734, 'eight', 'C') food focus 4 base margin -23.69 adaptive delta -3.37 expected delta -3.37 adaptive plan capture,capture,baseline,defend,baseline,baseline,baseline,baseline,baseline
+(735, 'fuel', 'A') ore focus 2 base margin -6.15 adaptive delta -4.02 expected delta -4.02 adaptive plan bargain,reserve,baseline,reserve,baseline,defend,baseline
+(735, 'fuel', 'B') ore focus 2 base margin -9.88 adaptive delta -2.13 expected delta -2.13 adaptive plan bargain,reserve,capture,reserve,baseline,baseline,develop,baseline,baseline
+(736, 'frontier', 'A') food focus 0 base margin -2.56 adaptive delta -4.99 expected delta -4.99 adaptive plan capture,baseline,baseline,baseline,reserve,baseline,reserve,baseline,baseline
+(736, 'frontier', 'B') food focus 0 base margin -0.33 adaptive delta 0.48 expected delta 0.48 adaptive plan capture,baseline,baseline,reserve,baseline,baseline,develop,bargain,baseline
+(736, 'frontier', 'C') food focus 0 base margin -2.55 adaptive delta -5.0 expected delta -5.0 adaptive plan capture,baseline,baseline,baseline,reserve,baseline,reserve,baseline,baseline
