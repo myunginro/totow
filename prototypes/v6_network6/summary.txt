@@ -1,0 +1,63 @@
+
+ none A
+base 5 winner changed 0 clock changed 0 mean deltas power=+0.000,food=+0.000,trade=+0.000,spot=+0.000,price=+0.000,freight=+0.000,distance=+0.000,concentration=+0.000,stock=+0.000,short=+0.000,draw=+0.000,congestion=+0.000,groups=+0.000,waste=+0.000,will=+0.000 full captures 14 specials 25 stock sold 0
+near 5 winner changed 0 clock changed 0 mean deltas power=-0.070,food=+0.000,trade=-0.133,spot=-0.158,price=+0.006,freight=-0.002,distance=-0.474,concentration=+0.011,stock=-0.069,short=+0.011,draw=-0.038,congestion=-0.015,groups=+0.018,waste=+0.092,will=-0.001 full captures 15 specials 21 stock sold 0
+price 5 winner changed 0 clock changed 2 mean deltas power=+0.030,food=+0.003,trade=-0.259,spot=-0.171,price=-0.036,freight=-0.031,distance=-0.176,concentration=-0.021,stock=-0.288,short=-0.004,draw=-0.058,congestion=-0.009,groups=+0.152,waste=-0.279,will=+0.003 full captures 17 specials 20 stock sold 0
+nodes 5 winner changed 2 clock changed 3 mean deltas power=+0.048,food=-0.005,trade=-0.722,spot=-0.746,price=+0.067,freight=+0.004,distance=+1.656,concentration=+0.002,stock=-2.834,short=-0.008,draw=-0.125,congestion=-0.004,groups=+26.352,waste=+1.188,will=-0.053 full captures 13 specials 21 stock sold 0
+reserve 5 winner changed 1 clock changed 1 mean deltas power=-0.012,food=-0.002,trade=-0.331,spot=-0.253,price=-0.011,freight=-0.013,distance=+0.050,concentration=-0.009,stock=-0.011,short=+0.004,draw=-0.017,congestion=-0.006,groups=+0.111,waste=+0.114,will=-0.003 full captures 13 specials 24 stock sold 0
+blend 5 winner changed 1 clock changed 1 mean deltas power=+0.023,food=+0.004,trade=-0.081,spot=-0.019,price=-0.025,freight=-0.017,distance=-0.059,concentration=-0.021,stock=-0.161,short=-0.005,draw=-0.024,congestion=-0.003,groups=+0.068,waste=-0.333,will=+0.005 full captures 18 specials 20 stock sold 0
+stockfirst 3 winner changed 0 clock changed 0 mean deltas power=-0.289,food=+0.002,trade=-1.565,spot=-1.279,price=-0.017,freight=-0.019,distance=+0.142,concentration=+0.038,stock=-0.437,short=-0.036,draw=+0.066,congestion=-0.053,groups=-0.515,waste=+1.283,will=-0.008 full captures 2 specials 10 stock sold 0.0
+stockmarket 3 winner changed 0 clock changed 0 mean deltas power=-0.282,food=+0.003,trade=-1.324,spot=-1.108,price=-0.009,freight=-0.025,distance=+0.176,concentration=+0.039,stock=-0.460,short=-0.048,draw=+0.071,congestion=-0.048,groups=-0.459,waste=+1.226,will=-0.004 full captures 2 specials 10 stock sold 1.97
+plan 3 winner changed 0 clock changed 0 mean deltas power=+0.011,food=+0.001,trade=+0.093,spot=+0.178,price=-0.008,freight=-0.004,distance=-0.070,concentration=-0.004,stock=+0.069,short=-0.005,draw=+0.012,congestion=-0.002,groups=-0.056,waste=-0.327,will=+0.001 full captures 4 specials 14 stock sold 0.0
+
+ none B
+base 5 winner changed 0 clock changed 0 mean deltas power=+0.000,food=+0.000,trade=+0.000,spot=+0.000,price=+0.000,freight=+0.000,distance=+0.000,concentration=+0.000,stock=+0.000,short=+0.000,draw=+0.000,congestion=+0.000,groups=+0.000,waste=+0.000,will=+0.000 full captures 15 specials 26 stock sold 0
+near 5 winner changed 0 clock changed 2 mean deltas power=-0.068,food=+0.001,trade=-0.070,spot=-0.094,price=+0.004,freight=+0.003,distance=-0.439,concentration=+0.014,stock=-0.027,short=-0.015,draw=-0.052,congestion=-0.015,groups=+0.009,waste=+0.040,will=+0.000 full captures 15 specials 22 stock sold 0
+price 5 winner changed 0 clock changed 0 mean deltas power=+0.015,food=+0.004,trade=-0.365,spot=-0.215,price=-0.031,freight=-0.015,distance=-0.082,concentration=-0.057,stock=-0.246,short=+0.014,draw=-0.051,congestion=-0.008,groups=+0.289,waste=-0.260,will=-0.004 full captures 18 specials 24 stock sold 0
+nodes 5 winner changed 1 clock changed 3 mean deltas power=+0.063,food=-0.004,trade=-0.753,spot=-0.767,price=+0.060,freight=+0.018,distance=+1.663,concentration=+0.011,stock=-2.956,short=+0.009,draw=-0.128,congestion=-0.006,groups=+26.258,waste=+1.441,will=-0.056 full captures 15 specials 20 stock sold 0
+reserve 5 winner changed 1 clock changed 2 mean deltas power=-0.048,food=+0.001,trade=-0.464,spot=-0.387,price=-0.008,freight=+0.006,distance=+0.072,concentration=+0.015,stock=+0.023,short=+0.015,draw=+0.035,congestion=-0.010,groups=-0.003,waste=+0.079,will=+0.002 full captures 13 specials 23 stock sold 0
+blend 5 winner changed 1 clock changed 3 mean deltas power=+0.051,food=+0.005,trade=-0.187,spot=-0.092,price=-0.019,freight=-0.007,distance=-0.011,concentration=+0.021,stock=-0.163,short=-0.003,draw=-0.027,congestion=-0.004,groups=+0.001,waste=-0.609,will=+0.009 full captures 15 specials 24 stock sold 0
+stockfirst 3 winner changed 0 clock changed 1 mean deltas power=-0.245,food=+0.003,trade=-1.540,spot=-1.252,price=-0.016,freight=-0.020,distance=+0.054,concentration=+0.050,stock=-0.317,short=-0.100,draw=+0.056,congestion=-0.055,groups=-0.497,waste=+0.870,will=-0.014 full captures 3 specials 10 stock sold 0.0
+stockmarket 3 winner changed 0 clock changed 1 mean deltas power=-0.245,food=+0.003,trade=-1.329,spot=-1.097,price=-0.006,freight=-0.024,distance=+0.077,concentration=+0.048,stock=-0.355,short=-0.110,draw=+0.062,congestion=-0.050,groups=-0.369,waste=+0.897,will=-0.009 full captures 3 specials 10 stock sold 2.2
+plan 3 winner changed 0 clock changed 0 mean deltas power=+0.005,food=+0.001,trade=+0.103,spot=+0.159,price=-0.008,freight=-0.004,distance=-0.042,concentration=-0.003,stock=+0.097,short=-0.020,draw=+0.009,congestion=-0.002,groups=-0.090,waste=-0.439,will=+0.002 full captures 4 specials 14 stock sold 0.0
+
+ cut A
+base 2 winner changed 0 clock changed 0 mean deltas power=+0.000,food=+0.000,trade=+0.000,spot=+0.000,price=+0.000,freight=+0.000,distance=+0.000,concentration=+0.000,stock=+0.000,short=+0.000,draw=+0.000,congestion=+0.000,groups=+0.000,waste=+0.000,will=+0.000 full captures 2 specials 6 stock sold 0
+near 2 winner changed 0 clock changed 0 mean deltas power=-0.145,food=+0.003,trade=-0.215,spot=-0.212,price=+0.008,freight=-0.001,distance=-0.588,concentration=+0.037,stock=+0.102,short=+0.005,draw=-0.069,congestion=-0.031,groups=-0.108,waste=+0.281,will=+0.007 full captures 1 specials 6 stock sold 0
+price 2 winner changed 0 clock changed 1 mean deltas power=-0.008,food=+0.003,trade=-0.393,spot=-0.267,price=-0.010,freight=-0.024,distance=-0.067,concentration=+0.017,stock=-0.019,short=+0.024,draw=-0.063,congestion=-0.019,groups=+0.210,waste=-0.447,will=+0.015 full captures 2 specials 5 stock sold 0
+nodes 2 winner changed 0 clock changed 1 mean deltas power=+0.496,food=-0.012,trade=-0.836,spot=-0.743,price=+0.079,freight=+0.064,distance=+2.431,concentration=-0.020,stock=-1.711,short=+0.139,draw=-0.094,congestion=-0.003,groups=+22.288,waste=-3.089,will=-0.045 full captures 1 specials 11 stock sold 0
+reserve 2 winner changed 0 clock changed 1 mean deltas power=+0.035,food=+0.001,trade=-0.388,spot=-0.234,price=-0.020,freight=-0.009,distance=+0.283,concentration=+0.052,stock=+0.051,short=-0.046,draw=-0.048,congestion=-0.014,groups=+0.148,waste=-0.500,will=+0.009 full captures 1 specials 5 stock sold 0
+blend 2 winner changed 0 clock changed 0 mean deltas power=+0.065,food=+0.009,trade=+0.069,spot=+0.049,price=-0.012,freight=-0.025,distance=+0.017,concentration=+0.065,stock=+0.455,short=-0.050,draw=-0.074,congestion=-0.010,groups=+0.294,waste=-0.582,will=+0.017 full captures 2 specials 6 stock sold 0
+stockfirst 2 winner changed 0 clock changed 0 mean deltas power=-0.305,food=-0.000,trade=-1.505,spot=-1.247,price=-0.023,freight=-0.012,distance=+0.467,concentration=+0.108,stock=-0.143,short=-0.043,draw=-0.026,congestion=-0.060,groups=-0.415,waste=+1.082,will=-0.000 full captures 1 specials 3 stock sold 0.0
+stockmarket 2 winner changed 0 clock changed 0 mean deltas power=-0.314,food=+0.001,trade=-1.285,spot=-1.055,price=-0.004,freight=-0.015,distance=+0.438,concentration=+0.090,stock=-0.149,short=-0.052,draw=-0.020,congestion=-0.055,groups=-0.331,waste=+1.163,will=+0.002 full captures 1 specials 3 stock sold 3.22
+plan 2 winner changed 0 clock changed 1 mean deltas power=-0.001,food=+0.001,trade=+0.171,spot=+0.217,price=-0.012,freight=-0.002,distance=-0.075,concentration=+0.012,stock=+0.139,short=-0.021,draw=+0.016,congestion=-0.001,groups=-0.083,waste=-0.437,will=+0.001 full captures 1 specials 5 stock sold 0.0
+
+ cut B
+base 2 winner changed 0 clock changed 0 mean deltas power=+0.000,food=+0.000,trade=+0.000,spot=+0.000,price=+0.000,freight=+0.000,distance=+0.000,concentration=+0.000,stock=+0.000,short=+0.000,draw=+0.000,congestion=+0.000,groups=+0.000,waste=+0.000,will=+0.000 full captures 2 specials 6 stock sold 0
+near 2 winner changed 0 clock changed 1 mean deltas power=-0.156,food=+0.002,trade=-0.033,spot=+0.022,price=+0.004,freight=+0.004,distance=-0.617,concentration=+0.010,stock=+0.180,short=-0.041,draw=-0.089,congestion=-0.031,groups=-0.147,waste=+0.472,will=+0.008 full captures 1 specials 8 stock sold 0
+price 2 winner changed 1 clock changed 0 mean deltas power=-0.058,food=+0.006,trade=-0.207,spot=-0.133,price=+0.004,freight=-0.014,distance=-0.094,concentration=-0.050,stock=+0.062,short=+0.054,draw=-0.067,congestion=-0.014,groups=+0.308,waste=-0.079,will=+0.005 full captures 3 specials 6 stock sold 0
+nodes 2 winner changed 1 clock changed 2 mean deltas power=+0.490,food=-0.015,trade=-0.844,spot=-0.784,price=+0.078,freight=+0.068,distance=+2.459,concentration=-0.038,stock=-1.853,short=+0.127,draw=-0.088,congestion=-0.002,groups=+22.041,waste=-2.466,will=-0.050 full captures 0 specials 10 stock sold 0
+reserve 2 winner changed 0 clock changed 1 mean deltas power=-0.050,food=+0.001,trade=-0.408,spot=-0.258,price=-0.007,freight=-0.008,distance=+0.279,concentration=+0.046,stock=+0.070,short=-0.032,draw=-0.067,congestion=-0.012,groups=+0.028,waste=+0.140,will=+0.005 full captures 1 specials 5 stock sold 0
+blend 2 winner changed 0 clock changed 2 mean deltas power=+0.073,food=+0.008,trade=+0.088,spot=+0.075,price=-0.015,freight=-0.020,distance=+0.096,concentration=+0.080,stock=+0.439,short=-0.057,draw=-0.076,congestion=-0.007,groups=+0.321,waste=-0.559,will=+0.015 full captures 2 specials 6 stock sold 0
+stockfirst 2 winner changed 0 clock changed 1 mean deltas power=-0.282,food=+0.001,trade=-1.378,spot=-1.157,price=-0.021,freight=-0.013,distance=+0.146,concentration=+0.117,stock=+0.026,short=-0.130,draw=-0.022,congestion=-0.058,groups=-0.322,waste=+0.862,will=-0.007 full captures 2 specials 3 stock sold 0.0
+stockmarket 2 winner changed 0 clock changed 1 mean deltas power=-0.310,food=+0.002,trade=-1.193,spot=-0.987,price=-0.005,freight=-0.015,distance=+0.094,concentration=+0.121,stock=+0.064,short=-0.124,draw=-0.014,congestion=-0.054,groups=-0.284,waste=+0.920,will=-0.005 full captures 2 specials 5 stock sold 3.32
+plan 2 winner changed 0 clock changed 0 mean deltas power=+0.008,food=+0.002,trade=+0.206,spot=+0.303,price=-0.010,freight=+0.001,distance=-0.044,concentration=-0.018,stock=+0.112,short=-0.020,draw=+0.020,congestion=-0.001,groups=-0.115,waste=-0.275,will=+0.004 full captures 1 specials 5 stock sold 0.0
+
+Stock market vs stock-first control
+none A 3 sold 1.97 winner changed 0 power=+0.007,food=+0.001,trade=+0.241,spot=+0.171,price=+0.009,freight=-0.006,distance=+0.034,concentration=+0.001,stock=-0.023,short=-0.012,draw=+0.004,congestion=+0.005,groups=+0.056,waste=-0.057,will=+0.004
+none B 3 sold 2.2 winner changed 0 power=+0.000,food=+0.000,trade=+0.212,spot=+0.155,price=+0.010,freight=-0.005,distance=+0.024,concentration=-0.002,stock=-0.037,short=-0.009,draw=+0.006,congestion=+0.005,groups=+0.128,waste=+0.027,will=+0.006
+cut A 3 sold 3.56 winner changed 0 power=+0.002,food=+0.002,trade=+0.155,spot=+0.136,price=+0.013,freight=-0.007,distance=-0.127,concentration=+0.008,stock=-0.028,short=-0.016,draw=+0.002,congestion=+0.003,groups=+0.068,waste=+0.082,will=+0.001
+cut B 3 sold 3.66 winner changed 0 power=-0.011,food=+0.002,trade=+0.132,spot=+0.122,price=+0.011,freight=-0.006,distance=-0.143,concentration=+0.022,stock=+0.002,short=-0.006,draw=+0.003,congestion=+0.003,groups=+0.038,waste=+0.067,will=-0.000
+
+Route cut (R17-19): actor0 powered output and total actual imports relative no cut variant
+base 4 -0.065 -1.182
+near 4 -0.042 -0.967
+price 4 -0.14 -0.548
+nodes 4 -0.149 -0.764
+reserve 4 0.154 -0.819
+blend 4 -0.104 -0.553
+stockfirst 6 -0.051 -0.231
+stockmarket 6 0.02 -0.29
+plan 6 -0.307 -1.115
+
+Total completed 120 max audited residual 1.1013412404281553e-13

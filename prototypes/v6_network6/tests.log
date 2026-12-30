@@ -1,0 +1,15 @@
+test_connection_mandatory_and_embargo (test_network.TestNetwork.test_connection_mandatory_and_embargo) ... ok
+test_followup (test_network.TestNetwork.test_followup) ... ok
+test_nearest_not_cheapest (test_network.TestNetwork.test_nearest_not_cheapest) ... ok
+test_preview_immutable (test_network.TestNetwork.test_preview_immutable) ... ok
+test_price_only_reachable_and_scarcity (test_network.TestNetwork.test_price_only_reachable_and_scarcity) ... ok
+test_real_campaign_parity (test_network.TestNetwork.test_real_campaign_parity) ... ok
+test_real_campaigns (test_network.TestNetwork.test_real_campaigns) ... ok
+test_reserve_preserves_contract (test_network.TestNetwork.test_reserve_preserves_contract) ... ok
+test_stock_sale_and_paid_plan (test_network.TestNetwork.test_stock_sale_and_paid_plan) ... ok
+test_transit_infrastructure_externality (test_network.TestNetwork.test_transit_infrastructure_externality) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 11.191s
+
+OK
