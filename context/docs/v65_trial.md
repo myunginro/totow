@@ -11,6 +11,8 @@ Each round begins with your hand and a report on the nation. Choose a card or gi
 - **Survey Expedition** spends 1 Works and 1 Grain. Survey secure home territory or an eligible neighboring site. The report brings one contextual option to a future Dispatch, where you can take it or choose another offer. The Old Surveyors’ Almanac can spend 1 shared Veil and 1 Works to reveal an undiscovered Wonder.
 - **Housing Association** may appear when settlements are crowded. It lets you spend 2 Works and 1 Materiel to add room for three residents.
 
+A paid Caravan or Merchantman to another nation requires Open Border from the destination. Running routes sell surplus to unmet demand when freight is free. The Goods panel shows what actually shipped and what it cost.
+
 The order cards recur after the hand is discarded. Other cards use the Energy and resource costs they display. The existing rules still cover muster, territory claims, battle, diplomacy, estates, and victory. [V4 rulebook](rulebook_v4.md)
 
 ## Picking an opening

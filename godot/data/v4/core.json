@@ -1801,7 +1801,7 @@
    "routes": 4,
    "into": 1,
    "earn": "4 routes running for 4 rounds",
-   "text": "Routes into you pay +1 Gold"
+   "text": "+1 freight capacity at your Harbours"
   },
   "Militarist": {
    "points": 0,

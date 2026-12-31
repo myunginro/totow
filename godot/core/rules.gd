@@ -1826,10 +1826,10 @@ func upkeep() -> void:
 	Industry.open_for_upkeep(s)
 	for p in s.players:
 		_collect(p)
+	if dip != null:
+		_dealing(func(): dip.upkeep())                 # scheduled terms take precedence over spot trade
 	if trade != null:
 		trade.upkeep()
-	if dip != null:
-		_dealing(func(): dip.upkeep())                 # held payments, then treaties
 	ppl.upkeep_food()
 	ppl.upkeep_goods()
 	for p in s.players:
@@ -1973,10 +1973,8 @@ func _ledger_deals(p: PlayerState, out: Dictionary) -> void:
 	for route in s.trade:
 		if route.get("state", "") != "standing" or route.get("cut", false):
 			continue
-		if route["owner"] == p.pid:
+		if route["owner"] == p.pid and owner_of(route["to"]) < 0:
 			_line(out, "gold", "Trade routes", int(route.get("pay", 0)))
-		elif owner_of(route["to"]) == p.pid:
-			_line(out, "gold", "Routes to you", int(route.get("gain", 0)))
 	for pay_ in s.payments:
 		for k in pay_["what"]:
 			if pay_["to"] == p.pid:

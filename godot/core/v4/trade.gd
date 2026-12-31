@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Names := preload("res://ui/names.gd")
+const Freight := preload("res://core/v65/freight.gd")
 
 var s: GameState
 var rules
@@ -32,9 +33,11 @@ func used(p: PlayerState) -> int:
 	return s.trade.filter(func(r): return r["owner"] == p.pid and r["state"] != "captured").size()
 
 
-## Standing routes that are paying.
+## Standing charters and bilateral routes that actually delivered at the last Upkeep.
 func active(p: PlayerState) -> Array:
-	return s.trade.filter(func(r): return r["owner"] == p.pid and r["state"] == "standing" and not r["cut"])
+	return s.trade.filter(func(r):
+		return r["owner"] == p.pid and r["state"] == "standing" and not r["cut"] \
+			and (rules.owner_of(r["to"]) < 0 or not r.get("delivery", {}).get("goods", {}).is_empty()))
 
 
 ## May nothing run between these two nations? A law of either, or a term of peace.
@@ -107,6 +110,8 @@ func _is_destination(p: PlayerState, tid: String) -> bool:
 		return false
 	var owner: Variant = rules.ter.holder(tid)
 	if owner == null or (owner is int and owner == p.pid) or _closed(p.pid, owner):
+		return false
+	if owner is int and not rules.dip.open_border(owner, p.pid):
 		return false
 	return not s.trade.any(func(x): return x["owner"] == p.pid and x["to"] == tid)
 
@@ -237,6 +242,9 @@ func _paths(p: PlayerState, from: String, goals: Dictionary, sea: bool) -> Dicti
 				if not found.has(tid):
 					found[tid] = _walk(came, i, from, tid, sea)
 			for j in links[i]:
+				var tid: String = mh.tid[j]
+				if not sea and tid != "" and not _allows_freight(p.pid, tid):
+					continue
 				var step := open
 				if not sea:
 					if s.road.has(j) or s.rail.has(j):
@@ -257,6 +265,14 @@ func _paths(p: PlayerState, from: String, goals: Dictionary, sea: bool) -> Dicti
 		buckets.erase(d)
 		d += 1
 	return found
+
+
+## Secure land plus the holder's transit consent where a foreign nation rules.
+func _allows_freight(seller: int, tid: String) -> bool:
+	if s.occ.has(tid):
+		return false
+	var owner: int = rules.owner_of(tid)
+	return owner < 0 or owner == seller or (rules.dip.open_border(owner, seller) and not _closed(seller, owner))
 
 
 ## Water hexes off a territory's coast.
@@ -378,6 +394,7 @@ func war_broke(a: int, b: int) -> void:
 
 
 func upkeep() -> void:
+	var freight := Freight.new(rules)
 	for r in s.trade.duplicate():
 		if r["state"] == "captured":
 			continue
@@ -396,26 +413,56 @@ func upkeep() -> void:
 				continue
 			r["state"] = "standing"
 			r["left"] = int(_t()["life"])
-		_standing(p, r)
+		_standing(p, r, freight)
 		r["left"] -= 1
 		if r["left"] <= 0:
 			s.trade.erase(r)
 
 
-func _standing(p: PlayerState, r: Dictionary) -> void:
-	# the pay follows the destination's people
+func _standing(p: PlayerState, r: Dictionary, freight: Freight) -> void:
+	var to: Variant = rules.ter.holder(r["to"])
+	r.erase("delivery")
+	var ends_open: bool = rules.owner_of(r["from"]) == p.pid and _allows_freight(p.pid, r["from"]) and _allows_freight(p.pid, r["to"])
+	if not ends_open or _closed(p.pid, to) or (to is int and to == p.pid):
+		_set_cut(r)
+		return
+	if _blocked(p, r) or r["cut"] or not _transit_open(p, r):
+		_raided(p, r)
+		_reroute(p, r)
+		return
+	if rules.ppl.besieged(r["from"]) or rules.ppl.besieged(r["to"]):
+		return
+	if to is int:
+		var tolls: Array = _transit_owners(r)
+		tolls.erase(p.pid)
+		tolls.erase(to)
+		r["delivery"] = freight.deliver(r, p, s.players[to], tolls)
+		return
+	# Independent destinations retain the existing charter income until they have their own stocks.
 	r["pay"] = income(r["to"])
 	r["gain"] = _gain(r["pay"])
-	var to: Variant = rules.ter.holder(r["to"])
-	if to is int and rules.titles != null and rules.titles.has(to, "Merchant Prince"):
-		r["gain"] += int(Content.table("TITLES")["Merchant Prince"]["into"])
-	if _closed(p.pid, to):
-		_set_cut(r)
-	elif _blocked(p, r) or r["cut"]:
-		_raided(p, r)
-		_reroute(p, r)              # the change of road costs this Upkeep's pay
-	elif not rules.ppl.besieged(r["from"]) and not rules.ppl.besieged(r["to"]):
-		_pay(p, r, to)
+	_pay_charter(p, r)
+
+
+func _transit_owners(r: Dictionary) -> Array:
+	var crossed := {}
+	for c in r["path"]:
+		var i: int = s.mhex.index.get(Vector2i(c[0], c[1]), -1)
+		if i >= 0 and s.mhex.tid[i] != "":
+			var owner: int = rules.owner_of(s.mhex.tid[i])
+			if owner >= 0:
+				crossed[owner] = true
+	var out: Array = crossed.keys()
+	out.sort()
+	return out
+
+
+func _transit_open(p: PlayerState, r: Dictionary) -> bool:
+	for c in r["path"]:
+		var i: int = s.mhex.index.get(Vector2i(c[0], c[1]), -1)
+		if i >= 0 and s.mhex.tid[i] != "" and not _allows_freight(p.pid, s.mhex.tid[i]):
+			return false
+	return true
 
 
 ## An army standing on the route, away from home, is cutting it: a hostile act.
@@ -454,7 +501,7 @@ func _set_cut(r: Dictionary) -> void:
 	s.emit("route", {"pid": r["owner"], "private": true, "text": "A route of %s is cut" % s.players[r["owner"]].civ})
 
 
-func _pay(p: PlayerState, r: Dictionary, to: Variant) -> void:
+func _pay_charter(p: PlayerState, r: Dictionary) -> void:
 	# a hated nation's routes pay less, and cost it more to cross a third nation
 	var hated: bool = rules.dip.hated(p.pid)
 	var due: int = maxi(0, int(r["pay"]) - (int(_t()["hated_cut"]) if hated else 0) + int(rules.est.effect(p, "route_pay")))
@@ -463,12 +510,10 @@ func _pay(p: PlayerState, r: Dictionary, to: Variant) -> void:
 		var i: int = s.mhex.index.get(Vector2i(c[0], c[1]), -1)
 		if i >= 0 and s.mhex.tid[i] != "":
 			var o: int = rules.owner_of(s.mhex.tid[i])
-			if o >= 0 and o != p.pid and not (to is int and o == to):
+			if o >= 0 and o != p.pid:
 				crossed[o] = true
 	for pid in crossed:
 		var toll := mini(due, int(_t()["transit"]) * (int(_t()["hated_transit"]) if hated else 1))
 		due -= toll
 		rules.gain(s.players[pid], "gold", toll)
 	rules.gain(p, "gold", due)
-	if to is int:
-		rules.gain(s.players[to], "gold", int(r["gain"]))

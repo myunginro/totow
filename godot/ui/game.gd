@@ -1510,8 +1510,9 @@ func _group_view(p: PlayerState, c: String) -> void:
 				elif d["owner"] != null:
 					who = Names.kingdom(d["owner"])
 				var label := "%s to %s" % ["Merchantman" if d["sea"] else "Caravan", _tname(d["to"]) if not d["rumour"] else "a rumoured market"]
-				var about := "%s · +%d Gold a round%s · %d round%s out · %s risk" % [who, d["income"],
-					(", +%d to them" % d["gain"]) if d["gain"] > 0 else "", d["rounds"], "" if d["rounds"] == 1 else "s", d["risk"]]
+				var terms := "Sells surplus to demand" if d["owner"] is int else "+%d Gold a round" % d["income"]
+				var about := "%s · %s · %d round%s out · %s risk" % [who, terms, d["rounds"],
+					"" if d["rounds"] == 1 else "s", d["risk"]]
 				var o := _entry(p, c, label, "caravan", {"dest": {"to": d["to"], "sea": d["sea"]}}, "ship" if d["sea"] else "gold", about)
 				_option_row(army_box, o, true)
 

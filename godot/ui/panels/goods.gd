@@ -318,8 +318,14 @@ static func _routes(g, box: Control, p: PlayerState) -> void:
 	for r in s.trade:
 		if r["owner"] != p.pid and r["state"] != "captured" and g.m.rules.owner_of(r["to"]) == p.pid:
 			var civ: String = s.players[r["owner"]].civ
-			var line := FM.row([_crest(civ), FM.icon_rect("trade", 24), FM.icon_rect("gold", 20), Bits.figure_text("+%d" % r["gain"], 15, FM.GREEN.darkened(0.25))], 5)
-			box.add_child(Bits.still(line, "%s trades to your %s: you get %d Gold a round." % [civ, Words.land(s, r["to"]), r["gain"]]))
+			var line := FM.row([_crest(civ), FM.icon_rect("trade", 24), FM.label(_cargo(r), 14)], 5)
+			box.add_child(Bits.still(line, "%s trades to your %s." % [civ, Words.land(s, r["to"])]))
+
+
+static func _cargo(r: Dictionary) -> String:
+	var delivery: Dictionary = r.get("delivery", {})
+	var goods: Dictionary = delivery.get("goods", {})
+	return "Awaiting deliveries" if goods.is_empty() else "%s for %d Gold" % [Words.goods(goods), delivery["paid"]]
 
 
 static func _route(g, p: PlayerState, r: Dictionary) -> Control:
@@ -339,8 +345,11 @@ static func _route(g, p: PlayerState, r: Dictionary) -> Control:
 		var near := ""
 		if r["path"].any(func(c): return risk.has(Vector2i(c[0], c[1]))):
 			near = "pirates on the way" if r["sea"] else "armies on the way"
-		line.add_child(FM.icon_rect("gold", 20))
-		line.add_child(Bits.figure_text("+%d" % r["pay"], 15, FM.RED if r["cut"] else FM.INK))
+		if owner >= 0:
+			line.add_child(FM.label(_cargo(r), 14))
+		else:
+			line.add_child(FM.icon_rect("gold", 20))
+			line.add_child(Bits.figure_text("+%d" % r["pay"], 15, FM.RED if r["cut"] else FM.INK))
 		line.add_child(FM.icon_rect("move" if r["state"] == "journey" else "timer", 20))
 		line.add_child(Bits.figure_text(str(int(r["left"])), 15))
 		if r["cut"]:
@@ -348,7 +357,8 @@ static func _route(g, p: PlayerState, r: Dictionary) -> Control:
 		if near != "":
 			line.add_child(FM.icon_rect("war", 24))
 		var head: String = "On the road, arrives in %d" % r["left"] if r["state"] == "journey" else "Standing, %d rounds left" % r["left"]
-		tip += "\n%s%s · %d Gold a round · %s" % [head, " · cut off" if r["cut"] else "", r["pay"], near if near != "" else "clear"]
+		var terms := _cargo(r) if owner >= 0 else "%d Gold a round" % r["pay"]
+		tip += "\n%s%s · %s · %s" % [head, " · cut off" if r["cut"] else "", terms, near if near != "" else "clear"]
 	Bits.still(line, tip)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var map := Bits.act("pin", "", func(): g.show_place(tid), {"tip": "Show on the map", "px": 24, "width": 34.0})

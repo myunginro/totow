@@ -31,7 +31,7 @@ Each starting deck has twelve cards. Existing cards, movement, diplomacy, scorin
 
 Installations need secure territory and a free building place. Newly installed assets enter service at the following Upkeep. A recurring order waits until cleanup to rejoin the discard pile. Program materials are paid at acceptance, then spare Works fund the project oldest first. Occupied, restless and besieged sites pause their programs. Loss or wrecking of the site returns the program to discard. Completed programs leave a physical asset on the map. Workshops run after regular food and supply upkeep. They use staffed whole batches for now, and returned Works enter the next plan's existing labour budget. Workshop production is absent from Levy. Goods shows actual batches and any shortfall from the last Upkeep. These pilot values have no balance or pacing validation.
 
-Offline and hosted saves use `user://v65-saves`. V6.5 uses version 3 for command logs, simulation saves and online compatibility. V4 files remain in their original directories. Version 2 command logs belong to the first feature-branch milestone.
+Offline and hosted saves use `user://v65-saves`. V6.5 uses version 4 for command logs, simulation saves and online compatibility. V4 files remain in their original directories. Earlier command-log versions belong to earlier feature-branch revisions.
 
 ## Migration register
 
@@ -41,7 +41,7 @@ Offline and hosted saves use `user://v65-saves`. V6.5 uses version 3 for command
 | Geography | V4 regions, holdings, territories and mini-hexes support three political openings. Survey rewards use geography, ruins and the current Veil. | Develop alternate means of incorporation and test whether populated borders yield negotiated concessions or stall the opening. |
 | Production | V6's limiting-input recipe principle applies to new plants. Staffing, morale, siege and occupation come from the existing campaign. Goods still use V4 pooled stocks and passive land yields. | Import the reviewed V6 regional graph and residual-capacity accounting into the same economy. Establish local deposits, extraction and stores, then replace pooled costs in order, food, upkeep and trade callers. |
 | Industry and deck | V4 draw, discard, targeting, upgrading and Dispatch support the four original industrial starter copies, plus housing. | Move the remaining economy and recruitment orders onto real capacity. Add workload specialization, manufactured goods, paid refits, thinning and meaningful character, institution and discovery content. |
-| Commerce and political institutions | V4 route pathing, bilateral offers, estate voices and population remain live. | Integrate firm and spot deliveries with finite freight, route permissions, real payments, migration and estate- or policy-driven opportunities. |
+| Commerce and political institutions | Bilateral spot routes use the V6 residual-capacity rule on V4 paths, with consent, shared freight, delivered goods and real payments. Independent charters and scheduled diplomatic payments still use V4 accounting. | Connect independent treasuries and firm deliveries to the physical network. Add imports directed by charter owners, freight expansions, provenance, political trade priorities and migration. |
 | Conflict | V4 simultaneous march substeps, frontage, armies, fleets, occupation and cession remain live. | Reuse footprints and playback for a real tactical trace. Make control of productive sites affect supply and standing. |
 | Victory | The existing V4 race provides the playable ending during migration. | Implement 80 live plus 20 legacy points from material outcomes, and the short crisis, after commerce and industry can supply meaningful measures. |
 
@@ -49,7 +49,7 @@ Offline and hosted saves use `user://v65-saves`. V6.5 uses version 3 for command
 
 Godot 4.8 ran the V4 baseline before changes. The suite reported five failures and script errors in tests for retired Trade Pact, Renown and City mechanics and the clone checklist. The revised V4 fixtures exercise current peace, treaty breach, reputation, population scoring, battle, cloning and replay. The suite finishes with zero failures. The V6 branch's economy fixture separately matches all 16 native opening, firm-order and denial checkpoints within its original tolerance.
 
-The V6.5 industry fixture covers the 12-card setup, target validation, major program progress, card retirement and circulation, accounting, occupation, Dispatch and private online views. It replays a serialized industrial command through the shared rules. A headless campaign-scene smoke also selected an actual map target and placed a paid order. A four-human fixture played through the round-eight result without changing game state directly, used both factory programs and surveys, and reproduced its final state from 102 JSON-round-tripped commands. Human pacing and enjoyment remain open. [Trial setup and rules](docs/v65_trial.md)
+The V6.5 industry fixture covers the 12-card setup, target validation, major program progress, card retirement and circulation, accounting, occupation, Dispatch and private online views. It replays a serialized industrial command through the shared rules. A headless campaign-scene smoke also selected an actual map target and placed a paid order. A four-human fixture played through the round-eight result without changing game state directly, used both factory programs and surveys, and reproduced its final state from 102 JSON-round-tripped commands. The freight fixture covers bilateral consent, a shared unpaved bottleneck, Gold and goods conservation, zero payment on failure and wartime route cuts. Human pacing and enjoyment remain open. [Trial setup and rules](docs/v65_trial.md)
 
 ```sh
 godot --headless --path godot --editor --quit
@@ -57,6 +57,7 @@ godot --headless --path godot -s res://tests/test_core.gd
 godot --headless --path godot -s res://tests/test_v65_industry.gd
 godot --headless --path godot -s res://tests/test_v65_survey.gd
 godot --headless --path godot -s res://tests/test_v65_world.gd
+godot --headless --path godot -s res://tests/test_v65_freight.gd
 godot --headless --path godot -s res://tests/test_v65_campaign.gd
 ```
 
@@ -75,4 +76,11 @@ The opening fixture compares three exported four-seat maps at seeds 5000–5002.
 
 Frontier adds quick expansion and survey targets. The risk is repeating cheap claims without much bargaining to force a different investment. Mixed gives each seat an expansion fallback and offers some seats a nearby independent government. Established makes land scarce immediately and gives every seat at least one independent neighbour, but current diplomatic access and high annexation costs limit what those encounters can offer. Its succession pressure should be tested with actual concessions and integration before it becomes a default opening.
 
-All three retain the same opening differences in farmland and fuel. Survey can lead into commercial or industrial cards based on the site. Existing route and NPC rules still decide whether those possibilities produce profitable commerce. Direct early conflict among players calls for closer cores or shared strategic objectives, since extending neutral jurisdiction alone left direct player borders at zero. These counts measure opening structure. They do not establish how much time negotiations or claims take at a human table. Mixed is the current trial default because it preserves an immediate legal expansion option for every measured seat while retaining independent authorities.
+All three retain the same opening differences in farmland and fuel. Survey can lead into commercial or industrial cards based on the site. Route permissions, freight and shortages now decide which bilateral charters can export profitably. Direct early conflict among players calls for closer cores or shared strategic objectives, since extending neutral jurisdiction alone left direct player borders at zero. These counts measure opening structure. They do not establish how much time negotiations or claims take at a human table. Mixed is the current trial default because it preserves an immediate legal expansion option for every measured seat while retaining independent authorities.
+
+
+## Bilateral freight rules
+
+A Market or Harbour still opens a paid Caravan or Merchantman. National destinations grant access through Open Border. Third-party land requires transit consent. Ownership, occupation, hostility, embargoes and route danger can interrupt deliveries. Once the route is running, it sells surplus Grain, Fuel and Materiel from the chartering nation into unmet demand at the destination. The buyer pays 1 Gold per Grain and 2 per Fuel or Materiel, plus 1 per unit to each actual third-party transit nation. The seller keeps enough for baseline domestic needs. The buyer keeps its ordinary Gold upkeep in reserve. A sale moves stock and cash together, with zero payment for undelivered goods. Goods shows the last delivery.
+
+A route can carry up to four units per Upkeep, further bounded by each leg. Unpaved land carries one, road two, working rail four, sea and harbour three. Shared legs and ports draw from the same residual capacity across all bilateral routes, including in opposite directions. Existing routes are processed in creation order. National stocks remain pooled. Independent destinations are still paid charters; they have no simulated buyer treasury. Scheduled diplomatic payments still take precedence without drawing freight capacity. These are remaining migration seams.
