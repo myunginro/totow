@@ -41,9 +41,9 @@ static func _lead(rules, p: PlayerState, tid: String) -> String:
 	var s: GameState = rules.s
 	var r: Dictionary = s.regions[s.T[tid]["h"]]
 	if r["ruins"] or s.wonders.has(tid):
-		return "Old Surveyors’ Almanac" if almanac_problem(rules, p) == "" else "Engineers' Survey"
+		return "Old Surveyors’ Almanac" if almanac_problem(rules, p) == "" else "Watermill Contract"
 	if s.TTYPE.get(tid, "") in ["Harbour", "Market"]:
-		return "Trade Fair"
+		return "Freight Charter"
 	match rules.dev.main_good(tid):
 		"Fuel":
 			return "Deep Boring"

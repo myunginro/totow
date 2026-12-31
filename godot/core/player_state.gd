@@ -48,6 +48,9 @@ var hunger: int = 0                # rounds in a row that people went short
 var rail_cold: bool = false        # no Fuel for the rail this round
 
 # score
+var freight_history: Array = []    # two resolved checkpoints of attributable commerce
+var legacy: Dictionary = {}      # permanent accomplishment IDs
+var legacy_progress: Dictionary = {}
 var vp: int = 0
 var vp_src: Dictionary = {}
 var kept: Dictionary = {}          # source -> points that can't be lost

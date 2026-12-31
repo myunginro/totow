@@ -130,15 +130,16 @@
   "tag_weight": 4,
   "classic_basic_cards": ["C:Ministry", "C:Ministry", "C:Royal Decree", "C:Royal Decree"],
   "basic_cards": [
-   "C:Ministry",
-   "C:Ministry",
-   "C:Royal Decree",
-   "C:Survey Expedition",
-   "C:Farm Machinery",
-   "C:Farm Machinery",
-   "C:Deep Boring",
-   "C:Machine Works Program"
+   "C:Farm Machinery", "C:Farm Machinery", "C:Deep Boring", "C:Machine Works Program",
+   "C:Survey Expedition", "C:Housing Association", "C:Regimental Commission",
+   "C:Settlement Charter", "C:Freight Charter", "C:Railway Contract"
   ],
+  "order_focus_cards": {
+   "build": ["Deep Shaft Contract", "Watermill Contract"],
+   "explore": ["Survey Expedition", "Public Granaries"],
+   "trade": ["Freight Charter", "Ports Act"],
+   "war": ["Regimental Commission", "Army Provisioning Act"]
+  },
   "national_cards": {
    "war": [
     "Drill Sergeant",
@@ -197,8 +198,184 @@
   "home_tries": 60
  },
  "CARDS4": {
+  "Regimental Commission": {
+   "v65_only": true,
+   "family": "Order",
+   "energy": 0,
+   "rarity": "common",
+   "kind": "war",
+   "tags": [
+    "war"
+   ],
+   "works_art": "fortress",
+   "effect": {
+    "act": "muster",
+    "most": 1
+   },
+   "text": "Raise one unit in a supplied holding. Pay the muster cost shown for the unit and its post.",
+   "news": "The staff has drawn up a new establishment.",
+   "basic": true
+  },
+  "Settlement Charter": {
+   "v65_only": true,
+   "family": "Order",
+   "energy": 0,
+   "rarity": "common",
+   "kind": "exploration",
+   "tags": [
+    "expand"
+   ],
+   "works_art": "farmland",
+   "effect": {
+    "act": "expand"
+   },
+   "text": "Spend Works to settle one eligible territory beside a holding. Pick the site on the map.",
+   "news": "A delegation seeks a charter for new farms and settlements.",
+   "basic": true
+  },
+  "Freight Charter": {
+   "v65_only": true,
+   "family": "Order",
+   "energy": 0,
+   "rarity": "common",
+   "kind": "trade",
+   "tags": [
+    "routes",
+    "harbour"
+   ],
+   "works_art": "port",
+   "effect": {
+    "act": "caravan"
+   },
+   "text": "Pay for a Caravan or Merchantman at a Market or Harbour. Choose a destination and inspect the route.",
+   "news": "Carriers are petitioning to serve the neighboring markets.",
+   "basic": true
+  },
+  "Railway Contract": {
+   "v65_only": true,
+   "family": "Order",
+   "energy": 0,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "routes",
+    "build"
+   ],
+   "works_art": "railway",
+   "effect": {
+    "act": "rail"
+   },
+   "text": "Pay for rail in one developed holding. Unsupplied labour can carry over as a construction project. Running lines carry more freight.",
+   "news": "Surveyors have submitted the route and earthworks estimate.",
+   "basic": true
+  },
+  "Ports Act": {
+   "v65_only": true,
+   "family": "Policy",
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "law",
+   "tags": [
+    "routes",
+    "harbour"
+   ],
+   "works_art": "port",
+   "effect": {
+    "cost": {
+     "gold": 2,
+     "Materiel": 1
+    },
+    "law": true,
+    "route_slot": 1
+   },
+   "text": "Pay 2 Gold and 1 Materiel to enact a permanent law. Maintain one additional trade route.",
+   "news": "Merchants ask the assembly to license a second carrier."
+  },
+  "Army Provisioning Act": {
+   "v65_only": true,
+   "family": "Policy",
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "law",
+   "tags": [
+    "war",
+    "grain_short"
+   ],
+   "works_art": "fortress",
+   "effect": {
+    "cost": {
+     "gold": 2,
+     "Grain": 2
+    },
+    "law": true,
+    "grain_off": 1
+   },
+   "text": "Pay 2 Gold and 2 Grain to enact a permanent law. Armies need one fewer Grain each Upkeep.",
+   "news": "A commission proposes a permanent victualling service."
+  },
+  "Deep Shaft Contract": {
+   "v65_only": true,
+   "family": "Order",
+   "energy": 0,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "build"
+   ],
+   "works_art": "mine",
+   "effect": {
+    "commission": "Deep Shaft",
+    "cost": {
+     "works": 2,
+     "gold": 1
+    }
+   },
+   "text": "Pay 2 Works and 1 Gold on a Materiel site. Open a staffed shaft yielding up to 1 more Materiel each Upkeep.",
+   "news": "A mining guild offers to sink a deeper shaft."
+  },
+  "Watermill Contract": {
+   "v65_only": true,
+   "family": "Order",
+   "energy": 0,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "build"
+   ],
+   "works_art": "mill",
+   "effect": {
+    "commission": "Watermill",
+    "cost": {
+     "works": 2,
+     "Materiel": 1
+    }
+   },
+   "text": "Pay 2 Works and 1 Materiel on Grain or Works land. Install a staffed watermill for 1 additional Works each Upkeep.",
+   "news": "Millwrights offer a design that runs on water power."
+  },
+  "Public Granaries": {
+   "v65_only": true,
+   "family": "Order",
+   "energy": 0,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "grain_short"
+   ],
+   "works_art": "farmland",
+   "effect": {
+    "commission": "Granary",
+    "cost": {
+     "works": 1,
+     "Materiel": 1
+    }
+   },
+   "text": "Pay 1 Works and 1 Materiel on Grain land. Staff the granary for more Grain and shelter the site from hunger-driven departures.",
+   "news": "Local councils ask for storage before the next lean year."
+  },
   "Survey Expedition": {
    "v65_only": true,
+   "family": "Expedition",
    "energy": 0,
    "kind": "exploration",
    "rarity": "common",
@@ -211,6 +388,7 @@
   },
   "Old Surveyors’ Almanac": {
    "v65_only": true,
+   "family": "Discovery",
    "energy": 0,
    "kind": "exploration",
    "rarity": "rare",
@@ -222,6 +400,7 @@
   },
   "Farm Machinery": {
    "v65_only": true,
+   "family": "Order",
    "energy": 0,
    "kind": "decree",
    "works_art": "farmland",
@@ -252,6 +431,7 @@
   },
   "Deep Boring": {
    "v65_only": true,
+   "family": "Order",
    "energy": 0,
    "kind": "decree",
    "works_art": "mine",
@@ -272,6 +452,7 @@
   },
   "Machine Works Program": {
    "v65_only": true,
+   "family": "Program",
    "energy": 0,
    "kind": "decree",
    "works_art": "foundry",
@@ -294,6 +475,7 @@
   },
   "Housing Association": {
    "v65_only": true,
+   "family": "Order",
    "energy": 0,
    "kind": "decree",
    "rarity": "common",

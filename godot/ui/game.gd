@@ -26,6 +26,7 @@ const War := preload("res://core/v4/war.gd")
 const Foresight := preload("res://core/v4/foresight.gd")
 const Supply := preload("res://ui/panels/supply.gd")
 const WorksGauge := preload("res://ui/works_gauge.gd")
+const OperationsDesk := preload("res://ui/operations_desk.gd")
 const LandTip := preload("res://ui/land_tip.gd")
 const Choices := preload("res://ui/choices.gd")
 const OnlineBar := preload("res://ui/online_bar.gd")
@@ -101,6 +102,7 @@ var pile_open := ""               # "Draw" or "Discard" while that pile is sprea
 var pile_view: Control            # the plate showing it
 var _pile_sig := ""
 var energy_seal: Control
+var operations_desk: OperationsDesk
 var hand_k := HAND_K
 var title_w := 330.0              # width of the nation plate, narrower on small screens
 var ctx_top: Control              # the side panel's close button, where the view has no header of its own for it
@@ -260,7 +262,8 @@ func _ready() -> void:
 	head.add_child(icons)
 	for entry in MENUS:
 		var nm: String = entry[0]
-		var b := _icon_button(entry[1], nm, func(): _open_menu(nm), nm)
+		var caption := "Economy" if nm == "Goods" and m.rules.has_v65_rules() else nm
+		var b := _icon_button(entry[1], caption, func(): _open_menu(nm), caption)
 		b.focus_mode = Control.FOCUS_NONE       # so that Enter never presses it again
 		if vp.x < 1500:                         # the narrower plate
 			b.add_theme_font_size_override("font_size", 12)
@@ -311,13 +314,14 @@ func _ready() -> void:
 		yield_btn.focus_mode = Control.FOCUS_NONE
 		if map3d.yields != null:
 			map3d.yields.ask = _land_gives
-			map3d.yields.on = App.settings["yields"]
+			var yields_setting := "yields_v65" if m.rules.has_v65_rules() else "yields"
+			map3d.yields.on = App.settings[yields_setting]
 			yield_btn.toggled.connect(func(on: bool):
 				map3d.yields.on = on
 				_refresh_yields()
-				App.settings["yields"] = on
+				App.settings[yields_setting] = on
 				App.store_settings())
-			yield_btn.set_pressed_no_signal(App.settings["yields"])
+			yield_btn.set_pressed_no_signal(App.settings[yields_setting])
 			toggles.add_child(yield_btn)
 	# ---- right: the context panel, ending above the resting hand and the seal
 	var panel_end := vp.y - maxf(FMHand.PEEK * hand_k + 10.0, PILE.y + 96.0)      # and above the phase slip
@@ -349,7 +353,12 @@ func _ready() -> void:
 	energy_seal = Control.new()
 	energy_seal.size = Vector2(90, 90)
 	energy_seal.position = Vector2(12 + (PILE.x - 90) * 0.5, vp.y - PILE.y - 102).max(Vector2(4, 0))
-	energy_seal.draw.connect(_draw_energy)
+	if not m.rules.has_v65_rules():
+		energy_seal.draw.connect(_draw_energy)
+	else:
+		operations_desk = OperationsDesk.new(self)
+		add_child(operations_desk)
+		energy_seal.hide()
 	add_child(energy_seal)
 	seal_btn = FM.button("End turn", _seal, "btn_red", 18)
 	seal_btn.position = Vector2(vp.x - 162, vp.y - PILE.y - 56)
@@ -720,8 +729,13 @@ func _refresh_alerts(p: PlayerState) -> void:
 	var top := TOGGLES_Y + fog_btn.get_combined_minimum_size().y + 8.0      # under the map toggles
 	if online != null:
 		top = maxf(top, online.bottom() + 8.0)
+	if operations_desk != null:
+		operations_desk.visible = _alerts_allowed() and menu == "" and picking.is_empty()
+		operations_desk.show_for(p, top)
+		if operations_desk.visible:
+			top += operations_desk.get_combined_minimum_size().y + 8.0
 	alerts.position = Vector2(12, top)
-	var room := energy_seal.position.y - 8.0 - top      # down to the Energy seal
+	var room := (draw_btn.position.y if operations_desk != null else energy_seal.position.y) - 8.0 - top      # down to the Energy seal
 	alerts.fill(p, title_w, room)
 	alerts.visible = _alerts_allowed()
 
@@ -819,13 +833,13 @@ func _refresh_resources(p: PlayerState) -> void:
 func _refresh_score(p: PlayerState) -> void:
 	vp_num.text = str(p.vp)
 	Feel.tick(vp_num, "%d|%d|vp" % [m.get_instance_id(), me], str(p.vp))
-	vp_goal.text = "/%d" % _target()
+	vp_goal.text = "Standing" if m.rules.has_v65_rules() else "/%d" % _target()
 	vp_meter.share = clampf(p.vp / float(maxi(1, _target())), 0.0, 1.0)
 	vp_meter.queue_redraw()
 	vp_plate.tooltip_text = _res_tip("vp", p, {})
 
 func _target() -> int:
-	return int(m.rules.q["targets"].get(str(m.state.seats), 18))
+	return 100 if m.rules.has_v65_rules() else int(m.rules.q["targets"].get(str(m.state.seats), 18))
 
 ## Beside the goods: our Reputation (its gauge in the tooltip), and the nation's mood as a flag.
 func _standing(p: PlayerState) -> void:
@@ -870,10 +884,11 @@ func _res_tip(key: String, p: PlayerState, led: Dictionary) -> String:
 	match key:
 		"reputation":
 			t.append("Reputation %d of %d" % [p.reputation, 10])
-			t.append("It scores 1 at 7, 2 at 9, and breaks ties.")
+			if not m.rules.has_v65_rules():
+				t.append("It scores 1 at 7, 2 at 9, and breaks ties.")
 			t.append("At 3 or less anyone may act against us at no cost, and our trade pays less.")
 			for title in p.titles:
-				t.append("Called %s: %s." % [title, m.rules.titles.data(title)["text"]])
+				t.append("Called %s: %s." % [title, m.rules.titles.effect_text(title)])
 		"energy":
 			t.append("Energy %d of %d" % [p.energy, m.rules.energy_max(p)])
 			t.append("Cards cost Energy to play. It refills each round.")
@@ -885,7 +900,7 @@ func _res_tip(key: String, p: PlayerState, led: Dictionary) -> String:
 				t.append("Next round: %d less." % -next)
 			t.append("Drawn %d/%d this round." % [p.drawn, int(m.rules.q["draw_max"])])
 		"vp":
-			t.append("Score %d, first to %d starts the last two rounds" % [p.vp, _target()])
+			t.append("National standing %d / 100" % p.vp if m.rules.has_v65_rules() else "Score %d, first to %d starts the last two rounds" % [p.vp, _target()])
 			for source in p.vp_src:
 				t.append("    %s  %d" % [source, p.vp_src[source]])
 		_:
@@ -982,7 +997,8 @@ func _card_marks(c: String) -> Array:
 	if d.has("does"):
 		out.append(d["does"])
 	var e: Dictionary = d.get("effect", {})
-	if c.begins_with("C:" + Rules.RITE) or d.get("keep", false) or e.has("survey_land") or (e.has("commission") and not e.get("program", false)):
+	var recurs: bool = m.rules.has_v65_rules() and not e.get("program", false) and not e.has("law") and not e.has("survey_almanac")
+	if recurs or c.begins_with("C:" + Rules.RITE) or d.get("keep", false):
 		out.append("keep")
 	elif not d.get("unplayable", false):
 		out.append("spent")
@@ -998,7 +1014,12 @@ func make_card(c: String, k: float = 0.5, cost := -2) -> FMCard:
 		var e: Dictionary = d.get("effect", {})
 		if d.get("unplayable", false) or e.has("commission") or e.has("survey_land"):
 			cv = -1
-	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k, _card_marks(c))
+	var family := ""
+	if m.rules.has_v65_rules():
+		cv = -1
+		family = "Pressure" if c.begins_with("I:") else ("Rite" if c.begins_with("C:" + Rules.RITE) else
+			str(Content.table("CARDS4").get(c.substr(2), {}).get("family", "Order")))
+	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k, _card_marks(c), family)
 	fc.key = c
 	return fc
 
@@ -1036,7 +1057,7 @@ func _refresh_hand(p: PlayerState) -> void:
 		fc.draggable = true
 		fc.selected = i == picked_i and c == picked
 		fc.disabled = not my
-		if my:
+		if my and not m.rules.has_v65_rules():
 			var need: int = 1 if fc.cost == m.rules.X_CARD else fc.cost
 			if need > p.energy:
 				fc.why = "Not enough Energy: this takes %d and you have %d." % [need, p.energy]
@@ -1058,7 +1079,7 @@ func _refresh_hand(p: PlayerState) -> void:
 	hand.set_cards(list)
 	seal_btn.disabled = not my or picking.has("choice")
 	if not Bits.asking(seal_btn):
-		seal_btn.text = "End turn"
+		seal_btn.text = "Seal orders" if m.rules.has_v65_rules() else "End turn"
 	if m.state.over:
 		hint.text = ""
 	elif not my:
@@ -1077,7 +1098,7 @@ func _entry(p: PlayerState, c: String, label: String, action: String, arg: Dicti
 	var act := Callable()
 	if check["why"] == "":
 		act = then if then.is_valid() else func(): _play_card(c, action, arg)
-	return {"label": label, "help": help, "cost": check["cost"], "price": check["price"], "why": check["why"], "act": act, "icon": icon,
+	return {"label": label, "help": help, "cost": -1 if m.rules.has_v65_rules() else check["cost"], "price": check["price"], "why": check["why"], "act": act, "icon": icon,
 		"project": check.get("project", false), "card": c, "action": action, "arg": arg}
 
 ## An entry that leads to a further choice: it is open if anything behind it is.
@@ -1889,7 +1910,8 @@ func _refresh_piles(p: PlayerState) -> void:
 	draw_btn.queue_redraw()
 	discard_btn.queue_redraw()
 	energy_seal.queue_redraw()
-	energy_seal.tooltip_text = _res_tip("energy", p, {})
+	if not m.rules.has_v65_rules():
+		energy_seal.tooltip_text = _res_tip("energy", p, {})
 	draw_btn.tooltip_text = "Draw pile: %d cards" % p.deck.size()
 	discard_btn.tooltip_text = "Discard pile: %d cards" % p.discard.size()
 	if pile_open == "":
@@ -3003,7 +3025,8 @@ func _refresh_menu(p: PlayerState) -> void:
 		c.queue_free()
 	if menu == "":
 		return
-	menu_title.text = POPUPS[menu][0]
+	var v65_titles := {"Goods": "Production and trade", "Score": "National standing", "Log": "Campaign journal"}
+	menu_title.text = v65_titles.get(menu, POPUPS[menu][0]) if m.rules.has_v65_rules() else POPUPS[menu][0]
 	match menu:
 		"Units": _refresh_units(menu_body, p, across)
 		_: _fill_panel(menu, menu_body, p)
@@ -3057,7 +3080,7 @@ func _refresh_units(box: Control, _p: PlayerState, across := 0) -> void:
 	var armies: Array = m.rules.war.armies_of(me)
 	var fleets: Array = m.state.fleets.filter(func(f): return f["owner"] == me and not f["ships"].is_empty())
 	if armies.is_empty() and fleets.is_empty():
-		var none := FM.wrap(FM.italic("No armies in the field. Play a region card and choose “Muster” to raise a unit there.", 17), 0)
+		var none := FM.wrap(FM.italic("Raise a unit with a Regimental Commission or an Emergency Levy." if m.rules.has_v65_rules() else "No armies in the field. Play a region card and choose “Muster” to raise a unit there.", 17), 0)
 		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(none)
 		return
@@ -3172,20 +3195,24 @@ func _show_results() -> void:
 	var ps: Array = m.state.players.duplicate()
 	ps.sort_custom(func(a, b): return [a.vp, a.reputation] > [b.vp, b.reputation])
 	var won: PlayerState = m.state.players[int(m.state.stats.get("winner", ps[0].pid))]
+	var winners: Array = m.state.stats.get("winners", [won.pid])
+	var winner_names := " & ".join(winners.map(func(pid): return m.state.players[pid].civ))
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.add_theme_constant_override("separation", 28)
 	v.add_child(top)
 	var k := 1.0 if vp.y >= 850 else 0.72
-	if ArtMap.crest(won.civ) != null:
+	if winners.size() == 1 and ArtMap.crest(won.civ) != null:
 		top.add_child(FM.crested(ArtMap.crest(won.civ), Vector2(170, 180) * k, won.color))
 	var tv := VBoxContainer.new()
 	tv.alignment = BoxContainer.ALIGNMENT_CENTER
-	for l in [FM.italic("The age closes. It belongs to", 18), FM.title(won.civ.to_upper(), int(46 * k) + 4), FM.italic("%d points%s" % [won.vp, "  ·  your nation" if won.pid == me else ""], 18, FM.INK)]:
+	for l in [FM.italic("Shared victory" if winners.size() > 1 else "The age closes. It belongs to", 18),
+		FM.title(winner_names.to_upper(), int((29 if winners.size() > 1 else 46) * k)),
+		FM.italic("%d points%s" % [won.vp, "  ·  your nation" if me in winners else ""], 18, FM.INK)]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tv.add_child(l)
 	top.add_child(tv)
-	if ArtMap.leader(won.civ) != null:
+	if winners.size() == 1 and ArtMap.leader(won.civ) != null:
 		top.add_child(FM.figure(ArtMap.leader(won.civ), Vector2(140, 170) * k))
 	v.add_child(FM.heading("The order of the powers", 20))
 	var sc := ScrollContainer.new()

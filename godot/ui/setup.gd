@@ -21,6 +21,9 @@ const DIFFS := ["easy", "normal", "hard"]
 
 
 func _ready() -> void:
+	if App.edition == GameEdition.V65:
+		seats = 4
+		rounds = 8
 	theme = UIKit.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	UIKit.backdrop(self)
@@ -33,7 +36,8 @@ func _ready() -> void:
 	page.offset_bottom = -12
 	page.add_theme_constant_override("separation", 6)
 	add_child(page)
-	page.add_child(FM.plate_head("Twilight of the Old World — Vol. I: The Muster", "New game"))
+	var volume := "Twilight of the Old World · V6.5" if App.edition == GameEdition.V65 else "Twilight of the Old World — Vol. I: The Muster"
+	page.add_child(FM.plate_head(volume, "New game"))
 	var root := HBoxContainer.new()
 	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_theme_constant_override("separation", 2)
@@ -52,7 +56,7 @@ func _ready() -> void:
 	cols.add_theme_constant_override("separation", 14)
 	lsc.add_child(cols)
 	var v := _column(cols)
-	v.add_child(FM.heading("The war", 20))
+	v.add_child(FM.heading("Campaign" if App.edition == GameEdition.V65 else "The war", 20))
 	var seats_spin := SpinBox.new()
 	seats_spin.min_value = 4
 	seats_spin.max_value = 8

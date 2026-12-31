@@ -20,7 +20,11 @@ const KINDS := {"card_land": ["Land", "6e7d45"], "card_court": ["Court", "3f5f86
 	"card_intrigue": ["Intrigue", "72589a"], "card_issue": ["Issue", "b4453a"], "card_law": ["Law", "8a6a3c"],
 	"card_war": ["War", "8c4a2f"], "card_rite": ["Rite", "4b7f86"]}
 
+const ORDER_COLOURS := {"Order": "2b5b56", "Program": "8e502b", "Expedition": "5c6a35",
+	"Policy": "6f344a", "Discovery": "534274", "Rite": "534274", "Pressure": "994837"}
+
 var title_text := ""
+var family := ""
 var body_text := ""
 var pic: Texture2D
 var frame := "card_court"
@@ -94,9 +98,10 @@ func show_back(on: bool) -> void:
 	face.visible = not on
 
 
-static func make(t: String, body: String, picture: Texture2D, frame_name: String, cost_v: int, k: float = 0.5, marks_: Array = []) -> FMCard:
+static func make(t: String, body: String, picture: Texture2D, frame_name: String, cost_v: int, k: float = 0.5, marks_: Array = [], family_: String = "") -> FMCard:
 	var c := FMCard.new()
 	c.marks = marks_
+	c.family = family_
 	c.title_text = t
 	c.body_text = body
 	c.pic = picture
@@ -204,7 +209,7 @@ func build() -> void:
 
 func _colour() -> Color:
 	var kind: Array = KINDS.get(frame, KINDS["card_court"])
-	return Color(String(kind[1]))
+	return Color(ORDER_COLOURS.get(family, String(kind[1])))
 
 
 ## The sheet, the coloured border between its two rules, the mat round the window and the wash under the name.
@@ -216,6 +221,8 @@ func _draw_paper(c: Control) -> void:
 	var painted := ArtMap.tex("ui", frame)
 	if painted != null:
 		c.draw_texture_rect(painted, Rect2(Vector2.ZERO, c.size), false)
+		if family != "":
+			c.draw_rect(Rect2(Vector2(6, 6) * k, c.size - Vector2(12, 12) * k), col, false, 4.0 * k, true)
 		Ink.wash(ci, Rect2(Vector2(22, 220) * k, Vector2(276, 48) * k), Color(col, 0.36), title_text.hash())
 		return
 	Ink.fill(ci, g["outer"], col.lerp(FM.LIGHT, 0.0 if frame == "card_issue" else 0.42))
@@ -262,7 +269,7 @@ func _draw_lines(c: Control) -> void:
 	Ink.diamond(ci, Vector2(274, rule) * k, 5.0 * k)
 	var f := FM.font("italic")
 	var tag := int(maxf(8.0, 20.0 * k))
-	var said := String(kind[0])
+	var said := family.to_upper() if family != "" else String(kind[0])
 	if not _parts.is_empty():       # how much of the region is held
 		said += " %d/%d" % [_parts["mine"].size(), _parts["mine"].size() + _parts["others"].size()]
 	var w := f.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, tag).x

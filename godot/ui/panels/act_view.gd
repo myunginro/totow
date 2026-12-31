@@ -6,6 +6,7 @@ extends RefCounted
 const Bits := preload("res://ui/bits.gd")
 const PickBox := preload("res://ui/pick_box.gd")
 const Expand := preload("res://ui/panels/expand.gd")
+const Names := preload("res://ui/names.gd")
 const UnitCard := preload("res://ui/unit_card.gd")
 const Box := preload("res://ui/choice_box.gd")
 const DOES_ICONS := {"levy": "levy", "muster": "muster", "expand": "expand", "develop": "develop", "any": "options"}
@@ -61,7 +62,7 @@ static func entry(g, p: PlayerState, c: String) -> Dictionary:
 			g.picked = c
 			g.picked_i = g._held_cards(g.m.state.players[g.me]).find(c)
 			g.refresh()
-	return {"label": "Play", "help": d.get("text", "") if no == "" else no, "cost": g.m.rules.card_cost(p, c, "card"), "price": {},
+	return {"label": "Play", "help": d.get("text", "") if no == "" else no, "cost": -1 if g.m.rules.has_v65_rules() else g.m.rules.card_cost(p, c, "card"), "price": {},
 		"why": no, "act": act, "icon": DOES_ICONS.get(d.get("does", ""), "develop")}
 
 
@@ -95,6 +96,19 @@ static func fill(g, box: Control, p: PlayerState) -> void:
 			box.add_child(_count("card", "×%d" % see, "You see %d plans and build one." % see))
 			_regions(g, box, p, c, func(rn): return g.m.rules.check_play(p, c, "card", {"region": rn})["why"])
 			_play(g, box, p, c, "develop", "Draw plans", {"region": g.budget["region"]} if g.budget.has("region") else {})
+		"caravan":
+			var any := false
+			for plan: Dictionary in g.m.rules.plays_for(p, c):
+				var dest: Dictionary = plan["arg"].get("dest", {})
+				if dest.is_empty():
+					continue
+				any = true
+				var where: String = Names.territory(g.m.state, dest["to"])
+				var origin: String = g.nice(plan["arg"]["region"])
+				g._option_row(box, g._entry(p, c, "%s → %s" % [origin, where], "card", plan["arg"],
+					"ship" if dest["sea"] else "route"))
+			if not any:
+				g._line(box, "Choose a Market or Harbour with access to a trading partner.", 15, FM.INK_SOFT)
 		"rail":
 			_regions(g, box, p, c, func(rn): return g.m.rules.check_play(p, c, "card", {"region": rn})["why"], Callable(),
 				func(rn): return _crossing(g, rn))
@@ -178,7 +192,7 @@ static func _play(g, box: Control, p: PlayerState, c: String, icon: String, word
 	var rules = g.m.rules
 	var entry: Dictionary = g._entry(p, c, word, "card", arg)
 	var missing: String = "Choose first." if arg.is_empty() else entry["why"]
-	var b := Bits.act(icon, word, func(): g._play_card(c, "card", arg), {"why": missing, "cost": rules.card_cost(p, c, "card"),
+	var b := Bits.act(icon, word, func(): g._play_card(c, "card", arg), {"why": missing, "cost": entry["cost"],
 		"price": {} if arg.is_empty() else entry["price"], "width": 150.0, "tip": word})
 	b.name = "Play"
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

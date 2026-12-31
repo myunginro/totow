@@ -17,7 +17,7 @@ func check(ok: bool, what: String) -> void:
 
 
 func _match() -> Match:
-	return Match.create(SEATS, SEED, range(SEATS))
+	return Match.create(SEATS, SEED, range(SEATS), {}, {"edition": GameEdition.V4})
 
 
 ## Everything the rules keep, as one string.

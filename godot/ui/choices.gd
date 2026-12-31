@@ -206,7 +206,7 @@ func _given_up(row: Control, label: String, index: int) -> void:
 
 ## The round's news: a box for each item, and a way to pass them all by.
 func _dispatch(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
-	_head(v, "THE DISPATCH", "Round %d. Take one, or pass them by." % g.m.state.turn)
+	_head(v, "THE DISPATCH", "Choose an order or policy for your discard pile." if g.m.rules.has_v65_rules() else "Round %d. Take one, or pass them by." % g.m.state.turn)
 	var boxes: Array = []
 	for i in ch["options"].size():
 		var o: Dictionary = ch["options"][i]
@@ -220,7 +220,7 @@ func _dispatch(v: VBoxContainer, p: PlayerState, ch: Dictionary) -> void:
 				"tip": "Buy what you like."}, i, "Visit"))
 	v.add_child(Box.row(boxes, _room(150)))
 	var row := _bottom(v)
-	_given_up(row, "Skip: take %d Gold" % int(g.m.rules.q["skip_gold"]), -1)
+	_given_up(row, "Decline" if g.m.rules.has_v65_rules() else "Skip: take %d Gold" % int(g.m.rules.q["skip_gold"]), -1)
 	_picker.finish(g, row, "Take")
 
 

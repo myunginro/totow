@@ -18,38 +18,31 @@ Design context comes from the V4 rulebook and build notes, V5 draft, project han
 
 ## Current rules
 
-Each starting deck has twelve cards. Existing cards, movement, diplomacy, scoring and the Veil operate under V4 rules. Four industrial starter copies and Survey Expedition use goods and Works. The other cards still use Energy where printed. Works flow into the same project queue and budget as other construction.
+New V6.5 campaigns use a twelve-card order repertoire with national focus variants. Five-card hands contain paid actions, programs and policies. Territorial ownership and demographics live on the map. Movement, bilateral diplomacy and a paid capital levy remain direct actions. The Classic edition retains its original Energy and region-card loop.
 
-| Card | Cost and result |
-| --- | --- |
-| Farm Machinery, two starter copies | 2 Works and 1 Materiel. Install machinery where Grain is produced. Fully staffed output is 2 additional Grain. The existing card upgrade costs 2 Materiel per play and builds a larger farm yielding up to 3 Grain. |
-| Deep Boring | 2 Works and 1 Materiel. Build a shaft on Fuel land for up to 2 additional Fuel. |
-| Machine Works Program | 2 Materiel and 1 Gold up front. The project consumes 6 spare Works before the card retires. A staffed plant converts 1 Fuel and 1 Materiel into 2 Works per batch, up to two batches per Upkeep. |
-| Survey Expedition | 1 Works and 1 Grain. Survey eligible home or frontier territory. Its lead reaches Dispatch after resolution. |
-| Old Surveyors’ Almanac | When a ruin leads to a Veil-using nation, the Almanac can spend 1 Works and 1 shared Veil to find a hidden Wonder. The card retires after use. |
-| Housing Association | 2 Works and 1 Materiel. Add room for 3 residents. Crowding can make this an offer in the existing Dispatch. |
+The ink map and card art now support an Operations desk, production overlay, construction orders from an empty building slot, and colour-coded card families. The economic ledger shows new workshops, actual freight and enacted policies. Dispatch offers three contextual opportunities. Estate rewards supply upgraded access, materials and paid cards.
 
-Installations need secure territory and a free building place. Newly installed assets enter service at the following Upkeep. A recurring order waits until cleanup to rejoin the discard pile. Program materials are paid at acceptance, then spare Works fund the project oldest first. Occupied, restless and besieged sites pause their programs. Loss or wrecking of the site returns the program to discard. Completed programs leave a physical asset on the map. Workshops run after regular food and supply upkeep. They use staffed whole batches for now, and returned Works enter the next plan's existing labour budget. Workshop production is absent from Levy. Goods shows actual batches and any shortfall from the last Upkeep. These pilot values have no balance or pacing validation.
+Four operating measures contribute up to 20 points apiece. The working benchmarks are 8 powered Works, 30 effective residents, 6 average locally attributable export and transit value over two checkpoints, and 14 secure connected land weight. Established city seats and restored Wonders count double for sovereignty. A depleted capital disconnects sovereignty. The four named Legacy accomplishments contribute 5 each and persist after losses. The default eight-round trial enters the final session after round six. A longer campaign can enter after round seven when a nation reaches 65 or when two rounds remain. The highest standing wins, with shared victory on a tie. The benchmarks are provisional.
 
-Offline and hosted saves use `user://v65-saves`. V6.5 uses version 4 for command logs, simulation saves and online compatibility. V4 files remain in their original directories. Earlier command-log versions belong to earlier feature-branch revisions.
+V6.5 uses format 5. New offline and hosted campaigns use `user://v65-orders-saves`. Pre-redesign V6.5 saves remain in `user://v65-saves` for the earlier build. Classic keeps its prior rules and save directory. [Current play guide](docs/v65_trial.md)
 
 ## Migration register
 
 | System | Current integration | Open work |
 | --- | --- | --- |
-| Campaign, multiplayer and UI | V4 Match, Orders, snapshots, seat views, ink map, drawing and assets provide the live game. Paid cards and projects use their normal paths. | The loopback host sealed a round with four paid orders and restored the hosted checkpoint. Verify reconnect during planning and an interrupted save. Add more readable next-round previews. |
+| Campaign, multiplayer and UI | V4 Match, Orders, snapshots, seat views, ink map, drawing and assets provide the live game. An Operations desk, order families, a field construction picker and a separate standing sheet use the shared client. | The loopback host sealed a round with four paid orders and restored the hosted checkpoint. Verify reconnect during planning and an interrupted save. Add more readable next-round previews. |
 | Geography | V4 regions, holdings, territories and mini-hexes support three political openings. Survey rewards use geography, ruins and the current Veil. | Develop alternate means of incorporation and test whether populated borders yield negotiated concessions or stall the opening. |
 | Production | V6's limiting-input recipe principle applies to new plants. Staffing, morale, siege and occupation come from the existing campaign. Goods still use V4 pooled stocks and passive land yields. | Import the reviewed V6 regional graph and residual-capacity accounting into the same economy. Establish local deposits, extraction and stores, then replace pooled costs in order, food, upkeep and trade callers. |
-| Industry and deck | V4 draw, discard, targeting, upgrading and Dispatch support the four original industrial starter copies, plus housing. | Move the remaining economy and recruitment orders onto real capacity. Add workload specialization, manufactured goods, paid refits, thinning and meaningful character, institution and discovery content. |
+| Industry and deck | V6.5 uses a paid order deck, focus-specific starters, programs, policies, geographic discovery and contextual Dispatch. | Move the remaining economy and recruitment orders onto real capacity. Add workload specialization, manufactured goods, paid refits, thinning and meaningful character, institution and discovery content. |
 | Commerce and political institutions | Bilateral spot routes use the V6 residual-capacity rule on V4 paths, with consent, shared freight, delivered goods and real payments. Independent charters and scheduled diplomatic payments still use V4 accounting. | Connect independent treasuries and firm deliveries to the physical network. Add imports directed by charter owners, freight expansions, provenance, political trade priorities and migration. |
 | Conflict | V4 simultaneous march substeps, frontage, armies, fleets, occupation and cession remain live. | Reuse footprints and playback for a real tactical trace. Make control of productive sites affect supply and standing. |
-| Victory | The existing V4 race provides the playable ending during migration. | Implement 80 live plus 20 legacy points from material outcomes, and the short crisis, after commerce and industry can supply meaningful measures. |
+| Victory | Four 20-point operating pillars and four 5-point Legacy milestones determine the result. | Test benchmarks and the final session with people. Refine territorial connectivity and track origin by stock lot when the regional inventory arrives. |
 
 ## Verification and playtesting
 
 Godot 4.8 ran the V4 baseline before changes. The suite reported five failures and script errors in tests for retired Trade Pact, Renown and City mechanics and the clone checklist. The revised V4 fixtures exercise current peace, treaty breach, reputation, population scoring, battle, cloning and replay. The suite finishes with zero failures. The V6 branch's economy fixture separately matches all 16 native opening, firm-order and denial checkpoints within its original tolerance.
 
-The V6.5 industry fixture covers the 12-card setup, target validation, major program progress, card retirement and circulation, accounting, occupation, Dispatch and private online views. It replays a serialized industrial command through the shared rules. A headless campaign-scene smoke also selected an actual map target and placed a paid order. A four-human fixture played through the round-eight result without changing game state directly, used both factory programs and surveys, and reproduced its final state from 102 JSON-round-tripped commands. The freight fixture covers bilateral consent, a shared unpaved bottleneck, Gold and goods conservation, zero payment on failure and wartime route cuts. Human pacing and enjoyment remain open. [Trial setup and rules](docs/v65_trial.md)
+The V6.5 industry fixture covers the 12-card setup, target validation, major program progress, card retirement and circulation, accounting, occupation, Dispatch and private online views. It replays a serialized industrial command through the shared rules. A headless campaign-scene smoke checked the Operations desk, card families and Standing screen, then placed a paid order on an actual map target. The focused order fixture verifies that land adds no cards, a paid policy retires from circulation, and occupation denies industry while preserving Legacy. A four-human fixture played through the round-eight result without changing game state directly, used both factory programs and surveys, and reproduced its final state from JSON-round-tripped commands. The freight fixture covers bilateral consent, a shared unpaved bottleneck, Gold and goods conservation, zero payment on failure and wartime route cuts. Human pacing and enjoyment remain open. [Trial setup and rules](docs/v65_trial.md)
 
 ```sh
 godot --headless --path godot --editor --quit
@@ -58,6 +51,7 @@ godot --headless --path godot -s res://tests/test_v65_industry.gd
 godot --headless --path godot -s res://tests/test_v65_survey.gd
 godot --headless --path godot -s res://tests/test_v65_world.gd
 godot --headless --path godot -s res://tests/test_v65_freight.gd
+godot --headless --path godot -s res://tests/test_v65_orders.gd
 godot --headless --path godot -s res://tests/test_v65_campaign.gd
 ```
 

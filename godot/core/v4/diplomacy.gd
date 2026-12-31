@@ -428,7 +428,7 @@ func check(o: Dictionary, accepted := false) -> String:
 		return "You are not Hostile"
 	if hostile and not ends and not _term(all, "nap").is_empty():
 		return "You are Hostile: end the war in the same deal"
-	if s.stats.has("countdown_from") and all.any(func(x): return not x["t"] in ["nap", "end_war"]):
+	if not rules.has_v65_rules() and s.stats.has("countdown_from") and all.any(func(x): return not x["t"] in ["nap", "end_war"]):
 		return "In the countdown only End War and Non-aggression can be signed"
 	for side in [[give, a, b], [get_, b, a]]:
 		why = _check_side(side[0], s.players[side[1]], s.players[side[2]], accepted or side[1] == a)

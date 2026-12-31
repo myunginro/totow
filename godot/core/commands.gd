@@ -37,6 +37,7 @@ const _THEN := {"action": "S", "arg": _ARG}
 const SHAPES := {
 	"play": {"card!": "S", "action!": "S", "arg": "ARG"},
 	"march": {"army!": "I", "hex!": "C", "cover": ["C"], "storm": "B"},
+	"emergency_muster": {},
 	"hold": {"army!": "I"}, "entrench": {"army!": "I"}, "burn": {"army!": "I"},
 	"raze": {"army!": "I", "id": "S"},
 	"priority": {"region": "S"}, "homestead": {"tid": "S"}, "exchange": {"give!": "S", "get!": "S"}, "rename": {"army!": "I", "name!": "S"},

@@ -1,6 +1,7 @@
 ## The Score popup: our points by source, every nation's race to the target, the awards and our plan.
 extends RefCounted
 
+const Standing := preload("res://core/v65/standing.gd")
 const Names := preload("res://ui/names.gd")
 const Bits := preload("res://ui/bits.gd")
 
@@ -47,6 +48,9 @@ static func _earns(g, source: String) -> String:
 
 
 static func fill(g, box: Control, p: PlayerState) -> void:
+	if g.m.rules.has_v65_rules():
+		_campaign_standing(g, box, p)
+		return
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 8)
 	box.add_child(page)
@@ -56,6 +60,41 @@ static func fill(g, box: Control, p: PlayerState) -> void:
 	_race(g, page, p, nations)
 	_titles(g, page, p)
 	_awards(g, page, p)
+
+
+static func _campaign_standing(g, box: Control, p: PlayerState) -> void:
+	var s: GameState = g.m.state
+	var widths: Array = g._columns(box, [1.3, 1.0])
+	var live: Control = widths[0]
+	var record: Control = widths[1]
+	var caption := "Round %d of %d" % [s.turn, s.rounds]
+	if s.over:
+		caption = "Final standing"
+	elif s.stats.has("countdown_from"):
+		caption = "Final session · %s" % caption
+	live.add_child(FM.heading(caption, 22))
+	var notes := {
+		"Industry": "Powered plant output at secure sites.",
+		"Prosperity": "Effective residents in secure territory.",
+		"Commerce": "Local exports and transit income over two rounds.",
+		"Sovereignty": "Secure holdings connected to the capital.",
+	}
+	for key: String in Standing.BENCHMARKS:
+		var points := int(p.vp_src.get(key, 0))
+		live.add_child(FM.row([FM.label(key, 16, FM.INK, "strong"), FM.meter(points, 20, FM.SLATE, Vector2(108, 8)),
+			FM.label("%d / 20" % points, 15)], 8))
+		live.add_child(FM.wrap(FM.label(notes[key], 14, FM.INK_SOFT), 0))
+	record.add_child(FM.heading("Legacy · %d / 20" % p.vp_src.get("Legacy", 0), 22))
+	for id: String in Standing.LEGACIES:
+		var earned: bool = p.legacy.has(id)
+		var line := FM.wrap(FM.label(Standing.LEGACIES[id], 14, FM.INK if earned else FM.INK_SOFT), 0)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		record.add_child(FM.row([FM.label("+5" if earned else "—", 16, FM.GREEN if earned else FM.INK_SOFT, "strong"), line], 8))
+	record.add_child(FM.rule())
+	var nations := s.players.duplicate()
+	nations.sort_custom(func(a, b): return a.vp > b.vp)
+	for q: PlayerState in nations:
+		record.add_child(FM.row([FM.label(str(q.vp), 18, FM.INK, "strong"), FM.label(q.civ, 16)], 12))
 
 
 static func _target(g) -> int:

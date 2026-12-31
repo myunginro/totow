@@ -259,7 +259,7 @@ static func _courts(c: Dictionary, out: Array, failed: Dictionary) -> void:
 				value -= Cpu.price(c, k) * float(demand[k])
 			else:
 				price[k] = demand[k]
-		var item := _item(c, "court", {"tid": tid}, value, int(magic["court_energy"]), price, {})
+		var item := _item(c, "court", {"tid": tid}, value, int(price.get("energy", 0)), price, {})
 		if not failed.has(item["id"]) and item["value"] > 0.0:
 			out.append([item])
 

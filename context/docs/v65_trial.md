@@ -1,20 +1,26 @@
-# V6.5 first campaign trial
+# Play V6.5
 
-On the title screen select **V6.5 · Development** under **Game version**, then choose **New game**, set **Nations** to 4 and **Last round** to 8, and enter **5000** as the map seed. Leave map size **Standard** and political world **Mixed**. Set the seats to Human for a shared table, or use CPU seats. Redraw the map to inspect the opening, then start and choose nations as usual. The online lobby offers the same world settings. The current race can bring the ending forward if a nation reaches the target early.
+Select **V6.5 · Development** under **Game version**, then choose **New game**. The setup defaults to four nations and eight rounds. For a repeatable opening, enter map seed **5000**, leave the size at **Standard**, and choose **Mixed** starting borders. For a shared table, set each seat to Human or host through the online lobby.
 
-## Plan and seal
+## Plan from the map
 
-Each round begins with your hand and a report on the nation. Choose a card or give orders directly to armies. Other nations plan in parallel, so a successful plan still has to resolve against the world. Use **Goods** to inspect your available labour, work in progress and the last workshop results.
+The **Operations** desk shows available labour, labour committed to projects, shortages and recent plant output. Open **Ledger** to see stock, projects, policies and deliveries. The map's production overlay is on by default in V6.5.
 
-- **Farm Machinery** and **Deep Boring** spend Works and Materiel. Select an eligible site on the map. The next Upkeep can yield more Grain or Fuel once the new development has staff.
-- **Machine Works Program** spends 2 Materiel and 1 Gold to begin a project. It needs 6 Works from spare labour. When it finishes, its card retires. The plant makes 2 Works for each batch of 1 Fuel and 1 Materiel it can obtain, up to two batches per Upkeep. Food and ordinary upkeep come first.
-- **Survey Expedition** spends 1 Works and 1 Grain. Survey secure home territory or an eligible neighboring site. The report brings one contextual option to a future Dispatch, where you can take it or choose another offer. The Old Surveyors’ Almanac can spend 1 shared Veil and 1 Works to reveal an undiscovered Wonder.
-- **Housing Association** may appear when settlements are crowded. It lets you spend 2 Works and 1 Materiel to add room for three residents.
+Your twelve-card starting repertoire supplies a five-card hand. Each card tells you whether it recurs, completes a program or enacts a policy. Pay in Works and goods. The map shows the locations the order can affect. You can also open an empty building slot to check which orders in your hand can build there. Owning a new region adds land, population and resources to your nation.
 
-A paid Caravan or Merchantman to another nation requires Open Border from the destination. Running routes sell surplus to unmet demand when freight is free. The Goods panel shows what actually shipped and what it cost.
+- **Orders.** Farm Machinery, Deep Boring and Housing Association build on eligible sites. Regimental Commission pays for a unit and its placement. Settlement Charter funds one claim. Railway Contract extends rail in a holding. Freight Charter opens a route from a Market or Harbour.
+- **Programs.** Machine Works needs 2 Materiel and 1 Gold, plus 6 Works of construction from spare labour. When it finishes, the card retires. A staffed plant makes 2 Works for each batch of 1 Fuel and 1 Materiel, up to two batches per Upkeep.
+- **Expeditions and discoveries.** Survey Expedition spends 1 Works and 1 Grain to inspect eligible home or frontier territory and bring a lead to Dispatch. The Old Surveyors’ Almanac can spend 1 shared Veil and 1 Works to reveal an undiscovered Wonder.
+- **Policies.** Ports Act expands route capacity by one slot. Army Provisioning Act lowers national army food requirements. Their prices are shown when you enact them.
 
-The order cards recur after the hand is discarded. Other cards use the Energy and resource costs they display. The existing rules still cover muster, territory claims, battle, diplomacy, estates, and victory. [V4 rulebook](rulebook_v4.md)
+Movement, diplomacy and an emergency levy at your capital are available directly. A Freight Charter to another nation requires Open Border from the destination. The Ledger shows what actually shipped and what it cost.
 
-## Picking an opening
+## Seal and resolve
 
-**Mixed** is the trial default. It provides both unclaimed land and independent powers. **Frontier** opens the outlying provinces of old kingdoms while retaining their capitals and free cities. **Established** extends old jurisdictions into connected wilderness. Survey still works inside your own territory when external expansion requires a political opening.
+Select **Seal orders** when ready. The round resolves together, and the next Upkeep produces, supplies and funds projects. Discarded orders can return in later hands. Dispatch offers three developments shaped by shortages, geography and reports. Take one into your discard pile or decline.
+
+## National standing
+
+The Standing plate opens four live measures worth up to 20 each. Industry measures supplied output, Prosperity counts effective residents, Commerce measures recent local exports and transit service, and Sovereignty measures secure connected holdings. The Legacy panel lists four material accomplishments, each worth 5 permanent points. The last two rounds are shared. Highest standing wins, with shared victory for a tie.
+
+**V4 · Classic** remains available through the title screen. The redesigned V6.5 campaign uses a new save format. Start a new campaign to use the redesigned deck and standing.

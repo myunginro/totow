@@ -7,7 +7,7 @@ const V65 := "v65"
 const DEFAULT := V65
 const IDS := [V4, V65]
 const LABELS := ["V4 · Classic", "V6.5 · Development"]
-const V65_FORMAT := 4
+const V65_FORMAT := 5
 
 
 static func normalize(value: Variant) -> String:
@@ -15,11 +15,11 @@ static func normalize(value: Variant) -> String:
 
 
 static func save_dir(value: String) -> String:
-	return "user://saves" if value == V4 else "user://v65-saves"
+	return "user://saves" if value == V4 else "user://v65-orders-saves"
 
 
 static func sim_dir(value: String) -> String:
-	return "user://sims" if value == V4 else "user://v65-sims"
+	return "user://sims" if value == V4 else "user://v65-orders-sims"
 
 
 static func format_for(value: String) -> int:

@@ -18,7 +18,6 @@ const PlanAhead := preload("res://core/plan_ahead.gd")
 # Hosted snapshots written before the title screen gained an edition selector.
 const PRIOR_SAVE_CONTENT := {
 	GameEdition.V4: "e5a793b802b6bff7cb83b7cdf22eb86364f9129f77125eb81e9db2bf480fa8d0",
-	GameEdition.V65: "03a71c76d7bf7c2cfd3eb8da3837962c55e8f8bf9a380d055159c0442d122559",
 }
 const KEEP_SAVES := 3
 const RATE := 40.0            # messages a second, a client
@@ -828,7 +827,7 @@ func resume(path: String) -> String:
 	var d = _read(path)
 	if not d is Dictionary or d.get("format") != 1:
 		return "That save is damaged."
-	if GameEdition.saved_edition(d) != edition or d.get("content") not in [content, PRIOR_SAVE_CONTENT[edition]]:
+	if GameEdition.saved_edition(d) != edition or d.get("content") not in [content, PRIOR_SAVE_CONTENT.get(edition, content)]:
 		return "That game was saved with other cards and rules."
 	setup = d["setup"].merged({"edition": edition}, true)
 	seats = d["seats"]

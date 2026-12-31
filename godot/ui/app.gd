@@ -15,7 +15,7 @@ var settings := {
 	"game_edition": GameEdition.DEFAULT,
 	"master": 0.8, "music": 0.6, "sfx": 0.8, "fullscreen": false, "ui_scale": 1.0, "anim_speed": 1.0,
 	"autosave": true, "difficulty": "normal", "map_view": "3d", "confirm_end_turn": false,
-	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false, "yields": false, "army_style": "men", "paper_grain": true,
+	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false, "yields": false, "army_style": "men", "paper_grain": true, "yields_v65": true,
 	"shadows": true, "aa": 4, "vsync": true, "max_fps": 0,
 	"online_name": "", "online_address": "127.0.0.1", "online_port": Net.DEFAULT_PORT,
 }

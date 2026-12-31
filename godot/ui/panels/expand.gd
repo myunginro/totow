@@ -90,6 +90,8 @@ static func total(g) -> int:
 
 ## Would taking it bring a region card of its own (no holding of ours in that region yet)?
 static func new_card(g, tid: String) -> bool:
+	if g.m.rules.has_v65_rules():
+		return false
 	var s: GameState = g.m.state
 	var geo: String = s.T[tid]["geo"]
 	return not s.owned(g.me).any(func(r): return r.get("geo", "") == geo)

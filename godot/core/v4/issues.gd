@@ -72,7 +72,7 @@ func _garrisoned(p: PlayerState, tid: String) -> bool:
 func price(p: PlayerState, card: String) -> Dictionary:
 	var k := parts(card)
 	var d := info(card)
-	var energy := int(d.get("energy", 1))
+	var energy := 0 if rules.has_v65_rules() else int(d.get("energy", 1))
 	var cost: Dictionary = d.get("cost", {}).duplicate()
 	if d.get("free_at_peace", false) and rules.wars_of(p.pid).is_empty():
 		return {"energy": 0, "cost": {}}

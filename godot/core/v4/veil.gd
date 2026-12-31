@@ -97,7 +97,7 @@ func _locate(where) -> String:
 ## What one visit to a circle costs: its Energy and the resources it demands.
 func court_cost(name: String) -> Dictionary:
 	var demand: Dictionary = Content.table("CIRCLES4")[name]["demand"]
-	var cost := {"energy": int(_q()["court_energy"])}
+	var cost := {"works": 1} if rules.has_v65_rules() else {"energy": int(_q()["court_energy"])}
 	for key in demand:
 		if key != "unit" and key != "disorder":
 			cost[key] = int(cost.get(key, 0)) + int(demand[key])

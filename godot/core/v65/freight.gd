@@ -6,10 +6,16 @@ const PRICES := {"Grain": 1, "Fuel": 2, "Materiel": 2}
 
 var rules
 var left := {}
+var locally_made := {}
+var service := {}
 
 
 func _init(r) -> void:
 	rules = r
+	if rules.has_v65_rules():
+		for p: PlayerState in rules.s.players:
+			locally_made[p.pid] = rules.income(p)
+			service[p.pid] = {"value": 0, "buyers": []}
 
 
 func _legs(route: Dictionary) -> Dictionary:
@@ -80,4 +86,12 @@ func deliver(route: Dictionary, seller: PlayerState, buyer: PlayerState, transit
 		result["goods"][good] = amount
 		result["receipts"] += amount * price
 		result["paid"] += amount * total
+		var local: Dictionary = locally_made[seller.pid]
+		var attributable := mini(amount, maxi(0, int(local.get(good, 0))))
+		local[good] = int(local.get(good, 0)) - attributable
+		service[seller.pid]["value"] += attributable * price
+		if attributable > 0 and not service[seller.pid]["buyers"].has(buyer.pid):
+			service[seller.pid]["buyers"].append(buyer.pid)
+		for pid: int in transit:
+			service[pid]["value"] += amount
 	return result

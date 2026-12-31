@@ -26,8 +26,20 @@ static func fill(g, box: Control, p: PlayerState) -> void:
 	_exchange(g, cols[0], p)
 	_projects(g, cols[1], p)
 	_workshops(g, cols[1], p)
+	if g.m.rules.has_v65_rules():
+		_policies(g, cols[1], p)
 	_routes(g, cols[1], p)
 	_payments(g, cols[1], p)
+
+
+static func _policies(g, box: Control, p: PlayerState) -> void:
+	if p.policies.is_empty():
+		return
+	g._h(box, "Enacted policies", 18)
+	for policy: String in p.policies:
+		var title := FM.label(policy, 16, FM.INK, "strong")
+		title.tooltip_text = Content.table("CARDS4").get(policy, {}).get("text", "")
+		box.add_child(title)
 
 
 static func _workshops(g, box: Control, p: PlayerState) -> void:
@@ -310,8 +322,8 @@ static func _routes(g, box: Control, p: PlayerState) -> void:
 	g._h(box, "Trade routes", 18)
 	var used: int = trade.used(p)
 	var slots: int = trade.slots(p)
-	box.add_child(Bits.pips("route", used, maxi(used, slots),
-		"%d of %d slots used. A new route is opened by playing a region with a Market or Harbour." % [used, slots], 24))
+	var tip := "Play a Freight Charter from a Market or Harbour." if g.m.rules.has_v65_rules() else "Play a region card with a Market or Harbour."
+	box.add_child(Bits.pips("route", used, maxi(used, slots), "%d of %d slots used. %s" % [used, slots, tip], 24))
 	for r in s.trade:
 		if r["owner"] == p.pid:
 			box.add_child(_route(g, p, r))

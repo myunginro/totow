@@ -418,6 +418,11 @@ func upkeep() -> void:
 		r["left"] -= 1
 		if r["left"] <= 0:
 			s.trade.erase(r)
+	if rules.has_v65_rules():
+		for p: PlayerState in s.players:
+			p.freight_history.append(freight.service[p.pid])
+			if p.freight_history.size() > 2:
+				p.freight_history.pop_front()
 
 
 func _standing(p: PlayerState, r: Dictionary, freight: Freight) -> void:
@@ -430,7 +435,7 @@ func _standing(p: PlayerState, r: Dictionary, freight: Freight) -> void:
 		if to is int and rules.titles.has(to, "Merchant Prince"):
 			r["gain"] += int(Content.table("TITLES")["Merchant Prince"]["into"])
 	var ends_open: bool = not v65 or (rules.owner_of(r["from"]) == p.pid
-		and _allows_freight(p.pid, r["from"]) and _allows_freight(p.pid, r["to"]) and to != p.pid)
+		and _allows_freight(p.pid, r["from"]) and _allows_freight(p.pid, r["to"]) and (not to is int or to != p.pid))
 	if not ends_open or _closed(p.pid, to):
 		_set_cut(r)
 		return
@@ -519,7 +524,7 @@ func _pay_charter(p: PlayerState, r: Dictionary, to: Variant) -> void:
 		var i: int = s.mhex.index.get(Vector2i(c[0], c[1]), -1)
 		if i >= 0 and s.mhex.tid[i] != "":
 			var o: int = rules.owner_of(s.mhex.tid[i])
-			if o >= 0 and o != p.pid and o != to:
+			if o >= 0 and o != p.pid and (not to is int or o != to):
 				crossed[o] = true
 	for pid in crossed:
 		var toll := mini(due, int(_t()["transit"]) * (int(_t()["hated_transit"]) if hated else 1))

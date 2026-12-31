@@ -725,6 +725,18 @@ static func _development(g, tid: String, d: Dictionary) -> Control:
 	var effect: Dictionary = data.get("effect", {}).duplicate(true)
 	var chips: Array = []
 	var live: bool = mark.is_empty()
+	var recipe: Dictionary = data.get("recipe", {})
+	if not recipe.is_empty():
+		var text := "%d Works per batch · uses %s" % [recipe["works"], Rules._spell(recipe["inputs"])]
+		v.add_child(FM.wrap(FM.label(text, 13, FM.INK_SOFT), 0))
+		if rules.owner_of(tid) == g.me:
+			for report: Dictionary in g.m.state.players[g.me].industry:
+				if report["tid"] == tid and report["name"] == id:
+					var status := "Last Upkeep · %d Works" % report["works"]
+					if report["reason"] != "":
+						status += " · " + report["reason"]
+					v.add_child(FM.wrap(FM.label(status, 13, FM.INK), 0))
+					break
 	for per in ["out", "per_route"]:
 		var gives: Dictionary = effect.get(per, {})
 		for k in gives.keys():

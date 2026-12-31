@@ -1,6 +1,7 @@
 ## Live scoring: a player's score is always what they would get if the game ended now. Numbers: V4.score.
 extends RefCounted
 
+const Standing := preload("res://core/v65/standing.gd")
 const AWARDS := ["Grand Army", "Grand Fleet", "Grand Railway"]
 
 var s: GameState
@@ -14,6 +15,8 @@ func _init(state: GameState, r) -> void:
 
 ## {source: points} for every source that gives p something.
 func breakdown(p: PlayerState) -> Dictionary:
+	if rules.has_v65_rules():
+		return Standing.score(rules, p)
 	var q: Dictionary = rules.q["score"]
 	var out := {}
 	var mine: Array = rules.territories_of(p.pid)
@@ -108,7 +111,7 @@ func total(p: PlayerState) -> int:
 func refresh() -> void:
 	for p in s.players:
 		p.vp_src = breakdown(p)
-		p.vp = total(p)
+		p.vp = p.vp_src.values().reduce(func(sum, value): return sum + int(value), 0)
 
 
 ## At Upkeep: reaching the target starts the countdown; the game ends when the last round is done.
@@ -117,6 +120,12 @@ func check_race() -> void:
 	for tid in s.T:
 		if s.T[tid].has("claimed") and rules.owner_of(tid) != s.T[tid]["claimed"]["by"]:
 			s.T[tid].erase("claimed")
+	if rules.has_v65_rules():
+		for p: PlayerState in s.players:
+			Standing.update(rules, p)
+		refresh()
+		_close_campaign()
+		return
 	refresh()
 	var target := int(rules.q["targets"].get(str(s.seats), 18))
 	if not s.stats.has("countdown_from"):
@@ -131,7 +140,22 @@ func check_race() -> void:
 		s.stats["winner"] = winner()
 
 
-## Highest score; ties go to the higher Reputation.
+## The final two rounds are shared. A long game can enter them once a nation reaches 65 at round seven or later.
+func _close_campaign() -> void:
+	var threshold: bool = s.turn >= 7 and s.players.any(func(p): return p.vp >= 65)
+	if not s.stats.has("countdown_from") and (threshold or s.turn >= s.rounds - 2):
+		s.rounds = mini(s.rounds, s.turn + 2)
+		s.stats["countdown_from"] = s.turn
+		if s.turn < s.rounds:
+			s.emit("countdown", {"text": "The final session begins. %d rounds remain." % (s.rounds - s.turn)})
+	if s.turn >= s.rounds:
+		s.over = true
+		var highest: int = s.players.map(func(p): return p.vp).max()
+		s.stats["winners"] = s.players.filter(func(p): return p.vp == highest).map(func(p): return p.pid)
+		s.stats["winner"] = s.stats["winners"][0]
+
+
+## Highest score; ties in Classic go to the higher Reputation.
 func winner() -> int:
 	var best: PlayerState = s.players[0]
 	for p in s.players:

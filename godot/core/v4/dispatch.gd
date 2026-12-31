@@ -67,7 +67,7 @@ func _rng(p: PlayerState, purpose: String) -> RandomNumberGenerator:
 func _draw_card(p: PlayerState, rng: RandomNumberGenerator, have: Array, action := -1) -> String:
 	var tags := situation(p)
 	var pool: Array = Content.table("CARDS4").keys().filter(func(c): return not have.has(c) and not card(c).get("basic", false) \
-		and (rules.has_v65_rules() or not card(c).get("v65_only", false)) \
+		and bool(card(c).get("v65_only", false)) == rules.has_v65_rules() \
 		and (action < 0 or card(c).has("does") == (action == 1)))
 	pool.sort()
 	var weights: Array = pool.map(func(c):
@@ -98,26 +98,25 @@ func offer(p: PlayerState) -> void:
 	var rng := _rng(p, "dispatch")
 	var out: Array = []
 	var have: Array = []
-	var n := size(p)
-	var market: bool = rng.randf() < float(rules.q["market_chance"]) and n > 1
-	var context_slot := -1
-	var report := Rules.Survey.next_report(p) if rules.has_v65_rules() else ""
+	var v65: bool = rules.has_v65_rules()
+	var n := 3 if v65 else size(p)
+	var market: bool = not v65 and rng.randf() < float(rules.q["market_chance"]) and n > 1
+	var report := Rules.Survey.next_report(p) if v65 else ""
 	var context_card := ""
-	# one of the cards is always an action card, never the place a Market takes
-	var doing := rng.randi_range(0, n - (2 if market else 1))
 	if report != "":
 		context_card = p.surveys[report]["card"]
-		context_slot = 1 if doing == 0 and n - int(market) >= 2 else 0
 		p.surveys[report]["offered"] = true
-	elif rules.has_v65_rules() and n - int(market) >= 2 and not p.all_cards().has("C:Housing Association") \
-		and situation(p).has("housing_short") and not Rules.Industry.targets(rules, p, "Workers’ Housing").is_empty():
+	elif v65 and situation(p).has("housing_short") and not Rules.Industry.targets(rules, p, "Workers’ Housing").is_empty():
 		context_card = "Housing Association"
-		context_slot = 1 if doing == 0 else 0
+	# Classic always offers one regional action card. The V6.5 catalogue is already orders and programs.
+	var doing := -1 if v65 else rng.randi_range(0, n - (2 if market else 1))
 	for i in n:
-		var excluded := have + [context_card] if context_slot >= 0 else have
-		var c := context_card if i == context_slot else _draw_card(p, rng, excluded, 1 if i == doing else 0)
+		var excluded: Array = have + [context_card] if context_card != "" else have.duplicate()
+		if v65:
+			excluded.append_array(p.policies.keys())
+		var c := context_card if context_card != "" and i == 0 else _draw_card(p, rng, excluded, -1 if v65 else int(i == doing))
 		var news: String = card(c)["news"]
-		if i == context_slot and report != "":
+		if i == 0 and report != "":
 			news = "The survey of %s brings an offer." % Names.territory(s, report)
 		have.append(c)
 		out.append({"card": c, "text": card(c)["text"], "news": news, "rarity": card(c)["rarity"]})
@@ -133,7 +132,8 @@ func offer(p: PlayerState) -> void:
 ## Take one of the offered cards, open the Market, or (any other index) skip for Gold.
 func take(p: PlayerState, opt: Variant) -> void:
 	if opt == null:
-		rules.gain(p, "gold", int(rules.q["skip_gold"]))
+		if not rules.has_v65_rules():
+			rules.gain(p, "gold", int(rules.q["skip_gold"]))
 	elif opt.has("card"):
 		p.discard.append("C:" + String(opt["card"]))
 	else:

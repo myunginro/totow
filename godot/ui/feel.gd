@@ -629,7 +629,7 @@ static func heard(g: Control) -> void:
 	if now["deck"] > was["deck"] and now["discard"] < was["discard"]:
 		g.hand.reshuffle()
 	if now["over"] and not was["over"]:
-		Sfx.play("victory" if int(s.stats.get("winner", -1)) == me else "defeat", 0.0)
+		Sfx.play("victory" if me in s.stats.get("winners", [int(s.stats.get("winner", -1))]) else "defeat", 0.0)
 		return
 	if now["turn"] > was["turn"]:
 		Sfx.play("round_start", 0.0)

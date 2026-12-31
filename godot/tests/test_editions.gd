@@ -24,7 +24,7 @@ func _initialize() -> void:
 		"Classic Dispatch uses the original card pool")
 	var old := {"version": 1, "setup": setup}
 	check(GameEdition.saved_edition(old) == GameEdition.V4, "unmarked Classic saves select V4")
-	var prior := {"version": 4, "setup": setup}
+	var prior := {"version": GameEdition.V65_FORMAT, "setup": setup}
 	check(GameEdition.saved_edition(prior) == GameEdition.V65, "unmarked development saves select V6.5")
 	check(GameEdition.saved_edition({"version": 4, "setup": setup.merged({"edition": GameEdition.V4})}) == "",
 		"mismatched save metadata is refused")

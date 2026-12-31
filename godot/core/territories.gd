@@ -204,7 +204,8 @@ func take_territory(p: PlayerState, tid: String, _how: String) -> void:
 		return
 	if mine.is_empty():
 		mine = new_holding(t["geo"], p.pid, old)
-		p.deck.append("R:" + mine["name"])            # on top of the deck: it comes to hand next round
+		if not rules.has_v65_rules():
+			p.deck.append("R:" + mine["name"])            # on top of the deck: it comes to hand next round
 	_move(tid, old, mine)
 	_settled(tid, [mine, old])
 

@@ -23,17 +23,17 @@ const MHEX_SKIP := ["om", "flow"]
 
 # ------------------------------------------------------------------ PlayerState
 const P_PUBLIC := ["pid", "civ", "is_cpu", "color", "capital", "estates", "reputation", "vp", "vp_src", "kept", "relics",
-	"wonders", "favour", "patronage", "routes", "networks", "titles", "deeds"]
+	"wonders", "favour", "patronage", "routes", "networks", "titles", "deeds", "legacy"]
 ## One's own only.
 const P_OWN := ["focus", "personality", "deck", "hand", "discard", "completed_orders", "upgrades", "keep_cards", "policies", "boons",
 	"unlocked", "gold", "works", "energy", "energy_spent", "energy_next", "stored", "drawn", "cards_played", "held", "stock", "works_penalty", "priority", "homestead", "exchanged", "harvest", "hunger", "rail_cold",
-	"objectives", "estate_log", "peace_rounds", "dossiers", "pending", "ledger", "industry", "surveys"]
+	"objectives", "estate_log", "peace_rounds", "dossiers", "pending", "ledger", "industry", "surveys", "freight_history", "legacy_progress"]
 ## A fresh Dossier adds these.
 const P_DOSSIER := ["hand", "gold", "stock", "works"]
 const P_NEVER := ["memory"]
 
 const MASK_UNIT := "Levy"        # what a rival's unit looks like: it can be counted, not told apart
-const STATS := ["countdown_from", "winner"]
+const STATS := ["countdown_from", "winner", "winners"]
 const STAT_PREFIX := ["honours|", "rebelled|", "burned|", "fled|"]
 const DEALT := "dealt|"           # goods passed in a deal: known to the two
 
@@ -250,7 +250,7 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 	var routes := {}
 	if rules.trade != null:
 		for r in s.owned(pid):
-			if me.hand.has("R:" + String(r["name"])):
+			if me.hand.has("R:" + String(r["name"])) or me.hand.has("C:Freight Charter"):
 				routes[r["name"]] = rules.trade.destinations(me, r)
 	out["route_offers"] = routes
 	var ledgers := {}

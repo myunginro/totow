@@ -402,7 +402,7 @@ static func land_value(c: Dictionary, tid: String) -> float:
 	var w: Dictionary = c["w"]
 	var v := float(w["land"]) + Needs.person(c) + point(c) / float(rules.q["score"]["realm_per"])
 	v += Needs.yearly(c, rules.dev.base_out(tid)) * clampf(c["horizon"] - 1.0, 0.0, float(w["land_rounds"]))
-	if rules.tm.holding_of(s.T[tid]["geo"], p.pid).is_empty():
+	if not rules.has_v65_rules() and rules.tm.holding_of(s.T[tid]["geo"], p.pid).is_empty():
 		v += float(w["new_region"])
 	if s.T[tid]["adj"].keys().any(func(u): return rules.owner_of(u) >= 0 and rules.owner_of(u) != p.pid):
 		v += float(w["contested"])
@@ -576,6 +576,8 @@ static func act_value(c: Dictionary, e: Dictionary, arg: Dictionary, wait := 0) 
 			v += plans_value(c, r, wait) * (1.0 + 0.1 * maxi(0, int(e.get("see", 3)) - 3))
 		"rail":
 			v += rail_value(c, r)
+		"caravan":
+			v += route_value(c, arg)
 		"progress":
 			var then: Dictionary = arg["then"]
 			v += play_value(c, {"card": card, "action": arg["action"], "arg": arg}) \
@@ -640,6 +642,10 @@ static func act_options(c: Dictionary, card: String, e: Dictionary) -> Array:
 				worth_of[tid] = land_value(c, tid)
 			open.sort_custom(func(a, b): return [worth_of[a], a] > [worth_of[b], b])
 			args = open.slice(0, 3).map(func(t): return {"region": seen[t], "tids": [t]})
+		"caravan":
+			for r in regions:
+				for candidate in rules.trade.destinations(p, r):
+					args.append({"region": r["name"], "dest": {"to": candidate["to"], "sea": candidate["sea"]}, "see": candidate})
 		"voyage":
 			for r in regions:
 				for h in rules.settle.headings(p, r):

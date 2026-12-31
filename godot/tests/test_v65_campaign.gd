@@ -32,6 +32,8 @@ func _initialize() -> void:
 			break
 	check(m.state.over and m.state.turn == 8 and int(m.state.stats.get("winner", -1)) in range(4),
 		"four-seat trial resolves to a legal winner at round eight")
+	check(m.state.stats["countdown_from"] == 6 and m.state.players[0].vp_src.has("Industry"),
+		"the final two rounds use the new standing measures")
 	check(played.has("C:Survey Expedition") and played.has("C:Machine Works Program"), "trial exercised survey and factory programs")
 	var save := {"version": SimRecord.VERSION, "setup": setup, "commands": commands}
 	var reload: Dictionary = SimRecord._fix_ints(JSON.parse_string(JSON.stringify(save)))
@@ -58,7 +60,7 @@ func record(m: Match, pid: int, cmd: Dictionary, orders: Array) -> bool:
 
 func fingerprint(s: GameState) -> Array:
 	return [s.turn, s.rounds, s.over, s.stats, s.people, s.devs, s.projects, s.occ, s.trade,
-		s.players.map(func(p): return [p.vp, p.gold, p.stock, p.works, p.hand, p.deck, p.discard, p.surveys, p.industry])]
+		s.players.map(func(p): return [p.vp, p.gold, p.stock, p.works, p.hand, p.deck, p.discard, p.surveys, p.industry, p.freight_history, p.legacy, p.vp_src])]
 
 
 func check(ok: bool, description: String) -> void:

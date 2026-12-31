@@ -27,6 +27,9 @@ var last_clock := 60
 
 
 func _ready() -> void:
+	if App.edition == GameEdition.V65:
+		seats = 4
+		rounds = 8
 	theme = UIKit.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	UIKit.backdrop(self)

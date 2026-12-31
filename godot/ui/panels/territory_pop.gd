@@ -20,7 +20,7 @@ func _init(game) -> void:
 
 func open(kind_: String, tid_: String) -> void:
 	close()
-	if kind_ == "build":
+	if kind_ == "build" and not g.m.rules.has_v65_rules():
 		var rn: String = g.m.state.T[tid_]["h"]
 		g.develop_pop.open("R:" + rn, rn, tid_)
 		g.refresh()
@@ -76,7 +76,30 @@ func refresh(p: PlayerState) -> void:
 	v.add_child(gives)
 	g._centred(v, FM.italic(ground.capitalize(), 16, FM.INK_SOFT))
 	v.add_child(FM.rule())
-	_land(v, p)
+	if kind == "build":
+		_build_orders(v, p)
+	else:
+		_land(v, p)
+
+
+func _build_orders(v: VBoxContainer, p: PlayerState) -> void:
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 380
+	for card: String in g._held_cards(p):
+		if not card.begins_with("C:"):
+			continue
+		var effect: Dictionary = g.m.rules.card_effect(p, card.substr(2))
+		if not effect.has("commission") or Rules.Industry.site_problem(g.m.rules, p, effect["commission"], tid) != "":
+			continue
+		var args := {"tid": tid}
+		var confirm := func():
+			close()
+			g._play_card(card, "card", args)
+		g._option_row(box, g._entry(p, card.substr(2), "card", args, "develop", "", confirm))
+	if box.get_child_count() == 0:
+		g._line(box, "There is no eligible construction order in your hand.", 15, FM.INK_SOFT)
+	v.add_child(Box.scroll(box, _room(150)))
+	v.add_child(FM.button("Close", close, "btn_slate", 16))
 
 
 func _room(head: float) -> float:

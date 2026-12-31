@@ -245,10 +245,39 @@ func _offers(p: PlayerState, e: String, node: Dictionary) -> Array:
 	if has_patronage(p, e):
 		out[1] = _swap(out[1], data(e)["rare"])
 	for i in out.size():
+		if rules.has_v65_rules():
+			out[i] = _order_reward(out[i])
 		if not _possible(p, e, out[i]):
-			out[i] = _swap(out[i], {"type": "res", "res": {"works": 4}})
+			var fallback := {"Materiel": 2} if rules.has_v65_rules() else {"works": 4}
+			out[i] = _swap(out[i], {"type": "res", "res": fallback})
 		out[i]["text"] = reward_text(out[i])
 	return out
+
+
+## Estate patronage adds paid capabilities to the order deck.
+func _order_reward(reward: Dictionary) -> Dictionary:
+	match reward["type"]:
+		"energy", "develop":
+			return _swap(reward, {"type": "card", "card": "Machine Works Program"})
+		"card":
+			var card: Dictionary = Content.table("CARDS4").get(reward["card"], {})
+			var tags: Array = card.get("tags", [])
+			var replacement := "Housing Association"
+			if tags.has("war"):
+				replacement = "Regimental Commission"
+			elif tags.has("routes") or tags.has("harbour"):
+				replacement = "Freight Charter"
+			elif tags.has("expand"):
+				replacement = "Survey Expedition"
+			elif tags.has("build"):
+				replacement = "Watermill Contract"
+			return _swap(reward, {"type": "card", "card": replacement})
+		"res":
+			var goods: Dictionary = reward["res"]
+			if goods.has("works"):
+				goods["Materiel"] = int(goods.get("Materiel", 0)) + ceili(int(goods["works"]) / 2.0)
+				goods.erase("works")
+	return reward
 
 
 ## The better reward leads down the same branch as the one it replaces.
