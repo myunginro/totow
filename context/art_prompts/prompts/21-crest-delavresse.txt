@@ -1,0 +1,18 @@
+JOB 21: crest-delavresse
+Save as: context/art_out/crest-delavresse.png
+Size: square 1024×1024
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/5eda82aa-image.png
+
+----- PROMPT -----
+Asset: coat of arms for the invented nation Delavresse, a republic of fourteen peoples that overthrew its kings.
+Input images: Image 1 has the lion crest whose line and finish to match. Image 2 is the existing set of sixteen crests: match its proportions, amount of detail and blank ribbon so this one belongs with them.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Subject: brick-red shield (#c0392b) with a broken royal crown below a raised burning torch; fourteen small gold studs around the shield's edge; two unarmed citizens in work clothes as supporters; oak leaves. An empty ribbon scroll at the bottom.
+Use: shown from 40 to 300 pixels, so the shield and its main charge must stay clear when small.
+Layout: one single subject, centred, nothing else.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

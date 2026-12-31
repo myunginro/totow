@@ -1,0 +1,20 @@
+JOB 57: ui-frame-main-v2
+Save as: context/art_out/ui-frame-main-v2.png
+Size: square 1024×1024
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/art_out/ui-frame-main.png
+
+----- PROMPT -----
+Asset: main panel frame, plainer than today's.
+Input images: Image 1 (Calden plate) shows the frames and rules to match. Image 2 is today's frame: keep its proportions, line and corner position, but it is slightly too luxurious. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a piece of game interface that a program cuts up and stretches.
+Interface rules: flat, seen exactly straight on, no perspective, perfectly level; left and right halves mirror each other; ornament only at the corners; long straight stretches stay plain and even so they can be repeated.
+Subject: one large square empty frame. A double ink rule, outer line thin and inner line slightly thicker, a little scratchy. In each corner a small engraved ornament: one simple scroll along each side and one short leaf where they meet, all four the same but mirrored, each no bigger than 11% of the side.
+Compared with Image 2: about half as many leaves and curls, no berries, no flowers, no second layer of scrolls. Mostly black ink; one thin, greyed touch of olive on the leaf and of ochre on the scroll, nothing red. The step should be small: still a fine engraved plate, only calmer.
+The straight sides are completely plain between the corners. Inside the frame: completely empty and see-through.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

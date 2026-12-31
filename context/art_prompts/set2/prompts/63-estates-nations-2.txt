@@ -1,0 +1,30 @@
+JOB 63: estates-nations-2
+Save as: context/art_out/estates-nations-2.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/0013115a-image.png
+  Image 3: context/reference/d0f66f29-image.png
+
+----- PROMPT -----
+Asset: figures for nine estates, each the proud voice of one group in an invented nation.
+Input images: Image 1 sets line, wash and colour. Images 2 and 3 are the figures already in the game: match their pose, size, light and finish, so that old and new sit side by side, but draw new faces. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a figure about 60 to 200 pixels high in the interface.
+Rules: one person to the waist, turned three-quarters to the right, chin up; same head size and eye level in every cell; one telling object in the hands; plain ground, no scenery behind; invented people who resemble no real person; women and men, old and young, many peoples.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Earthmover Guild: a muddy, cheerful canal digger in a leather cap, a long shovel on the shoulder.
+2. Conductors' Union: a wiry worker in thick rubber gloves and goggles, holding a copper rod with one small pale spark.
+3. Masquerade: an elegant figure in a feathered half-mask and wide cloak, a paper lantern in the hand.
+4. Pact-Holders: a gaunt landlord in black, holding a parchment whose seal gives off a thin violet smoke.
+5. Templar Conclave: a stern knight-librarian in a plain white mantle over mail, a chained book in the arms.
+6. Speakers: a severe official in a high stiff collar, one hand raised for silence, a short staff in the other.
+7. Clan Council: an old horsewoman in a fur-trimmed coat, a braided whip and a carved cup.
+8. Directorate: a young firebrand in a plain coat with a broad sash, a rolled proclamation held high.
+9. Diet of Holds: a bearded mountain delegate in a thick wool cloak, a model glider wing under the arm.
+Cells 10 to 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

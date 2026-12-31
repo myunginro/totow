@@ -1,0 +1,33 @@
+JOB 54: units-common
+Save as: context/art_out/units-common.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/72882ff2-image.png
+  Image 3: context/reference/32cf955f-image.png
+  Image 4: context/reference/eeed2a39-image.png
+
+----- PROMPT -----
+Asset: units and ships without a picture.
+Input images: Image 1 sets line and colour. Images 2 to 4 are the units and ships already in the game: match their pose, scale, light and level of detail, so that old and new sit side by side. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Rules: one figure or machine for each cell, three-quarter view facing right, uniforms in neutral grey-blue and sepia, so that no nation's colour is fixed.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 80% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. Riflemen: an infantryman in a plain field coat and peaked cap, aiming a long rifle.
+2. Mountain Troops: a soldier with rope, ice axe and a feathered hat.
+3. Hussars: a light rider in a braided jacket, sabre drawn, horse at a gallop.
+4. Dragoons: a rider in a crested helmet with a carbine across the saddle.
+5. Camel Corps: a rider with a long rifle on a camel.
+6. Horse Artillery: a light field gun pulled at speed by two horses, one rider.
+7. Siege Mortars: a huge squat mortar on a wooden bed with two gunners.
+8. Machine Gun Company: a crew of two at an early wheeled machine gun.
+9. Armoured Train: a riveted steam locomotive with a gun turret.
+10. Steam Corvette: a slim warship with one funnel and three masts.
+11. Torpedo Boat: a low, narrow, fast steam boat throwing up spray.
+12. Privateer: a rakish armed schooner under full sail.
+Cells 13 to 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

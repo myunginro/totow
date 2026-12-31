@@ -461,10 +461,12 @@ Every army has a **formation**. It decides how many mini-hexes the army covers (
 | --- | --- | --- | --- | --- | --- |
 | **Column** | 1 hex | +2 | Half strength | −1 edge | Fast marching, roads |
 | **Line** | 1 hex per 2 units (max 3) | normal | Full | Full | All-round default |
-| **Cordon** | 1 hex per unit (max 8) | −2 | Half strength | Only units near the contact fight, but +1 edge and the enemy can’t pass this round | Covering a wide front cheaply; blocking routes and passage |
+| **Cordon** | 1 hex per unit (max 5) | −2 | Half strength | Only units near the contact fight, but +1 edge and the enemy can’t pass this round | Covering a wide front cheaply; blocking routes and passage |
 | **Massed** | 1–2 hexes | −1 | +1 edge | −1 edge against artillery | Breaking a line, storming |
 | **Entrenched** | as Line | can’t move | — | +1 edge per works level (max 3); works build 1 per round | Holding ground |
 | **Siege ring** | around one walled territory | can’t move | — | as Line | Needed to besiege; cuts the town off |
+
+**Choosing the hexes.** The table gives the width an army takes by itself. With a march order (or without moving) you may choose the hexes instead: they must hang together, lie within this round’s move, and number no more than the army’s units, 5 at the widest. An army spread wider than its formation’s footprint is **thin**: −1 edge attacking and defending.
 
 What a footprint does:
 

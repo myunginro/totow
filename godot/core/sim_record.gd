@@ -4,7 +4,7 @@
 class_name SimRecord
 extends RefCounted
 
-const VERSION := 1
+const VERSION := GameEdition.V65_FORMAT
 
 var setup: Dictionary = {}
 var commands: Array = []          # [pid, cmd] for human seats (empty for an all-CPU game)
@@ -16,7 +16,7 @@ var ms := 0
 
 
 ## Setup for an all-CPU game. difficulty: "normal", "hard", "easy", or "mixed" (seats rotate easy/normal/hard).
-static func cpu_setup(seats: int, seed: int, rounds: int = 18, world: Dictionary = {"size": "standard"}, difficulty: String = "normal") -> Dictionary:
+static func cpu_setup(seats: int, seed: int, rounds: int = 0, world: Dictionary = {"size": "standard"}, difficulty: String = "normal") -> Dictionary:
 	var kinds: Array = []
 	for i in seats:
 		var d = difficulty if difficulty != "mixed" else ["easy", "normal", "hard"][(i + seed) % 3]
@@ -43,18 +43,16 @@ func run(s: Dictionary, cmds: Array = [], keep_frames := true, progress: Callabl
 	var ci := 0
 	while not m.state.over:
 		var a := m.active()
+		var turn := m.state.turn
 		if a.is_cpu or ci >= commands.size():
 			if not a.is_cpu:
 				a.is_cpu = true              # the log ran out: CPUs finish the game
 			m.cpu_turn()
-			if keep_frames:
-				_record(m, a.pid)
 		else:
-			var key := [m.state.turn, m.current]
 			Commands.apply(m, int(commands[ci][0]), commands[ci][1])
 			ci += 1
-			if keep_frames and [m.state.turn, m.current] != key:
-				_record(m, a.pid)
+		if keep_frames and m.state.turn != turn:
+			_record(m, a.pid)
 		if progress.is_valid():
 			progress.call(float(m.state.turn) / float(m.state.rounds + 1))
 	log = m.state.log_lines.duplicate()
@@ -66,7 +64,7 @@ func _record(m: Match, pid: int) -> void:
 	var c := Snapshot.clone_state(m.state)
 	for i in c.players.size():
 		c.players[i].memory = m.state.players[i].memory.duplicate(true)
-	var label := "Start" if pid < 0 else "Round %d, after %s" % [m.state.turn if m.current > 0 or m.state.over else m.state.turn - 1, m.state.players[pid].civ]
+	var label := "Start" if pid < 0 else "Round %d" % (m.state.turn if m.state.over else m.state.turn - 1)
 	frames.append({"state": c, "pid": pid, "round": c.turn, "log_n": m.state.log_lines.size(), "label": label})
 
 
@@ -76,14 +74,21 @@ static func summarize(m: Match) -> Dictionary:
 	ps.sort_custom(func(a, b): return a.vp > b.vp)
 	var players: Array = []
 	for p in s.players:
-		players.append({"pid": p.pid, "civ": p.civ, "focus": p.focus, "difficulty": p.personality.get("difficulty", ""),
+		var people := 0
+		for tid in m.rules.territories_of(p.pid):
+			people += m.rules.ppl.count(tid)
+		var units := 0
+		for a in m.rules.war.armies_of(p.pid):
+			units += a["units"].size()
+		players.append({"people": people, "grain": int(p.stock.get("Grain", 0)), "fuel": int(p.stock.get("Fuel", 0)), "units": units,
+			"pid": p.pid, "civ": p.civ, "focus": p.focus, "difficulty": p.personality.get("difficulty", ""),
 			"agenda": p.personality.get("public", ""), "vp": p.vp, "regions": s.owned_names(p.pid).size(), "src": p.vp_src.duplicate()})
 	return {"winner": ps[0].pid, "winner_civ": ps[0].civ, "winner_focus": ps[0].focus, "gap": ps[0].vp - ps[1].vp,
 		"players": players, "first_war": s.firsts.get("war", -1), "stats": s.stats.duplicate()}
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "name": name, "setup": setup, "commands": commands, "summary": summary,
+	return {"version": GameEdition.format_for(GameEdition.normalize(setup.get("edition"))), "name": name, "setup": setup, "commands": commands, "summary": summary,
 		"created": Time.get_datetime_string_from_system()}
 
 
@@ -102,13 +107,16 @@ static func load_file(path: String, progress: Callable = Callable()) -> SimRecor
 	if f == null:
 		return null
 	var d = JSON.parse_string(f.get_as_text())
-	if typeof(d) != TYPE_DICTIONARY:
+	if not d is Dictionary:
+		return null
+	var edition := GameEdition.saved_edition(d)
+	if edition == "":
 		return null
 	var r := SimRecord.new()
 	r.name = d.get("name", path.get_file().get_basename())
 	var cmds: Array = d.get("commands", [])
 	cmds = cmds.map(func(e): return [int(e[0]), _fix_ints(e[1])] if e.size() == 2 else [int(e[1]), _fix_ints(e[2])])
-	r.run(_fix_ints(d["setup"]), cmds, true, progress)
+	r.run(_fix_ints(d["setup"]).merged({"edition": edition}, true), cmds, true, progress)
 	return r
 
 

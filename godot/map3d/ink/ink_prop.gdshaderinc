@@ -1,0 +1,67 @@
+// The body of ink_prop.gdshader and ink_men.gdshader.
+#include "res://map3d/ink/ink_wash.gdshaderinc"
+#include "res://map3d/ink/ink_cells.gdshaderinc"
+
+uniform float on_map = 0.0;        // 1: INSTANCE_CUSTOM.xy = hex-space position; hidden in unexplored land, on roads and cleared hexes
+
+uniform float plan = 0.0;          // on_map: trees shrink away as the map turns into a plan
+uniform float sink = 0.0;          // buildings, whose vertices are in map space, go down into the ground
+uniform float march = 0.0;
+uniform float by_ruler = 0.0;      // 1: standing on land without a ruler, it is left almost unpainted
+uniform float mute : hint_range(0.0, 1.0) = 0.0;    // pull strong colours toward a watercolour range
+uniform float body : hint_range(0.0, 1.0) = 0.0;    // 1: strong pigment (pieces), 0: thin wash
+uniform float lift : hint_range(0.0, 1.0) = 0.0;    // lighten dark pigment, so ink stays the darkest thing
+
+varying float stale;
+varying vec4 clip;
+varying flat vec2 anchor;
+varying flat float seed;
+varying vec3 wpos;
+varying vec3 pig;
+varying vec2 hp;
+varying float dpr;
+
+void vertex() {
+	if (UV.x >= 0.0 && march > 0.0) {
+		float t = TIME * 10.0 + UV.x * 6.2831;
+		VERTEX.y += abs(sin(t)) * 0.012 * march;
+		VERTEX.z += UV2.x * UV.y * sin(t) * 0.018 * march;
+	}
+	stale = 0.0;
+	if (on_map > 0.5) {
+		vec2 q = INSTANCE_CUSTOM.xy;
+		vec2 fog = cell_fog(q);
+		stale = 1.0 - fog.y;
+		vec3 ln = line_dist(MODEL_MATRIX[3].xz);
+		if (fog.x < 0.55 || (cell_ids(cell_of(q)).a & 4) != 0 || min(ln.r, min(ln.g, ln.b)) < 0.045) VERTEX = vec3(0.0);
+		VERTEX *= 1.0 - smoothstep(0.0, 0.9, plan);
+	}
+	VERTEX.y -= sink * 0.45;
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec4 o = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0));
+	anchor = o.xy / o.w;
+	seed = fract(MODEL_MATRIX[3].x * 7.13 + MODEL_MATRIX[3].z * 3.71);
+	clip = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(wpos, 1.0));
+}
+
+void fragment() {
+	dpr = VIEWPORT_SIZE.y / 900.0;           // pen sizes are given for a 900-line picture
+	hp = (clip.xy / clip.w - anchor) * 0.5 * VIEWPORT_SIZE / dpr + seed * 97.0;
+	vec3 c = COLOR.rgb;
+	float g = dot(c, vec3(0.30, 0.55, 0.15));
+	c = mix(c, mix(vec3(g), vec3(g) * vec3(1.05, 1.0, 0.9), 0.5), mute);
+	c = mix(c, c * 0.62 + 0.30, lift);
+	if (by_ruler > 0.5 && cell_tint(cell_of(wpos.xz)).a <= 0.0) c = mix(vec3(1.0), c, UNRULED);
+	pig = mix(c, vec3(dot(c, vec3(0.33))) * 0.7 + 0.24, stale * 0.6);
+	ALBEDO = vec3(1.0);
+}
+
+void light() {
+	float nl = dot(NORMAL, LIGHT);
+	float t = smoothstep(-0.55, 0.95, nl) * mix(0.42, 1.0, ATTENUATION);
+	vec3 c = ink_wash(pig, t, hp * 0.0022 + seed, body);
+	float dark = 1.0 - t;
+	float k = hatch(hp, 2.15, HGAP, smoothstep(0.42, 0.85, dark) * HATCH);
+	k = max(k, hatch(hp, 0.95, HGAP * 1.1, smoothstep(0.72, 1.0, dark) * HATCH));
+	DIFFUSE_LIGHT += ink_lin(mix(c, INK, k * 0.86));
+}

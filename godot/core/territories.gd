@@ -1,14 +1,11 @@
 ## Territories (port of v10/territories.py): each region is 2-5 territories; nations hold *holdings* of a region.
 ##
-## - A holding is what the rest of the rules call a region: its own card, tier, improvements, enhancements.
+## - A holding is what the rest of the rules call a region: its own card, improvements and development offer.
 ##   Several nations can hold the same region at once; the first holding keeps the region's name, others are
 ##   named "<region>~<pid>".
-## - Tier 3 needs the whole region, tier 2 a majority. A partial holding yields 25% + 75% x its share of the goods,
-##   keeps at most one enhancement; a whole region yields +25%.
-## - Taking the last territory of a holding takes it (developments and all) or merges it into ours. A holding that
-##   is gone stays in s.regions marked "gone" (with "alias" = the holding that absorbed it) so old references
-##   still resolve; it leaves s.region_names.
-## - Armies stand on territories ("ter").
+## - A holding that is gone stays in s.regions marked "gone" (with "alias" = the holding that absorbed it) so old
+##   references still resolve; it leaves s.region_names.
+## - Developments are keyed by territory, so they stay with the land. Armies stand on territories ("ter").
 class_name Territories
 extends RefCounted
 
@@ -17,11 +14,6 @@ const SIDES := {2: [0, 0, 0, 1, 1, 1], 3: [0, 0, 1, 1, 2, 2], 4: [0, 0, 1, 2, 2,
 var s: GameState
 var rules
 var q: Dictionary
-# per-action switches set by the rules around a take()
-var take_n := 0
-var take_whole := false
-var attack_tid := ""
-var claim_tid := ""
 
 
 func _init(state: GameState, r) -> void:
@@ -91,41 +83,13 @@ func init_territories() -> void:
 
 
 # ================================================================== queries
-func land(pid: int) -> float:
-	if not on():
-		return float(s.owned_names(pid).size())
-	var t := 0.0
-	for r in s.owned(pid):
-		t += float(r["terr"].size()) / float(s.gsize.get(r["geo"], 3))
-	return t
-
-
 func size_of(r: Dictionary) -> int:
-	return int(s.gsize.get(r.get("geo", r["name"]), 3)) if on() else 1
+	return int(s.gsize.get(r.get("geo", r["name"]), 3))
 
 
+## Does this holding cover its whole region?
 func whole(r: Dictionary) -> bool:
-	return not on() or r["terr"].size() >= size_of(r)
-
-
-func level_cap(r: Dictionary) -> int:
-	if not on():
-		return 3
-	if q.get("terrain", false) and not s.TT.is_empty() and rules.ter.heart_terrain(r) == "marsh":
-		var o: int = r["owner"]
-		if not (o >= 0 and s.players[o].policies.has("Drainage Act")):
-			return 1
-	var n: int = r["terr"].size()
-	var k := size_of(r)
-	return 3 if n >= k else (2 if 2 * n > k else 1)
-
-
-func yield_share(r: Dictionary) -> float:
-	if not on():
-		return 1.0
-	var n: int = r["terr"].size()
-	var k := size_of(r)
-	return 1.0 + float(q.get("whole_out", 0.0)) if n >= k else 0.25 + 0.75 * float(n) / float(k)
+	return r["terr"].size() >= size_of(r)
 
 
 func holding_of(geo: String, owner: int) -> Dictionary:
@@ -203,6 +167,8 @@ func t_sync() -> void:
 		terr.sort()
 		var near: Array = terr.filter(func(x): return s.T.has(t) and s.T[t]["adj"].has(x))
 		a["ter"] = (near if not near.is_empty() else terr)[0]
+		a.erase("hex")
+		a.erase("cover")
 
 
 func new_holding(geo: String, owner: int, src: Dictionary) -> Dictionary:
@@ -214,9 +180,8 @@ func new_holding(geo: String, owner: int, src: Dictionary) -> Dictionary:
 		key = "%s~%d.%d" % [geo, owner, i]
 		i += 1
 	var h := src.duplicate(true)
-	h.merge({"name": key, "owner": owner, "level": 1, "imps": [], "enh": [], "unrest": false, "unrest_t": 0, "restless": false,
-		"conq": -1, "prev": -1, "garrison": [], "rail": false, "circle": {}, "content": true, "dormant": {}, "lean": null,
-		"terr": {}, "cut_off": false, "landmark": "", "druid_ward": false, "gone": false, "alias": ""}, true)
+	h.merge({"name": key, "owner": owner, "level": 1, "imps": [], "enh": [], "city": "", "fort": "", "charter": "",
+		"garrison": [], "rail": false, "circle": {}, "terr": {}, "landmark": "", "gone": false, "alias": ""}, true)
 	s.regions[key] = h
 	if not s.region_names.has(key):
 		s.region_names.append(key)
@@ -225,119 +190,91 @@ func new_holding(geo: String, owner: int, src: Dictionary) -> Dictionary:
 
 
 # ================================================================== taking land
-func pick_territory(p: PlayerState, h: Dictionary, how: String) -> String:
-	var terr: Array = h["terr"].keys()
-	terr.sort()
-	if how == "conquest" and h["terr"].has(attack_tid):
-		return attack_tid
-	if how == "settle" and h["terr"].has(claim_tid):
-		return claim_tid
-	var mine := {}
-	for r in s.owned(p.pid):
-		for t in r["terr"]:
-			mine[t] = true
-	var near: Array = terr.filter(func(t): return s.T[t]["adj"].keys().any(func(u): return mine.has(u)))
-	var pool: Array = near if not near.is_empty() else terr
-	if how == "settle" and not s.TT.is_empty():
-		pool.sort_custom(func(a, b): return [Terrain.EXPAND_EXTRA.get(s.TT[a], 0), a] < [Terrain.EXPAND_EXTRA.get(s.TT[b], 0), b])
-	return pool[0]
-
-
-func take(p: PlayerState, rname: String, how: String) -> void:
-	if not on():
-		rules._take_region(p, rname, how)
-		return
-	t_sync()
-	rname = resolve(rname)
-	if not s.regions.has(rname) or s.regions[rname].get("gone", false):
-		return
-	var h: Dictionary = s.regions[rname]
-	var all := how in ["annex", "defect", "return", "sold"] or take_whole
-	if all and holding_of(h["geo"], p.pid).is_empty():
-		rules._take_region(p, rname, how)               # the whole holding changes hands, name and all
-		recompute()
-		return
-	if all:
-		var ts: Array = h["terr"].keys()
-		ts.sort()
-		for tid in ts:
-			if s.regions[s.T[tid]["h"]]["owner"] != p.pid:
-				take_territory(p, tid, how)
-		return
-	var k := take_n if take_n > 0 else 1
-	for i in k:
-		h = s.regions[resolve(rname)]
-		if h.get("gone", false) or h["owner"] == p.pid or h["terr"].is_empty():
-			break
-		take_territory(p, pick_territory(p, h, how), how)
-	h = s.regions[resolve(rname)]
-	var mop := int(q.get("conquest_mopup", 0))
-	if how == "conquest" and mop > 0 and not h.get("gone", false) and h["owner"] != p.pid and h["terr"].size() > 0 and h["terr"].size() <= mop:
-		var rest: Array = h["terr"].keys()
-		rest.sort()
-		for tid in rest:
-			take_territory(p, tid, how)
-		s.stat("mopups")
-
-
-func take_territory(p: PlayerState, tid: String, how: String) -> void:
+## Hand one territory to p: "expand", "conquest" (of an old kingdom) or "ceded". Callers raise the events.
+func take_territory(p: PlayerState, tid: String, _how: String) -> void:
 	var t: Dictionary = s.T[tid]
 	var old: Dictionary = s.regions[t["h"]]
-	var geo: String = t["geo"]
 	if old["owner"] == p.pid:
 		return
-	var mine := holding_of(geo, p.pid)
+	var mine := holding_of(t["geo"], p.pid)
 	if old["terr"].size() == 1 and mine.is_empty():
-		rules._take_region(p, old["name"], how)       # the whole holding, developments and all
+		rules.take_region(p, old["name"])             # the whole holding, card and all
 		recompute()
+		_settled(tid, [s.regions[t["h"]]])
 		return
-	var old_owner: int = old["owner"]
 	if mine.is_empty():
-		mine = new_holding(geo, p.pid, old)
-		p.discard.append("R:" + mine["name"])
+		mine = new_holding(t["geo"], p.pid, old)
+		p.deck.append("R:" + mine["name"])            # on top of the deck: it comes to hand next round
+	_move(tid, old, mine)
+	_settled(tid, [mine, old])
+
+
+## A territory breaks away: to the old kingdom `npc`, or to the wild.
+func release(tid: String, npc: String) -> void:
+	var t: Dictionary = s.T[tid]
+	var old: Dictionary = s.regions[t["h"]]
+	var into := {}
+	for n in s.region_names:
+		var h: Dictionary = s.regions[n]
+		if h["geo"] == t["geo"] and h["owner"] == -1 and h["npc"] == npc:
+			into = h
+	if into.is_empty():
+		into = new_holding(t["geo"], -1, old)
+		into["npc"] = npc
+		into["kind"] = "wild" if npc == "" else "kingdom"
+	_move(tid, old, into)
+	_settled(tid, [into, old])
+
+
+## Move a territory between holdings; an emptied holding passes on what stood on it and retires.
+func _move(tid: String, old: Dictionary, into: Dictionary) -> void:
 	old["terr"].erase(tid)
-	mine["terr"][tid] = true
-	t["h"] = mine["name"]
-	if how == "conquest" and q.get("conquest_inherit", false):
-		mine["level"] = maxi(mine["level"], mini(old["level"], level_cap(mine)))
-	if t["k"] == 0:                                     # the region's heart carries its circle and landmark
-		if not old["circle"].is_empty():
-			mine["circle"] = old["circle"]
-			mine["circle"]["favour"] = 0
-			old["circle"] = {}
-		if old["landmark"] != "":
-			mine["landmark"] = old["landmark"]
-			old["landmark"] = ""
-	if how == "conquest":
-		mine["conq"] = s.turn
-		mine["restless"] = true
-		mine["prev"] = old_owner
-		if old_owner >= 0:
-			mine["lean"] = old_owner
-			rules.est_add(s.players[old_owner], "Nobility", -0.5)
-	if old_owner >= 0 and how in ["conquest", "defect"]:
-		s.players[old_owner].claims[mine["name"]] = [p.pid, s.turn + 12]
-	if old["terr"].is_empty():                          # their holding is gone: ours absorbs it
-		mine["level"] = maxi(mine["level"], old["level"])
-		for i in old["imps"]:
-			if not mine["imps"].has(i):
-				mine["imps"].append(i)
-		mine["rail"] = mine["rail"] or old["rail"]
-		for e in old["enh"]:
-			if mine["enh"].size() < 5 and not mine["enh"].has(e):
-				mine["enh"].append(e)
-		if old_owner >= 0:
-			var po: PlayerState = s.players[old_owner]
-			for pile in [po.deck, po.hand, po.discard]:
-				pile.erase("R:" + old["name"])
-		for qq in s.players:
-			qq.routes.erase(old["name"])
-		old["gone"] = true
-		old["alias"] = mine["name"]
-		old["owner"] = p.pid
-		s.region_names.erase(old["name"])
-	for hh in [mine, old]:
-		if not hh.get("gone", false) and hh["owner"] >= 0 and not hh["terr"].is_empty():
-			hh["level"] = mini(hh["level"], maxi(1, level_cap(hh)))
+	into["terr"][tid] = true
+	s.T[tid]["h"] = into["name"]
+	for key in ["city", "fort"]:
+		if old.get(key, "") == tid:
+			var imp: String = key.capitalize()
+			old[key] = ""
+			old["imps"].erase(imp)
+			if into.get(key, "") == "":
+				into[key] = tid
+				into["imps"].append(imp)
+	if s.T[tid]["k"] == 0:                              # the region's heart carries its circle and landmark
+		for key in ["circle", "landmark"]:
+			if old[key]:
+				into[key] = old[key]
+				old[key] = {} if key == "circle" else ""
+	if old["terr"].is_empty():
+		_retire(old, into)
 	s.stat("territories_taken")
 	recompute()
+
+
+func _retire(old: Dictionary, into: Dictionary) -> void:
+	for slot in ["charter"]:
+		if into.get(slot, "") == "":
+			into[slot] = old.get(slot, "")
+	into["rail"] = into["rail"] or old["rail"]
+	var owner: int = old["owner"]
+	if owner >= 0:
+		var po: PlayerState = s.players[owner]
+		var card := "R:" + String(old["name"])
+		for pile in [po.deck, po.hand, po.discard]:
+			while pile.has(card):
+				pile.erase(card)
+	old["gone"] = true
+	old["alias"] = into["name"]
+	old["owner"] = into["owner"]
+	s.region_names.erase(old["name"])
+
+
+## After land changes hands: the old owner's projects there are lost, marks are cleared and the
+## mini-hexes follow (sync_hexes gives newly settled land its first person).
+func _settled(tid: String, _holdings: Array) -> void:
+	s.occ.erase(tid)
+	s.restless.erase(tid)
+	s.T[tid].erase("claimed")         # a Claim goes with the owner who made it
+	var owner: int = rules.owner_of(tid)
+	for project in s.projects.filter(func(j): return j["tid"] == tid and j["pid"] != owner):
+		rules.ppl.cancel_project(project)
+	rules.sync_hexes()

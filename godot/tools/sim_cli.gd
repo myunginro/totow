@@ -21,7 +21,7 @@ func _initialize() -> void:
 		return
 	match a[0]:
 		"run":
-			_run(int(a[1]), int(a[2]), int(a[3]), int(a[4]) if a.size() > 4 else 18, a[5] if a.size() > 5 else "standard", a[6] if a.size() > 6 else "normal")
+			_run(int(a[1]), int(a[2]), int(a[3]), int(a[4]) if a.size() > 4 else 14, a[5] if a.size() > 5 else "standard", a[6] if a.size() > 6 else "normal")
 			quit()
 		"log":
 			var r := SimRecord.load_file(_path(a[1]))
@@ -59,7 +59,8 @@ func _run(seats: int, seed0: int, games: int, rounds: int, size: String, diff: S
 		r.name = "cli_%dp_%d" % [seats, seed0 + g]
 		r.save("user://sims/%s.json" % r.name)
 		var s := r.summary
-		print("seed %d: %s (%s) wins by %d, first war r%s, %.1f s  -> %s" % [seed0 + g, s["winner_civ"], s["winner_focus"], s["gap"], str(s["first_war"]), r.ms / 1000.0, ProjectSettings.globalize_path("user://sims/%s.json" % r.name)])
+		print("seed %d: %s (%s) wins by %d, %.1f s  -> %s" % [seed0 + g, s["winner_civ"], s["winner_focus"], s["gap"], r.ms / 1000.0, ProjectSettings.globalize_path("user://sims/%s.json" % r.name)])
+		print("  people/grain/fuel/units: " + ", ".join(s["players"].map(func(p): return "%s %d/%d/%d/%d" % [p["civ"], p["people"], p["grain"], p["fuel"], p["units"]])))
 		for p in s["players"]:
 			var e: Array = by_focus.get(p["focus"], [0, 0])
 			e[0] += 1
@@ -89,6 +90,7 @@ func _start_render() -> void:
 		m.show_state(st)
 		if OS.get_environment("CAM_DIST") != "":
 			m.dist = float(OS.get_environment("CAM_DIST"))
+			m.auto_pitch = false
 			m.pitch = 50.0
 			var mid := m.om.origin + Vector2(m.om.nx, m.om.nz) * m.om.step * float(OS.get_environment("CAM_FX") if OS.get_environment("CAM_FX") != "" else "0.5")
 			m.target = Vector3(mid.x, 0, (m.om.origin + Vector2(m.om.nx, m.om.nz) * m.om.step * 0.55).y)

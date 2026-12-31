@@ -2,13 +2,14 @@
 class_name Match
 extends RefCounted
 
+const BRAIN := "res://ai/brain.gd"
+const PlanAhead := preload("res://core/plan_ahead.gd")
+
 var state: GameState
 var rules: Rules
-var current: int = 0
-var order: Array[int] = []
-## Simultaneous turns: every seat plans on a snapshot, then the whole round resolves together (rules v2).
-## On by default for all-CPU games; games with human seats keep the sequential flow until the planning UI lands.
-var simultaneous := false
+var brain = null                  # the AI script, null when only people play
+## Every seat plans on a snapshot, then the whole round resolves together. Kept for the interface to read.
+var simultaneous := true
 ## Round end for human planning: "timed" (plan timer + reserve) or "ready" (resolve when all are ready;
 ## optional last-player clock in seconds, 0 = off). The UI reads these; play_round() uses submitted plans.
 var round_mode := "ready"
@@ -18,26 +19,33 @@ var last_player_clock := 60
 var human_plans := {}             # pid -> logged orders submitted this round
 var planning_pid := -1
 var _real_rules: Rules = null
+var _ahead := PlanAhead.new()    # the computers' plans, under way or done
 
 
 static func create(seats: int, world_seed: int, human_seats: Array = [], world: Dictionary = {}, setup_opts: Dictionary = {}) -> Match:
 	var m := Match.new()
 	m.state = GameState.new()
 	m.state.load_world(world if not world.is_empty() else Content.load_world(seats, world_seed))
-	m.state.rounds = int(setup_opts.get("rounds", 18))
-	if bool(setup_opts.get("rules", {}).get("race", true)) and not setup_opts.has("rounds"):
-		m.state.rounds = 24              # v3: race to the target; the countdown shortens the game
+	m.state.rounds = int(setup_opts.get("rounds", 0))
+	if setup_opts.has("secret_seed"):
+		m.state.secret_seed = int(setup_opts["secret_seed"])
 	m.rules = Rules.new(m.state)
+	var edition := GameEdition.normalize(setup_opts.get("edition", GameEdition.DEFAULT))
+	if edition == GameEdition.V4:
+		m.rules.q["basic_cards"] = m.rules.q["classic_basic_cards"]
 	m.rules.q.merge(setup_opts.get("rules", {}), true)
-	m.rules.cpu_decider = Brain.decide
-	m.rules.setup(setup_opts.get("civs", []), setup_opts.get("foci", []))
-	for i in human_seats:
-		m.state.players[i].is_cpu = false
-	m.simultaneous = bool(m.rules.q.get("simultaneous", true))
+	m.rules.q["edition"] = edition
+	# the AI is loaded only when a computer is at the table
+	var ai = load(BRAIN) if human_seats.size() < seats else null
+	if ai != null:
+		m.rules.cpu_decider = Callable(ai, "decide")
+	m.brain = ai
+	m.rules.setup(setup_opts.get("civs", []), setup_opts.get("foci", []), human_seats)
 	m.round_mode = str(setup_opts.get("round_mode", "ready"))
 	m.last_player_clock = int(setup_opts.get("last_player_clock", 60))
 	m.plan_seconds = int(setup_opts.get("plan_seconds", 120))
-	Brain.init_players(m.rules, setup_opts.get("difficulty", "normal"))
+	if ai != null:
+		ai.init_players(m.rules, setup_opts.get("difficulty", "normal"))
 	m._begin_round()
 	return m
 
@@ -87,59 +95,89 @@ static func from_setup(setup: Dictionary) -> Match:
 		diffs.append(k.get("difficulty", setup.get("difficulty", "normal")))
 	return create(seats, int(setup.get("seed", 1)), humans, world,
 		({"rounds": setup["rounds"]} if setup.has("rounds") else {}).merged({"civs": setup.get("civs", []), "foci": setup.get("foci", []), "difficulty": diffs,
-		"rules": setup.get("rules", {}), "round_mode": setup.get("rules", {}).get("round_mode", "ready"),
-		"plan_seconds": setup.get("rules", {}).get("plan_seconds", 120)}))
+		"edition": setup.get("edition", GameEdition.DEFAULT), "rules": setup.get("rules", {}), "round_mode": setup.get("rules", {}).get("round_mode", "ready"),
+		"plan_seconds": setup.get("rules", {}).get("plan_seconds", 120)}).merged({"secret_seed": setup["secret_seed"]} if setup.has("secret_seed") else {}))
 
 
 func _begin_round() -> void:
 	state.turn += 1
-	order.clear()
-	var r0 := (state.turn - 1) % state.seats
-	for i in state.seats:
-		order.append((r0 + i) % state.seats)
-	current = 0
-	Brain.round_start(rules)
-	if simultaneous:
-		return
-	rules.start_turn(active())
+	if brain != null:
+		brain.round_start(rules)
 
 
+## The seat whose turn it is at this machine.
 func active() -> PlayerState:
-	if simultaneous:
-		if planning_pid >= 0:
-			return state.players[planning_pid]
-		for p in state.players:
-			if p.is_cpu:
-				return p
-		var w := humans_waiting()
-		return state.players[w[0] if not w.is_empty() else 0]
-	return state.players[order[current]]
+	if planning_pid >= 0:
+		return state.players[planning_pid]
+	for p in state.players:
+		if p.is_cpu:
+			return p
+	var w := humans_waiting()
+	return state.players[w[0] if not w.is_empty() else 0]
 
 
-## Finish the active player's turn and start the next one (ending the round when everyone has gone).
+## A person finished planning: the next person, or resolve the round.
 func next_turn() -> void:
-	if simultaneous:
-		# a human finished planning: next human, or resolve the round
-		submit_plan()
+	submit_plan()
+	if not humans_waiting().is_empty():
+		begin_plan(humans_waiting()[0])
+		return
+	finish_round()
+	if not state.over:
+		start_round()
 		if not humans_waiting().is_empty():
 			begin_plan(humans_waiting()[0])
-			return
-		finish_round()
-		if not state.over:
-			start_round()
-			if not humans_waiting().is_empty():
-				begin_plan(humans_waiting()[0])
-		return
-	rules.end_turn(active())
-	current += 1
-	if current >= order.size():
-		rules.end_round()
-		state.emit("round_end", {"text": "End of round %d. VP: %s" % [state.turn, ", ".join(state.players.map(func(q): return "%s %d" % [q.civ, q.vp]))]})
-		if state.over:
-			return
-		_begin_round()
-	else:
-		rules.start_turn(active())
+
+
+## Apply an offer, an answer or a choice at once: to the real game and to the planner's copy alike, so it is not
+## replayed. A choice that only the copy knows about (made by this plan) is logged like any order.
+func act_now(pid: int, kind: String, args: Dictionary) -> bool:
+	if planning_pid < 0:
+		var done: bool = rules.order(rules.s.players[pid], kind, args)
+		if done:
+			plan_ahead()
+		return done
+	var real: PlayerState = _real_rules.s.players[pid]
+	var copy: PlayerState = rules.s.players[pid]
+	# a choice the real game isn't asking was made by this plan
+	if kind == "choice" and (real.pending.is_empty() or (not copy.pending.is_empty() and not same_choice(copy.pending[0], real.pending[0]))):
+		return pid == planning_pid and rules.order(copy, kind, args)
+	if kind == "choice" and real.pending[0]["kind"] == "supply" and not copy.pending.is_empty():
+		args = _agreed_supply(copy, real, args)
+	var ok: bool = _real_rules.order(real, kind, args)
+	if ok:
+		var was: bool = rules.planning
+		rules.planning = false
+		rules.order(rules.s.players[pid], kind, args)
+		rules.planning = was
+		same_plans(copy, real)
+		plan_ahead()
+	return ok
+
+
+## Is the planner's waiting choice the one the real game asks too? Plans are told apart by which draw they are.
+static func same_choice(a: Dictionary, b: Dictionary) -> bool:
+	return a["kind"] == b["kind"] and (a["kind"] != "plans" or Rules._draw_key(a) == Rules._draw_key(b))
+
+
+## Plans given just now to the real game are the ones the planner's copy must show, whatever it has built since.
+static func same_plans(copy: PlayerState, real: PlayerState) -> void:
+	for x in real.pending:
+		if x["kind"] != "plans":
+			continue
+		for y in copy.pending:
+			if y["kind"] == "plans" and same_choice(x, y):
+				y["options"] = x["options"].duplicate(true)
+
+
+## Only the picks that both the planner's copy and the real stores can pay, so the two stay alike.
+func _agreed_supply(copy: PlayerState, real: PlayerState, args: Dictionary) -> Dictionary:
+	var options: Array = copy.pending[0]["options"]
+	var picks = args.get("picks", [])
+	if not rules.ppl.valid_picks(options, picks):
+		return args
+	var both: Array = _real_rules.ppl.payable(real, real.pending[0]["options"], rules.ppl.payable(copy, options, picks))
+	return args.merged({"picks": both}, true)
 
 
 func run_cpus() -> void:
@@ -148,18 +186,12 @@ func run_cpus() -> void:
 
 
 func cpu_turn() -> void:
-	if simultaneous:
-		if not _round_started:
-			start_round()
-		if not humans_waiting().is_empty():
-			begin_plan(humans_waiting()[0])
-			return
-		finish_round()
+	if not _round_started:
+		start_round()
+	if not humans_waiting().is_empty():
+		begin_plan(humans_waiting()[0])
 		return
-	var p := active()
-	if not state.owned(p.pid).is_empty():
-		Brain.take_turn(rules, p)
-	next_turn()
+	finish_round()
 
 
 ## One simultaneous round: draw, every seat plans on its own snapshot, resolve all plans together, upkeep.
@@ -171,68 +203,55 @@ func play_round() -> void:
 	finish_round()
 
 
-## Draw every hand and set the CPUs' standing orders; humans then plan (begin_plan / submit_plan).
+## Draw every hand; then each seat plans (people with begin_plan / submit_plan).
 func start_round() -> void:
 	_round_started = true
 	for p in state.players:
-		p.ledger["standing"] = p.vp
-	for p in state.players:
 		rules.start_turn(p)
-		if p.is_cpu:
-			rules.cpu_formations(p)
+	plan_ahead()
 
 
-## The CPUs plan on their own snapshots, then everything resolves together.
+## Start the computers' plans on worker threads. Call again after anything that changes the real game while people
+## plan: the plans under way are then thrown away.
+func plan_ahead() -> void:
+	if _round_started:
+		_ahead.start(_real_rules if planning_pid >= 0 else rules, brain)
+
+
+## How far pid's plan is: PlanAhead.NONE, RUNNING or READY.
+func plan_status(pid: int) -> int:
+	return _ahead.status(pid)
+
+
+## The computers plan on their own snapshots, then everything resolves together.
 func finish_round() -> void:
-	_round_started = false
 	var plans := {}
+	if _ahead.is_empty():
+		plan_ahead()          # all at once, then collected in seat order
 	for p in state.players:
-		plans[p.pid] = []
 		if state.owned(p.pid).is_empty():
-			continue
-		if not p.is_cpu:
+			plans[p.pid] = []
+		elif p.is_cpu:
+			plans[p.pid] = cpu_plan(p.pid)
+		else:
 			plans[p.pid] = human_plans.get(p.pid, [])
-			continue
-		var cr := Snapshot.clone_rules(rules)
-		cr.q = rules.q.duplicate(true)
-		cr.planning = true
-		if bool(rules.q.get("cpu_fog", true)) and state.mhex != null:
-			_apply_fog(cr, p.pid)
-		Brain.take_turn(cr, cr.s.players[p.pid])
-		plans[p.pid] = cr.plan_log
-		cr.dispose()
-		state.stat("plan_orders", cr.plan_log.size())
-		if cr.plan_log.all(func(e): return Rules.step_of(e) in [1, 5]):
-			state.stat("home_only_plans")
+	resolve(plans)
+
+
+## One computer's orders for this round, made on its own snapshot.
+func cpu_plan(pid: int) -> Array:
+	return _ahead.take(rules, brain, pid)
+
+
+## Resolve every seat's orders together and begin the next round (cards are not drawn yet).
+func resolve(plans: Dictionary) -> void:
+	_round_started = false
+	_ahead.cancel()           # a seat that drafted its orders before the computer took it has a plan left over
 	rules.resolve_round(plans)
 	human_plans = {}
-	for p in state.players:
-		rules.end_turn(p)
-	rules.end_round()
-	state.emit("round_end", {"text": "End of round %d. VP: %s" % [state.turn, ", ".join(state.players.map(func(q): return "%s %d" % [q.civ, q.vp]))]})
+	state.emit("round_end", {"text": "End of round %d. Points: %s" % [state.turn, ", ".join(state.players.map(func(x): return "%s %d" % [x.civ, x.vp]))]})
 	if not state.over:
 		_begin_round()
-
-
-## Fog for a CPU's plan: enemy armies and fleets it can't see are removed from its snapshot copy.
-func _apply_fog(cr: Rules, pid: int) -> void:
-	var mh: MiniHex = state.mhex
-	var fog := mh.fog(cr.s, pid)
-	var seen := func(t: String) -> bool:
-		if not mh.hexes_of.has(t):
-			return true
-		for i in mh.hexes_of[t]:
-			if fog[i] == 2:
-				return true
-		return false
-	var keep: Array = []
-	for a in cr.s.armies:
-		if a["owner"] == pid or a["owner"] < 0 or seen.call(a.get("ter", "")):
-			keep.append(a)
-		else:
-			state.stat("fog_hidden_armies")
-	cr.s.armies = keep
-	state.explored[pid] = cr.s.explored.get(pid, {})
 
 
 # ------------------------------------------------------------------ human planning (simultaneous, hot-seat or online)
@@ -242,8 +261,7 @@ func begin_plan(pid: int) -> void:
 	if planning_pid >= 0:
 		submit_plan()
 	_real_rules = rules
-	var cr := Snapshot.clone_rules(rules)
-	cr.q = rules.q.duplicate(true)
+	var cr: Rules = Snapshot.clone_rules(rules)
 	cr.planning = true
 	planning_pid = pid
 	rules = cr
@@ -253,7 +271,7 @@ func begin_plan(pid: int) -> void:
 func submit_plan() -> void:
 	if planning_pid < 0:
 		return
-	human_plans[planning_pid] = rules.plan_log.duplicate()
+	human_plans[planning_pid] = rules.plan_log.duplicate(true)
 	rules.dispose()
 	rules = _real_rules
 	state = rules.s

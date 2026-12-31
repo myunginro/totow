@@ -1,0 +1,1872 @@
+{
+ "V4": {
+  "energy": 3,
+  "hand": 5,
+  "start_gold": 4,
+  "start_goods": 2,
+  "start_reputation": 5,
+  "reputation_max": 10,
+  "start_army": [
+   "Levy",
+   "Levy",
+   "Conscripts"
+  ],
+  "units_per_grain": 2,
+  "free_territories": 12,
+  "territories_per_gold": 3,
+  "debt_per": 3,
+  "merc_wage": 1,
+  "max_round": 14,
+  "countdown": 2,
+  "targets": {
+   "4": 20,
+   "5": 20,
+   "6": 18,
+   "7": 18,
+   "8": 18
+  },
+  "region_energy": {
+   "levy": 1,
+   "muster": 1,
+   "expand": 1,
+   "voyage": 1,
+   "develop": 1,
+   "caravan": 1
+  },
+  "restless_energy": 1,
+  "voyage": {
+   "gold": 3,
+   "works": 3
+  },
+  "homestead": {
+   "grain": 3,
+   "max": 1
+  },
+  "exchange": {
+   "give": 3,
+   "get": 1
+  },
+  "develop": {
+   "fort": {
+    "works": 3,
+    "Materiel": 1
+   },
+   "rail": {
+    "works": 3,
+    "Materiel": 2
+   },
+   "see": 3
+  },
+  "ruin_share": 0.5,
+  "loot_share": 0.5,
+  "score": {
+   "realm_per": 8,
+   "route": 1,
+   "route_max": 4,
+   "conquest": 2,
+   "conquest_after": 3,
+   "city": 2,
+   "wonder": 2,
+   "wonder_restored": 3,
+   "discovery_max": 3,
+   "relic": 1,
+   "reputation": [
+    [
+     9,
+     2
+    ],
+    [
+     7,
+     1
+    ]
+   ],
+   "award": 2,
+   "award_least": {
+    "Grand Army": 8,
+    "Grand Fleet": 3,
+    "Grand Railway": 6
+   },
+   "plan_per": 2,
+   "plan_max": 3,
+   "debt": -1,
+   "people_per": 24
+  },
+  "plan_sources": {
+   "war": [
+    "Conquest",
+    "Honours",
+    "City-states"
+   ],
+   "explore": [
+    "Discovery",
+    "Wonders"
+   ],
+   "build": [
+    "Development",
+    "Realm"
+   ],
+   "trade": [
+    "Commerce"
+   ]
+  },
+  "offer_size": 3,
+  "skip_gold": 1,
+  "market_chance": 0.2,
+  "market_wares": 5,
+  "market_prices": {
+   "common": 3,
+   "uncommon": 5,
+   "rare": 7,
+   "remove": 4,
+   "upgrade": 5,
+   "dev": 6,
+   "merc": 4
+  },
+  "rarity_weight": {
+   "common": 6,
+   "uncommon": 3,
+   "rare": 1
+  },
+  "tag_weight": 4,
+  "classic_basic_cards": ["C:Ministry", "C:Ministry", "C:Royal Decree", "C:Royal Decree"],
+  "basic_cards": [
+   "C:Ministry",
+   "C:Ministry",
+   "C:Royal Decree",
+   "C:Survey Expedition",
+   "C:Farm Machinery",
+   "C:Farm Machinery",
+   "C:Deep Boring",
+   "C:Machine Works Program"
+  ],
+  "national_cards": {
+   "war": [
+    "Drill Sergeant",
+    "Forced March"
+   ],
+   "explore": [
+    "Survey Ship",
+    "Settlement Act"
+   ],
+   "build": [
+    "Factory Act",
+    "Engineers' Survey"
+   ],
+   "trade": [
+    "Trade Fair",
+    "Smuggled Cargo"
+   ]
+  },
+  "prebuilt": {
+   "University": "Telegraph Office",
+   "Harbour": "Customs House"
+  },
+  "prebuilt_share": 0.4,
+  "refugee_rounds": 2,
+  "energy_max_spent": 6,
+  "draw_max": 8,
+  "strike_restless": 2
+ },
+ "LAND": {
+  "goods": ["works", "gold", "Grain", "Materiel", "Fuel", "Luxuries"],
+  "points": {"land": 2, "rich": 3, "Capital": 5, "seat": 6},
+  "rich_share": 0.2,
+  "place_share": 0.2,
+  "second_share": 0.75,
+  "weights": {
+   "plains": {"Grain": 58, "works": 18, "gold": 12, "Materiel": 5, "Fuel": 5, "Luxuries": 6},
+   "steppe": {"Grain": 55, "works": 15, "gold": 8, "Materiel": 8, "Fuel": 12, "Luxuries": 5},
+   "forest": {"Materiel": 35, "works": 38, "Grain": 8, "Fuel": 12, "Luxuries": 10, "gold": 2},
+   "jungle": {"Luxuries": 55, "works": 17, "Grain": 15, "Materiel": 8, "Fuel": 5},
+   "hills": {"Materiel": 36, "Fuel": 28, "works": 18, "Grain": 8, "Luxuries": 12, "gold": 2},
+   "mountains": {"Materiel": 46, "Fuel": 32, "works": 18, "gold": 4},
+   "marsh": {"Fuel": 32, "Materiel": 24, "Grain": 24, "works": 14, "Luxuries": 6},
+   "urban": {"works": 45, "gold": 35, "Grain": 8, "Luxuries": 12, "Materiel": 6}
+  },
+  "coast": {"gold": 16, "works": 12, "Luxuries": 5},
+  "places": {
+   "Harbour": {"weight": 90, "text": "Builds ships and Merchantmen, sends voyages; +1 route slot."},
+   "Market": {"weight": 30, "text": "Sends Caravans; +1 route slot."},
+   "University": {"weight": 12, "text": "+1 card in your Dispatch.", "draft": 1},
+   "Cathedral": {"weight": 12, "text": "Resolving an Issue here costs 1 less.", "resolve_off": 1},
+   "Garrison": {"weight": 16, "text": "Walls 1; infantry cost 1 Works less."},
+   "Capital": {"weight": 0, "text": "Walls 3."}
+  },
+  "home": {"works": 6, "Grain": 4, "Materiel": 3, "Fuel": 2, "gold": 2},
+  "capital_least": {"works": 2, "Grain": 1},
+  "home_tries": 60
+ },
+ "CARDS4": {
+  "Survey Expedition": {
+   "v65_only": true,
+   "energy": 0,
+   "kind": "exploration",
+   "rarity": "common",
+   "works_art": "observatory",
+   "tags": ["expand"],
+   "effect": {"survey_land": true, "cost": {"works": 1, "Grain": 1}},
+   "text": "Pay 1 Works and 1 Grain. Survey an eligible site to reveal it and bring a lead to a later Dispatch.",
+   "news": "The ministry is hiring surveyors and drawing up itineraries.",
+   "basic": true
+  },
+  "Old Surveyors’ Almanac": {
+   "v65_only": true,
+   "energy": 0,
+   "kind": "exploration",
+   "rarity": "rare",
+   "tags": ["expand"],
+   "effect": {"survey_almanac": true, "cost": {"works": 1}},
+   "text": "Spend 1 Works and 1 Veil. Reveal an unknown Wonder. This card retires after use.",
+   "news": "A notebook joins the accounts of two expeditions lost a century apart.",
+   "basic": true
+  },
+  "Farm Machinery": {
+   "v65_only": true,
+   "energy": 0,
+   "kind": "decree",
+   "works_art": "farmland",
+   "rarity": "common",
+   "tags": [
+    "grain_short"
+   ],
+   "effect": {
+    "commission": "Mechanical Farm",
+    "cost": {
+     "works": 2,
+     "Materiel": 1
+    }
+   },
+   "text": "Pay 2 Works and 1 Materiel on Grain land. Build machinery for up to 2 more Grain each Upkeep.",
+   "news": "Machinists are offering drills fit for the local soil.",
+   "basic": true,
+   "plus": {
+    "effect": {
+     "commission": "Improved Mechanical Farm",
+     "cost": {
+      "works": 2,
+      "Materiel": 2
+     }
+    },
+    "text": "Pay 2 Works and 2 Materiel on Grain land. Build machinery for up to 3 more Grain each Upkeep."
+   }
+  },
+  "Deep Boring": {
+   "v65_only": true,
+   "energy": 0,
+   "kind": "decree",
+   "works_art": "mine",
+   "rarity": "common",
+   "tags": [
+    "fuel_short"
+   ],
+   "effect": {
+    "commission": "Boring Works",
+    "cost": {
+     "works": 2,
+     "Materiel": 1
+    }
+   },
+   "text": "Pay 2 Works and 1 Materiel on Fuel land. Open a shaft for up to 2 more Fuel each Upkeep.",
+   "news": "Surveyors send word of seams within reach.",
+   "basic": true
+  },
+  "Machine Works Program": {
+   "v65_only": true,
+   "energy": 0,
+   "kind": "decree",
+   "works_art": "foundry",
+   "rarity": "common",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "commission": "Machine Works",
+    "cost": {
+     "works": 6,
+     "Materiel": 2,
+     "gold": 1
+    },
+    "program": true
+   },
+   "text": "Pay 2 Materiel and 1 Gold. Spare labour funds 6 Works of construction at a capital, workshop site or Materiel site. Retire this card when complete. The staffed plant turns Fuel and Materiel into Works.",
+   "news": "Engineers have drawn up plans for a domestic machine works.",
+   "basic": true
+  },
+  "Housing Association": {
+   "v65_only": true,
+   "energy": 0,
+   "kind": "decree",
+   "rarity": "common",
+   "tags": [
+    "housing_short"
+   ],
+   "effect": {
+    "commission": "Workers’ Housing",
+    "cost": {
+     "works": 2,
+     "Materiel": 1
+    }
+   },
+   "text": "Pay 2 Works and 1 Materiel to house up to 3 more residents in a territory.",
+   "news": "Crowded towns petition the ministry for new homes.",
+   "basic": false
+  },
+  "Ministry": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "poor"
+   ],
+   "effect": {
+    "gain": {
+     "gold": 2,
+     "works": 1
+    }
+   },
+   "text": "+2 Gold, +1 Works.",
+   "news": "The ministries close their books with something to spare.",
+   "plus": {
+    "effect": {
+     "gain": {
+      "gold": 3,
+      "works": 2
+     }
+    },
+    "text": "+3 Gold, +2 Works."
+   },
+   "basic": true
+  },
+  "Royal Decree": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "gain": {
+     "works": 4
+    }
+   },
+   "text": "+4 Works.",
+   "news": "The court demands that the work be done this year.",
+   "plus": {
+    "effect": {
+     "gain": {
+      "works": 6
+     }
+    },
+    "text": "+6 Works."
+   }
+  },
+  "Dossier": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "intrigue",
+   "tags": [
+    "intrigue"
+   ],
+   "fleeting": true,
+   "effect": {
+    "op": "Dossier"
+   },
+   "text": "50% odds: see a rival's hand and ledger. Exposed if it fails. Fleeting.",
+   "news": "A clerk at a foreign ministry is deep in debt.",
+   "plus": {
+    "effect": {
+     "op": "Dossier",
+     "draw": 1
+    },
+    "text": "50% odds: see a rival's hand and ledger. Draw 1. Fleeting."
+   }
+  },
+  "Steal": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "intrigue",
+   "tags": [
+    "intrigue",
+    "poor"
+   ],
+   "effect": {
+    "op": "Steal"
+   },
+   "text": "50% odds: take 3 Gold or 3 goods. Exposed if it fails.",
+   "news": "A rival's treasury is moving by night.",
+   "plus": {
+    "effect": {
+     "op": "Steal",
+     "gain": {
+      "gold": 1
+     }
+    },
+    "text": "50% odds: take 3 Gold or goods, +1 Gold."
+   }
+  },
+  "Sabotage": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "intrigue",
+   "tags": [
+    "intrigue",
+    "war"
+   ],
+   "effect": {
+    "op": "Sabotage"
+   },
+   "text": "50% odds: wreck a development, loot half. Exposed if it fails.",
+   "news": "A foreman abroad will leave a door open.",
+   "plus": {
+    "effect": {
+     "op": "Sabotage",
+     "draw": 1
+    },
+    "text": "50% odds: wreck a development, loot half. Draw 1."
+   }
+  },
+  "Propaganda": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "intrigue",
+   "tags": [
+    "intrigue",
+    "war"
+   ],
+   "effect": {
+    "op": "Propaganda"
+   },
+   "text": "50% odds: next round you have a cause against a rival. Exposed if it fails.",
+   "news": "A printer offers to find grievances you never knew you had.",
+   "plus": {
+    "effect": {
+     "op": "Propaganda",
+     "draw": 1
+    },
+    "text": "50% odds: a cause against a rival next round. Draw 1."
+   }
+  },
+  "Incite": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "intrigue",
+   "tags": [
+    "intrigue",
+    "war"
+   ],
+   "effect": {
+    "op": "Incite"
+   },
+   "text": "50% odds: a rival gains a Disorder Issue. Exposed if it fails.",
+   "news": "Pamphlets are selling well across the border.",
+   "plus": {
+    "effect": {
+     "op": "Incite",
+     "draw": 1
+    },
+    "text": "50% odds: a rival gains a Disorder Issue. Draw 1."
+   }
+  },
+  "Informers": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "intrigue",
+   "tags": [
+    "intrigue",
+    "restless"
+   ],
+   "effect": {
+    "draw": 2
+   },
+   "text": "Draw 2 cards.",
+   "news": "Every innkeeper on the post road now writes to the capital.",
+   "plus": {
+    "effect": {
+     "draw": 3
+    },
+    "text": "Draw 3 cards."
+   }
+  },
+  "Embargo": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "law",
+   "tags": [
+    "routes",
+    "war"
+   ],
+   "effect": {
+    "law": true
+   },
+   "text": "Law: name a nation. No trade routes run between you.",
+   "news": "The exporters' petition against a foreign rival reaches the throne."
+  },
+  "Conscription Act": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "law",
+   "tags": [
+    "war"
+   ],
+   "effect": {
+    "law": true,
+    "muster_off": 1
+   },
+   "text": "Law: Muster costs 1 Works less.",
+   "news": "The general staff presents its lists of young men."
+  },
+  "Rationing": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "law",
+   "tags": [
+    "grain_short",
+    "war"
+   ],
+   "effect": {
+    "law": true,
+    "grain_off": 2
+   },
+   "text": "Law: your armies eat 2 less Grain.",
+   "news": "Queues form outside the bakeries before dawn."
+  },
+  "Public Works Act": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "law",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "law": true,
+    "build_off": 2
+   },
+   "text": "Law: Develop costs 2 Works less.",
+   "news": "The unemployed march on the ministry and ask for shovels."
+  },
+  "Customs Tariff": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "law",
+   "tags": [
+    "rich",
+    "routes"
+   ],
+   "effect": {
+    "law": true,
+    "tariff": 1
+   },
+   "text": "Law: +1 Gold each Upkeep per Market and Harbour.",
+   "news": "Merchants grumble that the customs sheds stand half empty."
+  },
+  "Poor Laws": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "law",
+   "tags": [
+    "restless"
+   ],
+   "effect": {
+    "law": true,
+    "calm_free": 1
+   },
+   "text": "Law: resolving Disorder costs no Gold.",
+   "news": "Parishes ask who is to feed the men without work."
+  },
+  "Nationalize the Foundries": {
+   "energy": 2,
+   "rarity": "rare",
+   "kind": "law",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "law": true,
+    "foundry_out": 1
+   },
+   "text": "Law: +1 Materiel from each territory that mainly makes Materiel.",
+   "news": "A foundry owner is ruined, and the state is offered the keys."
+  },
+  "Factory Act": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "gain": {
+     "works": 5
+    }
+   },
+   "text": "+5 Works.",
+   "news": "Inspectors report that the mills could run a second shift.",
+   "plus": {
+    "effect": {
+     "gain": {
+      "works": 7
+     }
+    },
+    "text": "+7 Works."
+   }
+  },
+  "Foundry Overtime": {
+   "energy": 0,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "war"
+   ],
+   "effect": {
+    "cost": {
+     "Grain": 1
+    },
+    "gain": {
+     "works": 3
+    }
+   },
+   "text": "Pay 1 Grain: +3 Works.",
+   "news": "The furnaces are hot and the men will stay for extra bread.",
+   "plus": {
+    "effect": {
+     "cost": {
+      "Grain": 1
+     },
+     "gain": {
+      "works": 4,
+      "Materiel": 1
+     }
+    },
+    "text": "Pay 1 Grain: +4 Works, +1 Materiel."
+   }
+  },
+  "Requisition": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "poor"
+   ],
+   "effect": {
+    "refund": 1
+   },
+   "text": "Discard a card: gain Energy equal to its cost.",
+   "news": "The quartermasters have drawn up a list of private barns.",
+   "plus": {
+    "effect": {
+     "refund": 1,
+     "gain": {
+      "gold": 2
+     }
+    },
+    "text": "Discard a card: gain its cost in Energy, +2 Gold."
+   }
+  },
+  "War Bonds": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "war",
+    "poor"
+   ],
+   "effect": {
+    "gain": {
+     "gold": 7
+    },
+    "issue": "Debt Due"
+   },
+   "text": "+7 Gold. Take a Debt Due Issue.",
+   "news": "The banks offer a loan on patriotic terms.",
+   "plus": {
+    "effect": {
+     "gain": {
+      "gold": 10
+     },
+     "issue": "Debt Due"
+    },
+    "text": "+10 Gold. Take a Debt Due Issue."
+   }
+  },
+  "Martial Law": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "restless",
+    "war"
+   ],
+   "effect": {
+    "energy": 2,
+    "issue": "Disorder"
+   },
+   "text": "+2 Energy. Take a Disorder Issue.",
+   "news": "Barricades go up in the old quarter."
+  },
+  "Charity": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "restless",
+    "rich"
+   ],
+   "fleeting": true,
+   "effect": {
+    "cost": {
+     "gold": 2
+    },
+    "calm": 2,
+    "draw": 1
+   },
+   "text": "Pay 2 Gold: 2 Restless territories turn Loyal; draw a card. Fleeting.",
+   "news": "A hard winter fills the church porches.",
+   "plus": {
+    "effect": {
+     "calm": 2,
+     "draw": 1
+    },
+    "text": "2 Restless territories turn Loyal; draw a card. Fleeting."
+   }
+  },
+  "Amnesty": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "issue",
+    "restless"
+   ],
+   "effect": {
+    "cure": [
+     "Disorder",
+     "War Weariness"
+    ],
+    "draw": 1
+   },
+   "text": "Remove a Disorder or War Weariness Issue; draw a card.",
+   "news": "The jails are full and a royal birthday is near.",
+   "plus": {
+    "effect": {
+     "cure": [
+      "Disorder",
+      "War Weariness"
+     ],
+     "draw": 2
+    },
+    "text": "Remove a Disorder or War Weariness Issue; draw 2."
+   }
+  },
+  "Patriotic Appeal": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "war"
+   ],
+   "effect": {
+    "reputation": 1,
+    "gain": {
+     "works": 2
+    }
+   },
+   "text": "+1 Reputation, +2 Works.",
+   "news": "Crowds gather under the palace windows and will not go home.",
+   "plus": {
+    "effect": {
+     "reputation": 1,
+     "gain": {
+      "works": 4
+     }
+    },
+    "text": "+1 Reputation, +4 Works."
+   }
+  },
+  "Lecture Circuit": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "draw": 2
+   },
+   "text": "Draw 2 cards.",
+   "news": "A visiting professor fills the largest hall in the city.",
+   "plus": {
+    "effect": {
+     "draw": 3
+    },
+    "text": "Draw 3 cards."
+   }
+  },
+  "Lost Library": {
+   "energy": 1,
+   "rarity": "rare",
+   "kind": "decree",
+   "tags": [],
+   "effect": {
+    "draw": 3
+   },
+   "text": "Draw 3 cards.",
+   "news": "Masons break through a wall into a sealed reading room.",
+   "plus": {
+    "effect": {
+     "draw": 4
+    },
+    "text": "Draw 4 cards."
+   }
+  },
+  "Folded Hour": {
+   "energy": 0,
+   "rarity": "rare",
+   "kind": "decree",
+   "tags": [
+    "veil"
+   ],
+   "effect": {
+    "energy": 1
+   },
+   "text": "+1 Energy this round.",
+   "news": "The clocks in one street ran an hour long.",
+   "plus": {
+    "effect": {
+     "energy": 2
+    },
+    "text": "+2 Energy this round."
+   }
+  },
+  "Alchemist's Gold": {
+   "energy": 0,
+   "rarity": "rare",
+   "kind": "decree",
+   "tags": [
+    "poor"
+   ],
+   "effect": {
+    "gain": {
+     "gold": 6
+    }
+   },
+   "text": "+6 Gold.",
+   "news": "An old man with stained fingers asks for an audience.",
+   "plus": {
+    "effect": {
+     "gain": {
+      "gold": 9
+     }
+    },
+    "text": "+9 Gold."
+   }
+  },
+  "Drill Sergeant": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "war",
+   "tags": [
+    "war"
+   ],
+   "effect": {
+    "edge": 1
+   },
+   "text": "Your armies fight at +1 edge this round.",
+   "news": "Recruits are drilled on the parade ground until dusk.",
+   "plus": {
+    "effect": {
+     "edge": 1,
+     "draw": 1
+    },
+    "text": "Your armies fight at +1 edge this round; draw a card."
+   }
+  },
+  "Forced March": {
+   "energy": 0,
+   "rarity": "common",
+   "kind": "war",
+   "tags": [
+    "war",
+    "expand"
+   ],
+   "effect": {
+    "march": 2
+   },
+   "text": "One army moves 2 farther this round.",
+   "news": "A general swears the men can do it in half the time.",
+   "plus": {
+    "effect": {
+     "march": 4
+    },
+    "text": "One army moves 4 farther this round."
+   }
+  },
+  "Mercenary Band": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "war",
+   "tags": [
+    "war",
+    "rich"
+   ],
+   "effect": {
+    "merc": 1,
+    "cost": {
+     "gold": 4
+    }
+   },
+   "text": "Pay 4 Gold: hire 1 mercenary unit at your capital.",
+   "news": "A free company without a paymaster camps outside the walls.",
+   "plus": {
+    "effect": {
+     "merc": 2,
+     "cost": {
+      "gold": 6
+     }
+    },
+    "text": "Pay 6 Gold: hire 2 mercenary units at your capital."
+   }
+  },
+  "Field Hospital": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "war",
+   "tags": [
+    "war"
+   ],
+   "effect": {
+    "heal": 1,
+    "draw": 1
+   },
+   "text": "Your units recover fully; draw a card.",
+   "news": "Surgeons ask for tents, linen and a free hand.",
+   "plus": {
+    "effect": {
+     "heal": 1,
+     "draw": 2
+    },
+    "text": "Your units recover fully; draw 2 cards."
+   }
+  },
+  "Engineers' Survey": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "exploration",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "survey": 1
+   },
+   "text": "Develop any region you own, no card needed. Pay its Works and goods.",
+   "news": "A survey party returns with drawings and a bill.",
+   "plus": {
+    "effect": {
+     "survey": 1,
+     "gain": {
+      "works": 2
+     }
+    },
+    "text": "+2 Works. Develop any region you own. Pay its price."
+   }
+  },
+  "Settlement Act": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "exploration",
+   "tags": [
+    "expand",
+    "grain_short"
+   ],
+   "effect": {
+    "expand_off": 3
+   },
+   "text": "Your next Expand costs 3 Works less.",
+   "news": "A monsoon drives refugees out of the southern provinces; migrants gather at our border.",
+   "plus": {
+    "effect": {
+     "expand_off": 3,
+     "expand_more": 1
+    },
+    "text": "Your next Expand costs 3 Works less and may take a third territory."
+   }
+  },
+  "Survey Ship": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "exploration",
+   "tags": [
+    "harbour"
+   ],
+   "effect": {
+    "voyage_free_gold": 1,
+    "draw": 1
+   },
+   "text": "Your next voyage costs no Gold; draw a card.",
+   "news": "A captain back from the south has charts to sell.",
+   "plus": {
+    "effect": {
+     "voyage_free_gold": 1,
+     "draw": 2
+    },
+    "text": "Your next voyage costs no Gold; draw 2 cards."
+   }
+  },
+  "Old Map": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "exploration",
+   "tags": [
+    "expand"
+   ],
+   "effect": {
+    "reveal_wonder": 1,
+    "draw": 1
+   },
+   "text": "Reveal where a hidden wonder lies; draw a card.",
+   "news": "A map is found in the lining of a dead collector's coat.",
+   "plus": {
+    "effect": {
+     "reveal_wonder": 2,
+     "draw": 1
+    },
+    "text": "Reveal two hidden wonders; draw a card."
+   }
+  },
+  "Land Grant": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "exploration",
+   "tags": [
+    "expand"
+   ],
+   "effect": {
+    "expand_off": 2,
+    "gain": {
+     "works": 2
+    }
+   },
+   "text": "Your next Expand costs 2 Works less; +2 Works.",
+   "news": "Old soldiers petition for farms on the frontier.",
+   "plus": {
+    "effect": {
+     "expand_off": 3,
+     "gain": {
+      "works": 3
+     }
+    },
+    "text": "Your next Expand costs 3 Works less; +3 Works."
+   }
+  },
+  "Trade Fair": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "trade",
+   "tags": [
+    "routes",
+    "rich"
+   ],
+   "effect": {
+    "gain": {
+     "gold": 2
+    },
+    "per_route": {
+     "gold": 1
+    }
+   },
+   "text": "+2 Gold, and +1 Gold per trade route.",
+   "news": "The autumn fair draws buyers from over the mountains.",
+   "plus": {
+    "effect": {
+     "gain": {
+      "gold": 3
+     },
+     "per_route": {
+      "gold": 2
+     }
+    },
+    "text": "+3 Gold, and +2 Gold per trade route."
+   }
+  },
+  "Smuggled Cargo": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "trade",
+   "tags": [
+    "harbour",
+    "rich"
+   ],
+   "fleeting": true,
+   "effect": {
+    "cost": {
+     "gold": 2
+    },
+    "gain": {
+     "Luxuries": 2
+    }
+   },
+   "text": "Pay 2 Gold: +2 Luxuries. Fleeting.",
+   "news": "A ship without papers is riding at anchor.",
+   "plus": {
+    "effect": {
+     "cost": {
+      "gold": 1
+     },
+     "gain": {
+      "Luxuries": 2
+     }
+    },
+    "text": "Pay 1 Gold: +2 Luxuries. Fleeting."
+   }
+  },
+  "Grain Merchants": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "trade",
+   "tags": [
+    "grain_short"
+   ],
+   "effect": {
+    "cost": {
+     "gold": 2
+    },
+    "gain": {
+     "Grain": 4
+    }
+   },
+   "text": "Pay 2 Gold: +4 Grain.",
+   "news": "Foreign corn factors wait in the antechamber.",
+   "plus": {
+    "effect": {
+     "cost": {
+      "gold": 2
+     },
+     "gain": {
+      "Grain": 6
+     }
+    },
+    "text": "Pay 2 Gold: +6 Grain."
+   }
+  },
+  "Arms Dealers": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "trade",
+   "tags": [
+    "war",
+    "rich"
+   ],
+   "effect": {
+    "cost": {
+     "gold": 3
+    },
+    "gain": {
+     "Materiel": 4
+    }
+   },
+   "text": "Pay 3 Gold: +4 Materiel.",
+   "news": "A gentleman with a catalogue of rifles is in town.",
+   "plus": {
+    "effect": {
+     "cost": {
+      "gold": 3
+     },
+     "gain": {
+      "Materiel": 6
+     }
+    },
+    "text": "Pay 3 Gold: +6 Materiel."
+   }
+  },
+  "Company Charter": {
+   "energy": 2,
+   "rarity": "rare",
+   "kind": "law",
+   "tags": [
+    "routes"
+   ],
+   "effect": {
+    "law": true,
+    "route_slot": 1
+   },
+   "text": "Law: +1 trade route slot.",
+   "news": "Investors ask for a charter and offer a share of the profits."
+  },
+  "Aio Relic": {
+   "energy": 0,
+   "rarity": "rare",
+   "kind": "exploration",
+   "tags": [
+    "expand",
+    "veil"
+   ],
+   "effect": {
+    "relic": 1
+   },
+   "text": "Gain a relic: a lasting power, worth 1 point.",
+   "news": "Ploughmen turn up a sealed casket bearing the old imperial mark."
+  },
+  "Open the Gates": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "exploration",
+   "tags": [
+    "refugees"
+   ],
+   "effect": {
+    "refugees": 2
+   },
+   "text": "2 people settle in your border territories with room.",
+   "news": "Carts and families from a failing province wait at our border posts.",
+   "plus": {
+    "effect": {
+     "refugees": 3
+    },
+    "text": "3 people settle in your border territories with room."
+   }
+  },
+  "Coal Contract": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "trade",
+   "tags": [
+    "fuel_short"
+   ],
+   "effect": {
+    "cost": {
+     "gold": 2
+    },
+    "gain": {
+     "Fuel": 4
+    }
+   },
+   "text": "Pay 2 Gold: +4 Fuel.",
+   "news": "A colliery agent offers to fill our bunkers before the next frost.",
+   "plus": {
+    "effect": {
+     "cost": {
+      "gold": 2
+     },
+     "gain": {
+      "Fuel": 6
+     }
+    },
+    "text": "Pay 2 Gold: +6 Fuel."
+   }
+  },
+  "Emergency Session": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "war",
+    "poor"
+   ],
+   "effect": {
+    "energy": 2,
+    "issue": "Disorder"
+   },
+   "text": "+2 Energy. Take a Disorder Issue.",
+   "news": "The assembly is recalled in the middle of the night."
+  },
+  "Austerity": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "poor"
+   ],
+   "effect": {
+    "austerity": 1
+   },
+   "text": "Muster nothing this round: +1 Energy next round.",
+   "news": "The treasury strikes every expense it can from the rolls."
+  },
+  "Standing Orders": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "war"
+   ],
+   "effect": {
+    "store": 2
+   },
+   "text": "Keep up to 2 unspent Energy for next round.",
+   "news": "The ministries are told what to do if nobody is there to tell them.",
+   "plus": {
+    "effect": {
+     "store": 3
+    },
+    "text": "Keep up to 3 unspent Energy for next round."
+   }
+  },
+  "General Mobilisation": {
+   "energy": 1,
+   "rarity": "rare",
+   "kind": "war",
+   "tags": [
+    "war"
+   ],
+   "effect": {
+    "muster_x": 1
+   },
+   "text": "Spend X Energy: Muster up to X units in one region.",
+   "news": "The bells ring in every parish at once.",
+   "x": true
+  },
+  "Public Works": {
+   "energy": 1,
+   "rarity": "rare",
+   "kind": "decree",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "works_x": 2
+   },
+   "text": "Spend X Energy: +2X Works to one open project.",
+   "news": "Every idle pair of hands is sent to the scaffolds.",
+   "x": true
+  },
+  "Cabinet Reshuffle": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "issue",
+    "poor"
+   ],
+   "effect": {
+    "cycle": 1
+   },
+   "text": "Discard any number of cards, then draw that many.",
+   "news": "Three ministers are thanked for their long service."
+  },
+  "Contingency Plans": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "war",
+    "rich"
+   ],
+   "effect": {
+    "when_discarded": {
+     "gold": 2
+    }
+   },
+   "text": "Can't be played. When discarded: +2 Gold.",
+   "news": "A sealed envelope is filed away for a bad day.",
+   "plus": {
+    "effect": {
+     "when_discarded": {
+      "gold": 3
+     }
+    },
+    "text": "Can't be played. When discarded: +3 Gold."
+   },
+   "unplayable": true
+  },
+  "Bureaucracy": {
+   "energy": 1,
+   "rarity": "rare",
+   "kind": "law",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "law": true,
+    "held_off": 1
+   },
+   "text": "Law: cards held from last round cost 1 less Energy.",
+   "news": "The files are at last kept in order."
+  },
+  "Allied Supply": {
+   "energy": 1,
+   "rarity": "rare",
+   "kind": "decree",
+   "tags": [
+    "routes",
+    "war"
+   ],
+   "effect": {
+    "ally_energy": 1
+   },
+   "text": "A nation open to you gains 1 Energy next round.",
+   "news": "Wagons for a friend wait at the border post."
+  },
+  "Overproduction": {
+   "energy": 0,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "poor",
+    "grain_short"
+   ],
+   "does": "levy",
+   "fleeting": true,
+   "effect": {
+    "act": "overproduce",
+    "morale": -1
+   },
+   "text": "One territory pays its output twice; its region loses 1 morale. Fleeting.",
+   "news": "The overseers promise a double shift if asked tonight.",
+   "plus": {
+    "effect": {
+     "act": "overproduce"
+    },
+    "text": "One territory pays its output twice. Fleeting."
+   }
+  },
+  "Harvest Festival": {
+   "energy": 1,
+   "rarity": "common",
+   "kind": "decree",
+   "tags": [
+    "restless",
+    "rich"
+   ],
+   "does": "levy",
+   "effect": {
+    "act": "levy",
+    "morale": 1
+   },
+   "text": "Levy a region; it gains 1 morale.",
+   "news": "The villages are stringing lanterns for the harvest.",
+   "plus": {
+    "effect": {
+     "act": "levy",
+     "morale": 2
+    },
+    "text": "Levy a region; it gains 2 morale."
+   }
+  },
+  "Crown Monopoly": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "trade",
+   "tags": [
+    "rich",
+    "routes"
+   ],
+   "does": "levy",
+   "effect": {
+    "act": "monopoly",
+    "max": 6
+   },
+   "text": "Name a good: each territory of yours that makes it pays 1, up to 6.",
+   "news": "A syndicate asks for the sole right to sell.",
+   "plus": {
+    "effect": {
+     "act": "monopoly",
+     "max": 9
+    },
+    "text": "Name a good: each territory of yours that makes it pays 1, up to 9."
+   }
+  },
+  "Emergency Conscription": {
+   "energy": 0,
+   "rarity": "common",
+   "kind": "war",
+   "tags": [
+    "war"
+   ],
+   "does": "muster",
+   "fleeting": true,
+   "effect": {
+    "act": "muster",
+    "most": 3,
+    "works_off": 1,
+    "morale": -1
+   },
+   "text": "Muster up to 3 units in a region, each 1 Works cheaper; it loses 1 morale. Fleeting.",
+   "news": "Criers call every able hand to the square.",
+   "plus": {
+    "effect": {
+     "act": "muster",
+     "most": 4,
+     "works_off": 1,
+     "morale": -1
+    },
+    "text": "Muster up to 4 units in a region, each 1 Works cheaper; it loses 1 morale. Fleeting."
+   }
+  },
+  "Old Regiments": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "war",
+   "tags": [
+    "war"
+   ],
+   "does": "muster",
+   "effect": {
+    "act": "muster",
+    "any": true
+   },
+   "text": "Muster in a region, any units you know, whatever buildings it lacks.",
+   "news": "Veterans of the last war still drill on the green.",
+   "plus": {
+    "effect": {
+     "act": "muster",
+     "any": true,
+     "works_off": 1
+    },
+    "text": "Muster in a region, any units you know, whatever buildings it lacks, each 1 Works cheaper."
+   }
+  },
+  "Land Rush": {
+   "energy": 0,
+   "rarity": "common",
+   "kind": "exploration",
+   "tags": [
+    "expand"
+   ],
+   "does": "expand",
+   "fleeting": true,
+   "effect": {
+    "act": "expand",
+    "works_off": 2
+   },
+   "text": "Take 1 free territory beside your land, for 2 Works less. Fleeting.",
+   "news": "Wagons are lining up at the edge of the maps.",
+   "plus": {
+    "effect": {
+     "act": "expand",
+     "works_off": 3
+    },
+    "text": "Take 1 free territory beside your land, for 3 Works less. Fleeting."
+   }
+  },
+  "Garrison Colony": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "exploration",
+   "tags": [
+    "expand",
+    "war"
+   ],
+   "does": "expand",
+   "effect": {
+    "act": "expand",
+    "militia": 2
+   },
+   "text": "Take 1 free territory beside your land; 2 Militia come with it.",
+   "news": "Discharged soldiers ask for land of their own.",
+   "plus": {
+    "effect": {
+     "act": "expand",
+     "militia": 3
+    },
+    "text": "Take 1 free territory beside your land; 3 Militia come with it."
+   }
+  },
+  "Royal Charter": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "exploration",
+   "tags": [
+    "harbour"
+   ],
+   "does": "expand",
+   "effect": {
+    "act": "voyage",
+    "no_gold": true,
+    "people": 3
+   },
+   "text": "Send a voyage for no Gold; the colony starts with 3 people.",
+   "news": "A company of adventurers begs a seal.",
+   "plus": {
+    "effect": {
+     "act": "voyage",
+     "no_gold": true,
+     "people": 4
+    },
+    "text": "Send a voyage for no Gold; the colony starts with 4 people."
+   }
+  },
+  "Crash Programme": {
+   "energy": 0,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "poor"
+   ],
+   "does": "develop",
+   "fleeting": true,
+   "effect": {
+    "act": "plans",
+    "works_only": true,
+    "issue": "Debt Due"
+   },
+   "text": "New plans in a region, for Works only. Take a Debt Due Issue. Fleeting.",
+   "news": "Contractors offer to start now and bill later.",
+   "plus": {
+    "effect": {
+     "act": "plans",
+     "works_only": true,
+     "see": 4,
+     "issue": "Debt Due"
+    },
+    "text": "New plans in a region, see 4, for Works only. Take a Debt Due Issue. Fleeting."
+   }
+  },
+  "World's Fair": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "rich"
+   ],
+   "does": "develop",
+   "effect": {
+    "act": "plans",
+    "see": 5
+   },
+   "text": "New plans in a region: see 5 instead of 3.",
+   "news": "Engineers of every nation have asked for a pavilion.",
+   "plus": {
+    "effect": {
+     "act": "plans",
+     "see": 6
+    },
+    "text": "New plans in a region: see 6 instead of 3."
+   }
+  },
+  "Railway Mania": {
+   "energy": 1,
+   "rarity": "uncommon",
+   "kind": "decree",
+   "tags": [
+    "build"
+   ],
+   "does": "develop",
+   "effect": {
+    "act": "rail",
+    "no": "Materiel",
+    "draw": 1
+   },
+   "text": "Lay Rail in a region for no Materiel; draw a card.",
+   "news": "Every town wants a station and will pay for the iron.",
+   "plus": {
+    "effect": {
+     "act": "rail",
+     "no": "Materiel",
+     "draw": 2
+    },
+    "text": "Lay Rail in a region for no Materiel; draw 2 cards."
+   }
+  },
+  "Royal Progress": {
+   "energy": 2,
+   "rarity": "rare",
+   "kind": "decree",
+   "tags": [
+    "build",
+    "war",
+    "expand"
+   ],
+   "does": "any",
+   "effect": {
+    "act": "progress"
+   },
+   "text": "Take two different actions in one region.",
+   "news": "The court is packing for a tour of the provinces.",
+   "plus": {
+    "effect": {
+     "act": "progress",
+     "draw": 1
+    },
+    "text": "Take two different actions in one region; draw a card."
+   }
+  }
+ },
+ "ISSUES4": {
+  "Debt Due": {
+   "energy": 0,
+   "cost": {
+    "gold": 3
+   },
+   "penalty": {
+    "lose": {
+     "gold": 1
+    }
+   },
+   "text": "Unresolved: -1 Gold. -1 point at game end."
+  },
+  "War Weariness": {
+   "energy": 1,
+   "cost": {
+    "gold": 2
+   },
+   "free_at_peace": true,
+   "penalty": {
+    "works": 2
+   },
+   "text": "Unresolved: -2 Works."
+  },
+  "Disorder": {
+   "energy": 1,
+   "cost": {
+    "gold": 2
+   },
+   "army_resolves": true,
+   "penalty": {
+    "restless": 1
+   },
+   "text": "Unresolved: turns Restless, or rebels if already."
+  },
+  "Estate Grievance": {
+   "energy": 1,
+   "cost": {
+    "gold": 2
+   },
+   "penalty": {},
+   "text": ""
+  },
+  "General Strike": {
+   "energy": 0,
+   "cost": {
+    "gold": 3
+   },
+   "penalty": {},
+   "on_draw": {
+    "energy": 1
+   },
+   "text": "When drawn: -1 Energy."
+  }
+ },
+ "MARKET": {
+  "merchant": {
+   "news": "A merchant caravan has pitched its tents below the walls."
+  },
+  "fair": {
+   "news": "A foreign fair opens its booths for a week."
+  },
+  "broker": {
+   "news": "A broker who keeps no ledger asks to be received after dark."
+  }
+ },
+ "MORALE": {
+  "start": 2,
+  "max": 4,
+  "factor": [
+   0.5,
+   0.75,
+   1,
+   1.1,
+   1.25
+  ],
+  "names": [
+   "Mutinous",
+   "Sullen",
+   "Steady",
+   "Content",
+   "Eager"
+  ],
+  "low": 1,
+  "zero_rounds": 2,
+  "drift_rounds": 3,
+  "near": 3,
+  "frontier_reach": 2,
+  "two_ties": 0.5,
+  "weights": {
+   "trade": 2,
+   "kin": 2,
+   "frontier": 2,
+   "heartland": 3,
+   "faith": 3
+  },
+  "ties": {
+   "trade": "Trade partner of %s",
+   "kin": "Kin of %s",
+   "frontier": "Frontier",
+   "heartland": "Heartland",
+   "faith": "Old faith"
+  }
+ },
+ "TITLES": {
+  "Pacifist": {
+   "points": 1,
+   "need": 6,
+   "earn": "No hostile act started for 6 rounds",
+   "text": "+1 point"
+  },
+  "Peace Broker": {
+   "points": 1,
+   "need": 2,
+   "earn": "End 2 wars by deal",
+   "text": "+1 point"
+  },
+  "Merchant Prince": {
+   "points": 0,
+   "need": 4,
+   "routes": 4,
+   "into": 1,
+   "earn": "4 routes running for 4 rounds",
+   "text": "+1 freight capacity at your Harbours"
+  },
+  "Militarist": {
+   "points": 0,
+   "need": 4,
+   "window": 5,
+   "earn": "Hostile in 4 of the last 5 rounds",
+   "text": "Fed armies regain 2 morale"
+  },
+  "Conqueror": {
+   "points": 1,
+   "need": 3,
+   "earn": "Claim 3 territories",
+   "text": "+1 point; neighbours' garrisons get +1 Militia against you"
+  },
+  "Oathbreaker": {
+   "points": 0,
+   "need": 1,
+   "window": 6,
+   "earn": "Break a treaty in the last 6 rounds",
+   "text": "Breaking a treaty with you costs nothing"
+  },
+  "Tyrant": {
+   "points": 0,
+   "need": 3,
+   "earn": "Burn or raze 3 times",
+   "text": "Land you Claim brings a second Disorder"
+  }
+ },
+ "PEOPLE": {
+  "base": {
+   "land": 3,
+   "rich": 4,
+   "place": 5,
+   "Capital": 8,
+   "seat": 10
+  },
+  "start": 2,
+  "start_capital": 5,
+  "per_grain": 5,
+  "off_land": 2,
+  "growth_per": 3,
+  "new_land": 1,
+  "muster_per": 3,
+  "garrison_per": 3,
+  "big_town": 8,
+  "max_projects": 2,
+  "slots": {
+   "land": 2,
+   "rich": 2,
+   "place": 2,
+   "Capital": 3,
+   "seat": 3
+  },
+  "rail_per_fuel": 2,
+  "settle": {
+   "gap": 1.0,
+   "road": 1.0,
+   "new": 2.0
+  }
+ }
+}

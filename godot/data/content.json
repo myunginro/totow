@@ -92,6 +92,34 @@
     "Steel": 1
    }
   ],
+  "granary": [
+   2,
+   {
+    "Steel": 1
+   }
+  ],
+  "depot": [
+   2,
+   {
+    "Steel": 1
+   }
+  ],
+  "warehouse": [
+   2,
+   {
+    "Steel": 1
+   }
+  ],
+  "drain": [
+   4,
+   {
+    "Steel": 1
+   }
+  ],
+  "develop": [
+   3,
+   {}
+  ],
   "level2": [
    4,
    {}
@@ -224,7 +252,7 @@
      "Workers",
      -2
     ],
-    "renown": -1,
+    "reputation": -1,
     "sullen": 1,
     "works": 6
    }
@@ -261,7 +289,7 @@
    1,
    {
     "envoy": 1,
-    "renown": 1
+    "reputation": 1
    }
   ],
   "Hyperbaric Calculus": [
@@ -339,7 +367,7 @@
      -2
     ],
     "exhaust": 1,
-    "renown": -2,
+    "reputation": -2,
     "stock": {
      "Fuel": 1,
      "Steel": 3
@@ -408,7 +436,7 @@
      0.5
     ],
     "rally": 1,
-    "renown": 1
+    "reputation": 1
    }
   ],
   "Pontoon Bridge": [
@@ -643,7 +671,7 @@
    ]
   },
   "Birdman Tribe": {
-   "demand": "renown",
+   "demand": "reputation",
    "rite": "skyscout",
    "size": 3,
    "tags": [
@@ -761,7 +789,7 @@
    ]
   },
   "Sisterhood of the Veil": {
-   "demand": "renown",
+   "demand": "reputation",
    "rite": "scry",
    "size": 3,
    "tags": [
@@ -779,7 +807,7 @@
    ]
   },
   "Storm-Callers' Conclave": {
-   "demand": "renown",
+   "demand": "reputation",
    "rite": "storm",
    "size": 3,
    "tags": [
@@ -797,7 +825,7 @@
    ]
   },
   "Trigonomancers": {
-   "demand": "renown",
+   "demand": "reputation",
    "rite": "ballistics",
    "size": 3,
    "tags": [
@@ -806,7 +834,7 @@
    ]
   },
   "Wizard University": {
-   "demand": "gold_renown",
+   "demand": "gold_reputation",
    "rite": "lecture",
    "size": 4,
    "tags": [
@@ -848,10 +876,10 @@
   "contract": "5 Gold, no questions",
   "curse": "take a Hex card",
   "fey": "take a Fey Debt",
-  "gold_renown": "4 Gold and 1 Renown",
+  "gold_reputation": "4 Gold and 1 Reputation",
   "luxury": "2 luxury goods",
   "morale": "every army loses 2 morale",
-  "renown": "2 Renown",
+  "reputation": "2 Reputation",
   "sacrifice": "a unit walks into the woods",
   "tithe": "3 Gold",
   "unrest": "a region turns Restless",
@@ -912,14 +940,14 @@
   "dojo": [
    {
     "calm": 1,
-    "renown": 1
+    "reputation": 1
    },
    {
-    "renown": 1,
+    "reputation": 1,
     "works": 2
    },
    {
-    "renown": 2,
+    "reputation": 2,
     "works": 2
    }
   ],
@@ -982,11 +1010,11 @@
     "unit": "Uhlans"
    },
    {
-    "renown": 1,
+    "reputation": 1,
     "unit": "Uhlans"
    },
    {
-    "renown": 1,
+    "reputation": 1,
     "unit": "Cuirassiers"
    }
   ],
@@ -1011,7 +1039,7 @@
    },
    {
     "entrench": 2,
-    "renown": 1,
+    "reputation": 1,
     "unit_disc": 1
    }
   ],
@@ -1027,7 +1055,7 @@
    {
     "gold": 2,
     "purge": 1,
-    "renown": 1
+    "reputation": 1
    }
   ],
   "monsoon_wharf": [
@@ -1063,13 +1091,13 @@
     "patronage": 2
    }
   ],
-  "renown": [
+  "reputation": [
    null,
    {
-    "renown": 1
+    "reputation": 1
    },
    {
-    "renown": 2
+    "reputation": 2
    }
   ],
   "spies": [
@@ -1174,7 +1202,7 @@
   "military": "Steel",
   "order": "Grain",
   "patronage": "Luxuries",
-  "renown": "Luxuries",
+  "reputation": "Luxuries",
   "spies": "Luxuries",
   "storage": null,
   "surge": "Fuel",
@@ -1645,8 +1673,8 @@
  },
  "LANDMARKS": {
   "Kaleidoscopic Refractions": "Each round its holder gets a random boon (goods, a spare magic user) and the Veil thins.",
-  "Ruins of the Forgotten Empire": "Taking it grants 3 Renown and 1 VP (Legacy) and claims on its neighbours.",
-  "The Ancient Wall": "Counts as a fortress when defended; its holder gains 1 Renown every 3 rounds.",
+  "Ruins of the Forgotten Empire": "Taking it grants 3 Reputation and 1 VP (Legacy) and claims on its neighbours.",
+  "The Ancient Wall": "Counts as a fortress when defended; its holder gains 1 Reputation every 3 rounds.",
   "The Geometric Sealed Door": "Opened by 3 users of a mathematical circle, or the Pentagramaticon: 3 VP and a rare enhancement.",
   "The Hole into the Dark": "Its holder may Delve (Expedition mode here): relics, the Pentagramaticon, curses, or Mind Takers."
  },
@@ -3727,7 +3755,7 @@
    "move": 4,
    "gate": 1,
    "role": "Line",
-   "note": "+1 morale at Renown 6+.",
+   "note": "+1 morale at Reputation 6+.",
    "common": true,
    "base": "Conscripts"
   },
@@ -3955,7 +3983,7 @@
    "move": 3,
    "gate": 9,
    "role": "Engine",
-   "note": "Automaton colossus; first victory gives Renown.",
+   "note": "Automaton colossus; first victory gives Reputation.",
    "common": true,
    "base": "Landship"
   },
@@ -5750,7 +5778,7 @@
    "play": "The oldest court in the world, under a king said never to die. Floating cities that cannot be stormed, the last fire schools, and a decadent nobility.",
    "strengths": [
     "Chained cities resist assault",
-    "Renown and Summit votes",
+    "Reputation and Summit votes",
     "The last fire mages"
    ],
    "weaknesses": [
@@ -6840,7 +6868,7 @@
    "draw",
    "spies",
    "order",
-   "renown",
+   "reputation",
    "storage",
    "workshop"
   ],
@@ -6881,7 +6909,7 @@
    "workshop"
   ],
   "Pious": [
-   "renown",
+   "reputation",
    "order",
    "draw"
   ],
@@ -6889,7 +6917,7 @@
    "works",
    "order",
    "goods",
-   "renown",
+   "reputation",
    "storage",
    "workshop"
   ]
@@ -7029,7 +7057,7 @@
    1,
    2
   ],
-  "renown_cap": 15,
+  "reputation_cap": 15,
   "river_density": 1.0,
   "river_food": 0.5,
   "river_goods": 0.25,
@@ -7795,7 +7823,7 @@
    "speed": 2,
    "gate": 1,
    "common": true,
-   "note": "+1 hull at Renown 6+."
+   "note": "+1 hull at Reputation 6+."
   },
   "Anchor Monitor": {
    "build": [
@@ -8707,7 +8735,7 @@
    2
   ],
   "Noble Estates": [
-   "renown",
+   "reputation",
    1
   ],
   "Oil Seep": [
@@ -8715,7 +8743,7 @@
    2
   ],
   "Old Castle": [
-   "renown",
+   "reputation",
    1
   ],
   "Old Mint": [
@@ -8723,7 +8751,7 @@
    3
   ],
   "Pilgrim Shrine": [
-   "renown",
+   "reputation",
    1
   ],
   "Poor Farm": [
@@ -8779,7 +8807,7 @@
   "Daimyo's Call": {
    "peace_gold": 2,
    "peace_unit": "Levy",
-   "renown": 1,
+   "reputation": 1,
    "war_unit": "Conscripts"
   },
   "Free Companies": {
@@ -8787,7 +8815,7 @@
    "war_unit": "Jager"
   },
   "Free Steppe": {
-   "renown": 1,
+   "reputation": 1,
    "settle": 1,
    "unit": "Uhlans",
    "works": 2
@@ -8798,7 +8826,7 @@
    "works": 3
   },
   "Grand Cru": {
-   "renown": 1,
+   "reputation": 1,
    "sell_best": 2
   },
   "Gun Foundry": {
@@ -8813,7 +8841,7 @@
     1
    ],
    "gold": 3,
-   "renown": 1
+   "reputation": 1
   },
   "Imperial Examination": {
    "draw": 2,
@@ -8824,7 +8852,7 @@
   "Imperial Firman": {
    "envoy": 1,
    "gold": 1,
-   "renown": 1
+   "reputation": 1
   },
   "Kurultai": {
    "peace_gold": 1,

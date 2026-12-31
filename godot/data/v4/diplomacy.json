@@ -1,0 +1,56 @@
+{
+"DIPLOMACY": {
+ "reputation": {"kept": 1, "end_war": 1, "clean": 1, "break": -3, "no_cause": -2, "exposed": -2, "burn": -1, "raze": -1},
+ "hated": 3,
+ "clean_rounds": 4,
+ "kept_rounds": 4,
+ "grievance_rounds": 6,
+ "quiet_rounds": 3,
+ "goods": ["gold", "Grain", "Materiel", "Luxuries", "Fuel"],
+ "terms": ["goods", "nap", "end_war", "border", "land", "forgive", "withdraw", "spare", "merchant"],
+ "terms_max": 2,
+ "goods_cap": 6,
+ "held_max": 8,
+ "treaties": {
+  "nap": {"name": "Non-aggression", "rounds": 4, "max": 8},
+  "border": {"name": "Open Border", "rounds": 6, "max": 8}
+ },
+ "withdraw_rounds": 2,
+ "offer_lock": 45,
+ "answer_lock": 15,
+ "war_score": {"reparations": 3, "honours": 4, "embargo": 2},
+ "break_score": 3,
+ "reparations": {"gold": 6, "rounds": 3},
+ "honours_battles": 2,
+ "honours_points": 2,
+ "embargo_rounds": 6,
+ "bastion_floor": 3,
+ "debt_per": 3,
+ "cpu": {"gold": 1.0, "Grain": 1.0, "Materiel": 1.2, "Luxuries": 1.2, "Fuel": 1.2, "scarce": 1.5, "scarce_below": 2, "later": 0.8,
+  "territory": 8, "capital": 30, "honours_won": 8, "honours_lost": 10, "merchant": 5, "embargo": 4, "embargo_enemy": 5,
+  "nap": 2, "nap_weaker": 4, "nap_bound": 1, "border": 1.5, "border_open": 2, "forgive": 1, "withdraw": 3, "withdraw_empty": 0.5, "spare": 2,
+  "relations": 0.5, "grievance": -3, "threat": 2, "hated": 100, "peace_base": 3, "peace_score": 1.5, "peace_round": 1.0}
+},
+"OPERATIONS": {
+ "odds": {"base": 50, "route": 10, "army": -20, "security": -10, "attack": 10, "min": 5, "max": 95},
+ "steal": 3,
+ "ops": {"Dossier": "court", "Steal": "court", "Sabotage": "territory", "Incite": "territory", "Propaganda": "court"}
+},
+"ROUTES": {
+ "caravan": {"works": 3, "gold": 2},
+ "merchantman": {"works": 4, "gold": 2},
+ "dest_people": 4,
+ "offer": 4,
+ "income": {"base": 1, "per_people": 3, "max": 4},
+ "gain_share": 0.5,
+ "hexes_per_round": 10,
+ "life": 8,
+ "slots": 2,
+ "slots_max": 5,
+ "hated_cut": 1,
+ "hated_transit": 2,
+ "transit": 1,
+ "risk_range": 4,
+ "move": {"road": 1, "open": 2, "rough": 4}
+}
+}

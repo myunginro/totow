@@ -1,0 +1,571 @@
+{
+ "EXPAND": {
+  "sizes": [[6, 2], [12, 4], [999, 6]],
+  "max_tids": 2
+ },
+ "VOYAGES": {
+  "min_distance": 6,
+  "round_reach": 30
+ },
+ "WONDER_RULES": {
+  "per_players": 2,
+  "cost": {
+   "works": 8,
+   "Luxuries": 2,
+   "Materiel": 2
+  }
+ },
+ "WONDERS4": {
+  "The Ancient Wall": {
+   "model": "ancient_wall",
+   "held": {
+    "no_column_entry": 1
+   },
+   "held_text": "Enemy armies marching in column can't enter its region.",
+   "restored": {
+    "no_column_entry": 1,
+    "walls": 1
+   },
+   "restored_text": "Enemy columns can't enter its region, and its territory has 1 more Walls.",
+   "held_short": "No enemy columns",
+   "restored_short": "No columns, +1 Walls"
+  },
+  "The Geometric Sealed Door": {
+   "model": "sealed_door",
+   "held": {
+    "works": 1
+   },
+   "held_text": "+1 Works each Upkeep.",
+   "restored": {
+    "works": 1,
+    "relic_on_restore": 1
+   },
+   "restored_text": "Restoring it opens the door: take a relic. +1 Works each Upkeep.",
+   "held_short": "+1 Works",
+   "restored_short": "Take a relic, +1 Works"
+  },
+  "The Hole into the Dark": {
+   "model": "hole_into_dark",
+   "held": {
+    "draw": 1
+   },
+   "held_text": "Draw 1 extra card each round.",
+   "restored": {
+    "draw": 2,
+    "strain": 1
+   },
+   "restored_text": "Draw 2 extra cards each round, but its territory gains 1 strain.",
+   "held_short": "+1 card",
+   "restored_short": "+2 cards, +1 strain"
+  },
+  "The Drowned Observatory": {
+   "model": "drowned_observatory",
+   "held": {
+    "sight": 4
+   },
+   "held_text": "Sight 4 around it.",
+   "restored": {
+    "sight": 4,
+    "voyage_choice": 1
+   },
+   "restored_text": "Sight 4 around it. Your voyages land on the roomier of two coasts.",
+   "held_short": "Sight 4",
+   "restored_short": "Sight 4, better landfalls"
+  },
+  "The Imperial Mint": {
+   "model": "imperial_mint",
+   "held": {
+    "levy_gold": 2
+   },
+   "held_text": "+2 Gold whenever you Levy its region.",
+   "restored": {
+    "levy_gold": 3,
+    "gold": 1
+   },
+   "restored_text": "+3 Gold whenever you Levy its region, and +1 Gold each Upkeep.",
+   "held_short": "+2 Gold per Levy",
+   "restored_short": "+3 per Levy, +1 Gold"
+  },
+  "The Bridge of Olt": {
+   "model": "bridge_of_olt",
+   "held": {
+    "bridge": 1
+   },
+   "held_text": "Armies cross the river here at no cost; it is a road for everyone.",
+   "restored": {
+    "bridge": 1,
+    "gold": 2
+   },
+   "restored_text": "A road across the river for everyone, and +2 Gold in tolls each Upkeep.",
+   "held_short": "Free river crossing",
+   "restored_short": "Free crossing, +2 Gold"
+  },
+  "The Kaleidoscopic Refractions": {
+   "model": "refractions",
+   "held": {
+    "random_good": 1
+   },
+   "held_text": "Each Upkeep, 1 Grain, Materiel or Luxuries.",
+   "restored": {
+    "random_good": 2
+   },
+   "restored_text": "Each Upkeep, 2 of Grain, Materiel or Luxuries.",
+   "held_short": "+1 random good",
+   "restored_short": "+2 random goods"
+  },
+  "The Forgotten City": {
+   "model": "forgotten_city",
+   "held": {
+    "reputation_every": 3
+   },
+   "held_text": "+1 Reputation every third round.",
+   "restored": {
+    "reputation_every": 2,
+    "gold": 1
+   },
+   "restored_text": "+1 Reputation every second round and +1 Gold each Upkeep.",
+   "held_short": "Reputation every 3rd round",
+   "restored_short": "Reputation every 2nd, +1 Gold"
+  },
+  "The Veil Gate": {
+   "model": "veil_gate",
+   "held": {
+    "strain_less": 1
+   },
+   "held_text": "Your rites add 1 less strain.",
+   "restored": {
+    "strain_less": 1,
+    "rift_edge": 2
+   },
+   "restored_text": "Your rites add 1 less strain, and your armies have +2 edge against Horrors.",
+   "held_short": "Rites: 1 less strain",
+   "restored_short": "Less strain, +2 vs Horrors"
+  },
+  "The Granaries of Aio": {
+   "model": "aio_granaries",
+   "held": {
+    "no_hunger": 1
+   },
+   "held_text": "Nobody in your nation leaves from hunger.",
+   "restored": {
+    "no_hunger": 1,
+    "Grain": 2
+   },
+   "restored_text": "Nobody in your nation leaves from hunger, and +2 Grain each Upkeep.",
+   "held_short": "No one starves",
+   "restored_short": "No one starves, +2 Grain"
+  }
+ },
+ "RELICS4": {
+  "The Surveyor's Glass": {
+   "text": "+1 Works each Upkeep.",
+   "effect": {
+    "works": 1
+   },
+   "short": "+1 Works"
+  },
+  "The Tax Seal of Aio": {
+   "text": "+1 Gold each Upkeep.",
+   "effect": {
+    "gold": 1
+   },
+   "short": "+1 Gold"
+  },
+  "The Ever-Full Measure": {
+   "text": "+1 Grain each Upkeep.",
+   "effect": {
+    "Grain": 1
+   },
+   "short": "+1 Grain"
+  },
+  "The Founder's Anvil": {
+   "text": "+1 Materiel each Upkeep.",
+   "effect": {
+    "Materiel": 1
+   },
+   "short": "+1 Materiel"
+  },
+  "The Warden's Lamp": {
+   "text": "+1 edge against Horrors.",
+   "effect": {
+    "rift_edge": 1
+   },
+   "short": "+1 edge vs Horrors"
+  },
+  "The Binding Ring": {
+   "text": "Your rites add 1 less strain.",
+   "effect": {
+    "strain_less": 1
+   },
+   "short": "Rites: 1 less strain"
+  },
+  "The Imperial Regalia": {
+   "text": "+1 Reputation every fourth round.",
+   "effect": {
+    "reputation_every": 4
+   },
+   "short": "Reputation every 4th round"
+  },
+  "The Court Mask": {
+   "text": "No power; it is simply priceless.",
+   "effect": {},
+   "short": "Priceless"
+  },
+  "The Broken Sceptre": {
+   "text": "No power; it is simply priceless.",
+   "effect": {},
+   "short": "Priceless"
+  },
+  "The Pentagramaticon": {
+   "text": "Your rites add 1 less strain.",
+   "effect": {
+    "strain_less": 1
+   },
+   "short": "Rites: 1 less strain"
+  },
+  "Iron Crown of Aio": {
+   "text": "+1 Energy a round. Your estates lose favour twice as fast.",
+   "effect": {
+    "energy": 1,
+    "favour_fast": 1
+   },
+   "short": "+1 Energy, fickle estates"
+  },
+  "Treasury Seal": {
+   "text": "Unspent Energy carries over.",
+   "effect": {
+    "energy_keep": 1
+   },
+   "short": "Energy carries over"
+  },
+  "Clockwork Calendar": {
+   "text": "Every third round, +1 Energy.",
+   "effect": {
+    "energy_every": 3
+   },
+   "short": "+1 Energy every 3rd round"
+  },
+  "Archive Vault": {
+   "text": "You keep your hand at the end of the round.",
+   "effect": {
+    "retain_hand": 1
+   },
+   "short": "Keep your hand"
+  },
+  "Iron Discipline": {
+   "text": "+1 Energy a round. Play at most 4 cards a round.",
+   "effect": {
+    "energy": 1,
+    "card_limit": 4
+   },
+   "short": "+1 Energy, 4 cards"
+  }
+ },
+ "MAGIC": {
+  "reserve": 40,
+  "reserve_per_player": 6,
+  "circles_per_player": 1.5,
+  "court_energy": 1,
+  "allied_at": 2,
+  "max_allied": 3,
+  "rite_veil": 1,
+  "over_veil": 2,
+  "strain": 1,
+  "over_strain": 3,
+  "rift_at": 4,
+  "small_rift": 5,
+  "horror_strength": 4,
+  "horror_growth": 1,
+  "strike_every": 2,
+  "rift_reputation": 2,
+  "may_cast": [
+   "casts",
+   "sparing",
+   "rationed",
+   "brokers"
+  ],
+  "rites_per_round": {
+   "sparing": 1
+  }
+ },
+ "CIRCLES4": {
+  "Sorcerer's Tower": {
+   "demand": {
+    "Materiel": 2
+   },
+   "demand_text": "2 Materiel",
+   "rite": {
+    "army_edge": 1
+   },
+   "text": "One of your armies has +1 edge this round.",
+   "over": {
+    "army_edge": 2
+   },
+   "over_text": "+2 edge.",
+   "target": "army",
+   "rite_short": "Army +1 edge",
+   "over_short": "Army +2 edge"
+  },
+  "Druid Circle": {
+   "demand": {
+    "Grain": 2
+   },
+   "demand_text": "2 Grain",
+   "rite": {
+    "gain": {
+     "Grain": 3
+    }
+   },
+   "text": "+3 Grain.",
+   "over": {
+    "gain": {
+     "Grain": 3
+    },
+    "blight": 1
+   },
+   "over_text": "+3 Grain, and a neighbouring rival territory turns Restless.",
+   "target": "territory",
+   "rite_short": "+3 Grain",
+   "over_short": "+3 Grain, blight a neighbour"
+  },
+  "Storm-Callers' Conclave": {
+   "demand": {
+    "reputation": 1
+   },
+   "demand_text": "1 Reputation",
+   "rite": {
+    "fleet_move": 3
+   },
+   "text": "One of your fleets moves 3 farther this round.",
+   "over": {
+    "storm": 1
+   },
+   "over_text": "No other nation's ships may move through a named sea this round.",
+   "target": "sea",
+   "rite_short": "Fleet moves +3",
+   "over_short": "Storm closes a sea"
+  },
+  "Clerics' Order": {
+   "demand": {
+    "gold": 3
+   },
+   "demand_text": "3 Gold",
+   "rite": {
+    "resolve_issue": 1
+   },
+   "text": "Resolve one Issue in your hand.",
+   "over": {
+    "close_rift": 1
+   },
+   "over_text": "Close a small Rift.",
+   "target": "issue",
+   "rite_short": "Resolve an Issue",
+   "over_short": "Close a small Rift"
+  },
+  "Wizard University": {
+   "demand": {
+    "gold": 4
+   },
+   "demand_text": "4 Gold",
+   "rite": {
+    "draw": 2
+   },
+   "text": "Draw 2 cards.",
+   "over": {
+    "draw": 3
+   },
+   "over_text": "Draw 3 cards.",
+   "target": "",
+   "rite_short": "Draw 2",
+   "over_short": "Draw 3"
+  },
+  "Alchemists' Guild": {
+   "demand": {
+    "Luxuries": 2
+   },
+   "demand_text": "2 Luxuries",
+   "rite": {
+    "gain": {
+     "Materiel": 3
+    }
+   },
+   "text": "+3 Materiel.",
+   "over": {
+    "gain": {
+     "Materiel": 3,
+     "gold": 3
+    }
+   },
+   "over_text": "+3 Materiel and +3 Gold.",
+   "target": "",
+   "rite_short": "+3 Materiel",
+   "over_short": "+3 Materiel, +3 Gold"
+  },
+  "Hedge-Wizards' Lodge": {
+   "demand": {
+    "gold": 2
+   },
+   "demand_text": "2 Gold",
+   "rite": {
+    "gain": {
+     "works": 3
+    }
+   },
+   "text": "+3 Works.",
+   "over": {
+    "gain": {
+     "works": 6
+    }
+   },
+   "over_text": "+6 Works.",
+   "target": "",
+   "rite_short": "+3 Works",
+   "over_short": "+6 Works"
+  },
+  "Fey-Touched Grove": {
+   "demand": {
+    "disorder": 1
+   },
+   "demand_text": "Disorder where the circle stands",
+   "rite": {
+    "calm": 1
+   },
+   "text": "One of your Restless territories is Loyal again.",
+   "over": {
+    "calm": 99
+   },
+   "over_text": "All your Restless territories are Loyal again.",
+   "target": "territory",
+   "rite_short": "Calm 1 territory",
+   "over_short": "Calm all territories"
+  },
+  "Necromancers' Crypt": {
+   "demand": {
+    "unit": 1
+   },
+   "demand_text": "1 unit from your armies",
+   "rite": {
+    "raise": 1
+   },
+   "text": "Raise 1 Militia at the Crypt.",
+   "over": {
+    "raise": 3
+   },
+   "over_text": "Raise 3 Militia at the Crypt.",
+   "target": "",
+   "rite_short": "Raise 1 Militia",
+   "over_short": "Raise 3 Militia"
+  },
+  "Crow Witches' Coven": {
+   "demand": {
+    "reputation": 1
+   },
+   "demand_text": "1 Reputation",
+   "rite": {
+    "wreck": 1
+   },
+   "text": "Wreck a development in a neighbouring rival territory.",
+   "over": {
+    "wreck": 1,
+    "blight": 1
+   },
+   "over_text": "Wreck it and turn the territory Restless.",
+   "target": "territory",
+   "rite_short": "Wreck a rival development",
+   "over_short": "Wreck and unsettle"
+  },
+  "Astrologers' Observatory": {
+   "demand": {
+    "gold": 3
+   },
+   "demand_text": "3 Gold",
+   "rite": {
+    "see": 1
+   },
+   "text": "See a territory and the land around it.",
+   "over": {
+    "see": 1,
+    "reveal_wonder": 1
+   },
+   "over_text": "Also learn where a hidden wonder lies.",
+   "target": "territory",
+   "rite_short": "See a territory",
+   "over_short": "Also find a wonder"
+  },
+  "Runecarvers' Hall": {
+   "demand": {
+    "Materiel": 2
+   },
+   "demand_text": "2 Materiel",
+   "rite": {
+    "heal": 2
+   },
+   "text": "Remove 2 strain from one of your territories.",
+   "over": {
+    "heal": 99
+   },
+   "over_text": "Remove all strain from your land.",
+   "target": "territory",
+   "rite_short": "Heal 2 strain",
+   "over_short": "Heal all strain"
+  }
+ },
+ "STANCES": {
+  "Aurebor": "none",
+  "Jubal Haikhor": "none",
+  "Gyomori Tal'ad": "none",
+  "Ascended Emperor": "none",
+  "Pashar": "none",
+  "Amoridad": "none",
+  "Hierarchy of Dyspek": "none",
+  "Mari Dorion": "none",
+  "Vask": "none",
+  "Abnite Kingdom": "casts",
+  "Adrora Coalition": "casts",
+  "Lords of Sirepis": "casts",
+  "Delavresse": "casts",
+  "Kahedriya": "sparing",
+  "Khasadar": "rationed",
+  "Qolla": "suppresses",
+  "Savona": "relics",
+  "Haus Rang de Fre": "brokers"
+ },
+ "KINGDOMS": {
+  "start_relation": 4,
+  "arrears_gold": 3,
+  "arrears_relation": 2,
+  "arrears_reputation": 1,
+  "patron_at": 6,
+  "annex_at": 8,
+  "annex_rounds": 3,
+  "annex_max": 3,
+  "annex_gold_each": 3,
+  "attack_relation": -3,
+  "friend_relation": -1,
+  "route_relation": 1,
+  "decline_chance": 0.04,
+  "decline_late_round": 8,
+  "decline_late_chance": 0.12
+ },
+ "CITIES": {
+  "per_player": 1,
+  "sizes": {"1": 0.5, "2": 0.3, "3": 0.2},
+  "min_dist": 2,
+  "max_dist": 4,
+  "coast_share": 0.5,
+  "seat_gold": 2,
+  "places": ["Market", "University", "Cathedral", "Garrison"],
+  "devs": {
+   "Harbour": ["Customs House", "Drydock", "Telegraph Office"],
+   "Market": ["Customs House", "Chapel", "Telegraph Office"],
+   "University": ["Observatory", "Military Academy", "Public School"],
+   "Cathedral": ["Chapel", "Governor's Palace", "Telegraph Office"],
+   "Garrison": ["Barracks", "Military Academy", "Artillery Park"]
+  },
+  "people": 8,
+  "people_other": 3,
+  "walls": 2,
+  "guard": 2,
+  "annex_gold_each": 6
+ }
+}

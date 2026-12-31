@@ -1,0 +1,17 @@
+JOB 39: scene-victory
+Save as: context/art_out/scene-victory.png
+Size: landscape 1536×1024
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+
+----- PROMPT -----
+Asset: victory picture.
+Input images: Image 1 (Calden plate) sets style and finish; its city view is the closest model.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a large illustration on a menu screen; words are placed beside it by the game.
+Rules: a full painted scene in the manner of Image 1's Harthaven city view; edges break up into loose strokes and fade out on every side, never a straight or framed edge; calm areas of open wash; far things paler.
+Subject: a crowd in a city square seen from behind and above, plain coloured banners from every window, a triumphal arch, morning light, birds rising.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

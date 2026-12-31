@@ -1,0 +1,36 @@
+JOB 49: cards-intrigue-war
+Save as: context/art_out/cards-intrigue-war.png
+Size: landscape 1536×1024, or the largest offered in that shape
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/fd0a0f36-image.png
+  Image 3: context/reference/9829ddae-image.png
+
+----- PROMPT -----
+Asset: intrigue and war card pictures.
+Input images: Image 1 (Calden plate) sets line, wash and colour, above all its city view. Images 2 and 3 are older action and event pictures: subjects and mood only, with less hatching and cleaner outlines. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: paintings in the window of a playing card, 150 to 500 pixels wide.
+Layout: one wide picture holding exactly 4 columns and 4 rows of equal cells, each 3 wide to 2 tall, separated by straight, plain white gutters about 12 pixels wide. Each used cell is one complete small painting that fills its cell to the edges. No frames, no labels. Cells are listed left to right, top to bottom.
+Rules for each painting: one clear subject, large and in the middle, because the card windows cut off the corners; simple background in pale washes; two or three main colours; its meaning readable at 150 pixels. No two paintings alike in shape. Faces and clothes varied: men and women, many peoples, no real nation's uniform.
+Cells:
+1. Propaganda: a printing press throwing out sheets of blank posters, a poster-paster with a brush behind it.
+2. Dossier: an open folder tied with string, spilling photographs and sealed papers.
+3. Steal: a hand reaching through a window for a strongbox.
+4. Sabotage: a lit fuse running to barrels beneath a factory.
+5. Incite: a speaker on a crate with raised fist before a crowd at dusk.
+6. Standing Orders: a night office, a single officer at a lamp-lit desk under a wall of empty pigeonholes.
+7. Informers: two people whispering behind an opened newspaper in a café.
+8. Drill Sergeant: a sergeant with a long moustache and a raised cane before a rank of recruits.
+9. Forced March: a column of soldiers trudging along a muddy road in the rain, seen from behind.
+10. Mercenary Band: four mismatched hard-faced fighters round a chest of coins.
+11. General Mobilisation: a railway platform packed with soldiers boarding a long train, families waving.
+12. Field Hospital: a large tent with cots inside, a nurse bandaging a soldier.
+13. Cabinet Reshuffle: ministers changing chairs round a long table, one leaving with a box under the arm.
+14. Emergency Session: a night-time parliament hall, many figures standing and shouting, lamps blazing.
+15. Contingency Plans: a drawer pulled open, full of sealed envelopes tied in bundles.
+16. Bureaucracy: a towering wall of filing cabinets with a clerk on a tall ladder.
+Background: gutters and empty cells flat pure white #ffffff.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

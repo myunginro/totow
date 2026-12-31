@@ -1,0 +1,381 @@
+{
+ "ICON_TIPS": {
+  "_guide": "What an icon means: [name, one or two lines]. Shown by ui/tips.gd under the text of whatever the icon stands on. Keep it true to context/docs/rulebook_v4.md.",
+  "gold": [
+   "Gold",
+   "Pays for expansion, mercenaries, intrigue, deals and upkeep."
+  ],
+  "works": [
+   "Works",
+   "Labour. It can't be stored: what you don't use this round flows into your open projects, or is lost."
+  ],
+  "grain": [
+   "Grain",
+   "Feeds your people and armies. A surplus makes expansion bigger."
+  ],
+  "steel": [
+   "Materiel",
+   "What you build with: developments, rail, forts, guns and engines."
+  ],
+  "lux": [
+   "Luxuries",
+   "For wonders, many estate objectives, and purchases in the Dispatch and Market."
+  ],
+  "fuel": [
+   "Fuel",
+   "Burnt at Upkeep by rail, steam units and industrial developments. Without it they stand idle."
+  ],
+  "people": [
+   "People",
+   "They work the land, eat Grain and fill your units. Well fed, with room to live, they grow."
+  ],
+  "energy": [
+   "Energy",
+   "What cards cost to play. You have 3 a round, 4 once an estate grants it."
+  ],
+  "vp": [
+   "Points",
+   "Reach the target, or lead when the last round ends, to win."
+  ],
+  "reputation": [
+     "Reputation",
+     "How the world sees you, 0 to 10. It scores at 7 and 9. At 3 or less anyone may attack you at no cost."
+  ],
+  "veil": [
+   "The Veil",
+   "How strong the old magic still is."
+  ],
+  "timer": [
+   "Rounds",
+   "How long this lasts, or when it comes."
+  ],
+  "men": [
+   "Units",
+   "How many units there are, and how many fit."
+  ],
+  "card": [
+   "Card",
+   "A card for your deck."
+  ],
+  "favour": [
+   "Favour",
+   "How content an estate is, 0 to 5. Likes and objectives raise it, hates and neglect lower it."
+  ],
+  "agent": [
+     "Intrigue",
+     "An operation against another nation."
+  ],
+  "up": [
+   "Rising",
+   "This goes up, or raises it."
+  ],
+  "down": [
+   "Falling",
+   "This goes down, or lowers it."
+  ],
+  "short": [
+   "Shortage",
+   "There is not enough of something here."
+  ],
+  "idle": [
+   "Idle",
+   "It has no Fuel or no hands, and does nothing this round."
+  ],
+  "locked": [
+   "Not now",
+   "You can't do this at the moment."
+  ],
+  "building": [
+   "Being built",
+   "A project: it takes Works each round until it is done. Two can be open at once."
+  ],
+  "occupied": [
+     "Occupied",
+     "A foreign army holds it. It produces for nobody until it is claimed, ceded or freed."
+  ],
+  "besieged": [
+   "Besieged",
+   "Cut off by a siege: it lives only on what it makes itself."
+  ],
+  "restless": [
+   "Restless",
+   "It produces nothing, and its region card costs 1 more Energy. Resolve its Disorder to calm it."
+  ],
+  "hungry": [
+   "Hungry",
+   "There isn't enough Grain to go round."
+  ],
+  "cutoff": [
+   "Cut off",
+   "Goods can't get through."
+  ],
+  "secret": [
+   "Secret",
+   "Other nations can't see this."
+  ],
+  "levy": [
+   "Levy",
+   "Take what the region produces, now."
+  ],
+  "muster": [
+   "Muster",
+   "Raise units here, in a new army or one already in the region."
+  ],
+  "expand": [
+   "Expand",
+   "Take free territories next to this region, for Works."
+  ],
+  "develop": [
+   "Develop",
+   "Build one of the developments offered on this region's card."
+  ],
+  "voyage": [
+   "Voyage",
+   "Send an expedition over the sea."
+  ],
+  "caravan": [
+   "Trade route",
+   "A merchant opens the way; then it pays both ends each round."
+  ],
+  "resolve": [
+   "Resolve",
+   "Pay to be rid of an Issue."
+  ],
+  "rite": [
+   "Rite",
+   "Magic. It draws on the Veil."
+  ],
+  "hold": [
+   "Hold",
+   "Stay and be ready: +1 edge when defending."
+  ],
+  "dig": [
+   "Entrench",
+   "Can't move. +1 edge when defending for each round dug in, up to 3."
+  ],
+  "storm": [
+   "Storm",
+   "Attack the walls now. Each wall still standing gives the defenders +1 edge."
+  ],
+  "raze": [
+     "Raze",
+     "Wreck a development on occupied land: half its cost looted, +1 war score, -1 Reputation."
+  ],
+  "burn": [
+     "Burn",
+     "Burn occupied land: people lost, Grain looted, +1 war score, -1 Reputation."
+  ],
+  "embark": [
+   "Embark",
+   "Board ships."
+  ],
+  "patrol": [
+   "Patrol",
+   "The fleet guards your coasts and trade."
+  ],
+  "escort": [
+   "Escort",
+   "The fleet travels with voyages and transports."
+  ],
+  "raid": [
+   "Raid",
+   "The fleet hunts enemy shipping."
+  ],
+  "strength": [
+   "Strength",
+   "How hard it fights."
+  ],
+  "move": [
+   "Move",
+   "How far it can go in a round. Plains cost 1; forest, hills and marsh 2; mountains 3; roads half."
+  ],
+  "sight": [
+   "Sight",
+   "How far it sees through the fog."
+  ],
+  "siege": [
+   "Siege",
+   "Each round adds 1 progress, more with artillery and sappers. When progress equals the walls, they fall."
+  ],
+  "front": [
+   "Frontage",
+   "How many small hexes the army covers, 1 to 5. Wide holds more ground, but is thin everywhere."
+  ],
+  "morale": [
+     "Morale",
+     "A region's mood multiplies what it gives. An army's morale sets its edge in battle."
+  ],
+  "edge": [
+   "Edge",
+   "Each point moves the odds of a battle by about 8 in 100. A side can have 3 at most."
+  ],
+  "walls": [
+   "Walls",
+   "Each gives the defenders +1 edge, and takes a round more of siege to bring down."
+  ],
+  "guns": [
+   "Guns",
+   "Fire against hulls at sea, and against walls on land."
+  ],
+  "hull": [
+   "Hull",
+   "How much fire a ship can take."
+  ],
+  "carry": [
+   "Carries",
+   "How many units it can take aboard."
+  ],
+  "ship": [
+   "Ships",
+   "Fleets and shipping."
+  ],
+  "infantry": [
+   "Infantry",
+   "Foot soldiers."
+  ],
+  "militia": [
+   "Militia",
+   "Raised from the people: cheap, and weak."
+  ],
+  "cavalry": [
+   "Cavalry",
+   "Mounted troops."
+  ],
+  "engine": [
+   "Engine",
+   "A steam unit. It burns Fuel."
+  ],
+  "engineer": [
+   "Engineers",
+   "They build, and help in sieges."
+  ],
+  "mage": [
+   "Mage",
+   "Uses magic in the field."
+  ],
+  "marine": [
+   "Marines",
+   "Trained to land from the sea."
+  ],
+  "ironclad": [
+   "Ironclad",
+   "An armoured steam warship. It burns Fuel."
+  ],
+  "war": [
+     "War",
+     "Hostility. Its score buys Claims and peace terms."
+  ],
+  "peace": [
+     "Peace",
+     "Ends a war. Claims and other terms are paid with war score."
+  ],
+  "alliance": [
+     "Open border",
+     "A friend's land is open to the other's armies and sight."
+  ],
+  "pact": [
+   "Non-aggression",
+   "A promise not to attack. Breaking it costs 3 Reputation."
+  ],
+  "trade": [
+   "Trade",
+   "Goods moving between nations."
+  ],
+  "embargo": [
+   "Embargo",
+   "No trade routes may run between the two."
+  ],
+  "offer": [
+   "Offer",
+   "Terms on the table."
+  ],
+  "honours": [
+   "Honours",
+   "A peace term that scores points."
+  ],
+  "land": [
+   "Land",
+   "Territories."
+  ],
+  "dossier": [
+   "Dossier",
+   "See a nation's hand, ledger, secret treaties and offers."
+  ],
+  "steal": [
+   "Steal",
+   "Take 3 Gold, or 3 of one good."
+  ],
+  "sabotage": [
+   "Sabotage",
+   "Wreck one development and loot half its cost."
+  ],
+  "incite": [
+   "Incite",
+   "Put a Disorder in their deck."
+  ],
+  "broken": [
+     "Broken word",
+     "A treaty torn up. It costs 3 Reputation and gives the victim a Grievance."
+  ],
+  "debt": [
+   "Debt",
+   "Upkeep you couldn't pay."
+  ],
+  "railway": [
+   "Rail",
+   "Your own armies move at a quarter of the cost. It burns Fuel."
+  ],
+  "route": [
+   "Trade routes",
+   "You can run 2, and 1 more for each Market and Harbour, up to 5."
+  ],
+  "kingdom": [
+   "Old kingdom",
+   "Run by the game, and in decline. Pay its arrears or trade with it to win it over."
+  ],
+  "house": [
+   "Room",
+   "How many more can live or be built here."
+  ],
+  "upgrade": [
+   "Improve",
+   "Makes a card better."
+  ],
+  "wonders": [
+   "Wonders",
+   "Great works, and what is left of the old magic."
+  ],
+  "goods": [
+   "Goods",
+   "Everything you own, earn and spend."
+  ],
+  "nations": [
+   "Nations",
+   "The other powers, and your dealings with them."
+  ],
+  "estates": [
+   "Estates",
+   "The powers inside your own nation."
+  ],
+  "score": [
+   "Score",
+   "Who has how many points, and what for."
+  ],
+  "log": [
+   "Log",
+   "What has happened so far."
+  ],
+  "alerts": [
+   "Alerts",
+   "What needs your attention."
+  ],
+  "pin": [
+   "Show on the map",
+   ""
+  ],
+  "fog": [
+   "Fog",
+   "Land you can't see at the moment."
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+JOB 56: scene-loading
+Save as: context/art_out/scene-loading.png
+Size: landscape 1536×1024
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/main_resource_bar.png
+
+----- PROMPT -----
+Asset: picture behind the loading screen.
+Input images: Image 1 sets line, wash and colour. Image 2 shows how quiet the interface is. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Subject: a map-maker's table seen from above at a slight angle: a half-finished map of an invented coast, its left side inked and washed with colour, its right side still bare pencil lines; a brush in a glass of blue water, a pen, brass dividers, a loose sheet, a lamp's light from the top left.
+Composition: the middle third is calm, pale, unmarked paper, because a crest, a name and a progress bar are placed there. Detail gathers at the edges and fades to white.
+Background: fades out to flat pure white #ffffff on all sides.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.

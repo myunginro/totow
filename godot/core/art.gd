@@ -92,8 +92,6 @@ static func settlement(r: Dictionary, civ: String, overseas := false) -> Texture
 		return first("settlement", ["great power fortress-city"])
 	if overseas and int(r["level"]) == 1:
 		return first("settlement", ["colonial outpost"])
-	if r["imps"].has("City"):
-		return first("settlement", ["City " + c, "City European"])
 	var lv := int(r["level"])
 	var nm: String = ["tier-1 village", "tier-2 town", "tier-3 town"][clampi(lv - 1, 0, 2)]
 	return first("settlement", [nm + " " + c, nm + " European", "tier-3 large town", "tier-1 village European"])

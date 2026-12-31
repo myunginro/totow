@@ -1,0 +1,32 @@
+JOB 64: envoys
+Save as: context/art_out/envoys.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/art_out/generals.png
+
+----- PROMPT -----
+Asset: portraits of twelve envoys, the diplomats who bring the player offers and threats.
+Input images: Image 1 sets line, wash and colour. Image 2 shows the figures already in the game: match pose, size, light and finish, but draw new faces. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a portrait 60 to 160 pixels high beside a letter or a deal.
+Rules: head and shoulders, three-quarter face to the right, a calm, unreadable look that suits good and bad news alike; same head size and eye level in every cell; dark, neutral diplomatic dress with one small touch of colour; no weapons; plain ground; invented people who resemble no real person.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 75% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. An old man with white side-whiskers, a monocle and a high collar.
+2. A woman in her forties with grey-streaked hair pinned up and a pearl brooch.
+3. A young man with dark skin, close-cropped hair and a stiff embroidered collar.
+4. A heavy, smiling man with a waxed moustache and a fur-edged coat.
+5. An elderly woman with deep wrinkles, a silk headscarf and long earrings.
+6. A lean man with a pointed grey beard and a wrapped turban.
+7. A round-faced young woman with spectacles and a plain braided bun.
+8. A tall woman with dark skin, a high wrapped headdress and a fine chain.
+9. A bald man with a scar through one eyebrow and a clergyman-like black coat, no symbols.
+10. An East Asian man in his fifties with a thin moustache and a dark silk robe-coat.
+11. A red-haired man with freckles, a bow tie and a tired, clever face.
+12. A stern woman with short silver hair and a military-cut coat without rank marks.
+Cells 13 to 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

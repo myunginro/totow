@@ -2,6 +2,8 @@
 class_name MapView
 extends Node2D
 
+const Names := preload("res://ui/names.gd")
+
 signal region_clicked(name: String)
 signal sea_clicked(name: String)
 
@@ -16,14 +18,14 @@ var selected_sea := ""
 var sea_center: Dictionary = {}
 var font: Font
 
-const SEA := Color("#2c4a63")
-const SEA_FAR := Color("#22394d")
-const TERRAIN_COL := {"plains": Color("#c4be78"), "steppe": Color("#d6c48c"), "urban": Color("#b0a08c"), "forest": Color("#60884e"),
-	"hills": Color("#a09262"), "marsh": Color("#788a6e"), "jungle": Color("#3c7042"), "mountains": Color("#827c78")}
-const LAKE := Color("#4a84a8")
-const RIVER := Color("#3c78be")
-const NEUTRAL := {"wild": Color("#c9b98f"), "kingdom": Color("#8d8f86"), "militarist": Color("#7a7068"),
-	"gp": Color("#5e5a57"), "lordship": Color("#b0a37c"), "capital": Color("#ffffff")}
+const SEA := Color("#c9d6e0")
+const SEA_FAR := Color("#dde4e8")
+const TERRAIN_COL := {"plains": Color("#e0dcae"), "steppe": Color("#e6d7a8"), "urban": Color("#cdc0ae"), "forest": Color("#a3b98e"),
+	"hills": Color("#c6b890"), "marsh": Color("#adbba2"), "jungle": Color("#8aab86"), "mountains": Color("#b5afa9")}
+const LAKE := Color("#9fbdd2")
+const RIVER := Color("#5b82a8")
+const NEUTRAL := {"wild": Color("#e8dfc4"), "kingdom": Color("#c3c4bd"), "militarist": Color("#b6ada5"),
+	"city": Color("#b9a5b4"), "gp": Color("#a29e9a"), "lordship": Color("#d8cdab"), "capital": Color("#ffffff")}
 
 
 func _ready() -> void:
@@ -72,7 +74,7 @@ func _draw() -> void:
 		if n == selected:
 			draw_polyline(_closed(hex_points(c, hex_size - 3.0)), Color.WHITE, 3.0)
 		# tier pips and a short label
-		var label: String = n.substr(0, 6) if r["kind"] != "capital" else "★"
+		var label: String = Names.place(n).substr(0, 8) if r["kind"] != "capital" else "★"
 		draw_string(font, c + Vector2(-hex_size * 0.8, 4), label, HORIZONTAL_ALIGNMENT_CENTER, hex_size * 1.6, 10, Color(0, 0, 0, 0.85))
 		for i in int(r["level"]):
 			draw_circle(c + Vector2(-8 + 8 * i, 14), 2.5, Color(0, 0, 0, 0.8))
@@ -178,6 +180,8 @@ func _draw_territories() -> void:
 					col = col.lerp(state.players[h["owner"]].color, 0.6)
 				elif h["kind"] in ["kingdom", "militarist"]:
 					col = col.lerp(Color("#8a8f99"), 0.4)
+				elif h["kind"] == "city":
+					col = col.lerp(Color("#8d6f86"), 0.5)
 				elif h["kind"] == "gp":
 					col = col.lerp(Color("#5e5a57"), 0.5)
 			var poly := wedge(tid)
@@ -189,7 +193,7 @@ func _draw_territories() -> void:
 		var c := center(state.regions[geo]["cell"])
 		draw_polyline(_closed(hex_points(c, hex_size)), Color(0.15, 0.12, 0.1, 0.9), 1.6)
 		var r0: Dictionary = state.regions[geo]
-		var label: String = geo.substr(0, 6) if r0["kind"] != "capital" else "★"
+		var label: String = Names.place(geo).substr(0, 8) if r0["kind"] != "capital" else "★"
 		draw_string(font, c + Vector2(-hex_size * 0.8, 4), label, HORIZONTAL_ALIGNMENT_CENTER, hex_size * 1.6, 9, Color(0, 0, 0, 0.8))
 	# rivers and passes lie on hex sides between regions
 	for e in state.rivers:

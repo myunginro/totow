@@ -10,6 +10,14 @@ static func load_all(path: String = "res://data/content.json") -> void:
 	var f := FileAccess.open(path, FileAccess.READ)
 	assert(f != null, "missing " + path)
 	_data = JSON.parse_string(f.get_as_text())
+	# rulebook v4: each file in data/v4 replaces or adds whole tables
+	var names := Array(DirAccess.get_files_at("res://data/v4"))
+	names.sort()
+	for n in names:
+		if n.ends_with(".json"):
+			var extra = JSON.parse_string(FileAccess.get_file_as_string("res://data/v4/" + n))
+			assert(extra is Dictionary, "bad JSON in data/v4/" + n)
+			_data.merge(extra, true)
 
 static func table(name: String) -> Variant:
 	load_all()

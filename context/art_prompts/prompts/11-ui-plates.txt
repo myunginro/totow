@@ -1,0 +1,19 @@
+JOB 11: ui-plates
+Save as: context/art_out/ui-plates.png
+Size: square 1024×1024
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/reference/main_resource_bar.png
+
+----- PROMPT -----
+Asset: icon button plates.
+Input images: Image 1 (Calden plate) shows the frames, corner scrolls and rules to match. Image 2 (resource bar) shows a finished strip with an ink-dark label, thorny ends and thin dividers. Style only; copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Use: a piece of game interface that a program cuts up and stretches.
+Interface rules: flat, seen exactly straight on, no perspective, perfectly level; left and right halves mirror each other; ornament only at corners and ends; long straight stretches stay plain and even so they can be repeated; ink line about the same weight throughout; anything called "empty" holds nothing at all.
+Layout: an invisible grid of 2 columns and 2 rows; four square icon buttons of the same size and shape, slightly rounded corners, cream paper, empty in the middle.
+1. Normal, thin double line. 2. Chosen, slate-blue wash and heavier line. 3. Off, faded pencil line. 4. A small round red badge, empty, for a count.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, gradients, glow, neon colour, drop shadows, paper texture or tinted background.

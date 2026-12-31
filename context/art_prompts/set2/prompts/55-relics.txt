@@ -1,0 +1,35 @@
+JOB 55: relics
+Save as: context/art_out/relics.png
+Size: square, largest offered (2048×2048 ideal)
+Load first with view_image, in this order:
+  Image 1: context/reference/main_calden_plate.png
+  Image 2: context/art_out/icon-a-counters-v2.png
+  Image 3: context/reference/f92b59a5-image.png
+
+----- PROMPT -----
+Asset: relics.
+Input images: Image 1 sets line and colour. Image 2 shows the hand of the icons already in the game. Image 3 shows the mood of the ancient wonders. Copy no text.
+World: an invented 1890s, steam and early industry with a trace of old magic. A printed plate from a military field manual.
+Technique: hand-drawn pen and dark ink (#1c1a19), slightly uneven line, a little hatching on the shadow side only; thin transparent watercolour washes that sit loosely inside the line; light from the top left.
+Colours: muted. Ochre #c8972f, straw #e2c272, brick red #b4453a, slate blue #3f5f86, sky #b7c7d8, olive #6e7d45, sepia #8a6648, smoke grey #8c929c. Violet #72589a only for magic.
+Rules: one object in each cell, old and precious, readable at 48 pixels and handsome at 200.
+Layout: one square picture holding an invisible grid of exactly 4 columns and 4 rows of equal cells. One separate subject centred in each cell, filling about 80% of it, never touching or crossing into the next cell. Do not draw grid lines, frames or labels. Cells are listed left to right, top to bottom.
+Cells:
+1. The Surveyor's Glass: an ancient brass spyglass with many rings.
+2. The Tax Seal of Aio: a heavy bronze stamp seal with a worn handle.
+3. The Ever-Full Measure: a stone grain measure brimming over with grain.
+4. The Founder's Anvil: a small, very old anvil with a crack of ember light.
+5. The Warden's Lamp: a caged bronze lamp with a pale violet flame.
+6. The Binding Ring: a thick ring wound with fine chain, seen large.
+7. The Imperial Regalia: a crown, an orb and a folded mantle together.
+8. The Court Mask: a serene golden half-mask.
+9. The Broken Sceptre: a jewelled sceptre snapped in two.
+10. The Pentagramaticon: a five-sided metal book with interlocking plates.
+11. Iron Crown of Aio: a heavy, plain crown of black iron with blunt points.
+12. The Treasury Seal: a square gold seal block with a lion-shaped grip.
+13. The Clockwork Calendar: a round brass calendar of nested rings and small gears.
+14. The Archive Vault: a small, thick, iron-bound chest full of scrolls, its lid open.
+15. Iron Discipline: an old iron gauntlet closed round a short rod.
+Cell 16: leave completely empty.
+Background: genuinely transparent (real alpha channel). If that is impossible, flat pure white #ffffff. Never a drawn checkerboard.
+Avoid: letters, numbers, captions, signatures, watermarks, real national flags or emblems, real religious symbols, modern objects, glossy 3D, thick cartoon contours, shiny highlights, glow, neon colour, drop shadows, paper texture or tinted background.
