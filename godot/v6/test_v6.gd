@@ -25,13 +25,17 @@ func compare(actual: Variant, expected: Variant, path: String) -> void:
 func _initialize() -> void:
 	var fixtures: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://v6/fixtures/opening_economy.json"))
 	for id: String in fixtures:
-		var world := V6Content.opening("corridor-4" if id == "corridor-firm" else id)
+		var opening_id: String = "corridor-4" if id == "corridor-firm" else id
+		if id == "maritime-denial":
+			opening_id = "maritime-4"
+		var world := V6Content.opening(opening_id)
 		world["contracts"] = []
 		for i in fixtures[id].size():
 			var expected: Dictionary = fixtures[id][i]
 			var term: Variant = expected.input_contract
 			if term is Dictionary:
 				world.contracts.append(term)
+			world["occupations"] = expected.input_occupations
 			V6Economy.settle(world)
 			var actual := V6Economy.new(world, i + 1).resolve()
 			var keys: Array = actual.keys.keys()
@@ -43,9 +47,10 @@ func _initialize() -> void:
 			for leg: Dictionary in actual.edges:
 				edges[V6Routes.pair(leg.a, leg.b)] = leg
 			actual["input_contract"] = term
+			actual["input_occupations"] = world.occupations
 			actual.edges = expected.edges.map(func(leg: Dictionary) -> Variant:
 				return edges.get(V6Routes.pair(int(leg.a), int(leg.b))))
 			compare(edges.size(), expected.edges.size(), id + ".edge_count")
 			compare(actual, expected, "%s checkpoint %d" % [id, i + 1])
-	print("V6 opening and firm-order parity across 12 checkpoints. Differences: ", failures)
+	print("V6 opening, firm-order and denial parity across 16 checkpoints. Differences: ", failures)
 	quit(0 if failures == 0 else 1)

@@ -28,6 +28,13 @@ static func opening(id: String) -> Dictionary:
 			return {}
 	for nation: Dictionary in data.nations:
 		nation.known = nation.known.map(func(id: float) -> int: return int(id))
+	var cell_path := "res://data/v6/%s-cells.json" % id
+	var cell_map: Variant = JSON.parse_string(FileAccess.get_file_as_string(cell_path))
+	if not cell_map is Dictionary or cell_map.get("schema") != 1 or cell_map.get("scenario_id") != id or cell_map.get("research") != RESEARCH:
+		return {}
+	if cell_map.sites.size() != data.sites.size():
+		return {}
+	data["cell_map"] = cell_map.sites
 	data["scenario_hash"] = FileAccess.get_sha256(path)
 	return data
 

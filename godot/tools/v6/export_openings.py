@@ -16,7 +16,7 @@ def write(name, data):
     (DATA / name).write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
-def export(scenario_id, seed, map_name, firm=False):
+def export(scenario_id, seed, map_name, firm=False, denial=False):
     lab = build(
         seed, map_name, ["A"] * 4, seed % 4, "none", rounds=26, cls=Core,
         model="A", assurance="certified", roster=True, politics=True, firm=True,
@@ -44,6 +44,11 @@ def export(scenario_id, seed, map_name, firm=False):
         stations=[list(entry) for entry in lab.stations(world, 1)],
     )
     write(scenario_id + ".json", opening)
+    write(scenario_id + "-cells.json", dict(
+        schema=1, research=BASELINE, scenario_id=scenario_id,
+        sites=[dict(id=site.id, cells=sorted(world.territory_cells[site.id]),
+                    assets=lab.asset_cells[site.id]) for site in world.sites],
+    ))
     checkpoints = []
     # Compare the physical kernel with explicit empty orders and diplomacy.
     # No policy, politics, manufactured conversion or standing between ticks.
@@ -55,10 +60,23 @@ def export(scenario_id, seed, map_name, firm=False):
                         quantity=.4, price=.8, start=2, end=3)
             lab.contracts.append(Contract(0, term["seller"], term["buyer"],
                                           good, .4, .8, 2, 3))
+        occupations = []
+        if denial and 2 <= round_number <= 3:
+            # Explicit fixture state, independent of any combat policy.
+            for site_id, kinds in ((0, ("oil", "industry", "link")), (3, ("port",))):
+                site = world.sites[site_id]
+                cells = sorted({lab.asset_cells[site_id][kind] for kind in kinds})
+                occupier = (site.owner + 1) % 4
+                occupations.append(dict(site=site_id, owner=occupier, cells=cells))
+        for claim in occupations:
+            lab.footholds[claim["owner"], claim["site"]] = set(claim["cells"])
         E.settle_tick(world)
-        economy = E.economic(world, round_number, True, lab)
+        with lab.economic_access():
+            economy = E.economic(world, round_number, True, lab)
+        lab.footholds.clear()
         checkpoints.append(dict(
             input_contract=term,
+            input_occupations=occupations,
             firm=[dict(id=row["id"], due=row["due"], delivered=row["actual"])
                   for row in lab.delivery_rows if row["r"] == round_number],
             keys=[group[1] for _, group in sorted(economy["keys"].items())],
@@ -80,6 +98,7 @@ if __name__ == "__main__":
         "corridor-4": export("corridor-4", 801, "developed"),
         "maritime-4": export("maritime-4", 802, "island_asym"),
         "corridor-firm": export("corridor-4", 801, "developed", firm=True),
+        "maritime-denial": export("maritime-4", 802, "island_asym", denial=True),
     }
     output = ROOT / "godot/v6/fixtures"
     output.mkdir(exist_ok=True)

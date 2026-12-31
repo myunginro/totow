@@ -11,6 +11,7 @@ var order := []
 var routes: V6Routes
 var trace := []
 var firm_results := []
+var denied_assets := {}
 var round_number: int
 var trade := 0.0
 var payments := 0.0
@@ -45,6 +46,7 @@ func _init(world_state: Dictionary, checkpoint: int) -> void:
 
 
 func resolve() -> Dictionary:
+	denied_assets = _denied_assets()
 	var capacities := _build_groups()
 	routes = V6Routes.new(world, groups, keys, capacities, round_number)
 	for id: int in order:
@@ -70,7 +72,7 @@ func resolve() -> Dictionary:
 		edges.append({"a": leg.x, "b": leg.y, "capacity": routes.limits[leg],
 			"used": routes.limits[leg] - routes.remaining[leg]})
 	return {"groups": groups, "keys": keys, "totals": totals, "nations": national,
-		"edges": edges, "trace": trace, "firm": firm_results}
+		"edges": edges, "trace": trace, "firm": firm_results, "denied_assets": denied_assets}
 
 
 func _treasury() -> float:
@@ -78,6 +80,19 @@ func _treasury() -> float:
 	for nation: Dictionary in world.nations:
 		total += nation.gold
 	return total
+
+
+func _denied_assets() -> Dictionary:
+	var denied := {}
+	for occupation: Dictionary in world.get("occupations", []):
+		var site := int(occupation.site)
+		if world.sites[site].owner == occupation.owner:
+			continue
+		var assets: Dictionary = world.cell_map[site].assets
+		for kind: String in assets:
+			if assets[kind] in occupation.cells:
+				denied.get_or_add(site, {})[kind] = true
+	return denied
 
 
 func _build_groups() -> Array:
@@ -90,6 +105,10 @@ func _build_groups() -> Array:
 		var link: float = a.link + b.link
 		var cap: float = edge.base * (0.5 + 0.38 * link) if edge.kind == "sea" else edge.base + 0.65 * link
 		cap *= rules.logistics * minf(condition(a), condition(b))
+		var asset: String = "port" if edge.kind == "sea" else "link"
+		for endpoint: Dictionary in [a, b]:
+			if denied_assets.get(int(endpoint.id), {}).has(asset):
+				cap *= 0.15
 		capacities.append(cap)
 		if cap >= 0.25 and a.region == b.region and a.owner == b.owner and active(a) and active(b):
 			adjacency.get_or_add(int(a.id), []).append(int(b.id))
@@ -122,7 +141,9 @@ func _build_groups() -> Array:
 		g.pop += site.population
 		var quality := condition(site)
 		var factor: float = quality * site.will
-		g.factory += (site.factories - site.pending) * factor
+		var denied: Dictionary = denied_assets.get(id, {})
+		var factory_factor: float = 0.0 if denied.has("industry") else factor
+		g.factory += (site.factories - site.pending) * factory_factor
 		var counts: Dictionary = site.recipes.duplicate()
 		var standard: float = site.factories
 		for count: float in counts.values():
@@ -132,9 +153,9 @@ func _build_groups() -> Array:
 			var recipe: String = site.pending_recipe if not site.pending_recipe.is_empty() else "standard"
 			counts[recipe] = counts.get(recipe, 0) - site.pending
 		for recipe: String in counts:
-			g.recipes[recipe] = g.recipes.get(recipe, 0.0) + maxf(0, counts[recipe]) * factor
+			g.recipes[recipe] = g.recipes.get(recipe, 0.0) + maxf(0, counts[recipe]) * factory_factor
 		for good: String in GOODS:
-			var raw: float = site.geology[good] * site.extraction[good] * factor
+			var raw: float = 0.0 if denied.has(good) else site.geology[good] * site.extraction[good] * factor
 			g.production[good] += raw
 			g.supply[good] += raw
 			g.stockstart[good] += site.stock[good]
