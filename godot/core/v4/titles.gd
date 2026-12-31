@@ -49,12 +49,18 @@ func progress(p: PlayerState, title: String) -> Array:
 	return [mini(have, need), need]
 
 
+func effect_text(title: String) -> String:
+	if title == "Merchant Prince" and not rules.has_v65_rules():
+		return "Routes into you pay +1 Gold"
+	return data(title)["text"]
+
+
 ## One entry per title, for the diplomat.
 func view(p: PlayerState) -> Array:
 	var out: Array = []
 	for t in Content.table("TITLES"):
 		var at := progress(p, t)
-		out.append({"name": t, "text": data(t)["text"], "earn": data(t)["earn"], "held": p.titles.has(t),
+		out.append({"name": t, "text": effect_text(t), "earn": data(t)["earn"], "held": p.titles.has(t),
 			"progress": at[0], "need": at[1]})
 	return out
 

@@ -30,7 +30,11 @@ static func create(seats: int, world_seed: int, human_seats: Array = [], world: 
 	if setup_opts.has("secret_seed"):
 		m.state.secret_seed = int(setup_opts["secret_seed"])
 	m.rules = Rules.new(m.state)
+	var edition := GameEdition.normalize(setup_opts.get("edition", GameEdition.DEFAULT))
+	if edition == GameEdition.V4:
+		m.rules.q["basic_cards"] = m.rules.q["classic_basic_cards"]
 	m.rules.q.merge(setup_opts.get("rules", {}), true)
+	m.rules.q["edition"] = edition
 	# the AI is loaded only when a computer is at the table
 	var ai = load(BRAIN) if human_seats.size() < seats else null
 	if ai != null:
@@ -91,7 +95,7 @@ static func from_setup(setup: Dictionary) -> Match:
 		diffs.append(k.get("difficulty", setup.get("difficulty", "normal")))
 	return create(seats, int(setup.get("seed", 1)), humans, world,
 		({"rounds": setup["rounds"]} if setup.has("rounds") else {}).merged({"civs": setup.get("civs", []), "foci": setup.get("foci", []), "difficulty": diffs,
-		"rules": setup.get("rules", {}), "round_mode": setup.get("rules", {}).get("round_mode", "ready"),
+		"edition": setup.get("edition", GameEdition.DEFAULT), "rules": setup.get("rules", {}), "round_mode": setup.get("rules", {}).get("round_mode", "ready"),
 		"plan_seconds": setup.get("rules", {}).get("plan_seconds", 120)}).merged({"secret_seed": setup["secret_seed"]} if setup.has("secret_seed") else {}))
 
 

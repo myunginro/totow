@@ -2,7 +2,7 @@
 ## pieces. Also the version and the content hash of the hello.
 extends RefCounted
 
-const VERSION := 4
+const VERSION := GameEdition.V65_FORMAT
 const MAGIC := 0x54
 const HEAD := 13
 const PIECE := 60000

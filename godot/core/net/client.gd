@@ -63,7 +63,8 @@ var _seal_wish = null               # true or false while a seal or unseal is on
 var _resuming := false
 
 
-func _init() -> void:
+func _init(edition := GameEdition.DEFAULT) -> void:
+	version = GameEdition.format_for(edition)
 	Content.load_all()
 	content = Wire.content_hash()
 

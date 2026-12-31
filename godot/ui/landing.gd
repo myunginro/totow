@@ -41,25 +41,33 @@ func _ready() -> void:
 	menu.add_theme_constant_override("separation", 10)
 	menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.add_child(menu)
+	var editions := UIKit.option(GameEdition.LABELS, GameEdition.IDS.find(App.edition),
+		func(i): App.select_edition(GameEdition.IDS[i]))
+	editions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu.add_child(UIKit.row([FM.label("Game version", 17), editions]))
 	var start := FM.button("New game", func(): App.goto("res://ui/setup.tscn"), "btn_red", 22)
 	start.custom_minimum_size = Vector2(0, 52)
 	menu.add_child(start)
-	var saves := App.list_saves()
 	var cont := UIKit.button("Continue (autosave)", func(): App.load_game("autosave"))
-	cont.disabled = not saves.has("autosave")
 	menu.add_child(cont)
 	menu.add_child(UIKit.button("Online: host or join", func(): App.goto("res://ui/lobby.tscn")))
 	var load_row := HBoxContainer.new()
 	var opt := OptionButton.new()
-	for sname in saves:
-		opt.add_item(sname)
 	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	opt.clip_text = true
 	load_row.add_child(opt)
 	var lb := UIKit.button("Load", func(): if opt.item_count > 0: App.load_game(opt.get_item_text(opt.selected)))
-	lb.disabled = saves.is_empty()
 	load_row.add_child(lb)
 	menu.add_child(load_row)
+	var refresh_saves := func():
+		var saves := App.list_saves()
+		opt.clear()
+		for slot: String in saves:
+			opt.add_item(slot)
+		cont.disabled = not saves.has("autosave")
+		lb.disabled = saves.is_empty()
+	editions.item_selected.connect(func(_i): refresh_saves.call())
+	refresh_saves.call()
 	menu.add_child(FM.rule())
 	menu.add_child(UIKit.button("Settings", func(): App.goto("res://ui/settings.tscn")))
 	menu.add_child(UIKit.button("Simulation lab", func(): App.goto("res://ui/sim.tscn")))

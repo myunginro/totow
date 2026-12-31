@@ -26,6 +26,7 @@ signal host_left
 const DEFAULT_PORT := 24680
 const TOKENS := "user://online.cfg"   # the seats one holds, by address
 
+var edition := GameEdition.DEFAULT
 var online := false
 var is_host := false
 var my_name := "Player"
@@ -56,7 +57,7 @@ func host(at_port: int, setup: Dictionary, name: String = "Host", save := "") ->
 	var line = _listen(at_port)
 	if line == null:
 		return ERR_CANT_CREATE
-	var s := Server.new()
+	var s := Server.new(edition)
 	s.open(setup)
 	s.save_name = save if save != "" else Time.get_datetime_string_from_system().replace(":", "-")
 	_serve(s, line, at_port, name, "")
@@ -67,9 +68,9 @@ func host(at_port: int, setup: Dictionary, name: String = "Host", save := "") ->
 ## `wait` the table waits in the lobby until start_game().
 func resume(at_port: int, save: String, name: String = "Host", wait := false) -> String:
 	leave()
-	var s := Server.new()
+	var s := Server.new(edition)
 	s.waiting = wait
-	var why := s.resume(Server.save_path(save))
+	var why := s.resume(Server.save_path(save, 0, edition))
 	if why != "":
 		return why
 	var line = _listen(at_port)
@@ -110,9 +111,9 @@ static func local_addresses() -> Array:
 	return out
 
 
-static func saves() -> Array:
+static func saves(game_edition := GameEdition.DEFAULT) -> Array:
 	var out: Array = []
-	var d := DirAccess.open(Server.SAVE_DIR)
+	var d := DirAccess.open(GameEdition.save_dir(game_edition))
 	if d != null:
 		for f in d.get_files():
 			if f.begins_with("online_") and f.ends_with(".save") and not f.trim_suffix(".save").get_extension().is_valid_int():
@@ -156,13 +157,18 @@ func join_line(dial: Callable, where: String, name: String = "Player", at_port: 
 	_where = where
 	var cf := ConfigFile.new()
 	cf.load(token_file)
-	_open_client(line, name, str(cf.get_value("tokens", _where + "|" + name, cf.get_value("tokens", _where, ""))))
+	var original: Variant = cf.get_value("tokens", _where + "|" + name, cf.get_value("tokens", _where, ""))
+	_open_client(line, name, str(cf.get_value("tokens", _seat_key(), original)))
 	status.emit("Connecting to %s" % _where)
 	return OK
 
 
+func _seat_key() -> String:
+	return "%s|%s|%s" % [edition, _where, my_name]
+
+
 func _open_client(line, name: String, token: String) -> void:
-	client = Client.new()
+	client = Client.new(server.edition if is_host else edition)
 	client.lobby_changed.connect(func():
 		lobby = client.lobby
 		lobby_changed.emit())
@@ -174,8 +180,7 @@ func _open_client(line, name: String, token: String) -> void:
 		if not is_host:
 			var cf := ConfigFile.new()
 			cf.load(token_file)
-			cf.set_value("tokens", _where, client.token)
-			cf.set_value("tokens", _where + "|" + my_name, client.token)
+			cf.set_value("tokens", _seat_key(), client.token)
 			cf.save(token_file)
 			status.emit("At the table, seat %d" % (client.seat + 1)))
 	client.started.connect(func(): started.emit(client.game_setup))

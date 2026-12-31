@@ -9,7 +9,9 @@ const UnitCard := preload("res://ui/unit_card.gd")
 const PeopleView := preload("res://ui/people_view.gd")
 const TREATY_ICON := {"Non-aggression": "peace", "Open Border": "alliance", "Spare": "raze", "Withdraw": "move", "Embargoed": "embargo", "Peace": "peace"}
 
-const SIM_DIR := "user://v65-sims"
+var sim_dir: String:
+	get:
+		return GameEdition.sim_dir(App.edition)
 const DIFFS := ["normal", "hard", "easy", "mixed"]
 const SIZES := ["small", "standard", "large", "huge"]
 
@@ -162,7 +164,8 @@ func _spin(a: int, b: int, v: int) -> SpinBox:
 
 
 func _setup_from_ui(seed: int) -> Dictionary:
-	return SimRecord.cpu_setup(int(seats_spin.value), seed, int(rounds_spin.value), {"size": SIZES[size_opt.selected]}, DIFFS[diff_opt.selected])
+	return SimRecord.cpu_setup(int(seats_spin.value), seed, int(rounds_spin.value), {"size": SIZES[size_opt.selected]},
+		DIFFS[diff_opt.selected]).merged({"edition": App.edition})
 
 
 # ------------------------------------------------------------------ running (in a thread)
@@ -620,13 +623,13 @@ func _show_batch() -> void:
 # ------------------------------------------------------------------ files
 func _refresh_saves() -> void:
 	load_opt.clear()
-	for dir in [SIM_DIR, SimRecord.CAMPAIGN_SAVE_DIR]:
+	for dir in [sim_dir, GameEdition.save_dir(App.edition)]:
 		var d := DirAccess.open(dir)
 		if d == null:
 			continue
 		for f in d.get_files():
 			if f.ends_with(".json"):
-				load_opt.add_item(("sim: " if dir == SIM_DIR else "game: ") + f.get_basename())
+				load_opt.add_item(("sim: " if dir == sim_dir else "game: ") + f.get_basename())
 				load_opt.set_item_metadata(load_opt.item_count - 1, dir + "/" + f)
 
 
@@ -634,7 +637,7 @@ func _save() -> void:
 	if rec == null:
 		return
 	rec.name = name_edit.text if name_edit.text != "" else "sim"
-	var path := "%s/%s.json" % [SIM_DIR, rec.name.validate_filename()]
+	var path := "%s/%s.json" % [sim_dir, rec.name.validate_filename()]
 	status_label.text = "Saved to " + ProjectSettings.globalize_path(path) if rec.save(path) == OK else "Could not save"
 	_refresh_saves()
 
@@ -642,7 +645,7 @@ func _save() -> void:
 func _export() -> void:
 	if rec == null:
 		return
-	DirAccess.make_dir_recursive_absolute(SIM_DIR + "/shots")
+	DirAccess.make_dir_recursive_absolute(sim_dir + "/shots")
 	var img: Image
 	if map3d:
 		img = map3d.vp.get_texture().get_image()
@@ -650,7 +653,7 @@ func _export() -> void:
 		img = get_viewport().get_texture().get_image()
 		var r := Rect2i(map_holder.global_position, map_holder.size)
 		img = img.get_region(r)
-	var path := "%s/shots/%s_f%03d.png" % [SIM_DIR, name_edit.text.validate_filename(), frame]
+	var path := "%s/shots/%s_f%03d.png" % [sim_dir, name_edit.text.validate_filename(), frame]
 	img.save_png(path)
 	status_label.text = "Saved " + ProjectSettings.globalize_path(path)
 

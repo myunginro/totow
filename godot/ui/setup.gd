@@ -78,7 +78,7 @@ func _ready() -> void:
 		_preview())]))
 	WorldOptions.world(v, world, label_w, slider_w)
 	v = _column(cols)
-	WorldOptions.ground(v, world, rules_opts, label_w, slider_w)
+	WorldOptions.ground(v, world, rules_opts, label_w, slider_w, App.edition)
 	root.add_child(FM.pillar())
 	# ---- right: seats and preview
 	var right := VBoxContainer.new()
@@ -172,7 +172,7 @@ func _make_setup() -> Dictionary:
 		civs.append(civ)
 		foci.append(c["focus"] if c["focus"] != "" else ["build", "explore", "trade", "war"][rng.randi_range(0, 3)])
 		kinds.append({"kind": c["kind"], "peer": 1 if c["kind"] == "human" else 0, "difficulty": c["difficulty"]})
-	return {"seats": seats, "seed": int(seed_edit.text), "rounds": rounds, "world": world.duplicate(), "rules": rules_opts.duplicate(), "seat_kinds": kinds,
+	return {"edition": App.edition, "seats": seats, "seed": int(seed_edit.text), "rounds": rounds, "world": world.duplicate(), "rules": rules_opts.duplicate(), "seat_kinds": kinds,
 		"civs": civs, "foci": foci, "difficulty": App.settings["difficulty"]}
 
 

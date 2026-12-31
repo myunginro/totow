@@ -128,6 +128,7 @@
    "rare": 1
   },
   "tag_weight": 4,
+  "classic_basic_cards": ["C:Ministry", "C:Ministry", "C:Royal Decree", "C:Royal Decree"],
   "basic_cards": [
    "C:Ministry",
    "C:Ministry",
@@ -197,6 +198,7 @@
  },
  "CARDS4": {
   "Survey Expedition": {
+   "v65_only": true,
    "energy": 0,
    "kind": "exploration",
    "rarity": "common",
@@ -208,6 +210,7 @@
    "basic": true
   },
   "Old Surveyors’ Almanac": {
+   "v65_only": true,
    "energy": 0,
    "kind": "exploration",
    "rarity": "rare",
@@ -218,6 +221,7 @@
    "basic": true
   },
   "Farm Machinery": {
+   "v65_only": true,
    "energy": 0,
    "kind": "decree",
    "works_art": "farmland",
@@ -247,6 +251,7 @@
    }
   },
   "Deep Boring": {
+   "v65_only": true,
    "energy": 0,
    "kind": "decree",
    "works_art": "mine",
@@ -266,6 +271,7 @@
    "basic": true
   },
   "Machine Works Program": {
+   "v65_only": true,
    "energy": 0,
    "kind": "decree",
    "works_art": "foundry",
@@ -287,6 +293,7 @@
    "basic": true
   },
   "Housing Association": {
+   "v65_only": true,
    "energy": 0,
    "kind": "decree",
    "rarity": "common",

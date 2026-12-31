@@ -129,8 +129,10 @@ static func expected(ppl, p: PlayerState, good: String) -> int:
 		for r in ppl.s.trade:
 			if r.get("state", "") != "standing" or r.get("cut", false):
 				continue
-			if r["owner"] == p.pid and rules.owner_of(r["to"]) < 0:
+			if r["owner"] == p.pid and (not rules.has_v65_rules() or rules.owner_of(r["to"]) < 0):
 				n += int(r.get("pay", 0))
+			elif not rules.has_v65_rules() and rules.owner_of(r["to"]) == p.pid:
+				n += int(r.get("gain", 0))
 	return n
 
 

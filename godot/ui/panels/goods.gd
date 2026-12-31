@@ -318,7 +318,8 @@ static func _routes(g, box: Control, p: PlayerState) -> void:
 	for r in s.trade:
 		if r["owner"] != p.pid and r["state"] != "captured" and g.m.rules.owner_of(r["to"]) == p.pid:
 			var civ: String = s.players[r["owner"]].civ
-			var line := FM.row([_crest(civ), FM.icon_rect("trade", 24), FM.label(_cargo(r), 14)], 5)
+			var receipt: String = _cargo(r) if g.m.rules.has_v65_rules() else "+%d Gold a round" % r["gain"]
+			var line := FM.row([_crest(civ), FM.icon_rect("trade", 24), FM.label(receipt, 14)], 5)
 			box.add_child(Bits.still(line, "%s trades to your %s." % [civ, Words.land(s, r["to"])]))
 
 
@@ -345,7 +346,8 @@ static func _route(g, p: PlayerState, r: Dictionary) -> Control:
 		var near := ""
 		if r["path"].any(func(c): return risk.has(Vector2i(c[0], c[1]))):
 			near = "pirates on the way" if r["sea"] else "armies on the way"
-		if owner >= 0:
+		var physical: bool = owner >= 0 and g.m.rules.has_v65_rules()
+		if physical:
 			line.add_child(FM.label(_cargo(r), 14))
 		else:
 			line.add_child(FM.icon_rect("gold", 20))
@@ -357,7 +359,7 @@ static func _route(g, p: PlayerState, r: Dictionary) -> Control:
 		if near != "":
 			line.add_child(FM.icon_rect("war", 24))
 		var head: String = "On the road, arrives in %d" % r["left"] if r["state"] == "journey" else "Standing, %d rounds left" % r["left"]
-		var terms := _cargo(r) if owner >= 0 else "%d Gold a round" % r["pay"]
+		var terms := _cargo(r) if physical else "%d Gold a round" % r["pay"]
 		tip += "\n%s%s · %s · %s" % [head, " · cut off" if r["cut"] else "", terms, near if near != "" else "clear"]
 	Bits.still(line, tip)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL

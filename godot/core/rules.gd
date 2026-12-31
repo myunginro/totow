@@ -55,6 +55,7 @@ func _init(state: GameState) -> void:
 	Content.load_all()
 	q = Content.table("RULES").duplicate(true)
 	q.merge(Content.table("V4").duplicate(true), true)
+	q["edition"] = GameEdition.DEFAULT
 	tm = Territories.new(state, self)
 	ter = Terrain.new(state, self)
 	for key in MODULES:
@@ -82,6 +83,10 @@ func dispose() -> void:
 	ter = null
 
 
+func has_v65_rules() -> bool:
+	return q.get("edition", GameEdition.DEFAULT) == GameEdition.V65
+
+
 # ================================================================== setup
 func setup(civs_override: Array = [], foci_override: Array = [], human_seats: Array = []) -> void:
 	_setup_world()
@@ -93,7 +98,8 @@ func setup(civs_override: Array = [], foci_override: Array = [], human_seats: Ar
 	ter.assign_land()
 	if king != null:
 		king.place_cities()  # they give their own land, and roads join their places
-	PoliticalWorld.apply(s, q.get("political_world", "mixed"))
+	if has_v65_rules():
+		PoliticalWorld.apply(s, q.get("political_world", "mixed"))
 	ter.build_roads()        # they join the places, so the land comes first
 	if s.rounds <= 0:
 		s.rounds = int(q["max_round"])
@@ -789,7 +795,7 @@ func _check_court(p: PlayerState, name: String, arg: Dictionary, out: Dictionary
 		if veil == null or not veil.can_use_magic(p) or s.veil < veil.rite_veil(arg.get("over", false)):
 			out["why"] = "The Veil will not answer."
 		return
-	if not Content.table("CARDS4").has(name):
+	if not Content.table("CARDS4").has(name) or (not has_v65_rules() and Content.table("CARDS4")[name].get("v65_only", false)):
 		out["why"] = "That card has no effect now."
 		return
 	var e := card_effect(p, name)
@@ -1823,17 +1829,22 @@ func upkeep() -> void:
 	for p in s.players:
 		end_turn(p)
 	ppl.upkeep_projects()
-	Industry.open_for_upkeep(s)
+	var v65 := has_v65_rules()
+	if v65:
+		Industry.open_for_upkeep(s)
 	for p in s.players:
 		_collect(p)
-	if dip != null:
-		_dealing(func(): dip.upkeep())                 # scheduled terms take precedence over spot trade
-	if trade != null:
+	if trade != null and not v65:
 		trade.upkeep()
+	if dip != null:
+		_dealing(func(): dip.upkeep())
+	if trade != null and v65:
+		trade.upkeep()                                 # scheduled terms precede V6.5 spot trade
 	ppl.upkeep_food()
 	ppl.upkeep_goods()
 	for p in s.players:
-		Industry.run(self, p)
+		if v65:
+			Industry.run(self, p)
 		if not s.owned(p.pid).is_empty():
 			_pay_gold(p)
 	for m in [war, settle, won, veil, king]:
@@ -1973,8 +1984,10 @@ func _ledger_deals(p: PlayerState, out: Dictionary) -> void:
 	for route in s.trade:
 		if route.get("state", "") != "standing" or route.get("cut", false):
 			continue
-		if route["owner"] == p.pid and owner_of(route["to"]) < 0:
+		if route["owner"] == p.pid and (not has_v65_rules() or owner_of(route["to"]) < 0):
 			_line(out, "gold", "Trade routes", int(route.get("pay", 0)))
+		elif not has_v65_rules() and owner_of(route["to"]) == p.pid:
+			_line(out, "gold", "Routes to you", int(route.get("gain", 0)))
 	for pay_ in s.payments:
 		for k in pay_["what"]:
 			if pay_["to"] == p.pid:

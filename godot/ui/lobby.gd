@@ -158,8 +158,8 @@ func _host_page() -> void:
 	game_edit.max_length = 40
 	game_edit.custom_minimum_size = Vector2(200, 0)
 	var taken := FM.italic("A saved game has this name: hosting replaces it.", 13, FM.RED)
-	taken.visible = Net.saves().has(_save_name())
-	game_edit.text_changed.connect(func(_t): taken.visible = Net.saves().has(_save_name()))
+	taken.visible = Net.saves(App.edition).has(_save_name())
+	game_edit.text_changed.connect(func(_t): taken.visible = Net.saves(App.edition).has(_save_name()))
 	v.add_child(FM.row([_label("Game name"), game_edit]))
 	v.add_child(taken)
 	v.add_child(_name_row())
@@ -177,7 +177,7 @@ func _host_page() -> void:
 	var lw := 160.0 if wide else 124.0
 	var sw := 120.0 if wide else 90.0
 	WorldOptions.world(_column(cols), world, lw, sw)
-	WorldOptions.ground(_column(cols), world, rules_opts, lw, sw)
+	WorldOptions.ground(_column(cols), world, rules_opts, lw, sw, App.edition)
 	_foot([_button("Back", func(): _go("choose")), _button("Open the table", _host, "btn_red", 19)])
 
 
@@ -210,7 +210,7 @@ func _save_name() -> String:
 
 
 func game_setup() -> Dictionary:
-	return {"seats": seats, "seed": int(seed_edit.text), "rounds": rounds, "world": world.duplicate(), "rules": rules_opts.duplicate(),
+	return {"edition": App.edition, "seats": seats, "seed": int(seed_edit.text), "rounds": rounds, "world": world.duplicate(), "rules": rules_opts.duplicate(),
 		"difficulty": difficulty, "timer": timer, "last_player_clock": last_clock}
 
 
@@ -269,8 +269,8 @@ func _resume_page() -> void:
 	v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(_name_row())
 	v.add_child(_port_row())
-	var saves := Net.saves()
-	saves.sort_custom(func(a, b): return FileAccess.get_modified_time(Net.Server.save_path(a)) > FileAccess.get_modified_time(Net.Server.save_path(b)))
+	var saves := Net.saves(App.edition)
+	saves.sort_custom(func(a, b): return FileAccess.get_modified_time(Net.Server.save_path(a, 0, App.edition)) > FileAccess.get_modified_time(Net.Server.save_path(b, 0, App.edition)))
 	if saves.is_empty():
 		body.add_child(FM.italic("No saved online games on this computer.", 17))
 	else:
@@ -283,7 +283,7 @@ func _resume_page() -> void:
 		list.add_theme_constant_override("separation", 8)
 		sc.add_child(list)
 		for s in saves:
-			var info: Dictionary = Net.Server.peek(Net.Server.save_path(s))
+			var info: Dictionary = Net.Server.peek(Net.Server.save_path(s, 0, App.edition))
 			var row := FM.row([], 12)
 			list.add_child(row)
 			var text := VBoxContainer.new()

@@ -15,7 +15,11 @@ const Snapshot := preload("res://core/snapshot.gd")
 const Commands := preload("res://core/commands.gd")
 const PlanAhead := preload("res://core/plan_ahead.gd")
 
-const SAVE_DIR := SimRecord.CAMPAIGN_SAVE_DIR
+# Hosted snapshots written before the title screen gained an edition selector.
+const PRIOR_SAVE_CONTENT := {
+	GameEdition.V4: "e5a793b802b6bff7cb83b7cdf22eb86364f9129f77125eb81e9db2bf480fa8d0",
+	GameEdition.V65: "03a71c76d7bf7c2cfd3eb8da3837962c55e8f8bf9a380d055159c0442d122559",
+}
 const KEEP_SAVES := 3
 const RATE := 40.0            # messages a second, a client
 const BURST := 160.0
@@ -36,6 +40,7 @@ var last_left := -1.0
 var paused := false
 var save_name := ""           # "" saves nothing
 var waiting := false          # set before resume(): the table waits in the lobby until the host starts it
+var edition := GameEdition.DEFAULT
 var version := Wire.VERSION
 var content := ""
 ## What was thrown away, for tests and the curious.
@@ -55,7 +60,9 @@ var _status_sent := ""
 var _crypto := Crypto.new()
 
 
-func _init() -> void:
+func _init(game_edition := GameEdition.DEFAULT) -> void:
+	edition = GameEdition.normalize(game_edition)
+	version = GameEdition.format_for(edition)
 	Content.load_all()
 	content = Wire.content_hash()
 
@@ -63,7 +70,9 @@ func _init() -> void:
 ## Open a new table. `game` is the setup dictionary of Match.from_setup; "timer" and "last_player_clock" (seconds,
 ## 0 = off) and "secret_seed" (tests) may be given with it.
 func open(game: Dictionary) -> void:
-	setup = game.duplicate(true)
+	edition = GameEdition.normalize(game.get("edition", edition))
+	version = GameEdition.format_for(edition)
+	setup = game.duplicate(true).merged({"edition": edition}, true)
 	timer = int(setup.get("timer", 0))
 	last_clock = int(setup.get("last_player_clock", 0))
 	seats = []
@@ -197,7 +206,7 @@ func _hello(cid: int, msg: Dictionary) -> void:
 		counts["ignored"] += 1
 		return
 	if not msg.get("version") is int or msg["version"] != version:
-		_refuse(cid, "Different versions of the game: the host has %d, you have %s. Update both to the same one." % [version, str(msg.get("version", "?"))])
+		_refuse(cid, "The host uses %s. Choose the same Game version on the title screen and use the same build." % GameEdition.LABELS[GameEdition.IDS.find(edition)])
 		return
 	if str(msg.get("content", "")) != content:
 		_refuse(cid, "Your cards and rules differ from the host's. Both need the same version of the game.")
@@ -788,16 +797,16 @@ func save_data() -> Dictionary:
 		"seats": seats.map(func(x): return x.merged({"cid": 0}, true))}
 
 
-static func save_path(name: String, back := 0) -> String:
-	return "%s/online_%s%s.save" % [SAVE_DIR, name.validate_filename(), "" if back == 0 else ".%d" % back]
+static func save_path(name: String, back := 0, game_edition := GameEdition.DEFAULT) -> String:
+	return "%s/online_%s%s.save" % [GameEdition.save_dir(game_edition), name.validate_filename(), "" if back == 0 else ".%d" % back]
 
 
 func save() -> void:
 	if save_name == "" or m == null:
 		return
-	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	DirAccess.make_dir_recursive_absolute(GameEdition.save_dir(edition))
 	var raw := var_to_bytes(save_data())
-	var tmp := save_path(save_name) + ".tmp"
+	var tmp := save_path(save_name, 0, edition) + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_warning("Could not save the game to %s" % tmp)
@@ -806,9 +815,10 @@ func save() -> void:
 	f.store_buffer(raw.compress(FileAccess.COMPRESSION_ZSTD))
 	f.close()
 	for back in range(KEEP_SAVES - 1, 0, -1):
-		if FileAccess.file_exists(save_path(save_name, back - 1)):
-			DirAccess.rename_absolute(save_path(save_name, back - 1), save_path(save_name, back))
-	DirAccess.rename_absolute(tmp, save_path(save_name))
+		var previous := save_path(save_name, back - 1, edition)
+		if FileAccess.file_exists(previous):
+			DirAccess.rename_absolute(previous, save_path(save_name, back, edition))
+	DirAccess.rename_absolute(tmp, save_path(save_name, 0, edition))
 
 
 ## Take a table up again from a save. Returns why not, or "".
@@ -818,9 +828,9 @@ func resume(path: String) -> String:
 	var d = _read(path)
 	if not d is Dictionary or d.get("format") != 1:
 		return "That save is damaged."
-	if d["content"] != content:
+	if GameEdition.saved_edition(d) != edition or d.get("content") not in [content, PRIOR_SAVE_CONTENT[edition]]:
 		return "That game was saved with other cards and rules."
-	setup = d["setup"]
+	setup = d["setup"].merged({"edition": edition}, true)
 	seats = d["seats"]
 	memory = d["memory"]
 	timer = d["timer"]
@@ -841,7 +851,7 @@ func resume(path: String) -> String:
 	m = Match.new()
 	m.state = s
 	m.rules = Rules.new(s)
-	m.rules.q = d["q"]
+	m.rules.q = d["q"].merged({"edition": edition}, true)
 	if s.players.any(func(p): return p.is_cpu):
 		m.brain = load(Match.BRAIN)
 		m.rules.cpu_decider = Callable(m.brain, "decide")

@@ -4,8 +4,7 @@
 class_name SimRecord
 extends RefCounted
 
-const VERSION := 4
-const CAMPAIGN_SAVE_DIR := "user://v65-saves"
+const VERSION := GameEdition.V65_FORMAT
 
 var setup: Dictionary = {}
 var commands: Array = []          # [pid, cmd] for human seats (empty for an all-CPU game)
@@ -89,7 +88,7 @@ static func summarize(m: Match) -> Dictionary:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "name": name, "setup": setup, "commands": commands, "summary": summary,
+	return {"version": GameEdition.format_for(GameEdition.normalize(setup.get("edition"))), "name": name, "setup": setup, "commands": commands, "summary": summary,
 		"created": Time.get_datetime_string_from_system()}
 
 
@@ -108,13 +107,16 @@ static func load_file(path: String, progress: Callable = Callable()) -> SimRecor
 	if f == null:
 		return null
 	var d = JSON.parse_string(f.get_as_text())
-	if not d is Dictionary or int(d.get("version", 0)) != VERSION or not d.get("setup") is Dictionary:
+	if not d is Dictionary:
+		return null
+	var edition := GameEdition.saved_edition(d)
+	if edition == "":
 		return null
 	var r := SimRecord.new()
 	r.name = d.get("name", path.get_file().get_basename())
 	var cmds: Array = d.get("commands", [])
 	cmds = cmds.map(func(e): return [int(e[0]), _fix_ints(e[1])] if e.size() == 2 else [int(e[1]), _fix_ints(e[2])])
-	r.run(_fix_ints(d["setup"]), cmds, true, progress)
+	r.run(_fix_ints(d["setup"]).merged({"edition": edition}, true), cmds, true, progress)
 	return r
 
 

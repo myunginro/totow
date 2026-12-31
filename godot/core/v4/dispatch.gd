@@ -67,6 +67,7 @@ func _rng(p: PlayerState, purpose: String) -> RandomNumberGenerator:
 func _draw_card(p: PlayerState, rng: RandomNumberGenerator, have: Array, action := -1) -> String:
 	var tags := situation(p)
 	var pool: Array = Content.table("CARDS4").keys().filter(func(c): return not have.has(c) and not card(c).get("basic", false) \
+		and (rules.has_v65_rules() or not card(c).get("v65_only", false)) \
 		and (action < 0 or card(c).has("does") == (action == 1)))
 	pool.sort()
 	var weights: Array = pool.map(func(c):
@@ -100,7 +101,7 @@ func offer(p: PlayerState) -> void:
 	var n := size(p)
 	var market: bool = rng.randf() < float(rules.q["market_chance"]) and n > 1
 	var context_slot := -1
-	var report := Rules.Survey.next_report(p)
+	var report := Rules.Survey.next_report(p) if rules.has_v65_rules() else ""
 	var context_card := ""
 	# one of the cards is always an action card, never the place a Market takes
 	var doing := rng.randi_range(0, n - (2 if market else 1))
@@ -108,7 +109,7 @@ func offer(p: PlayerState) -> void:
 		context_card = p.surveys[report]["card"]
 		context_slot = 1 if doing == 0 and n - int(market) >= 2 else 0
 		p.surveys[report]["offered"] = true
-	elif n - int(market) >= 2 and not p.all_cards().has("C:Housing Association") \
+	elif rules.has_v65_rules() and n - int(market) >= 2 and not p.all_cards().has("C:Housing Association") \
 		and situation(p).has("housing_short") and not Rules.Industry.targets(rules, p, "Workers’ Housing").is_empty():
 		context_card = "Housing Association"
 		context_slot = 1 if doing == 0 else 0

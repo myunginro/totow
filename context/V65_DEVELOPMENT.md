@@ -1,6 +1,6 @@
 # Twilight of the Old World V6.5 development
 
-V6.5 runs on the V4 Godot campaign. Create a normal local or online game to try the current rules. The industrial orders use the existing hand and map, and the Goods panel shows paid projects and the last workshop results.
+V6.5 runs on the V4 Godot campaign. Select **V6.5 · Development** under **Game version** on the title screen, then start a local or online game. **V4 · Classic** runs the V4 starter decks, Dispatch and trade rules. Continue, Load, and the online lobby read the selected version’s saves. Hosts and guests select the same version. The industrial orders use the existing hand and map, and the Goods panel shows paid projects and the last workshop results.
 
 ## Sources and baseline
 

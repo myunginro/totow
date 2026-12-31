@@ -11,14 +11,17 @@ signal applied(pid: int, cmd: Dictionary)
 signal game_changed
 
 const SETTINGS_PATH := "user://settings.cfg"
-const SAVE_DIR := SimRecord.CAMPAIGN_SAVE_DIR
 var settings := {
+	"game_edition": GameEdition.DEFAULT,
 	"master": 0.8, "music": 0.6, "sfx": 0.8, "fullscreen": false, "ui_scale": 1.0, "anim_speed": 1.0,
 	"autosave": true, "difficulty": "normal", "map_view": "3d", "confirm_end_turn": false,
 	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false, "yields": false, "army_style": "men", "paper_grain": true,
 	"shadows": true, "aa": 4, "vsync": true, "max_fps": 0,
 	"online_name": "", "online_address": "127.0.0.1", "online_port": Net.DEFAULT_PORT,
 }
+var edition: String:
+	get:
+		return GameEdition.normalize(settings["game_edition"])
 var setup: Dictionary = {}
 var match_: Match
 var local_seats: Array = [0]
@@ -37,6 +40,7 @@ func _ready() -> void:
 		add_child(preload("res://ui/tips.gd").new())
 	load_settings()
 	net = Net.new()
+	net.edition = edition
 	net.started.connect(_on_net_started)
 	net.changed.connect(func():
 		if is_online():
@@ -60,6 +64,12 @@ func load_settings() -> void:
 		for k in settings:
 			settings[k] = cf.get_value("settings", k, settings[k])
 	apply_settings()
+
+
+func select_edition(value: String) -> void:
+	settings["game_edition"] = GameEdition.normalize(value)
+	net.edition = edition
+	store_settings()
 
 
 func save_settings() -> void:
@@ -135,6 +145,7 @@ var choose_humans: Array = []
 func new_game(s: Dictionary, seats_here: Array) -> void:
 	net.leave()
 	setup = s.duplicate(true)
+	setup["edition"] = edition
 	local_seats = seats_here
 	commands.clear()
 	saved_size = 0
@@ -305,7 +316,7 @@ const NAME_LENGTH := 40
 
 
 func save_path(slot: String) -> String:
-	return "%s/%s.json" % [SAVE_DIR, slot]
+	return "%s/%s.json" % [GameEdition.save_dir(edition), slot]
 
 
 ## A name that is safe as a file name: no separators or other signs a file system refuses, no leading dots.
@@ -335,13 +346,13 @@ func unsaved() -> bool:
 func save_game(slot: String) -> bool:
 	if is_online() or match_ == null:      # the host saves the real game itself
 		return false
-	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	DirAccess.make_dir_recursive_absolute(GameEdition.save_dir(edition))
 	# written beside it first, so that a failure leaves an older save whole
 	var tmp := save_path(slot) + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify({"version": SimRecord.VERSION, "setup": setup, "local_seats": local_seats, "commands": commands,
+	f.store_string(JSON.stringify({"version": GameEdition.format_for(edition), "setup": setup, "local_seats": local_seats, "commands": commands,
 		"turn": match_.state.turn, "round": mini(match_.state.turn, match_.state.rounds), "nation": save_nation(),
 		"time": Time.get_datetime_string_from_system()}))
 	var err := f.get_error()
@@ -355,11 +366,11 @@ func save_game(slot: String) -> bool:
 
 func list_saves() -> Array:
 	var out: Array = []
-	var d := DirAccess.open(SAVE_DIR)
+	var d := DirAccess.open(GameEdition.save_dir(edition))
 	if d == null:
 		return out
 	for fn in d.get_files():
-		if fn.ends_with(".json"):
+		if fn.ends_with(".json") and not read_save(fn.trim_suffix(".json")).is_empty():
 			out.append(fn.trim_suffix(".json"))
 	out.sort()
 	return out
@@ -374,7 +385,7 @@ func read_save(slot: String) -> Dictionary:
 	if json.parse(f.get_as_text()) != OK or not json.data is Dictionary:
 		return {}
 	var d: Dictionary = json.data
-	if int(d.get("version", 0)) != SimRecord.VERSION:
+	if GameEdition.saved_edition(d) != edition:
 		return {}
 	if not d.get("setup") is Dictionary or not d.get("commands") is Array or not d.get("local_seats", []) is Array:
 		return {}
@@ -402,7 +413,7 @@ func load_game(slot: String) -> bool:
 	if d.is_empty():
 		return false
 	net.leave()
-	setup = d["setup"]
+	setup = d["setup"].merged({"edition": edition}, true)
 	local_seats = d.get("local_seats", [0]).map(func(x): return int(x))
 	_open(func():
 		_replay(d["commands"])

@@ -197,7 +197,7 @@ static func _medals(g, v: VBoxContainer, q: PlayerState) -> void:
 	for t in q.titles:
 		var d: Dictionary = Content.table("TITLES")[t]
 		var one := FM.row([_medal(t, 34, true), FM.label(t, 14, FM.INK, "strong")], 5)
-		row.add_child(Bits.still(one, "%s\n%s\nEarned: %s" % [t, d["text"], d["earn"]]))
+		row.add_child(Bits.still(one, "%s\n%s\nEarned: %s" % [t, g.m.rules.titles.effect_text(t), d["earn"]]))
 	v.add_child(row)
 
 

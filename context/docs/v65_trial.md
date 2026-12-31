@@ -1,6 +1,6 @@
 # V6.5 first campaign trial
 
-Choose **New game**, set **Nations** to 4 and **Last round** to 8, and enter **5000** as the map seed. Leave map size **Standard** and political world **Mixed**. Set the seats to Human for a shared table, or use CPU seats. Redraw the map to inspect the opening, then start and choose nations as usual. The online lobby offers the same world settings. The current race can bring the ending forward if a nation reaches the target early.
+On the title screen select **V6.5 · Development** under **Game version**, then choose **New game**, set **Nations** to 4 and **Last round** to 8, and enter **5000** as the map seed. Leave map size **Standard** and political world **Mixed**. Set the seats to Human for a shared table, or use CPU seats. Redraw the map to inspect the opening, then start and choose nations as usual. The online lobby offers the same world settings. The current race can bring the ending forward if a nation reaches the target early.
 
 ## Plan and seal
 

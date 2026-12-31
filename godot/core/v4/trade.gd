@@ -37,7 +37,7 @@ func used(p: PlayerState) -> int:
 func active(p: PlayerState) -> Array:
 	return s.trade.filter(func(r):
 		return r["owner"] == p.pid and r["state"] == "standing" and not r["cut"] \
-			and (rules.owner_of(r["to"]) < 0 or not r.get("delivery", {}).get("goods", {}).is_empty()))
+			and (not rules.has_v65_rules() or rules.owner_of(r["to"]) < 0 or not r.get("delivery", {}).get("goods", {}).is_empty()))
 
 
 ## May nothing run between these two nations? A law of either, or a term of peace.
@@ -111,7 +111,7 @@ func _is_destination(p: PlayerState, tid: String) -> bool:
 	var owner: Variant = rules.ter.holder(tid)
 	if owner == null or (owner is int and owner == p.pid) or _closed(p.pid, owner):
 		return false
-	if owner is int and not rules.dip.open_border(owner, p.pid):
+	if rules.has_v65_rules() and owner is int and not rules.dip.open_border(owner, p.pid):
 		return false
 	return not s.trade.any(func(x): return x["owner"] == p.pid and x["to"] == tid)
 
@@ -223,6 +223,7 @@ func _paths(p: PlayerState, from: String, goals: Dictionary, sea: bool) -> Dicti
 	var road := int(_t()["move"]["road"])
 	var open := int(_t()["move"]["open"])
 	var rough := int(_t()["move"]["rough"])
+	var limited: bool = rules.has_v65_rules() and not sea
 	var came := {}
 	var cost := {}
 	var buckets := {0: []}
@@ -243,7 +244,7 @@ func _paths(p: PlayerState, from: String, goals: Dictionary, sea: bool) -> Dicti
 					found[tid] = _walk(came, i, from, tid, sea)
 			for j in links[i]:
 				var tid: String = mh.tid[j]
-				if not sea and tid != "" and not _allows_freight(p.pid, tid):
+				if limited and tid != "" and not _allows_freight(p.pid, tid):
 					continue
 				var step := open
 				if not sea:
@@ -422,26 +423,34 @@ func upkeep() -> void:
 func _standing(p: PlayerState, r: Dictionary, freight: Freight) -> void:
 	var to: Variant = rules.ter.holder(r["to"])
 	r.erase("delivery")
-	var ends_open: bool = rules.owner_of(r["from"]) == p.pid and _allows_freight(p.pid, r["from"]) and _allows_freight(p.pid, r["to"])
-	if not ends_open or _closed(p.pid, to) or (to is int and to == p.pid):
+	var v65: bool = rules.has_v65_rules()
+	if not v65:
+		r["pay"] = income(r["to"])
+		r["gain"] = _gain(r["pay"])
+		if to is int and rules.titles.has(to, "Merchant Prince"):
+			r["gain"] += int(Content.table("TITLES")["Merchant Prince"]["into"])
+	var ends_open: bool = not v65 or (rules.owner_of(r["from"]) == p.pid
+		and _allows_freight(p.pid, r["from"]) and _allows_freight(p.pid, r["to"]) and to != p.pid)
+	if not ends_open or _closed(p.pid, to):
 		_set_cut(r)
 		return
-	if _blocked(p, r) or r["cut"] or not _transit_open(p, r):
+	if _blocked(p, r) or r["cut"] or (v65 and not _transit_open(p, r)):
 		_raided(p, r)
 		_reroute(p, r)
 		return
 	if rules.ppl.besieged(r["from"]) or rules.ppl.besieged(r["to"]):
 		return
-	if to is int:
+	if v65 and to is int:
 		var tolls: Array = _transit_owners(r)
 		tolls.erase(p.pid)
 		tolls.erase(to)
 		r["delivery"] = freight.deliver(r, p, s.players[to], tolls)
 		return
 	# Independent destinations retain the existing charter income until they have their own stocks.
-	r["pay"] = income(r["to"])
-	r["gain"] = _gain(r["pay"])
-	_pay_charter(p, r)
+	if v65:
+		r["pay"] = income(r["to"])
+		r["gain"] = _gain(r["pay"])
+	_pay_charter(p, r, to)
 
 
 func _transit_owners(r: Dictionary) -> Array:
@@ -501,7 +510,7 @@ func _set_cut(r: Dictionary) -> void:
 	s.emit("route", {"pid": r["owner"], "private": true, "text": "A route of %s is cut" % s.players[r["owner"]].civ})
 
 
-func _pay_charter(p: PlayerState, r: Dictionary) -> void:
+func _pay_charter(p: PlayerState, r: Dictionary, to: Variant) -> void:
 	# a hated nation's routes pay less, and cost it more to cross a third nation
 	var hated: bool = rules.dip.hated(p.pid)
 	var due: int = maxi(0, int(r["pay"]) - (int(_t()["hated_cut"]) if hated else 0) + int(rules.est.effect(p, "route_pay")))
@@ -510,10 +519,12 @@ func _pay_charter(p: PlayerState, r: Dictionary) -> void:
 		var i: int = s.mhex.index.get(Vector2i(c[0], c[1]), -1)
 		if i >= 0 and s.mhex.tid[i] != "":
 			var o: int = rules.owner_of(s.mhex.tid[i])
-			if o >= 0 and o != p.pid:
+			if o >= 0 and o != p.pid and o != to:
 				crossed[o] = true
 	for pid in crossed:
 		var toll := mini(due, int(_t()["transit"]) * (int(_t()["hated_transit"]) if hated else 1))
 		due -= toll
 		rules.gain(s.players[pid], "gold", toll)
 	rules.gain(p, "gold", due)
+	if to is int:
+		rules.gain(s.players[to], "gold", int(r["gain"]))

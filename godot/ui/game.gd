@@ -1510,7 +1510,10 @@ func _group_view(p: PlayerState, c: String) -> void:
 				elif d["owner"] != null:
 					who = Names.kingdom(d["owner"])
 				var label := "%s to %s" % ["Merchantman" if d["sea"] else "Caravan", _tname(d["to"]) if not d["rumour"] else "a rumoured market"]
-				var terms := "Sells surplus to demand" if d["owner"] is int else "+%d Gold a round" % d["income"]
+				var physical: bool = m.rules.has_v65_rules() and d["owner"] is int
+				var terms := "Sells surplus to demand" if physical else "+%d Gold a round" % d["income"]
+				if not m.rules.has_v65_rules() and d["gain"] > 0:
+					terms += ", +%d to them" % d["gain"]
 				var about := "%s · %s · %d round%s out · %s risk" % [who, terms, d["rounds"],
 					"" if d["rounds"] == 1 else "s", d["risk"]]
 				var o := _entry(p, c, label, "caravan", {"dest": {"to": d["to"], "sea": d["sea"]}}, "ship" if d["sea"] else "gold", about)
