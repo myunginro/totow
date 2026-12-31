@@ -60,9 +60,12 @@ static func take_turn(rules, p: PlayerState) -> void:
 	c["threat"] = Cpu.threatened(rules, p)
 	Cpu.holdings(c)
 	Cpu.priority(c)
-	Cpu.exchange(c)
+	var classic: bool = not rules.has_v65_rules()
+	if classic:
+		Cpu.exchange(c)
 	Plan.turn(c)
-	Cpu.homestead(c)
+	if classic:
+		Cpu.homestead(c)
 	Field.plan(c, armies, fleets)
 
 

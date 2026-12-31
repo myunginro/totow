@@ -7,7 +7,7 @@ const March := preload("res://core/v4/march.gd")
 const LandMarks := preload("res://ui/land_marks.gd")
 const WIDE := 260.0
 const STATES := {"besieged": ["Besieged", true], "restless": ["Restless", true], "occupied": ["Occupied", true],
-	"hungry": ["Hungry", true], "building": ["Building", false], "wonders": ["Wonder", false], "vp": ["Claimed", false], "place:Circle": ["Magic circle", false]}
+	"develop": ["Plant reported", false], "hungry": ["Hungry", true], "building": ["Building", false], "wonders": ["Wonder", false], "vp": ["Claimed", false], "place:Circle": ["Magic circle", false]}
 
 
 ## Is the board free for the map to answer the pointer? Not while marching, picking, dragging or under a popup.
@@ -45,6 +45,7 @@ static func make(g, tid: String) -> Control:
 	var rules = g.m.rules
 	var land: Dictionary = g._land_gives(tid)
 	var seen := _in_sight(g, tid)
+	var campaign: bool = rules.has_v65_rules()
 	var ground: String = s.TT.get(tid, "plains")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
@@ -55,12 +56,17 @@ static func make(g, tid: String) -> Control:
 	names.add_child(FM.label(("%s · %s" % [place, ground]) if place != "" else ground, 13, FM.INK_SOFT, "italic"))
 	v.add_child(names)
 	# what it gives, large: the thing a territory is known by
-	var goods: Dictionary = land.get("goods", {}) if seen else LandMarks.goods_of(s, tid)
+	var goods: Dictionary = land.get("goods", {}) if seen or campaign else LandMarks.goods_of(s, tid)
 	var gives := LandMarks.row(s, tid, goods, 26)
 	gives.name = "Gives"
-	if goods.is_empty():
+	if goods.is_empty() and not campaign:
 		gives.add_child(FM.label("Gives nothing", 14, FM.INK_SOFT))
 	v.add_child(gives)
+	if campaign:
+		v.add_child(FM.wrap(FM.label("Local output at Upkeep" if not goods.is_empty() else LandMarks.output_line(goods, seen),
+			14, FM.INK_SOFT), WIDE))
+		for line in LandMarks.operations(rules, g.me, tid, seen):
+			v.add_child(FM.wrap(FM.label(line, 14, FM.INK), WIDE))
 	if seen:
 		var people := FM.row([FM.icon_rect("people", 20), FM.label("%d/%d" % [rules.ppl.count(tid), rules.ppl.capacity(tid)], 15, FM.INK, "strong")], 4)
 		var who: String = rules.holder_name(tid)
@@ -90,7 +96,7 @@ static func make(g, tid: String) -> Control:
 	if effects.get_child_count() > 0:
 		v.add_child(FM.rule())
 		v.add_child(effects)
-	if not seen:
+	if not seen and not campaign:
 		v.add_child(FM.label("Out of sight", 13, FM.INK_SOFT, "italic"))
 	return v
 
@@ -156,14 +162,14 @@ static func _effects(g, tid: String, seen: bool) -> Control:
 	var hexes: Array = s.mhex.hexes_of.get(tid, [])
 	if hexes.any(func(i): return s.mhex.level[i] >= 2):       # high ground (MiniHex._look_from)
 		add.call("sight", "Armies see +1", true)
-	if hexes.any(func(i): return s.rail.has(i)):
+	if (seen or not rules.has_v65_rules()) and hexes.any(func(i): return s.rail.has(i)):
 		add.call("railway", "Own rail: move ×%s" % String.num(float(w["rail"])), true)
-	elif hexes.any(func(i): return s.road.has(i)):
+	elif (seen or not rules.has_v65_rules()) and hexes.any(func(i): return s.road.has(i)):
 		add.call("railway", "Road: move ×%s" % String.num(float(w["road"])), true)
 	var cheap: Dictionary = w["discount"].get(type, {})
 	if not cheap.is_empty():
 		add.call("works", "%s −%d Works" % [String(cheap["tag"]).capitalize(), int(cheap["works"])], true)
-	if rules.settle != null and rules.settle._open(tid):
+	if rules.settle != null and (seen or not rules.has_v65_rules()) and rules.settle._open(tid):
 		add.call("expand", "Settle: %d Works" % rules.settle.costs([tid], {})[0], true)
 	return flow
 

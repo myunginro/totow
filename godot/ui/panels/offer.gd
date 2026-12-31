@@ -410,7 +410,8 @@ static func _peace(g, v: VBoxContainer, p: PlayerState, q: PlayerState, t: Dicti
 				"chosen": claims > 0})
 		b.name = "claim"
 		row.add_child(b)
-		for kind in ["reparations", "honours"]:
+		var materials := ["reparations"] if g.m.rules.has_v65_rules() else ["reparations", "honours"]
+		for kind in materials:
 			var term := {"p": kind}
 			row.add_child(_term_button(g, peace, term, {"reparations": "Reparations\n6 Gold over 3 rounds", "honours":
 				"Honours\n2 points; needs two battles, once a game"}[kind]))

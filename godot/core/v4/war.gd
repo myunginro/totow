@@ -336,7 +336,7 @@ func new_army(pid: int, tid: String) -> Dictionary:
 	return a
 
 
-## Three specialties for a new general (or a veteran's second one). A person picks; a computer picks by its plan.
+## Appoint a new general, or choose a veteran specialty. Classic human seats can override the appointment.
 func offer_general(a: Dictionary, vet: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	# counted for each nation: an army's id in a plan is not its id at resolution, and the offer must be the same
@@ -359,7 +359,7 @@ func offer_general(a: Dictionary, vet: bool) -> void:
 	a["general"]["vet" if vet else "spec"] = pick
 	if not vet:
 		a["general"]["name"] = general_name(a["owner"], int(a["general"]["nth"]), pick)
-	if not p.is_cpu:
+	if not p.is_cpu and not rules.has_v65_rules():
 		p.pending.append({"kind": "general", "options": offer, "ctx": {"army": a["id"], "vet": vet}})
 
 

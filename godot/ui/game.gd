@@ -101,6 +101,10 @@ var right_w := 420.0              # width of the right-hand column, from the scr
 var pile_open := ""               # "Draw" or "Discard" while that pile is spread out
 var pile_view: Control            # the plate showing it
 var _pile_sig := ""
+const CAMPAIGN_RES_HELP := {"gold": "pays freight, deals, projects and upkeep.",
+	"Grain": "feeds your people and armies and supplies expeditions and settlements.",
+	"Luxuries": "pay for some projects, policies and dealings with the old powers."}
+
 var energy_seal: Control
 var operations_desk: OperationsDesk
 var hand_k := HAND_K
@@ -217,6 +221,9 @@ func _ready() -> void:
 		map2d.state = m.state
 		map2d.hex_size = min((vp.x - 20) / (1.7320508 * (m.state.W + 0.5)), (vp.y - 20) / (1.5 * m.state.H + 0.5))
 		map2d.region_clicked.connect(_on_region)
+		map2d.campaign = m.rules.has_v65_rules()
+		if map2d.campaign:
+			map2d.territory_clicked.connect(_on_region)
 		map2d.sea_clicked.connect(_on_sea)
 		add_child(map2d)
 	_build_march_plate()                # right above the map, so every panel draws over it
@@ -287,13 +294,12 @@ func _ready() -> void:
 	toggles.add_theme_constant_override("separation", 4)
 	add_child(toggles)
 	toggles.add_child(fog_btn)
-	var relief_btn := _icon_button("hexgrid", "Show the hex grid", func(): pass)
-	relief_btn.toggle_mode = true
-	relief_btn.toggled.connect(func(on: bool):
-		if map3d:
-			map3d.set_hex_grid(on))
-	toggles.add_child(relief_btn)
+	fog_btn.visible = map3d != null or map2d.campaign
 	if map3d:
+		var relief_btn := _icon_button("hexgrid", "Show the hex grid", func(): pass)
+		relief_btn.toggle_mode = true
+		relief_btn.toggled.connect(map3d.set_hex_grid)
+		toggles.add_child(relief_btn)
 		bird_btn = _icon_button("m_bird", "Look straight down (V)", func(): pass)
 		bird_btn.toggle_mode = true
 		bird_btn.focus_mode = Control.FOCUS_NONE
@@ -306,9 +312,13 @@ func _ready() -> void:
 		map3d.marks.relation = func(q: int) -> String:
 			return "" if q == me else ("m_war" if m.rules.at_war(me, q) else ("m_ally" if m.rules.dip.open_border(q, me) else ""))
 		toggles.add_child(bird_btn)
-		settle_marks = SettleMarks.new(map3d)
-		map3d.add_child(settle_marks)
-		yield_btn = _icon_button("land", "What the land gives (Y)\nGoods and troubles of every territory; from further off, of every region.", func(): pass)
+		if not m.rules.has_v65_rules():
+			settle_marks = SettleMarks.new(map3d)
+			map3d.add_child(settle_marks)
+		var yield_tip := "What the land gives (Y)\nGoods and troubles of every territory; from further off, of every region."
+		if m.rules.has_v65_rules():
+			yield_tip = "Current production (Y)\nVisible output and disruptions, by site or holding. Hover over a site for details."
+		yield_btn = _icon_button("land", yield_tip, func(): pass)
 		yield_btn.name = "Yields"
 		yield_btn.toggle_mode = true
 		yield_btn.focus_mode = Control.FOCUS_NONE
@@ -350,16 +360,15 @@ func _ready() -> void:
 	# ---- bottom corners: the draw pile and the energy seal (left), the discard pile and the orders seal (right)
 	draw_btn = _pile_button(Vector2(12, vp.y - PILE.y - 6), "Draw")
 	discard_btn = _pile_button(Vector2(vp.x - PILE.x - 12, vp.y - PILE.y - 6), "Discard")
-	energy_seal = Control.new()
-	energy_seal.size = Vector2(90, 90)
-	energy_seal.position = Vector2(12 + (PILE.x - 90) * 0.5, vp.y - PILE.y - 102).max(Vector2(4, 0))
-	if not m.rules.has_v65_rules():
-		energy_seal.draw.connect(_draw_energy)
-	else:
+	if m.rules.has_v65_rules():
 		operations_desk = OperationsDesk.new(self)
 		add_child(operations_desk)
-		energy_seal.hide()
-	add_child(energy_seal)
+	else:
+		energy_seal = Control.new()
+		energy_seal.size = Vector2(90, 90)
+		energy_seal.position = Vector2(12 + (PILE.x - 90) * 0.5, vp.y - PILE.y - 102).max(Vector2(4, 0))
+		energy_seal.draw.connect(_draw_energy)
+		add_child(energy_seal)
 	seal_btn = FM.button("End turn", _seal, "btn_red", 18)
 	seal_btn.position = Vector2(vp.x - 162, vp.y - PILE.y - 56)
 	seal_btn.size = Vector2(150, 44)
@@ -590,7 +599,7 @@ func _land_gives(tid: String) -> Dictionary:
 	var seen := 0
 	for i in map3d.mh.hexes_of.get(tid, []):
 		seen = maxi(seen, map3d.sight(map3d.mh.keys[i]))
-	if seen == 0:
+	if seen == 0 or (seen < 2 and m.rules.has_v65_rules()):
 		return {}
 	var marks: Array = Region._states(self, s.players[me], tid, seen == 2, _forecast).map(func(x): return x[0]).filter(func(x): return x != "fog")
 	if s.wonders.has(tid) and s.wonders[tid]["found"]:
@@ -600,7 +609,9 @@ func _land_gives(tid: String) -> Dictionary:
 	var region: String = s.T[tid]["h"]
 	if seen == 2 and m.rules.morale.of(region) <= 1:
 		marks.append("mood:%d" % m.rules.morale.of(region))
-	var goods: Dictionary = m.rules.dev.territory_output(tid) if seen == 2 else m.rules.dev.base_out(tid)      # out of sight: what the land is
+	var goods: Dictionary = m.rules.dev.territory_output(tid) if seen == 2 else m.rules.dev.base_out(tid)
+	if m.rules.has_v65_rules() and m.rules.owner_of(tid) == me and s.players[me].industry.any(func(report): return report["tid"] == tid):
+		marks.append("develop")
 	return {"goods": goods, "pic": LandMarks.emblem(s, tid), "marks": marks, "mine": m.rules.owner_of(tid) == me}
 
 
@@ -869,7 +880,7 @@ func _standing(p: PlayerState) -> void:
 func _rep_card(rep: int, tip: String) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	v.add_child(Bits.reputation(rep, "", Vector2(180, 14)))
+	v.add_child(Bits.reputation(rep, "", Vector2(180, 14), not m.rules.has_v65_rules()))
 	var l := FM.wrap(FM.label(tip, 14), 0)
 	l.custom_minimum_size.x = 300
 	v.add_child(l)
@@ -904,7 +915,8 @@ func _res_tip(key: String, p: PlayerState, led: Dictionary) -> String:
 			for source in p.vp_src:
 				t.append("    %s  %d" % [source, p.vp_src[source]])
 		_:
-			t.append("%s: %s" % [{"gold": "Gold"}.get(key, key), RES_HELP[key]])
+			var help: String = CAMPAIGN_RES_HELP.get(key, RES_HELP[key]) if m.rules.has_v65_rules() else RES_HELP[key]
+			t.append("%s: %s" % [{"gold": "Gold"}.get(key, key), help])
 			if key == "Grain":
 				var food: Dictionary = m.rules.ppl.food(p)
 				var next: Dictionary = m.rules.ppl.forecast(p)
@@ -1121,12 +1133,17 @@ func _group(c: String, name: String, label: String, icon: String, help: String, 
 			refresh()
 	return {"label": label, "help": help if why == "" else why, "cost": (open[0]["cost"] if not open.is_empty() else -1), "price": {}, "why": why, "act": act, "icon": icon}
 
-func _play_card(c: String, action: String, arg: Dictionary) -> void:
+func _play_card(c: String, action: String, arg: Dictionary, keep_site := false) -> void:
 	if c.begins_with("R:"):
 		_acted_on = c.substr(2)
 	_discard_flight(c)
+	var site := sel_territory
+	var region := sel_region
 	_deselect()
 	send({"type": "play", "card": c, "action": action, "arg": arg})
+	if keep_site:
+		sel_region = region
+		sel_territory = site
 	refresh()
 
 ## The top level of what p can do with card c: what the drag boxes and the side panel first show.
@@ -1499,7 +1516,9 @@ func _price_words(price: Dictionary, project: bool) -> Array:
 	if project:
 		now.erase("works")
 	var out: Array = [] if _price(now) == "" else [_price(now)]
-	if project:
+	if project and m.rules.has_v65_rules():
+		out.append("%d Works from spare labour" % total)
+	elif project:
 		var p: PlayerState = m.state.players[me]
 		var rate := int(m.rules.ledger(p).get("works", {}).get("sure", 0))
 		if rate < total:
@@ -1589,6 +1608,8 @@ func show_place(tid: String) -> void:
 func _picked_territory(region: String, under: String) -> void:
 	var allowed: Callable = picking["allowed"]
 	var tid := under
+	if map2d != null and map2d.campaign and tid != "" and not allowed.call(tid):
+		return
 	if not m.state.T.has(tid) or m.state.T[tid]["h"] != region or not allowed.call(tid):
 		tid = ""
 		var tids: Array = m.state.regions.get(region, {}).get("terr", {}).keys()
@@ -1897,7 +1918,8 @@ func _refresh_context(p: PlayerState) -> void:
 	elif not sel_army.is_empty():
 		_army_view(p, sel_army)
 	elif sel_region != "" and m.state.regions.has(sel_region):
-		_homestead_row(p)
+		if not m.rules.has_v65_rules():
+			_homestead_row(p)
 		_region_view(sel_region)
 	else:
 		ctx_panel.visible = false
@@ -1909,8 +1931,8 @@ func _refresh_context(p: PlayerState) -> void:
 func _refresh_piles(p: PlayerState) -> void:
 	draw_btn.queue_redraw()
 	discard_btn.queue_redraw()
-	energy_seal.queue_redraw()
-	if not m.rules.has_v65_rules():
+	if energy_seal != null:
+		energy_seal.queue_redraw()
 		energy_seal.tooltip_text = _res_tip("energy", p, {})
 	draw_btn.tooltip_text = "Draw pile: %d cards" % p.deck.size()
 	discard_btn.tooltip_text = "Discard pile: %d cards" % p.discard.size()
@@ -2014,11 +2036,13 @@ func _refresh_yields() -> void:
 func _refresh_map(p: PlayerState) -> void:
 	_refresh_yields()
 	var targets := {}
+	var site_targets := {}
 	var seas := {}
 	if not picking.is_empty():
 		for tid in m.state.T:
 			if (map2d or picking["tids"].is_empty()) and picking["allowed"].call(tid):
 				targets[m.state.T[tid]["h"]] = true
+				site_targets[tid] = true
 	# a chosen land card lights up its region
 	var lit := picked.substr(2) if picked.begins_with("R:") else sel_region
 	_refresh_march(p)
@@ -2030,6 +2054,10 @@ func _refresh_map(p: PlayerState) -> void:
 				seas[z] = true
 	if map2d:
 		map2d.state = m.state
+		if map2d.campaign:
+			map2d.show_fog(me, fog_on and not m.state.over)
+			map2d.site_targets = site_targets
+			map2d.selected_site = sel_territory
 		map2d.targets = targets
 		map2d.attack_targets = {}
 		map2d.sea_targets = seas
@@ -2133,17 +2161,20 @@ func _shown_region() -> String:
 func _unexplored(hit: Vector2i) -> bool:
 	return map3d != null and map3d.mh != null and map3d.viewer >= 0 and hit != Terrain.NO_HEX and map3d.sight(hit) == 0
 
-func _on_region(n: String) -> void:
+func _on_region(n: String, flat_site := "") -> void:
 	var hit := _click_hex
 	_click_hex = Terrain.NO_HEX
 	# what is under the pointer: an army piece of yours, or ground
 	var mine: Dictionary = {}
 	var piece := false
-	var territory := ""
+	var territory := flat_site
 	if map3d and map3d.mh != null:
-		var i: int = map3d.mh.index_at(map3d._last_hit)
-		if i >= 0:
-			territory = map3d.mh.tid[i]
+		if m.rules.has_v65_rules() and hit != Terrain.NO_HEX:
+			territory = _tid_at(hit)
+		else:
+			var i: int = map3d.mh.index_at(map3d._last_hit)
+			if i >= 0:
+				territory = map3d.mh.tid[i]
 	if plans_pop.peeking():      # only looking; a place on offer takes the plan there
 		plans_pop.map_pick(_tid_at(hit) if hit != Terrain.NO_HEX else territory)
 		return
@@ -2167,7 +2198,7 @@ func _on_region(n: String) -> void:
 			piece = true
 	else:
 		for a in m.rules.war.armies_of(me):
-			if a["reg"] == n:
+			if a["reg"] == n and (flat_site == "" or a.get("ter", "") == flat_site):
 				mine = a
 				piece = true
 				break
@@ -2191,13 +2222,13 @@ func _on_region(n: String) -> void:
 		n = mine["reg"]
 		territory = mine.get("ter", territory)
 	sel_region = n
-	# free land beside ours is taken at the first click, for its homesteader mark
-	sel_territory = territory if inside or piece or _frontier_has(territory) else ""
+	# Campaign opens the site directly. Classic uses a second click inside most regions.
+	sel_territory = territory if m.rules.has_v65_rules() or inside or piece or _frontier_has(territory) else ""
 	sel_army = mine if piece else {}
 	refresh()
 
 func _frontier_has(tid: String) -> bool:
-	return tid != "" and _my_turn() and m.rules.settle.frontier(m.state.players[me]).has(tid)
+	return not m.rules.has_v65_rules() and tid != "" and _my_turn() and m.rules.settle.frontier(m.state.players[me]).has(tid)
 
 ## On free land beside ours: send the homesteaders there first, or take the mark back.
 func _homestead_row(p: PlayerState) -> void:
@@ -3149,7 +3180,10 @@ func _region_view(rn: String, headed := true) -> void:
 	if headed:       # its header holds the close button
 		ctx_top.visible = false
 		army_tabs.fill(rn)
-	Region.view(self, army_box, rn, headed)
+	if m.rules.has_v65_rules():
+		Region.campaign_view(self, army_box, rn)
+	else:
+		Region.view(self, army_box, rn, headed)
 
 ## Why a button that asks the host is shut for now, or "".
 func host_busy(kinds: Array) -> String:

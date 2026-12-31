@@ -28,7 +28,7 @@ func _initialize() -> void:
 	check(rules.replay(order), "survey resolves from the plan")
 	var reward: String = p.surveys[tid]["card"]
 	check(p.works == 0 and p.stock["Grain"] == 0 and not (reward.is_empty()), "survey pays in Works and food and reports a lead")
-	p.pending.clear()  # the opening general choice is covered by the campaign fixture
+	p.pending.clear()  # Keep this fixture focused on survey orders.
 	rules.disp.offer(p)
 	var options: Array = p.pending[0]["options"]
 	var chosen := options.find_custom(func(o): return o.get("card", "") == reward)

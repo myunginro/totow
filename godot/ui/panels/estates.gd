@@ -104,7 +104,8 @@ static func _estate(g, p: PlayerState, e: Dictionary, most: int) -> Control:
 		prizes.add_theme_constant_override("h_separation", 3)
 		prizes.add_theme_constant_override("v_separation", 3)
 		prizes.custom_minimum_size.y = 36
-		for r in node["rewards"]:
+		var rewards: Array = est.rewards(p, name, node) if g.m.rules.has_v65_rules() else node["rewards"]
+		for r in rewards:
 			prizes.add_child(_reward(g, r))
 		v.add_child(prizes)
 

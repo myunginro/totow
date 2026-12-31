@@ -512,6 +512,8 @@ func _check_peace(peace: Array, giver: PlayerState, taker: PlayerState) -> Strin
 				if x.has("good") and not _t()["goods"].has(x["good"]):
 					return "Name a good"
 			"honours":
+				if rules.has_v65_rules():
+					return "Honours are unavailable in this campaign."
 				if int(s.wars[_war_key(giver.pid, taker.pid)]["battles"]) < int(_t()["honours_battles"]):
 					return "Honours need two battles in this war"
 				if int(s.stats.get("honours|%d" % giver.pid, 0)) > 0:

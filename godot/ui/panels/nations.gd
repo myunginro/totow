@@ -179,7 +179,7 @@ static func _head(g, v: VBoxContainer, p: PlayerState, q: PlayerState) -> void:
 static func _gauge(g, q: PlayerState) -> Control:
 	var gauge := Gauge.new()
 	gauge.n = q.reputation
-	gauge.tint = FM.RED if g.m.rules.dip.hated(q.pid) else (FM.GOLD if q.reputation >= 7 else FM.SLATE)
+	gauge.tint = Bits.rep_tint(q.reputation, not g.m.rules.has_v65_rules())
 	gauge.custom_minimum_size = Vector2(130, 14)
 	gauge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var said := "Reputation\n%d of 10" % q.reputation

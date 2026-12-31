@@ -5,11 +5,36 @@ extends Node2D
 const Names := preload("res://ui/names.gd")
 
 signal region_clicked(name: String)
+signal territory_clicked(region: String, territory: String)
 signal sea_clicked(name: String)
 
 const SQ3 := 1.7320508
 var hex_size := 30.0
 var state: GameState
+var campaign := false
+var seat := 0
+var fog := PackedByteArray()
+var land_sight := {}
+var site_targets := {}
+var selected_site := ""
+
+func show_fog(pid: int, enabled: bool) -> void:
+	seat = pid
+	fog = state.mhex.fog(state, pid) if enabled and state.mhex != null else PackedByteArray()
+	land_sight.clear()
+	if not fog.is_empty():
+		for tid in state.mhex.hexes_of:
+			var level := 0
+			for i in state.mhex.hexes_of[tid]:
+				level = maxi(level, fog[i])
+			land_sight[tid] = level
+
+func sight_of(tid: String) -> int:
+	return 2 if fog.is_empty() else land_sight.get(tid, 0)
+
+func sea_visible(sea: String, level: int) -> bool:
+	return fog.is_empty() or state.mhex.sea_of.get(sea, []).any(func(i): return fog[i] >= level)
+
 var selected := ""
 var targets: Dictionary = {}      # region -> true (highlighted legal targets)
 var attack_targets: Dictionary = {}
@@ -49,8 +74,11 @@ func _draw() -> void:
 		return
 	for sz in state.seas:
 		var sea: Dictionary = state.seas[sz]
+		var sea_tint := SEA_FAR if sea["far"] else SEA
+		if not sea_visible(sz, 1):
+			sea_tint = Color("#b4b9b7")
 		for cell in sea["cells"]:
-			draw_colored_polygon(hex_points(center(cell), hex_size), SEA_FAR if sea["far"] else SEA)
+			draw_colored_polygon(hex_points(center(cell), hex_size), sea_tint)
 	if not state.T.is_empty():
 		_draw_territories()
 	for n in state.region_names:
@@ -60,7 +88,8 @@ func _draw() -> void:
 			if targets.has(n) or n == selected or attack_targets.has(n):
 				var colr: Color = Color.WHITE if n == selected else (Color("#ff4a3d") if attack_targets.has(n) else Color("#ffe27a"))
 				for t in r["terr"]:
-					draw_polyline(_closed(wedge(t, hex_size - 3.0)), colr, 2.5)
+					if sight_of(t) > 0 and not (campaign and (selected_site != "" or n != selected)):
+						draw_polyline(_closed(wedge(t, hex_size - 3.0)), colr, 2.5)
 			continue
 		var col: Color = NEUTRAL.get(r["kind"], Color.GRAY)
 		if r["owner"] >= 0:
@@ -84,9 +113,15 @@ func _draw() -> void:
 		draw_arc(sea_pos(sz), hex_size * 0.6, 0, TAU, 24, Color("#7fd3ff"), 2.5)
 	for n in attack_targets:
 		draw_polyline(_closed(hex_points(center(state.regions[n]["cell"]), hex_size - 3.0)), Color("#ff4a3d"), 3.5)
+	for t in site_targets:
+		draw_polyline(_closed(wedge(t, hex_size - 3.0)), Color("#ffe27a"), 3.0)
+	if selected_site != "" and sight_of(selected_site) > 0:
+		draw_polyline(_closed(wedge(selected_site, hex_size - 3.0)), Color.WHITE, 3.0)
 	# armies: a disc in the owner's colour with the unit count
 	for a in state.armies:
 		if a["units"].is_empty():
+			continue
+		if not fog.is_empty() and a["owner"] != seat and not state.mhex.footprint(a).any(func(k): return fog[state.mhex.index[k]] == 2):
 			continue
 		var c := center(state.regions[a["reg"]]["cell"]) + Vector2(hex_size * 0.42, -hex_size * 0.42)
 		if state.T.has(a.get("ter", "")):
@@ -98,7 +133,7 @@ func _draw() -> void:
 	# fleets: a hull shape in the sea zone
 	var stack := {}
 	for f in state.fleets:
-		if f["ships"].is_empty():
+		if f["ships"].is_empty() or (f["owner"] != seat and not sea_visible(f["sea"], 2)):
 			continue
 		var k: int = stack.get(f["sea"], 0)
 		stack[f["sea"]] = k + 1
@@ -109,9 +144,11 @@ func _draw() -> void:
 		draw_line(c2 + Vector2(0, -2), c2 + Vector2(0, -14), Color.WHITE, 1.5)
 		draw_colored_polygon(PackedVector2Array([c2 + Vector2(1, -13), c2 + Vector2(9, -5), c2 + Vector2(1, -5)]), Color.WHITE if f["owner"] >= 0 else Color("#111"))
 		draw_string(font, c2 + Vector2(-10, 18), str(f["ships"].size()), HORIZONTAL_ALIGNMENT_CENTER, 20, 10, Color.WHITE)
-		if f["sea"] == selected_sea and f["owner"] == 0:
+		if f["sea"] == selected_sea and f["owner"] == seat:
 			draw_arc(c2, 16, 0, TAU, 20, Color.WHITE, 2.0)
 	for v in state.voyages:
+		if not fog.is_empty() and v["pid"] != seat:
+			continue
 		var a := center(state.regions[v["from"]]["cell"])
 		var b := center(state.regions[v["target"]]["cell"])
 		draw_dashed_line(a, b, state.players[v["pid"]].color.lightened(0.4), 2.0, 8.0)
@@ -185,23 +222,30 @@ func _draw_territories() -> void:
 				elif h["kind"] == "gp":
 					col = col.lerp(Color("#5e5a57"), 0.5)
 			var poly := wedge(tid)
+			var visibility := sight_of(tid)
+			if visibility == 0 and state.T.has(tid):
+				col = Color("#c6c2b4")
+			elif visibility == 1:
+				col = col.lerp(Color("#d4d0c5"), 0.6)
 			draw_colored_polygon(poly, col)
-			if state.TT.get(tid, "") == "mountains":
+			if visibility > 0 and state.TT.get(tid, "") == "mountains":
 				var wc := wedge_center(tid)
 				draw_colored_polygon(PackedVector2Array([wc + Vector2(-5, 4), wc + Vector2(0, -5), wc + Vector2(5, 4)]), Color("#4a4440"))
 			draw_polyline(_closed(poly), Color(0, 0, 0, 0.18), 1.0)
 		var c := center(state.regions[geo]["cell"])
 		draw_polyline(_closed(hex_points(c, hex_size)), Color(0.15, 0.12, 0.1, 0.9), 1.6)
+		if not range(k).any(func(j): return sight_of("%s#%d" % [geo, j]) > 0):
+			continue
 		var r0: Dictionary = state.regions[geo]
 		var label: String = Names.place(geo).substr(0, 8) if r0["kind"] != "capital" else "★"
 		draw_string(font, c + Vector2(-hex_size * 0.8, 4), label, HORIZONTAL_ALIGNMENT_CENTER, hex_size * 1.6, 9, Color(0, 0, 0, 0.8))
 	# rivers and passes lie on hex sides between regions
 	for e in state.rivers:
-		var seg := _shared_side(e)
+		var seg := _shared_side(e) if Array(e.split("|")).all(func(t): return sight_of(t) > 0) else []
 		if not seg.is_empty():
 			draw_line(seg[0], seg[1], RIVER, max(2.0, hex_size * 0.16))
 	for e in state.passes:
-		if state.blocked.has(e):
+		if state.blocked.has(e) or Array(e.split("|")).any(func(t): return sight_of(t) == 0):
 			continue
 		var seg2 := _shared_side(e)
 		if not seg2.is_empty():
@@ -246,30 +290,36 @@ func sea_pos(sz: String) -> Vector2:
 func sea_at(pos: Vector2) -> String:
 	for sz in state.seas:
 		for c in state.seas[sz]["cells"]:
-			if center(c).distance_squared_to(pos) < hex_size * hex_size * 0.8:
+			if center(c).distance_squared_to(pos) < hex_size * hex_size * 0.8 and sea_visible(sz, 1):
 				return sz
 	return ""
 
 
-func region_at(pos: Vector2) -> String:
+func territory_at(pos: Vector2) -> String:
 	var best := ""
 	var bd := hex_size * hex_size
+	for geo in state.orig_size:
+		if not state.regions.has(geo):
+			continue
+		var distance := center(state.regions[geo]["cell"]).distance_squared_to(pos)
+		if distance < bd:
+			bd = distance
+			best = geo
+	if best == "":
+		return ""
+	var c := center(state.regions[best]["cell"])
+	var ang := fposmod(-rad_to_deg((pos - c).angle()), 360.0)
+	var side := int(fposmod(ang + 30.0, 360.0) / 60.0) % 6
+	var tid := "%s#%d" % [best, Territories.SIDES[int(state.orig_size[best])][side]]
+	return tid if state.T.has(tid) and (sight_of(tid) > 0 or site_targets.has(tid)) else ""
+
+
+func region_at(pos: Vector2) -> String:
 	if not state.T.is_empty():
-		# the territory under the point, then the holding it belongs to
-		for geo in state.orig_size:
-			if not state.regions.has(geo):
-				continue
-			var d0 := center(state.regions[geo]["cell"]).distance_squared_to(pos)
-			if d0 < bd:
-				bd = d0
-				best = geo
-		if best == "":
-			return ""
-		var c := center(state.regions[best]["cell"])
-		var ang := fposmod(-rad_to_deg((pos - c).angle()), 360.0)
-		var dd := int(fposmod(ang + 30.0, 360.0) / 60.0) % 6
-		var tid := "%s#%d" % [best, Territories.SIDES[int(state.orig_size[best])][dd]]
-		return state.T[tid]["h"] if state.T.has(tid) else ""
+		var tid := territory_at(pos)
+		return state.T[tid]["h"] if tid != "" else ""
+	var best := ""
+	var bd := hex_size * hex_size
 	for n in state.region_names:
 		var d := center(state.regions[n]["cell"]).distance_squared_to(pos)
 		if d < bd:
@@ -280,7 +330,13 @@ func region_at(pos: Vector2) -> String:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-		var n := region_at(to_local(ev.position))
+		var at := to_local(ev.position)
+		if campaign:
+			var tid := territory_at(at)
+			if tid != "":
+				territory_clicked.emit(state.T[tid]["h"], tid)
+				return
+		var n := region_at(at)
 		if n != "":
 			region_clicked.emit(n)
 			return

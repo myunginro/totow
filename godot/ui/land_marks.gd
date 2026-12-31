@@ -30,6 +30,32 @@ static func goods_of(s, tid: String) -> Dictionary:
 	return s.land_out.get(tid, {})
 
 
+## Current output excludes powered production, which is reported separately at the last Upkeep.
+static func output_line(goods: Dictionary, seen: bool) -> String:
+	if not seen:
+		return "Out of sight. Production unknown."
+	return "No current local output." if goods.is_empty() else "Local output at Upkeep · " + words(goods)
+
+
+static func operations(rules, pid: int, tid: String, seen: bool) -> Array[String]:
+	var result: Array[String] = []
+	var p: PlayerState = rules.s.players[pid]
+	if seen and rules.owner_of(tid) == pid:
+		for report in p.industry:
+			if report["tid"] != tid:
+				continue
+			var line := "Last Upkeep · %s made %d Works" % [report["name"], report["works"]]
+			if not report["used"].is_empty():
+				line += " using " + words(report["used"])
+			if report["reason"] != "":
+				line += " · " + report["reason"]
+			result.append(line)
+	var survey: Dictionary = p.surveys.get(tid, {})
+	if not survey.is_empty():
+		result.append("Surveyed in round %d" % int(survey["round"]))
+	return result
+
+
 ## The icon of the good the land gives most of.
 static func main_icon(s, tid: String) -> String:
 	var out := goods_of(s, tid)

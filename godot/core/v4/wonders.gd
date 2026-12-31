@@ -193,8 +193,10 @@ func effect_in(pid: int, geo: String, key: String) -> int:
 
 ## Hand a nation a relic nobody holds yet; "" when none are left.
 func grant_relic(p: PlayerState) -> String:
+	var relics: Dictionary = Content.table("RELICS4")
 	var fed: bool = p.relics.any(func(n): return _energy_relic(n))
-	var pool: Array = Content.table("RELICS4").keys().filter(func(n): return not s.players.any(func(x): return x.relics.has(n)) \
+	var pool: Array = relics.keys().filter(func(n): return not s.players.any(func(x): return x.relics.has(n)) \
+		and (not rules.has_v65_rules() or (not relics[n]["effect"].is_empty() and not _energy_relic(n) and not relics[n]["effect"].has("retain_hand"))) \
 		and not (fed and _energy_relic(n)))
 	if pool.is_empty():
 		return ""

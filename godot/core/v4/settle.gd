@@ -239,6 +239,8 @@ func _see(p: PlayerState, hexes: Array) -> void:
 ## The homesteaders the next Upkeep would send, as things stand: {"n": parties, "tids": where they go}.
 func parties(p: PlayerState) -> Dictionary:
 	var out := {"n": 0, "tids": []}
+	if rules.has_v65_rules():
+		return out
 	var tids := _frontier(p)
 	if tids.is_empty():
 		return out
@@ -259,6 +261,8 @@ func parties(p: PlayerState) -> Dictionary:
 
 ## At Upkeep, after the meals: every nation's parties set out at once.
 func homestead() -> void:
+	if rules.has_v65_rules():
+		return
 	var sent: Array = []
 	for p in s.players:
 		if s.owned(p.pid).is_empty():

@@ -28,6 +28,27 @@ var _was_at := Vector2(-1, -1)
 var _hushed: Control = null      # clicked: quiet until the pointer goes elsewhere
 
 
+const CAMPAIGN_MEANINGS := {
+	"gold": ["Gold", "Pays freight, deals, projects and upkeep."],
+	"grain": ["Grain", "Feeds people and armies and supplies expeditions and settlements."],
+	"lux": ["Luxuries", "Used in projects, policies and dealings with the old powers."],
+	"energy": [],
+	"honours": [],
+	"levy": [],
+	"vp": ["National standing", "Current national power and lasting accomplishments. Highest standing at the end wins."],
+	"score": ["National standing", "Industry, Prosperity, Commerce, Sovereignty and Legacy."],
+	"reputation": ["Reputation", "Affects diplomacy and charter income. Below 4, rivals can attack without a reputation penalty."],
+	"restless": ["Restless", "Production has stopped here. Resolve its Disorder to calm the site."],
+	"muster": ["Recruit", "Raise units using a Regimental Commission or an emergency levy at the capital."],
+	"expand": ["Settlement", "Use a Settlement Charter to fund settlement beside a holding."],
+	"develop": ["Construction", "Build at a suitable site using an order from your hand."],
+	"caravan": ["Freight", "Open a route with a Freight Charter. Deliveries between nations depend on goods, demand and capacity."],
+	"voyage": [],
+	"route": ["Trade routes", "Markets, Harbours and port policy can expand your route network."],
+	"land": ["Territory", "Ground that can support residents, local production and construction."],
+}
+
+
 func _ready() -> void:
 	name = "Tips"
 	layer = 120
@@ -35,6 +56,8 @@ func _ready() -> void:
 
 
 static func means(icon: String) -> Array:
+	if App.match_ != null and App.match_.rules.has_v65_rules() and CAMPAIGN_MEANINGS.has(icon):
+		return CAMPAIGN_MEANINGS[icon]
 	if _means.is_empty():
 		_means = JSON.parse_string(FileAccess.get_file_as_string("res://data/v4/icon_tips.json"))["ICON_TIPS"]
 	return _means.get(icon, [])

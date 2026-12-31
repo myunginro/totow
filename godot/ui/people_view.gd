@@ -83,6 +83,8 @@ static func state_of(rules, tid: String, d: Dictionary) -> Dictionary:
 	var upkeep: Dictionary = data.get("upkeep", {})
 	if d.get("cold", false):
 		return {"text": "idle: no %s" % lacking(rules, rules.owner_of(tid), upkeep), "bad": true}
+	if d.get("commissioning", false):
+		return {"text": "commissions at the next Upkeep", "bad": false}
 	if int(d.get("from", 0)) > s.turn:
 		return {"text": "starts next round", "bad": false}
 	var needs: String = " · needs %s each round" % Words.goods(upkeep) if not upkeep.is_empty() else ""

@@ -333,9 +333,10 @@ static func draw_mood(on: CanvasItem, box: Rect2, step: int, a := 1.0) -> void:
 
 
 ## The reputation gauge, 0 to 10: red when hated, gold when it scores.
-static func reputation(rep: int, tip := "", size := Vector2(52, 9)) -> Control:
+static func reputation(rep: int, tip := "", size := Vector2(52, 9), scoring := true) -> Control:
 	var g := Gauge.new()
 	g.value = rep
+	g.scoring = scoring
 	g.custom_minimum_size = size
 	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -344,21 +345,22 @@ static func reputation(rep: int, tip := "", size := Vector2(52, 9)) -> Control:
 	return g
 
 
-static func rep_tint(rep: int) -> Color:
+static func rep_tint(rep: int, scoring := true) -> Color:
 	var scores := 99
 	for step in Content.table("V4")["score"]["reputation"]:
 		scores = mini(scores, int(step[0]))
 	if rep <= int(Content.table("DIPLOMACY")["hated"]):
 		return FM.RED
-	return FM.GOLD if rep >= scores else FM.SLATE
+	return FM.GOLD if scoring and rep >= scores else FM.SLATE
 
 
 class Gauge extends Control:
 	var value := 5
+	var scoring := true
 
 	func _draw() -> void:
 		var w := size.x / 10.0
-		var tint: Color = load("res://ui/bits.gd").rep_tint(value)
+		var tint: Color = load("res://ui/bits.gd").rep_tint(value, scoring)
 		for i in 10:
 			var cell := Rect2(i * w, 0, w - 1.0, size.y)
 			draw_rect(cell, tint if i < value else FM.SHADE)

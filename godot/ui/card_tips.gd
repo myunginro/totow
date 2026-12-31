@@ -9,6 +9,18 @@ const MOST := 4
 const MARKS := {"spent": "Spent", "keep": "Keep", "fleeting": "Fleeting", "levy": "Levy", "muster": "Muster",
 	"expand": "Expand", "develop": "Develop", "any": "Two actions"}
 
+
+const CAMPAIGN_HIDDEN := ["Energy", "Develop", "Levy", "Voyage", "Yields", "Two actions", "Mercenary", "Operation"]
+const CAMPAIGN_TERMS := {
+	"Restless": "Production has stopped here. Resolving its Disorder can calm the site.",
+	"Debt Due": "Pressure from unpaid upkeep. While held, it takes 1 Gold a round.",
+	"Relic": "An artefact that can give the nation an enduring benefit.",
+	"Wonder": "An ancient site. Securing a restored Wonder at Upkeep earns a Legacy.",
+	"Expand": "Settle eligible land with a paid Settlement Charter.",
+	"Trade route": "A freight line with finite capacity. Shipments depend on production, demand and access.",
+	"Reputation": "Standing with other nations on a scale of 0 to 10. It affects diplomatic costs and charter income.",
+}
+
 static var _words: Array = []        # [{word, icon, text, re: RegEx}], the most particular first
 
 
@@ -37,9 +49,16 @@ static func build(card: FMCard, said := "") -> Control:
 		boxes.append(_box("Locked land", "locked", "Part of this region, but not yours.", FM.INK))
 	for n in card.get_meta("notes", []):
 		boxes.append(_box(n[0], "", n[1], FM.INK))
+	var campaign := card.family != ""
 	var said_already: Array = []
 	for m in card.marks:        # what its corner signs mean
 		var word: String = MARKS.get(m, "")
+		if campaign and m == "spent":
+			var text := "Pays goods up front and takes spare Works to finish. This copy stays with the project until it completes." if card.family == "Program" else (
+				"Enacts a lasting policy and leaves the deck." if card.family == "Policy" else "Leaves your deck once used.")
+			boxes.append(_box(card.family, m, text, FM.INK))
+			said_already.append(word)
+			continue
 		for k in words():
 			if k["word"] == word and boxes.size() < MOST:
 				boxes.append(_box(k["word"], k["icon"], k["text"], FM.INK))
@@ -47,9 +66,10 @@ static func build(card: FMCard, said := "") -> Control:
 	for k in terms(card.body_text):
 		if boxes.size() >= MOST:
 			break
-		if said_already.has(k["word"]):
+		if said_already.has(k["word"]) or (campaign and CAMPAIGN_HIDDEN.has(k["word"])):
 			continue
-		boxes.append(_box(k["word"], k["icon"], k["text"], FM.INK))
+		var definition: String = CAMPAIGN_TERMS.get(k["word"], k["text"]) if campaign else k["text"]
+		boxes.append(_box(k["word"], k["icon"], definition, FM.INK))
 	if boxes.is_empty():
 		return null
 	var v := VBoxContainer.new()

@@ -4,6 +4,7 @@ extends RefCounted
 
 const Words := preload("res://ui/panels/words.gd")
 const PeopleView := preload("res://ui/people_view.gd")
+const Standing := preload("res://core/v65/standing.gd")
 const Alerts := preload("res://ui/alerts.gd")
 const Bits := preload("res://ui/bits.gd")
 const LandMarks := preload("res://ui/land_marks.gd")
@@ -23,7 +24,8 @@ static func fill(g, box: Control, p: PlayerState) -> void:
 	var cols: Array = g._columns(box, [1.75, 1.0])
 	cols[0].get_parent().add_theme_constant_override("separation", 14)
 	_ledger(g, cols[0], p)
-	_exchange(g, cols[0], p)
+	if not g.m.rules.has_v65_rules():
+		_exchange(g, cols[0], p)
 	_projects(g, cols[1], p)
 	_workshops(g, cols[1], p)
 	if g.m.rules.has_v65_rules():
@@ -207,12 +209,20 @@ static func _people(g, table: GridContainer, p: PlayerState) -> void:
 	table.add_child(Control.new())
 	var feed := Bits.chip([FM.icon_rect("grain", 22), Bits.figure_text("%+d" % food["spare"] if food["spare"] != 0 else "0", 14, FM.RED if food["spare"] < 0 else FM.INK)],
 		"Grain: %d made. People need %d, armies %d. %d spare." % [food["harvest"], food["people"], food["armies"], food["spare"]])
+	var row := FM.row([feed], 4)
+	if rules.has_v65_rules():
+		table.add_child(row)
+		var residents := float(Standing.metrics(rules, p)["Prosperity"])
+		table.add_child(_cell(Bits.figure_text("%.1f" % residents, 15),
+			"Effective residents for Prosperity after food, morale and security."))
+		return
 	var going: Dictionary = rules.settle.parties(p)
 	var sent := Bits.chip([FM.icon_rect("caravan", 22), Bits.figure_text(str(going["n"]), 14, FM.INK if going["n"] > 0 else FM.INK_SOFT)],
 		"Homesteaders at the next Upkeep: %d%s. %d Grain each." % [going["n"], "" if going["n"] == 0 else ", to " + " and ".join(going["tids"].map(g._tname)),
 			int(rules.q["homestead"]["grain"])])
 	sent.name = "Homesteaders"
-	table.add_child(FM.row([feed, sent], 4))
+	row.add_child(sent)
+	table.add_child(row)
 	var points := FM.row([FM.icon_rect("vp", 22), Bits.figure_text(str(counted / per), 15), FM.meter(counted % per, per, FM.GOLD, Vector2(60, 11))], 4)
 	table.add_child(_cell(points, "Prosperity: %d point%s. %d more %s for the next." % [counted / per, "" if counted / per == 1 else "s",
 		per - counted % per, "person" if per - counted % per == 1 else "people"]))
@@ -372,6 +382,8 @@ static func _route(g, p: PlayerState, r: Dictionary) -> Control:
 			line.add_child(FM.icon_rect("war", 24))
 		var head: String = "On the road, arrives in %d" % r["left"] if r["state"] == "journey" else "Standing, %d rounds left" % r["left"]
 		var terms := _cargo(r) if physical else "%d Gold a round" % r["pay"]
+		if g.m.rules.has_v65_rules() and not physical:
+			terms += " in charter income"
 		tip += "\n%s%s · %s · %s" % [head, " · cut off" if r["cut"] else "", terms, near if near != "" else "clear"]
 	Bits.still(line, tip)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL

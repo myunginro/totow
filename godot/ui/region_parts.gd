@@ -60,6 +60,8 @@ static func parts_of(rules: Rules, pid: int, rn: String, fog_on := true) -> Dict
 			e["said"] = "Held by %s." % Names.kingdom(npc)
 		else:
 			e["said"] = "Unowned. Expand from a region beside it to claim it."
+			if rules.has_v65_rules():
+				e["said"] = "Unowned. Survey it or fund settlement from a neighbouring holding."
 		out["others"].append(e)
 	out["others"].append_array(unknown)
 	return out

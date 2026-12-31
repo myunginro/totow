@@ -149,7 +149,7 @@ func _rebuild_seats() -> void:
 		var diff := UIKit.option(["Easy", "Normal", "Hard"], DIFFS.find(c["difficulty"]), func(k): c["difficulty"] = DIFFS[k])
 		var civ := UIKit.option(["Random nation"] + nations, 0 if c["civ"] == "" else nations.find(c["civ"]) + 1, func(k): c["civ"] = "" if k == 0 else nations[k - 1])
 		var foci := ["build", "explore", "trade", "war"]
-		var focus := UIKit.option(["Random plan", "Build", "Explore", "Trade", "War"], 0 if c["focus"] == "" else foci.find(c["focus"]) + 1, func(k): c["focus"] = "" if k == 0 else foci[k - 1])
+		var focus := UIKit.option(["Random focus" if App.edition == GameEdition.V65 else "Random plan", "Build", "Explore", "Trade", "War"], 0 if c["focus"] == "" else foci.find(c["focus"]) + 1, func(k): c["focus"] = "" if k == 0 else foci[k - 1])
 		var sw := ColorRect.new()
 		sw.color = GameState.NATION_COLORS[i]
 		sw.custom_minimum_size = Vector2(22, 22)

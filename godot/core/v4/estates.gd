@@ -229,7 +229,7 @@ func _complete(p: PlayerState, e: String, node: Dictionary) -> void:
 	p.objectives[e] = {"id": "", "progress": 0}
 	s.emit("estate", {"pid": p.pid, "private": true, "text": "%s: objective met for the %s (%s)" % [p.civ, e, node["text"]]})
 	rise(p, e, "goal")
-	var options := _offers(p, e, node)
+	var options := rewards(p, e, node)
 	if p.is_cpu:
 		_take(p, e, _cpu_pick(options))
 	else:
@@ -238,7 +238,7 @@ func _complete(p: PlayerState, e: String, node: Dictionary) -> void:
 
 # ------------------------------------------------------------------ rewards
 ## The node's three rewards, one made uncommon at Loyal and one rare at Devoted.
-func _offers(p: PlayerState, e: String, node: Dictionary) -> Array:
+func rewards(p: PlayerState, e: String, node: Dictionary) -> Array:
 	var out: Array = node["rewards"].duplicate(true)
 	if p.favour[e] >= 4:
 		out[2] = _swap(out[2], data(e)["uncommon"])

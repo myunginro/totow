@@ -28,6 +28,9 @@ static func gather(rules, p: PlayerState, log: Array = []) -> Array:
 		# news
 		_news,
 	]
+	if rules.has_v65_rules():
+		for check in [_works_lost, _energy_left, _no_orders]:
+			checks.erase(check)
 	var c := {"rules": rules, "s": s, "p": p, "log": log if not log.is_empty() else Array(s.log_lines)}
 	for check in checks:
 		check.call(c, out)
@@ -90,7 +93,9 @@ static func _hunger(c: Dictionary, out: Array) -> void:
 	var short: int = _meals(c)["people_short"]
 	if short > 0:
 		_add(out, "hunger", "urgent", "grain", "People will go hungry",
-			"%d Grain short at the next Upkeep: people will leave.\nLevy farmland, trade for Grain or take it from a deal." % short,
+			"%d Grain short at the next Upkeep: people will leave.\n%s" % [short,
+				"Check the Ledger and ask another nation for Grain." if c["rules"].has_v65_rules() else
+				"Levy farmland, trade for Grain or take it from a deal."],
 			_menu("Goods"), 1, short)
 
 
@@ -293,6 +298,16 @@ static var _seen := {}      # the last look, until something moves
 static func _rival_winning(c: Dictionary, out: Array) -> void:
 	var rules = c["rules"]
 	var s: GameState = c["s"]
+	if rules.has_v65_rules():
+		if s.stats.has("countdown_from"):
+			var remaining := maxi(0, s.rounds - s.turn)
+			var highest: int = s.players.map(func(q): return q.vp).max()
+			var leaders: Array = s.players.filter(func(q): return q.vp == highest).map(func(q): return q.civ)
+			_add(out, "countdown", "urgent", "vp", "The final session is underway",
+				"%s. %s at %d standing." % ["This is the final round" if remaining == 0 else
+					"%d rounds after this one" % remaining, ", ".join(leaders), highest],
+				_menu("Score"), 1, 1000 - remaining)
+		return
 	var target := int(rules.q["targets"].get(str(s.seats), 18))
 	var close: Array = s.players.filter(func(q): return q.pid != c["p"].pid and q.vp >= target - 2 and not s.owned(q.pid).is_empty())
 	var who: Array = close.map(func(q): return "%s %d" % [q.civ, q.vp])
@@ -430,6 +445,12 @@ static func _free_route(c: Dictionary, out: Array) -> void:
 	var p: PlayerState = c["p"]
 	var free: int = rules.trade.slots(p) - rules.trade.used(p)
 	if free <= 0:
+		return
+	if rules.has_v65_rules():
+		if p.hand.has("C:Freight Charter") and rules.plays_for(p, "C:Freight Charter").any(func(play): return play["ok"]):
+			_add(out, "route", "notice", "route", "A freight route is available",
+				"Choose a Freight Charter destination to establish the route.",
+				_go("card", ["C:Freight Charter"]), 1, free)
 		return
 	var cards: Array = p.hand.filter(func(card: String) -> bool:
 		if not card.begins_with("R:") or p.energy < rules.card_cost(p, card, "caravan"):

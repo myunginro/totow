@@ -154,12 +154,13 @@ static func worth_in(c: Dictionary, bag: Dictionary) -> float:
 			var grow := minf(n, wanted)
 			v += grow * maxf(Cpu.price(c, k), person(c))
 			n -= grow
-			# the rest sends homesteaders out while there is free land next door
-			var t: Dictionary = c["rules"].q["homestead"]
-			var room := mini(c["frontier"], int(t["max"])) * int(t["grain"])
-			var send := minf(n, maxf(0.0, room - stored(c, k)))
-			v += send * maxf(Cpu.price(c, k), _land_grain(c))
-			n -= send
+			if not c["rules"].has_v65_rules():
+				# the rest sends homesteaders out while there is free land next door
+				var t: Dictionary = c["rules"].q["homestead"]
+				var room := mini(c["frontier"], int(t["max"])) * int(t["grain"])
+				var send := minf(n, maxf(0.0, room - stored(c, k)))
+				v += send * maxf(Cpu.price(c, k), _land_grain(c))
+				n -= send
 		elif n > 0.0 and c["running"].has(k):
 			var short := minf(n, float(c["running"][k]["short"]))
 			v += short * (float(base[k]) * float(w["scarce"]) + float(w["cold"]))
@@ -180,9 +181,10 @@ static func rate(c: Dictionary, key: String) -> float:
 			var g: Dictionary = c["growth"]
 			if balance < mini(g["limit"], g["room"]):
 				return maxf(base, person(c))
-			var t: Dictionary = c["rules"].q["homestead"]
-			if balance < mini(c["frontier"], int(t["max"])) * int(t["grain"]):
-				return maxf(Cpu.price(c, key), _land_grain(c))
+			if not c["rules"].has_v65_rules():
+				var t: Dictionary = c["rules"].q["homestead"]
+				if balance < mini(c["frontier"], int(t["max"])) * int(t["grain"]):
+					return maxf(Cpu.price(c, key), _land_grain(c))
 		_:
 			if (key == "Fuel" or running(c, key) > 0) and coming(c, key) - due(c, key) < 1:
 				return base * float(w["scarce"])

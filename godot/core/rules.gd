@@ -1508,7 +1508,7 @@ func _do(p: PlayerState, kind: String, args: Dictionary) -> bool:
 		"rename":
 			return war != null and war.rename_general(p, int(args["army"]), String(args["name"]))
 		"homestead":
-			return _set_homestead(p, args.get("tid", ""))
+			return not has_v65_rules() and _set_homestead(p, args.get("tid", ""))
 		"emergency_muster":
 			var quote := emergency_quote(p)
 			if quote["why"] != "":
@@ -1574,6 +1574,8 @@ func _set_homestead(p: PlayerState, tid: String) -> bool:
 
 ## Why p can't trade `give` for `get` at the Exchange, or "".
 func why_no_exchange(p: PlayerState, give: String, get: String) -> String:
+	if has_v65_rules():
+		return "Arrange a goods offer through Nations or ship goods through a trade route."
 	var goods: Array = ["gold"] + GOODS
 	if not goods.has(give) or not goods.has(get):
 		return "The Exchange doesn't deal in that."

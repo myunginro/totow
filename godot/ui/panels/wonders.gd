@@ -25,12 +25,23 @@ const EFFECTS := {
 	"reveal_wonder": [["wonders"], ""], "energy": [["energy"], "+"], "favour_fast": [["favour", "down"], ""],
 	"energy_keep": [["energy", "carry"], ""], "energy_every": [["energy", "timer"], "n"], "retain_hand": [["card", "carry"], ""],
 	"card_limit": [["card", "locked"], "n"]}
+const CAMPAIGN_WONDER_TEXT := {
+	"The Hole into the Dark": ["No local benefit while unrestored.", "Adds 1 strain to the site at each Upkeep."],
+	"The Imperial Mint": ["No local benefit while unrestored.", "+1 Gold each Upkeep."],
+	"The Drowned Observatory": ["Sight 4 around it.", "Sight 4 around it."],
+}
 ## what a circle asks that is not a good -> icon
 const DEMAND_ICON := {"disorder": "restless", "unit": "infantry"}
 
 
 static func art(name: String) -> Texture2D:
 	return ArtMap.tex(PICTURES[name][0], PICTURES[name][1]) if PICTURES.has(name) else null
+
+
+static func wonder_text(g, name: String, restored: bool) -> String:
+	if g.m.rules.has_v65_rules() and CAMPAIGN_WONDER_TEXT.has(name):
+		return CAMPAIGN_WONDER_TEXT[name][int(restored)]
+	return Content.table("WONDERS4")[name]["restored_text" if restored else "held_text"]
 
 
 static func fill(g, box: Control, p: PlayerState) -> void:
@@ -107,8 +118,16 @@ static func _wonders(g, box: Control, p: PlayerState) -> void:
 		if s.occ.has(tid) and pic != null:
 			Bits.marked(pic, "occupied", "Occupied: it gives nothing to anyone.", 26)
 		_holder_row(g, v, tid)
-		v.add_child(_power("hold", def["held"], "Held: " + def["held_text"], not restored, def["held_short"]))
-		v.add_child(_power("upgrade", def["restored"], "Restored: " + def["restored_text"], restored, def["restored_short"]))
+		for key in ["held", "restored"]:
+			var effect: Dictionary = def[key].duplicate()
+			if rules.has_v65_rules():
+				for old in ["draw", "levy_gold", "voyage_choice"]:
+					effect.erase(old)
+				if key == "held" and effect.is_empty():
+					continue
+			var text: String = key.capitalize() + " · " + wonder_text(g, w["name"], key == "restored")
+			v.add_child(_power("hold" if key == "held" else "upgrade", effect, text,
+				restored == (key == "restored"), def[key + "_short"]))
 		_gap(v)
 		var foot := _centre_row([_pin(g, tid)])
 		if not restored:
@@ -198,7 +217,10 @@ static func _circles(g, box: Control, p: PlayerState) -> void:
 		v.add_child(head)
 		var rites := HBoxContainer.new()
 		rites.add_theme_constant_override("separation", 6)
-		rites.add_child(_rite(veil.rite_veil(false), false, def["rite"], def["rite_short"], "Rite (%d Energy, %d Veil): %s" % [q["court_energy"], veil.rite_veil(false), def["text"]]))
+		var rite_cost := "%d Veil" % veil.rite_veil(false)
+		if not g.m.rules.has_v65_rules():
+			rite_cost = "%d Energy, " % q["court_energy"] + rite_cost
+		rites.add_child(_rite(veil.rite_veil(false), false, def["rite"], def["rite_short"], "Rite (%s): %s" % [rite_cost, def["text"]]))
 		rites.add_child(_rite(veil.rite_veil(true), true, def["over"], def["over_short"], "Overcast (%d Veil): %s" % [veil.rite_veil(true), def["over_text"]]))
 		v.add_child(rites)
 		_gap(v)
@@ -216,8 +238,14 @@ static func _circles(g, box: Control, p: PlayerState) -> void:
 				foot.add_child(Bits.still(other, "The circle asks: " + def["demand_text"]))
 			else:
 				other.free()
+			var court_tip := "Courting costs %d Energy and %s." % [q["court_energy"], def["demand_text"]]
+			var energy := int(q["court_energy"])
+			if g.m.rules.has_v65_rules():
+				energy = -1
+				price = veil.court_cost(c["name"])
+				court_tip = "Courting requires 1 Works and %s." % def["demand_text"]
 			foot.add_child(_act(g, "favour", "Court", veil.why_court(p, tid), {"type": "court", "tid": tid},
-				{"price": price, "cost": int(q["court_energy"]), "tip": "Courting costs %d Energy and %s." % [q["court_energy"], def["demand_text"]]}))
+				{"price": price, "cost": energy, "tip": court_tip}))
 		v.add_child(foot)
 	_hidden(flow, hidden, "circle")
 
@@ -254,9 +282,12 @@ static func _relics(g, box: Control, p: PlayerState) -> void:
 		var v := _tile(flow, name, 232)
 		var row := _centre_row([FM.icon_rect("honours", 30)])
 		_effects(row, def["effect"], def["short"])
-		row.add_child(FM.icon_rect("vp", 22))
-		row.add_child(Bits.figure_text("1", 14))
-		v.add_child(Bits.still(row, "%s\nEach relic held is worth 1 point." % def["text"]))
+		var description: String = def["text"]
+		if not g.m.rules.has_v65_rules():
+			row.add_child(FM.icon_rect("vp", 22))
+			row.add_child(Bits.figure_text("1", 14))
+			description += "\nEach relic held is worth 1 point."
+		v.add_child(Bits.still(row, description))
 
 
 # ------------------------------------------------------------------ old kingdoms

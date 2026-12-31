@@ -11,7 +11,9 @@ const Words := preload("res://ui/panels/words.gd")
 const Names := preload("res://ui/names.gd")
 const ModelPic := preload("res://ui/model_pic.gd")
 const RegionParts := preload("res://ui/region_parts.gd")
+const WonderPanel := preload("res://ui/panels/wonders.gd")
 const LandMarks := preload("res://ui/land_marks.gd")
+const CLASSIC_BUILDING_EFFECTS := ["draw", "levy_draw", "levy_twice", "cheaper", "two_actions", "retain"]
 const BUILD_ICONS := {"Fort": "walls", "Rail": "railway"}
 ## a region's tie -> [icon, what its people care about]
 const TIES := {"trade": ["trade", "Its people hate war with them: -1 morale when we strike without cause."],
@@ -35,6 +37,159 @@ static func view(g, box: Control, rn: String, headed := true) -> void:
 	var header := _header(g, box, p, rn, headed, tids.size(), others.size())
 	if s.mhex != null:
 		_linked(g, box, p, rn, tids, others, g.m.rules.ppl.forecast(p), header)
+
+
+static func campaign_view(g, box: Control, rn: String) -> void:
+	var rules = g.m.rules
+	var s: GameState = g.m.state
+	var p: PlayerState = s.players[g.me]
+	var r: Dictionary = s.regions[rn]
+	var tids: Array = r["terr"].keys()
+	tids.sort()
+	var others: Array = RegionParts.parts_of(rules, g.me, rn, g.fog_on)["others"]
+	var known := tids.filter(func(t): return PeopleView.in_sight(g, t))
+	for entry in others:
+		if entry["known"]:
+			known.append(entry["tid"])
+	if not known.has(g.sel_territory) and not tids.has(g.sel_territory):
+		g.sel_territory = ""
+	_header(g, box, p, rn, true, tids.size(), others.size())
+	if s.mhex != null:
+		var map := RegionMap.new()
+		map.name = "RegionMap"
+		var flow = g.map3d.flow if g.map3d != null and g.map3d.ink else null
+		var owner: int = r["owner"]
+		map.setup(s, rn, s.players[owner].color.lightened(0.32) if owner >= 0 else FM.PAPER, flow, others)
+		map.custom_minimum_size.y = 112 if g.sel_territory == "" else 94
+		map.chosen = g.sel_territory
+		map.chosen_patch.connect(func(tid):
+			if known.has(tid) or _remembered(g, tid):
+				_choose(g, tid))
+		box.add_child(map)
+
+	var tabs := Bits.flow([], 4)
+	var overview := FM.button("Holding", func(): _choose(g, ""), "btn", 14)
+	overview.disabled = g.sel_territory == ""
+	tabs.add_child(overview)
+	for tid: String in tids:
+		if not known.has(tid) and not _remembered(g, tid):
+			continue
+		var type := LandMarks.place_of(s, tid)
+		var title := type if type != "" else String(s.TT.get(tid, "plains")).capitalize()
+		var button := FM.button(title, _choose.bind(g, tid), "btn", 14)
+		button.icon = FM.icon(LandMarks.main_icon(s, tid))
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 18)
+		button.tooltip_text = g._tname(tid)
+		button.disabled = tid == g.sel_territory
+		tabs.add_child(button)
+	box.add_child(tabs)
+	box.add_child(FM.rule())
+
+	if g.sel_territory == "":
+		for tid: String in tids:
+			if not known.has(tid) and not _remembered(g, tid):
+				continue
+			var seen := known.has(tid)
+			var goods: Dictionary = rules.dev.territory_output(tid) if seen else {}
+			var line := LandMarks.output_line(goods, seen)
+			var btn := FM.button(g._tname(tid) + "\n" + line, _choose.bind(g, tid), "btn", 14)
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			box.add_child(btn)
+		if r["owner"] == p.pid and g._my_turn() and g._held_cards(p).has("C:Railway Contract"):
+			var args := {"region": rn, "what": "rail"}
+			g._option_row(box, g._entry(p, "C:Railway Contract", "Railway Contract", "card", args, "railway",
+				"", func(): g._play_card("C:Railway Contract", "card", args, true)))
+		return
+
+	var tid: String = g.sel_territory
+	var seen := PeopleView.in_sight(g, tid)
+	if not seen and not _remembered(g, tid):
+		return
+	var output: Dictionary = rules.dev.territory_output(tid) if seen else {}
+	g._h(box, g._tname(tid), 20)
+	g._line(box, "%s · %s" % [String(s.TT.get(tid, "plains")).capitalize(),
+		rules.holder_name(tid) if seen else "Out of sight"], 14, FM.INK_SOFT)
+	g._line(box, LandMarks.output_line(output, seen), 14)
+	if seen:
+		g._line(box, "%d residents · room for %d" % [rules.ppl.count(tid), rules.ppl.capacity(tid)], 14)
+		var forecast: Dictionary = rules.ppl.forecast(p)
+		for state in _states(g, p, tid, true, forecast):
+			if state[0] != "building":
+				g._line(box, state[1], 14, FM.RED)
+	if p.surveys.has(tid):
+		g._line(box, "Surveyed in round %d" % p.surveys[tid]["round"], 14, FM.INK_SOFT)
+	if not seen:
+		return
+	if rules.owner_of(tid) == p.pid:
+		var jobs: Array = PeopleView.labour(rules, p)["rows"].filter(func(row): return row["pr"]["tid"] == tid)
+		if g._my_turn() or not jobs.is_empty():
+			var slots := _slots(g, tid)
+			var head := FM.heading("Construction", 17)
+			head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			box.add_child(FM.row([head, FM.label("%d/%d sites" % [slots[0], slots[1]], 13, FM.INK_SOFT)], 8))
+			for job in jobs:
+				box.add_child(_project(g, job))
+			if g._my_turn():
+				site_orders(g, box, p, tid)
+	var assets := VBoxContainer.new()
+	_infrastructure(g, assets, tid)
+	detail(g, assets, p, tid, false)
+	if assets.get_child_count() > 0:
+		g._h(box, "Buildings and infrastructure", 17)
+		box.add_child(assets)
+	else:
+		assets.free()
+
+
+static func _infrastructure(g, box: Control, tid: String) -> void:
+	var s: GameState = g.m.state
+	var rules = g.m.rules
+	var hexes: Array = s.mhex.hexes_of.get(tid, []) if s.mhex != null else []
+	var rail := hexes.any(func(i): return s.rail.has(i))
+	var road := hexes.any(func(i): return s.road.has(i))
+	var walls: int = rules.war.walls(tid)
+	var marks := Bits.flow([], 8)
+	if rail:
+		var owner: int = rules.owner_of(tid)
+		var idle: bool = owner == g.me and s.players[owner].rail_cold
+		marks.add_child(Bits.chip([FM.icon_rect("railway", 19), FM.label("Rail idle" if idle else "Rail", 14)],
+			"Rail needs Fuel at Upkeep and carries more freight when supplied." if owner == g.me else "Rail corridor."))
+	if road:
+		marks.add_child(Bits.chip([FM.icon_rect("move", 19), FM.label("Road", 14)], "Improves movement and freight capacity."))
+	if walls > 0:
+		marks.add_child(Bits.chip([FM.icon_rect("walls", 19), FM.label("Walls %d" % walls, 14)], "Protection against occupation."))
+	if marks.get_child_count() > 0:
+		box.add_child(marks)
+	else:
+		marks.free()
+
+
+static func _remembered(g, tid: String) -> bool:
+	if not g.fog_on or g.m.state.over or g.m.state.mhex == null:
+		return true
+	var s: GameState = g.m.state
+	var memory: Dictionary = s.explored.get(g.me, {})
+	return s.mhex.hexes_of.get(tid, []).any(func(i): return memory.has(s.mhex.keys[i]))
+
+
+static func site_orders(g, box: Control, p: PlayerState, tid: String) -> void:
+	var rules = g.m.rules
+	var has_order := false
+	for card: String in g._held_cards(p):
+		if not card.begins_with("C:"):
+			continue
+		var effect: Dictionary = rules.card_effect(p, card.substr(2))
+		if not effect.has("commission") or Rules.Industry.site_problem(rules, p, effect["commission"], tid) != "":
+			continue
+		has_order = true
+		var args := {"tid": tid}
+		var confirm := func(): g._play_card(card, "card", args, true)
+		var name := "%s · %s" % [card.substr(2), effect["commission"]]
+		g._option_row(box, g._entry(p, card, name, "card", args, "develop", "", confirm))
+	if not has_order:
+		g._line(box, "No construction order in your hand fits this site.", 14, FM.INK_SOFT)
 
 
 static func _header(g, box: Control, p: PlayerState, rn: String, headed: bool, held := 0, shut := 0) -> Control:
@@ -119,7 +274,8 @@ static func _priority(g, p: PlayerState, rn: String) -> Button:
 	var b := Bits.act("people", "", func():
 		g.send({"type": "priority", "region": "" if on else rn})
 		g.refresh(), {"pic": pic, "px": 28, "width": 44.0, "chosen": on,
-		"tip": "Settle here first%s. The first new person each round goes here, if there is room." % (" (chosen)" if on else ""),
+		"tip": ("%s%s. The first new resident each round goes here if there is room." % [
+			"Direct migration here" if g.m.rules.has_v65_rules() else "Settle here first", " (chosen)" if on else ""]),
 		"why": "" if g._my_turn() else "Not your turn."})
 	b.name = "Settle here first"
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -389,6 +545,8 @@ static func _idle_mark(g, tid: String, d: Dictionary) -> Array:
 		return ["raze", "In ruins."]
 	if d.get("cold", false):
 		return ["short", st["text"].capitalize()]
+	if d.get("commissioning", false):
+		return ["building", "Commissions at the next Upkeep."]
 	if int(d.get("from", 0)) > g.m.state.turn:
 		return ["building", "Starts next round."]
 	if st["text"] == "idle in foreign hands":
@@ -425,7 +583,12 @@ static func _states(g, p: PlayerState, tid: String, seen: bool, forecast: Dictio
 	if g.m.rules.owner_of(tid) == g.me and forecast.get("leave", []).has(tid) and ppl.count(tid) <= ppl.capacity(tid) \
 			and int(ppl.food(p)["short"]) > 0:
 		out.append(["hungry", "Hungry: someone is expected to leave for want of Grain."])
+	var campaign: bool = g.m.rules.has_v65_rules()
 	var claimed: Dictionary = s.T[tid].get("claimed", {})
+	if campaign:
+		if not seen:
+			return [["fog", "Out of sight: only what is known of the land."]]
+		return out
 	if not claimed.is_empty():
 		var after: int = int(claimed["round"]) + int(g.m.rules.q["score"]["conquest_after"])
 		out.append(["vp", "Claimed by %s: %s." % [s.players[claimed["by"]].civ,
@@ -669,12 +832,12 @@ class People extends Control:
 
 
 # ------------------------------------------------------------------ all of one territory, for its popup
-static func detail(g, box: Control, p: PlayerState, tid: String) -> void:
+static func detail(g, box: Control, p: PlayerState, tid: String, projects := true) -> void:
 	var s: GameState = g.m.state
 	var rules = g.m.rules
 	if PeopleView.in_sight(g, tid):
 		_developments(g, box, tid)
-		if rules.owner_of(tid) == g.me:
+		if projects and rules.owner_of(tid) == g.me:
 			for row in PeopleView.labour(rules, s.players[g.me])["rows"]:
 				if row["pr"]["tid"] == tid:
 					box.add_child(_project(g, row))
@@ -723,6 +886,11 @@ static func _development(g, tid: String, d: Dictionary) -> Control:
 		if x["id"] == id:
 			staff = x
 	var effect: Dictionary = data.get("effect", {}).duplicate(true)
+	var description: String = data.get("text", "")
+	if rules.has_v65_rules():
+		for key in CLASSIC_BUILDING_EFFECTS:
+			if effect.erase(key):
+				description = ""
 	var chips: Array = []
 	var live: bool = mark.is_empty()
 	var recipe: Dictionary = data.get("recipe", {})
@@ -749,7 +917,7 @@ static func _development(g, tid: String, d: Dictionary) -> Control:
 			gives.erase(k)
 		if gives.is_empty():
 			effect.erase(per)
-	var rest: Dictionary = Box.chips_of({"effect": effect, "text": data.get("text", "")}) if not effect.is_empty() else {"chips": [], "note": ""}
+	var rest: Dictionary = Box.chips_of({"effect": effect, "text": description}) if not effect.is_empty() else {"chips": [], "note": ""}
 	chips.append_array(rest["chips"])
 	for k in data.get("upkeep", {}):
 		if Box.GOODS.has(k):
@@ -772,7 +940,8 @@ static func _development(g, tid: String, d: Dictionary) -> Control:
 		v.add_child(note)
 	var tile := Bits.tile(FM.row([pic, v], 6))
 	tile.name = "Development " + id.replace(" ", "_")
-	return Bits.still(tile, Box.wrapped("%s: %s\n%s" % [id, data.get("text", ""), st["text"]]))
+	var tip := "%s: %s\n%s" % [id, description, st["text"]] if description != "" else "%s\n%s" % [id, st["text"]]
+	return Bits.still(tile, Box.wrapped(tip))
 
 
 static func _project_pic(g, pr: Dictionary, px: int) -> Control:
@@ -796,9 +965,21 @@ static func _project(g, row: Dictionary) -> Control:
 	if s.occ.has(pr["tid"]):
 		Bits.marked(h.get_child(0), "occupied", "", 16)
 	var said := "%s: %d of %d Works. +%d this Upkeep." % [PeopleView.project_name(s, pr), done, total, row["in"]]
-	if s.occ.has(pr["tid"]):
+	if g.m.rules.has_v65_rules() and g.m.rules.ppl.project_blocked(pr):
+		var tid: String = pr["tid"]
+		var reason := "occupation" if s.occ.has(tid) else ("unrest" if s.restless.has(tid) else "siege")
+		said += " Paused by %s." % reason
+	elif s.occ.has(pr["tid"]):
 		said += " Stopped: the land is occupied."
-	var tile := Bits.tile(h)
+	var line: Control = h
+	if g.m.rules.has_v65_rules():
+		var project := VBoxContainer.new()
+		project.add_theme_constant_override("separation", 1)
+		var status := "%s · %d Works left" % [PeopleView.project_name(s, pr), pr["left"]]
+		project.add_child(FM.wrap(FM.label(status, 14, FM.INK, "strong"), 0))
+		project.add_child(h)
+		line = project
+	var tile := Bits.tile(line)
 	tile.name = "Project"
 	return Bits.still(tile, Box.wrapped(said))
 
@@ -827,8 +1008,9 @@ static func _circle(g, box: Control, p: PlayerState, tid: String, circle: Dictio
 	v.tooltip_text = Box.wrapped(tip)
 	var row := FM.row([_pic(FM.place("Circle"), 40), v], 8)
 	if mine and favour < 2:
-		var why := "" if g.m.rules.veil.can_use_magic(p) else "Your nation does not court circles."
-		row.add_child(_command(g, "rite", "Court", {"type": "court", "tid": tid}, {"why": why, "tip": "Court the %s. %s" % [circle["name"], tip], "px": 30, "sure": true}))
+		var why: String = g.m.rules.veil.why_court(p, tid)
+		var price: Dictionary = g.m.rules.veil.court_cost(circle["name"]) if g.m.rules.has_v65_rules() else {}
+		row.add_child(_command(g, "rite", "Court", {"type": "court", "tid": tid}, {"why": why, "price": price, "tip": "Court the %s. %s" % [circle["name"], tip], "px": 30, "sure": true}))
 	box.add_child(Bits.tile(row))
 
 
@@ -842,18 +1024,19 @@ static func _wonder(g, box: Control, p: PlayerState, tid: String, mine: bool) ->
 	var name := FM.label(w["name"], 13, FM.INK, "strong")
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(name)
-	var note := FM.italic(info.get(key + "_short", info[key + "_text"]), 12, FM.INK_SOFT)
+	var description := WonderPanel.wonder_text(g, w["name"], w["restored"])
+	var note := FM.italic(description if g.m.rules.has_v65_rules() else info.get(key + "_short", description), 12, FM.INK_SOFT)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(note)
 	Bits.still(v)
 	v.mouse_filter = Control.MOUSE_FILTER_PASS
-	v.tooltip_text = Box.wrapped("%s%s: %s" % [w["name"], " (restored)" if w["restored"] else "", info[key + "_text"]])
+	v.tooltip_text = Box.wrapped("%s%s: %s" % [w["name"], " (restored)" if w["restored"] else "", description])
 	var row := FM.row([_wonder_pic(w["name"], 40), v], 8)
 	if mine and not w["restored"]:
 		var check: Dictionary = g.m.rules.won.check_restore(p, tid)
 		row.add_child(_command(g, "wonders", "Restore", {"type": "restore", "tid": tid}, {"why": check["why"], "px": 30, "sure": true,
 			"price": check["price"], "have": _have(p) if check["why"] != "" else {},
-			"tip": "Restore it: %s. %s" % [", ".join(g._price_words(check["price"], check["project"])), info["restored_text"]]}))
+			"tip": "Restore it: %s. %s" % [", ".join(g._price_words(check["price"], check["project"])), WonderPanel.wonder_text(g, w["name"], true)]}))
 	box.add_child(Bits.tile(row))
 
 
