@@ -62,6 +62,9 @@ var estate_log: Dictionary = {}    # estate -> {"rose", "done", "fourth", "five"
 var patronage: Array = []          # estates at favour 5
 var peace_rounds: int = 0
 
+# discoveries
+var surveys: Dictionary = {}      # territory -> survey report and Dispatch status
+
 # dealings
 var dossiers: Dictionary = {}
 var routes: Dictionary = {}        # read by the fog

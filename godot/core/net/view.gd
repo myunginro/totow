@@ -27,7 +27,7 @@ const P_PUBLIC := ["pid", "civ", "is_cpu", "color", "capital", "estates", "reput
 ## One's own only.
 const P_OWN := ["focus", "personality", "deck", "hand", "discard", "completed_orders", "upgrades", "keep_cards", "policies", "boons",
 	"unlocked", "gold", "works", "energy", "energy_spent", "energy_next", "stored", "drawn", "cards_played", "held", "stock", "works_penalty", "priority", "homestead", "exchanged", "harvest", "hunger", "rail_cold",
-	"objectives", "estate_log", "peace_rounds", "dossiers", "pending", "ledger", "industry"]
+	"objectives", "estate_log", "peace_rounds", "dossiers", "pending", "ledger", "industry", "surveys"]
 ## A fresh Dossier adds these.
 const P_DOSSIER := ["hand", "gold", "stock", "works"]
 const P_NEVER := ["memory"]
@@ -238,6 +238,8 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 		if key in STATS or STAT_PREFIX.any(func(x): return key.begins_with(x)) or key == "ops|%d" % pid \
 				or key == "hated_deal|%d" % pid or (key.begins_with(DEALT) and str(pid) in key.split("|").slice(1, 3)):
 			stats[key] = s.stats[key]
+	if me.hand.has("C:Old Surveyors’ Almanac"):
+		stats["almanac_lead"] = s.wonders.values().any(func(w): return not w["found"])
 	out["stats"] = stats
 	out["playback"] = _playback(s, pid, fog, out["armies"], fleets)
 	var mem := {}

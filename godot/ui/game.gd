@@ -981,7 +981,8 @@ func _card_marks(c: String) -> Array:
 	var out: Array = []
 	if d.has("does"):
 		out.append(d["does"])
-	if c.begins_with("C:" + Rules.RITE) or d.get("keep", false) or (d.get("effect", {}).has("commission") and not d["effect"].get("program", false)):
+	var e: Dictionary = d.get("effect", {})
+	if c.begins_with("C:" + Rules.RITE) or d.get("keep", false) or e.has("survey_land") or (e.has("commission") and not e.get("program", false)):
 		out.append("keep")
 	elif not d.get("unplayable", false):
 		out.append("spent")
@@ -994,7 +995,8 @@ func make_card(c: String, k: float = 0.5, cost := -2) -> FMCard:
 	var cv: int = cost if cost != -2 else m.rules.card_cost(p, c, "resolve" if c.begins_with("I:") else "")
 	if c.begins_with("C:"):
 		var d: Dictionary = Content.table("CARDS4").get(c.substr(2), {})
-		if d.get("unplayable", false) or d.get("effect", {}).has("commission"):
+		var e: Dictionary = d.get("effect", {})
+		if d.get("unplayable", false) or e.has("commission") or e.has("survey_land"):
 			cv = -1
 	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k, _card_marks(c))
 	fc.key = c
@@ -1158,17 +1160,18 @@ func _court_options(p: PlayerState, c: String) -> Array:
 	var d: Dictionary = Content.table("CARDS4").get(name, {})
 	var e: Dictionary = m.rules.card_effect(p, name)
 	var help: String = Describe.card(m.rules, p, c)["text"]
-	if e.has("commission"):
-		var sites: Array = Rules.Industry.targets(m.rules, p, e["commission"])
+	if e.has("commission") or e.has("survey_land"):
+		var dev: String = e.get("commission", "")
+		var sites: Array = Rules.Survey.targets(m.rules, p) if dev == "" else Rules.Industry.targets(m.rules, p, dev)
+		var mark := "expand" if dev == "" else "develop"
 		if sites.is_empty():
-			var unavailable := _entry(p, c, "No eligible site", "card", {}, "develop", help)
-			unavailable["why"] = "Needs a secure eligible territory with a free building place."
+			var unavailable := _entry(p, c, "No eligible site", "card", {}, mark, help)
 			unavailable["cost"] = -1
 			return [unavailable]
-		var entry := _entry(p, c, "Choose a site on the map", "card", {"tid": sites[0]}, "develop", help, func():
-			pick_place("Choose where to build " + e["commission"], func(t): return sites.has(t),
-				func(t): _play_card(c, "card", {"tid": t}), e["commission"]))
-		entry.merge({"sites": sites, "dev": e["commission"], "cost": -1}, true)
+		var entry := _entry(p, c, "Choose a site on the map", "card", {"tid": sites[0]}, mark, help, func():
+			pick_place("Choose a site to survey" if dev == "" else "Choose where to build " + dev, func(t): return sites.has(t),
+				func(t): _play_card(c, "card", {"tid": t}), dev))
+		entry.merge({"sites": sites, "dev": dev, "cost": -1}, true)
 		return [entry]
 	var out: Array = []
 	var rivals: Array = s.players.filter(func(q): return q.pid != me)

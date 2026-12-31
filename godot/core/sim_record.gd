@@ -4,7 +4,7 @@
 class_name SimRecord
 extends RefCounted
 
-const VERSION := 2
+const VERSION := 3
 const CAMPAIGN_SAVE_DIR := "user://v65-saves"
 
 var setup: Dictionary = {}

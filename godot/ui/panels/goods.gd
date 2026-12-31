@@ -275,11 +275,11 @@ static func _project(g, row: Dictionary) -> Control:
 	var pr: Dictionary = row["pr"]
 	var total := maxi(1, int(pr["cost"]["works"]))
 	var done := total - int(pr["left"])
-	var stopped: bool = s.occ.has(pr["tid"])
+	var stopped: bool = g.m.rules.ppl.project_blocked(pr)
 	var tip := "%s · %d of %d Works" % [PeopleView.project_name(s, pr), done, total]
 	if s.T.has(pr["tid"]):
 		tip += " · %s" % Words.land(s, pr["tid"])
-	tip += "\nStopped: the land is occupied." if stopped else "\n+%d Works flow into it this Upkeep." % row["in"]
+	tip += "\nPaused until the site is secure." if stopped else "\n+%d Works flow into it this Upkeep." % row["in"]
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 1)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL

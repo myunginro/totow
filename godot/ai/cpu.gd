@@ -508,6 +508,10 @@ static func court_value(c: Dictionary, name: String, arg: Dictionary, wait := 0)
 		v += 2.0 * price(c, "gold")
 	if e.has("reputation"):
 		v += rep_value(c, int(e["reputation"]))
+	if e.has("survey_land") and c["left"] > 2:
+		v += float(w["card"]) + (1.0 if p.focus == "explore" else 0.0)
+	if e.has("survey_almanac"):
+		v += float(w["relic_power"])
 	if e.has("commission"):
 		var tid: String = arg["tid"]
 		v += develop_value(c, s.regions[s.T[tid]["h"]], e["commission"], tid, wait)

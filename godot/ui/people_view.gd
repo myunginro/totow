@@ -111,7 +111,7 @@ static func labour(rules, p: PlayerState) -> Dictionary:
 	for pr in rules.ppl.projects(p):
 		var tid: String = pr["tid"]
 		var goes := 0
-		if rules.s.occ.has(tid):
+		if rules.ppl.project_blocked(pr):
 			pass
 		elif tid != "" and rules.ppl.besieged(tid):
 			goes = mini(int(pr["left"]), rules.ppl.labour(p, tid))   # only what is made inside the walls

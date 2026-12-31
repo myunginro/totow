@@ -76,6 +76,12 @@ static func open_for_upkeep(s: GameState) -> void:
 ## input limits output. Whole batches match the campaign's existing whole-goods orders.
 static func run(rules, p: PlayerState) -> void:
 	p.industry.clear()
+	var reserved := {}
+	for choice: Dictionary in p.pending:
+		if choice["kind"] == "supply":
+			for sink: Dictionary in choice["options"]:
+				for good: String in sink["need"]:
+					reserved[good] = reserved.get(good, 0) + sink["need"][good]
 	var tids: Array = rules.territories_of(p.pid)
 	tids.sort()
 	for tid: String in tids:
@@ -99,7 +105,8 @@ static func run(rules, p: PlayerState) -> void:
 				reason = "Needs workers or local stability"
 			var powered := batches if reason == "" else 0
 			for good: String in recipe["inputs"]:
-				powered = mini(powered, floori(rules._have(p, good) / float(recipe["inputs"][good])))
+				var spare := maxf(0.0, rules._have(p, good) - float(reserved.get(good, 0)))
+				powered = mini(powered, floori(spare / float(recipe["inputs"][good])))
 			var cost := {}
 			if powered > 0:
 				for good: String in recipe["inputs"]:

@@ -18,25 +18,27 @@ Design context comes from the V4 rulebook and build notes, V5 draft, project han
 
 ## Current rules
 
-Each starting deck has twelve cards. Existing cards, movement, diplomacy, scoring and the Veil operate under V4 rules. Four industrial starter cards use goods and Works. The other cards still use Energy where printed. Works flow into the same project queue and budget as other construction.
+Each starting deck has twelve cards. Existing cards, movement, diplomacy, scoring and the Veil operate under V4 rules. Four industrial starter copies and Survey Expedition use goods and Works. The other cards still use Energy where printed. Works flow into the same project queue and budget as other construction.
 
 | Card | Cost and result |
 | --- | --- |
 | Farm Machinery, two starter copies | 2 Works and 1 Materiel. Install machinery where Grain is produced. Fully staffed output is 2 additional Grain. The existing card upgrade costs 2 Materiel per play and builds a larger farm yielding up to 3 Grain. |
 | Deep Boring | 2 Works and 1 Materiel. Build a shaft on Fuel land for up to 2 additional Fuel. |
 | Machine Works Program | 2 Materiel and 1 Gold up front. The project consumes 6 spare Works before the card retires. A staffed plant converts 1 Fuel and 1 Materiel into 2 Works per batch, up to two batches per Upkeep. |
+| Survey Expedition | 1 Works and 1 Grain. Survey eligible home or frontier territory. Its lead reaches Dispatch after resolution. |
+| Old Surveyors’ Almanac | When a ruin leads to a Veil-using nation, the Almanac can spend 1 Works and 1 shared Veil to find a hidden Wonder. The card retires after use. |
 | Housing Association | 2 Works and 1 Materiel. Add room for 3 residents. Crowding can make this an offer in the existing Dispatch. |
 
 Installations need secure territory and a free building place. Newly installed assets enter service at the following Upkeep. A recurring order waits until cleanup to rejoin the discard pile. Program materials are paid at acceptance, then spare Works fund the project oldest first. Occupied, restless and besieged sites pause their programs. Loss or wrecking of the site returns the program to discard. Completed programs leave a physical asset on the map. Workshops run after regular food and supply upkeep. They use staffed whole batches for now, and returned Works enter the next plan's existing labour budget. Workshop production is absent from Levy. Goods shows actual batches and any shortfall from the last Upkeep. These pilot values have no balance or pacing validation.
 
-Offline and hosted saves use `user://v65-saves`. V6.5 uses version 2 for command logs, simulation saves and online compatibility. V4 files remain in their original directories.
+Offline and hosted saves use `user://v65-saves`. V6.5 uses version 3 for command logs, simulation saves and online compatibility. V4 files remain in their original directories. Version 2 command logs belong to the first feature-branch milestone.
 
 ## Migration register
 
 | System | Current integration | Open work |
 | --- | --- | --- |
-| Campaign, multiplayer and UI | V4 Match, Orders, snapshots, seat views, ink map, drawing and assets provide the live game. Paid cards and projects use their normal paths. | Verify host reconnect and save recovery for funded programs. Add more readable next-round previews. |
-| Geography | V4 regions, holdings, territories and mini-hexes provide placement, control, roads and movement. | Compare opening structures on matched geometry. Add survey rewards and alternative incorporation. |
+| Campaign, multiplayer and UI | V4 Match, Orders, snapshots, seat views, ink map, drawing and assets provide the live game. Paid cards and projects use their normal paths. | The loopback host sealed a round with four paid orders and restored the hosted checkpoint. Verify reconnect during planning and an interrupted save. Add more readable next-round previews. |
+| Geography | V4 regions, holdings, territories and mini-hexes support three political openings. Survey rewards use geography, ruins and the current Veil. | Develop alternate means of incorporation and test whether populated borders yield negotiated concessions or stall the opening. |
 | Production | V6's limiting-input recipe principle applies to new plants. Staffing, morale, siege and occupation come from the existing campaign. Goods still use V4 pooled stocks and passive land yields. | Import the reviewed V6 regional graph and residual-capacity accounting into the same economy. Establish local deposits, extraction and stores, then replace pooled costs in order, food, upkeep and trade callers. |
 | Industry and deck | V4 draw, discard, targeting, upgrading and Dispatch support the four original industrial starter copies, plus housing. | Move the remaining economy and recruitment orders onto real capacity. Add workload specialization, manufactured goods, paid refits, thinning and meaningful character, institution and discovery content. |
 | Commerce and political institutions | V4 route pathing, bilateral offers, estate voices and population remain live. | Integrate firm and spot deliveries with finite freight, route permissions, real payments, migration and estate- or policy-driven opportunities. |
@@ -47,10 +49,30 @@ Offline and hosted saves use `user://v65-saves`. V6.5 uses version 2 for command
 
 Godot 4.8 ran the V4 baseline before changes. The suite reported five failures and script errors in tests for retired Trade Pact, Renown and City mechanics and the clone checklist. The revised V4 fixtures exercise current peace, treaty breach, reputation, population scoring, battle, cloning and replay. The suite finishes with zero failures. The V6 branch's economy fixture separately matches all 16 native opening, firm-order and denial checkpoints within its original tolerance.
 
-The V6.5 industry fixture covers the 12-card setup, target validation, major program progress, card retirement and circulation, accounting, occupation, Dispatch and private online views. It replays a serialized industrial command through the shared rules. A headless campaign-scene smoke also selected an actual map target and placed a paid order. No human pacing or enjoyment result has been collected.
+The V6.5 industry fixture covers the 12-card setup, target validation, major program progress, card retirement and circulation, accounting, occupation, Dispatch and private online views. It replays a serialized industrial command through the shared rules. A headless campaign-scene smoke also selected an actual map target and placed a paid order. A four-human fixture played through the round-eight result without changing game state directly, used both factory programs and surveys, and reproduced its final state from 102 JSON-round-tripped commands. Human pacing and enjoyment remain open. [Trial setup and rules](docs/v65_trial.md)
 
 ```sh
 godot --headless --path godot --editor --quit
 godot --headless --path godot -s res://tests/test_core.gd
 godot --headless --path godot -s res://tests/test_v65_industry.gd
+godot --headless --path godot -s res://tests/test_v65_survey.gd
+godot --headless --path godot -s res://tests/test_v65_world.gd
+godot --headless --path godot -s res://tests/test_v65_campaign.gd
 ```
+
+
+## Matched opening comparison
+
+The opening fixture compares three exported four-seat maps at seeds 5000–5002. The three political starts share the same territory geometry, land yields, home holdings, extraction sites and free cities. Counts below pool the openings across seeds. Neighbour and target counts cover the twelve starting seats.
+
+| Measure | Frontier | Mixed | Established |
+| --- | ---: | ---: | ---: |
+| Unclaimed territories | 697 of 1,031 | 588 of 1,031 | 82 of 1,031 |
+| Adjacent free settlement targets per seat | 5–13 | 3–13 | 0–2 |
+| Seats with zero adjacent free targets | 0 | 0 | 11 |
+| Distinct independent neighbours per seat | 0–2 | 0–3 | 1–4 |
+| Direct player borders | 0 | 0 | 0 |
+
+Frontier adds quick expansion and survey targets. The risk is repeating cheap claims without much bargaining to force a different investment. Mixed gives each seat an expansion fallback and offers some seats a nearby independent government. Established makes land scarce immediately and gives every seat at least one independent neighbour, but current diplomatic access and high annexation costs limit what those encounters can offer. Its succession pressure should be tested with actual concessions and integration before it becomes a default opening.
+
+All three retain the same opening differences in farmland and fuel. Survey can lead into commercial or industrial cards based on the site. Existing route and NPC rules still decide whether those possibilities produce profitable commerce. Direct early conflict among players calls for closer cores or shared strategic objectives, since extending neutral jurisdiction alone left direct player borders at zero. These counts measure opening structure. They do not establish how much time negotiations or claims take at a human table. Mixed is the current trial default because it preserves an immediate legal expansion option for every measured seat while retaining independent authorities.

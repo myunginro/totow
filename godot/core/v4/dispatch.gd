@@ -100,18 +100,26 @@ func offer(p: PlayerState) -> void:
 	var n := size(p)
 	var market: bool = rng.randf() < float(rules.q["market_chance"]) and n > 1
 	var context_slot := -1
+	var report := Rules.Survey.next_report(p)
+	var context_card := ""
 	# one of the cards is always an action card, never the place a Market takes
 	var doing := rng.randi_range(0, n - (2 if market else 1))
-	if n - int(market) >= 2 and not p.all_cards().has("C:Housing Association") \
+	if report != "":
+		context_card = p.surveys[report]["card"]
+		context_slot = 1 if doing == 0 and n - int(market) >= 2 else 0
+		p.surveys[report]["offered"] = true
+	elif n - int(market) >= 2 and not p.all_cards().has("C:Housing Association") \
 		and situation(p).has("housing_short") and not Rules.Industry.targets(rules, p, "Workers’ Housing").is_empty():
+		context_card = "Housing Association"
 		context_slot = 1 if doing == 0 else 0
 	for i in n:
-		var excluded := have + ["Housing Association"] if context_slot >= 0 else have
-		var c := _draw_card(p, rng, excluded, 1 if i == doing else 0)
-		if i == context_slot:
-			c = "Housing Association"
+		var excluded := have + [context_card] if context_slot >= 0 else have
+		var c := context_card if i == context_slot else _draw_card(p, rng, excluded, 1 if i == doing else 0)
+		var news: String = card(c)["news"]
+		if i == context_slot and report != "":
+			news = "The survey of %s brings an offer." % Names.territory(s, report)
 		have.append(c)
-		out.append({"card": c, "text": card(c)["text"], "news": card(c)["news"], "rarity": card(c)["rarity"]})
+		out.append({"card": c, "text": card(c)["text"], "news": news, "rarity": card(c)["rarity"]})
 	if market:
 		var kinds: Array = Content.table("MARKET").keys()
 		var k: String = kinds[rng.randi_range(0, kinds.size() - 1)]

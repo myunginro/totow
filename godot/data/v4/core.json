@@ -132,7 +132,7 @@
    "C:Ministry",
    "C:Ministry",
    "C:Royal Decree",
-   "C:Royal Decree",
+   "C:Survey Expedition",
    "C:Farm Machinery",
    "C:Farm Machinery",
    "C:Deep Boring",
@@ -196,6 +196,27 @@
   "home_tries": 60
  },
  "CARDS4": {
+  "Survey Expedition": {
+   "energy": 0,
+   "kind": "exploration",
+   "rarity": "common",
+   "works_art": "observatory",
+   "tags": ["expand"],
+   "effect": {"survey_land": true, "cost": {"works": 1, "Grain": 1}},
+   "text": "Pay 1 Works and 1 Grain. Survey an eligible site to reveal it and bring a lead to a later Dispatch.",
+   "news": "The ministry is hiring surveyors and drawing up itineraries.",
+   "basic": true
+  },
+  "Old Surveyors’ Almanac": {
+   "energy": 0,
+   "kind": "exploration",
+   "rarity": "rare",
+   "tags": ["expand"],
+   "effect": {"survey_almanac": true, "cost": {"works": 1}},
+   "text": "Spend 1 Works and 1 Veil. Reveal an unknown Wonder. This card retires after use.",
+   "news": "A notebook joins the accounts of two expeditions lost a century apart.",
+   "basic": true
+  },
   "Farm Machinery": {
    "energy": 0,
    "kind": "decree",

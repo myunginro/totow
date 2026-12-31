@@ -11,7 +11,7 @@ static func world_defaults() -> Dictionary:
 
 
 static func rules_defaults() -> Dictionary:
-	return {"mountainousness": 1.0, "river_density": 1.0, "lake_density": 1.0}
+	return {"mountainousness": 1.0, "river_density": 1.0, "lake_density": 1.0, "political_world": "mixed"}
 
 
 ## "The world" heading and its controls, added to v.
@@ -34,6 +34,12 @@ static func ground(v: Control, w: Dictionary, r: Dictionary, label_w: float, sli
 	v.add_child(slider_row("Coast roughness", 0.0, 2.0, 0.1, w, "coast_rough", label_w, slider_w))
 	v.add_child(slider_row("Bays", 0, 15, 1, w, "bays", label_w, slider_w))
 	v.add_child(slider_row("Peninsulas", 0, 8, 1, w, "peninsulas", label_w, slider_w))
+	v.add_child(FM.heading("Starting borders", 20))
+	var model := Rules.PoliticalWorld.MODES.find(r.get("political_world", "mixed"))
+	var borders := UIKit.option(Rules.PoliticalWorld.LABELS, maxi(0, model),
+		func(i): r["political_world"] = Rules.PoliticalWorld.MODES[i])
+	borders.tooltip_text = "Frontier leaves outlying provinces open. Established extends old kingdoms into reachable wilderness. Mixed keeps the existing borders."
+	v.add_child(UIKit.row([name_label("Political world", label_w), borders]))
 	v.add_child(FM.heading("The ground", 20))
 	v.add_child(slider_row("Mountainousness", 0.0, 2.0, 0.1, r, "mountainousness", label_w, slider_w))
 	v.add_child(slider_row("River density", 0.0, 3.0, 0.1, r, "river_density", label_w, slider_w))

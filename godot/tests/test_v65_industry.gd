@@ -85,6 +85,10 @@ func _program(rules: Rules, p: PlayerState, home: String) -> void:
 	Rules.Industry.run(rules, p)
 	check(p.works == 2 and p.stock["Materiel"] == 4, "unpowered plant yields no free work")
 	p.stock["Fuel"] = 3
+	p.pending.append({"kind": "supply", "options": [{"need": {"Fuel": 3}}]})
+	Rules.Industry.run(rules, p)
+	check(p.works == 2 and p.stock["Fuel"] == 3, "factory respects the pending military supply choice")
+	p.pending.pop_back()
 	rules.s.occ[home] = 1
 	Rules.Industry.run(rules, p)
 	check(p.works == 2 and p.stock["Fuel"] == 3, "occupation denies both work and input withdrawals")

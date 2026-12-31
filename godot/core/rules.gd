@@ -6,6 +6,8 @@ extends RefCounted
 
 const Names := preload("res://ui/names.gd")
 const Industry := preload("res://core/v65/industry.gd")
+const PoliticalWorld := preload("res://core/v65/political_world.gd")
+const Survey := preload("res://core/v65/survey.gd")
 const GOODS := ["Grain", "Materiel", "Luxuries", "Fuel"]
 const RITE := "Rite: "            # an allied circle's card: "C:Rite: <circle>"
 const MODULES := {"dev": "developments", "iss": "issues", "disp": "dispatch", "score": "score", "est": "estates",
@@ -91,6 +93,7 @@ func setup(civs_override: Array = [], foci_override: Array = [], human_seats: Ar
 	ter.assign_land()
 	if king != null:
 		king.place_cities()  # they give their own land, and roads join their places
+	PoliticalWorld.apply(s, q.get("political_world", "mixed"))
 	ter.build_roads()        # they join the places, so the land comes first
 	if s.rounds <= 0:
 		s.rounds = int(q["max_round"])
@@ -526,7 +529,7 @@ func remove_card_gone(p: PlayerState, card: String) -> void:
 func discard_card(p: PlayerState, card: String) -> void:
 	if card.begins_with("C:"):
 		var e := card_effect(p, card.substr(2))
-		if e.has("commission"):
+		if e.has("commission") or e.has("survey_land"):
 			p.completed_orders.append(card)
 			return
 		var pays: Dictionary = e.get("when_discarded", {})
@@ -798,6 +801,10 @@ func _check_court(p: PlayerState, name: String, arg: Dictionary, out: Dictionary
 		out["why"] = "It pays when discarded; it can't be played."
 	elif e.has("commission"):
 		out.merge(Industry.check(self, p, e, arg.get("tid", "")), true)
+	elif e.has("survey_land") and not Survey.targets(self, p).has(arg.get("tid", "")):
+		out["why"] = "Choose an unsurveyed site on secure land or just beyond your border."
+	elif e.has("survey_almanac"):
+		out["why"] = Survey.almanac_problem(self, p)
 	elif e.has("refund"):
 		if not _may_discard(p, "C:" + name, [arg.get("discard", "")]):
 			out["why"] = "Choose a card to discard."
@@ -973,6 +980,9 @@ func _choices(p: PlayerState, card: String) -> Array:
 	var others: Array = p.hand.filter(func(c): return not c.begins_with("I:") and c != card)
 	if e.has("commission"):
 		for tid in Industry.targets(self, p, e["commission"]):
+			out.append(["card", {"tid": tid}])
+	elif e.has("survey_land"):
+		for tid in Survey.targets(self, p):
 			out.append(["card", {"tid": tid}])
 	elif e.has("refund"):
 		for c in others:
@@ -1241,7 +1251,7 @@ func _after_play(p: PlayerState, card: String, action: String, arg: Dictionary) 
 	else:
 		var d: Dictionary = Content.table("CARDS4").get(card.substr(2), {})
 		var e := card_effect(p, card.substr(2))
-		if e.has("commission"):
+		if e.has("commission") or e.has("survey_land"):
 			if not e.get("program", false):
 				p.completed_orders.append(card)
 		elif d.get("keep", false) or card.begins_with("C:" + RITE):
@@ -1269,6 +1279,15 @@ func _court_card(p: PlayerState, name: String, arg: Dictionary) -> bool:
 	var e := card_effect(p, name)
 	if e.has("commission"):
 		return Industry.commission(self, p, name, e, arg["tid"])
+	if e.has("survey_land"):
+		return Survey.survey(self, p, arg["tid"], e["cost"])
+	if e.has("survey_almanac"):
+		if not pay(p, e["cost"]):
+			return false
+		veil.spend(1)
+		if not planning:
+			won.reveal(p)
+		return true
 	if e.has("muster_x"):
 		if not war.muster(p, s.regions[arg["region"]], arg["units"], arg.get("tid", ""), int(arg.get("army", 0)), int(arg["x"])):
 			return false
@@ -1726,6 +1745,13 @@ func _replay_step(plans: Dictionary, seats: Array, step: int) -> void:
 					var p: PlayerState = s.players[pid]
 					p.keep_cards.append(a["card"])
 					spend_energy(p, clampi(card_cost(p, a["card"], a["action"], a.get("arg", {})), 0, p.energy))
+					var efx := card_effect(p, String(a["card"]).substr(2))
+					if efx.has("commission") or efx.has("survey_land") or efx.has("survey_almanac"):
+						var arg: Dictionary = a.get("arg", {})
+						var check := check_play(p, a["card"], a["action"], arg)
+						var reason: String = check["why"] if check["why"] != "" else "The order could not be completed."
+						s.emit("order_failed", {"pid": p.pid, "private": true, "at": arg.get("tid", ""),
+							"text": "%s returned to hand. %s" % [String(a["card"]).substr(2), reason]})
 
 
 func _kingdom_land() -> Array:
