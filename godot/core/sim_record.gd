@@ -4,7 +4,8 @@
 class_name SimRecord
 extends RefCounted
 
-const VERSION := 1
+const VERSION := 2
+const CAMPAIGN_SAVE_DIR := "user://v65-saves"
 
 var setup: Dictionary = {}
 var commands: Array = []          # [pid, cmd] for human seats (empty for an all-CPU game)
@@ -107,7 +108,7 @@ static func load_file(path: String, progress: Callable = Callable()) -> SimRecor
 	if f == null:
 		return null
 	var d = JSON.parse_string(f.get_as_text())
-	if typeof(d) != TYPE_DICTIONARY:
+	if not d is Dictionary or int(d.get("version", 0)) != VERSION or not d.get("setup") is Dictionary:
 		return null
 	var r := SimRecord.new()
 	r.name = d.get("name", path.get_file().get_basename())

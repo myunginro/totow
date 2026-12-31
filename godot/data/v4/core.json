@@ -132,7 +132,11 @@
    "C:Ministry",
    "C:Ministry",
    "C:Royal Decree",
-   "C:Royal Decree"
+   "C:Royal Decree",
+   "C:Farm Machinery",
+   "C:Farm Machinery",
+   "C:Deep Boring",
+   "C:Machine Works Program"
   ],
   "national_cards": {
    "war": [
@@ -192,6 +196,93 @@
   "home_tries": 60
  },
  "CARDS4": {
+  "Farm Machinery": {
+   "energy": 0,
+   "kind": "decree",
+   "works_art": "farmland",
+   "rarity": "common",
+   "tags": [
+    "grain_short"
+   ],
+   "effect": {
+    "commission": "Mechanical Farm",
+    "cost": {
+     "works": 2,
+     "Materiel": 1
+    }
+   },
+   "text": "Pay 2 Works and 1 Materiel on Grain land. Build machinery for up to 2 more Grain each Upkeep.",
+   "news": "Machinists are offering drills fit for the local soil.",
+   "basic": true,
+   "plus": {
+    "effect": {
+     "commission": "Improved Mechanical Farm",
+     "cost": {
+      "works": 2,
+      "Materiel": 2
+     }
+    },
+    "text": "Pay 2 Works and 2 Materiel on Grain land. Build machinery for up to 3 more Grain each Upkeep."
+   }
+  },
+  "Deep Boring": {
+   "energy": 0,
+   "kind": "decree",
+   "works_art": "mine",
+   "rarity": "common",
+   "tags": [
+    "fuel_short"
+   ],
+   "effect": {
+    "commission": "Boring Works",
+    "cost": {
+     "works": 2,
+     "Materiel": 1
+    }
+   },
+   "text": "Pay 2 Works and 1 Materiel on Fuel land. Open a shaft for up to 2 more Fuel each Upkeep.",
+   "news": "Surveyors send word of seams within reach.",
+   "basic": true
+  },
+  "Machine Works Program": {
+   "energy": 0,
+   "kind": "decree",
+   "works_art": "foundry",
+   "rarity": "common",
+   "tags": [
+    "build"
+   ],
+   "effect": {
+    "commission": "Machine Works",
+    "cost": {
+     "works": 6,
+     "Materiel": 2,
+     "gold": 1
+    },
+    "program": true
+   },
+   "text": "Pay 2 Materiel and 1 Gold. Spare labour funds 6 Works of construction at a capital, workshop site or Materiel site. Retire this card when complete. The staffed plant turns Fuel and Materiel into Works.",
+   "news": "Engineers have drawn up plans for a domestic machine works.",
+   "basic": true
+  },
+  "Housing Association": {
+   "energy": 0,
+   "kind": "decree",
+   "rarity": "common",
+   "tags": [
+    "housing_short"
+   ],
+   "effect": {
+    "commission": "Workers’ Housing",
+    "cost": {
+     "works": 2,
+     "Materiel": 1
+    }
+   },
+   "text": "Pay 2 Works and 1 Materiel to house up to 3 more residents in a territory.",
+   "news": "Crowded towns petition the ministry for new homes.",
+   "basic": false
+  },
   "Ministry": {
    "energy": 1,
    "rarity": "common",

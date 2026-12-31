@@ -29,6 +29,8 @@ func situation(p: PlayerState) -> Array:
 		out.append("grain_short")
 	if rules.ppl.fuel(p)["short"] > 0:
 		out.append("fuel_short")
+	if rules.territories_of(p.pid).any(func(t): return rules.ppl.count(t) >= rules.ppl.capacity(t)):
+		out.append("housing_short")
 	if _refugees_near(p):
 		out.append("refugees")
 	out.append("rich" if p.gold >= 8.0 else ("poor" if p.gold < 3.0 else "expand"))
@@ -97,10 +99,17 @@ func offer(p: PlayerState) -> void:
 	var have: Array = []
 	var n := size(p)
 	var market: bool = rng.randf() < float(rules.q["market_chance"]) and n > 1
+	var context_slot := -1
 	# one of the cards is always an action card, never the place a Market takes
 	var doing := rng.randi_range(0, n - (2 if market else 1))
+	if n - int(market) >= 2 and not p.all_cards().has("C:Housing Association") \
+		and situation(p).has("housing_short") and not Rules.Industry.targets(rules, p, "Workers’ Housing").is_empty():
+		context_slot = 1 if doing == 0 else 0
 	for i in n:
-		var c := _draw_card(p, rng, have, 1 if i == doing else 0)
+		var excluded := have + ["Housing Association"] if context_slot >= 0 else have
+		var c := _draw_card(p, rng, excluded, 1 if i == doing else 0)
+		if i == context_slot:
+			c = "Housing Association"
 		have.append(c)
 		out.append({"card": c, "text": card(c)["text"], "news": card(c)["news"], "rarity": card(c)["rarity"]})
 	if market:

@@ -954,7 +954,7 @@ func _card_pic(c: String) -> Texture2D:
 			return FM.tex("pic_plains")
 		"C:":
 			var d: Dictionary = Content.table("CARDS4").get(id, {})
-			var art := ArtMap.court(id, d.get("effect", {}))
+			var art := ArtMap.tex("works", d["works_art"]) if d.has("works_art") else ArtMap.court(id, d.get("effect", {}))
 			if art != null:
 				return art
 			return FM.tex({"intrigue": "pic_intrigue", "war": "pic_military", "exploration": "pic_coast", "trade": "pic_coast"}.get(d.get("kind", ""), "pic_court"))
@@ -981,7 +981,7 @@ func _card_marks(c: String) -> Array:
 	var out: Array = []
 	if d.has("does"):
 		out.append(d["does"])
-	if c.begins_with("C:" + Rules.RITE) or d.get("keep", false):
+	if c.begins_with("C:" + Rules.RITE) or d.get("keep", false) or (d.get("effect", {}).has("commission") and not d["effect"].get("program", false)):
 		out.append("keep")
 	elif not d.get("unplayable", false):
 		out.append("spent")
@@ -992,8 +992,10 @@ func _card_marks(c: String) -> Array:
 func make_card(c: String, k: float = 0.5, cost := -2) -> FMCard:
 	var p: PlayerState = m.state.players[me]
 	var cv: int = cost if cost != -2 else m.rules.card_cost(p, c, "resolve" if c.begins_with("I:") else "")
-	if c.begins_with("C:") and Content.table("CARDS4").get(c.substr(2), {}).get("unplayable", false):
-		cv = -1
+	if c.begins_with("C:"):
+		var d: Dictionary = Content.table("CARDS4").get(c.substr(2), {})
+		if d.get("unplayable", false) or d.get("effect", {}).has("commission"):
+			cv = -1
 	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k, _card_marks(c))
 	fc.key = c
 	return fc
@@ -1155,7 +1157,19 @@ func _court_options(p: PlayerState, c: String) -> Array:
 	var s := m.state
 	var d: Dictionary = Content.table("CARDS4").get(name, {})
 	var e: Dictionary = m.rules.card_effect(p, name)
-	var help: String = d.get("text", "")
+	var help: String = Describe.card(m.rules, p, c)["text"]
+	if e.has("commission"):
+		var sites: Array = Rules.Industry.targets(m.rules, p, e["commission"])
+		if sites.is_empty():
+			var unavailable := _entry(p, c, "No eligible site", "card", {}, "develop", help)
+			unavailable["why"] = "Needs a secure eligible territory with a free building place."
+			unavailable["cost"] = -1
+			return [unavailable]
+		var entry := _entry(p, c, "Choose a site on the map", "card", {"tid": sites[0]}, "develop", help, func():
+			pick_place("Choose where to build " + e["commission"], func(t): return sites.has(t),
+				func(t): _play_card(c, "card", {"tid": t}), e["commission"]))
+		entry.merge({"sites": sites, "dev": e["commission"], "cost": -1}, true)
+		return [entry]
 	var out: Array = []
 	var rivals: Array = s.players.filter(func(q): return q.pid != me)
 	if e.has("op"):
@@ -1467,7 +1481,7 @@ func _price_words(price: Dictionary, project: bool) -> Array:
 		if rate < total:
 			out.append("Project: %d of %d Works a round" % [maxi(rate, 0), total])
 		else:       # only this round is too short of labour
-			out.append("Project: %d of %d Works now, the rest later" % [int(p.works), total])
+			out.append("Project: %d Works total, funded by spare labour" % total)
 	return out
 
 ## The second step of a region card: which way, which building, which market (units are raised in muster_pop).
@@ -1599,8 +1613,7 @@ func _start_drag(i: int, c: String, grab := Vector2(-1, -1)) -> void:
 		var tail: Array = []
 		if o["cost"] >= 0:
 			tail.append("%d Energy" % o["cost"])
-		if _price(o["price"]) != "":
-			tail.append(_price(o["price"]))
+		tail.append_array(_price_words(o["price"], o.get("project", false)))
 		grid.add_child(_drop_box(o["label"], o["help"] if o["act"].is_valid() else o["why"], " · ".join(tail), o["act"], o["icon"]))
 		drop_boxes.back()["deed"] = o
 	if opts.is_empty():

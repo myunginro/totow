@@ -11,7 +11,7 @@ signal applied(pid: int, cmd: Dictionary)
 signal game_changed
 
 const SETTINGS_PATH := "user://settings.cfg"
-const SAVE_DIR := "user://saves"
+const SAVE_DIR := SimRecord.CAMPAIGN_SAVE_DIR
 var settings := {
 	"master": 0.8, "music": 0.6, "sfx": 0.8, "fullscreen": false, "ui_scale": 1.0, "anim_speed": 1.0,
 	"autosave": true, "difficulty": "normal", "map_view": "3d", "confirm_end_turn": false,
@@ -341,7 +341,7 @@ func save_game(slot: String) -> bool:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify({"version": 1, "setup": setup, "local_seats": local_seats, "commands": commands,
+	f.store_string(JSON.stringify({"version": SimRecord.VERSION, "setup": setup, "local_seats": local_seats, "commands": commands,
 		"turn": match_.state.turn, "round": mini(match_.state.turn, match_.state.rounds), "nation": save_nation(),
 		"time": Time.get_datetime_string_from_system()}))
 	var err := f.get_error()
@@ -374,6 +374,8 @@ func read_save(slot: String) -> Dictionary:
 	if json.parse(f.get_as_text()) != OK or not json.data is Dictionary:
 		return {}
 	var d: Dictionary = json.data
+	if int(d.get("version", 0)) != SimRecord.VERSION:
+		return {}
 	if not d.get("setup") is Dictionary or not d.get("commands") is Array or not d.get("local_seats", []) is Array:
 		return {}
 	if not d["setup"].get("seats") is float or not d["setup"].has("seed"):

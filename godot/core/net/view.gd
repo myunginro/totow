@@ -25,9 +25,9 @@ const MHEX_SKIP := ["om", "flow"]
 const P_PUBLIC := ["pid", "civ", "is_cpu", "color", "capital", "estates", "reputation", "vp", "vp_src", "kept", "relics",
 	"wonders", "favour", "patronage", "routes", "networks", "titles", "deeds"]
 ## One's own only.
-const P_OWN := ["focus", "personality", "deck", "hand", "discard", "upgrades", "keep_cards", "policies", "boons",
+const P_OWN := ["focus", "personality", "deck", "hand", "discard", "completed_orders", "upgrades", "keep_cards", "policies", "boons",
 	"unlocked", "gold", "works", "energy", "energy_spent", "energy_next", "stored", "drawn", "cards_played", "held", "stock", "works_penalty", "priority", "homestead", "exchanged", "harvest", "hunger", "rail_cold",
-	"objectives", "estate_log", "peace_rounds", "dossiers", "pending", "ledger"]
+	"objectives", "estate_log", "peace_rounds", "dossiers", "pending", "ledger", "industry"]
 ## A fresh Dossier adds these.
 const P_DOSSIER := ["hand", "gold", "stock", "works"]
 const P_NEVER := ["memory"]

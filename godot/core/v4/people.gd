@@ -270,15 +270,20 @@ func _still_held(p: PlayerState, x: Dictionary) -> bool:
 	return not r.is_empty() and not r.get("gone", false) and r["owner"] == p.pid
 
 
+func project_blocked(x: Dictionary) -> bool:
+	var tid: String = x["tid"]
+	return tid != "" and (s.occ.has(tid) or (x.has("program_card") and (s.restless.has(tid) or besieged(tid))))
+
+
 ## Spare labour flows into the open projects, oldest first; what is left over is lost.
 func upkeep_projects() -> void:
 	for p in s.players:
 		for x in projects(p):
 			if not _still_held(p, x):
-				s.projects.erase(x)
+				cancel_project(x)
 				continue
 			var tid: String = x["tid"]
-			if tid != "" and s.occ.has(tid):
+			if project_blocked(x):
 				continue
 			var put := mini(int(x["left"]), labour(p, tid))
 			tally("works_to_projects", put)
@@ -297,6 +302,16 @@ func upkeep_projects() -> void:
 		p.ledger.erase("works")
 
 
+## A lost program returns to circulation. The inputs and labour already committed are spent.
+func cancel_project(x: Dictionary) -> void:
+	s.projects.erase(x)
+	if x.has("program_card"):
+		var p: PlayerState = s.players[x["pid"]]
+		p.discard.append(x["program_card"])
+		s.emit("project", {"pid": p.pid, "private": true, "at": x["tid"],
+			"text": "%s was interrupted. Its program returns to the deck." % x["what"]})
+
+
 func _finish(p: PlayerState, x: Dictionary) -> void:
 	match x["kind"]:
 		"develop":
@@ -312,7 +327,7 @@ func _finishing(p: PlayerState) -> Array:
 	var pool := int(p.works)
 	for x in projects(p):
 		var tid: String = x["tid"]
-		if not _still_held(p, x) or (tid != "" and s.occ.has(tid)):
+		if not _still_held(p, x) or project_blocked(x):
 			continue
 		var local := tid != "" and besieged(tid)
 		var have := _local(tid, "works") if local else pool

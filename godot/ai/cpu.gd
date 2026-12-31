@@ -253,7 +253,14 @@ static func develop_value(c: Dictionary, r: Dictionary, id: String, tid: String,
 		burnt += Needs.rate(c, k) * upkeep[k]
 		starved = starved or Needs.coming(c, k) + Needs.stored(c, k) < Needs.due(c, k) + upkeep[k]
 	var v: float
-	if d.get("family", "") == "military":
+	if d.has("recipe"):
+		var recipe: Dictionary = d["recipe"]
+		var batches: int = recipe["batches"]
+		for k in recipe["inputs"]:
+			var spare := maxf(0.0, Needs.coming(c, k) - Needs.due(c, k))
+			batches = mini(batches, floori(spare / float(recipe["inputs"][k])))
+		v = (Needs.yearly(c, {"works": batches * int(recipe["works"])}) - Needs.yearly(c, recipe["inputs"]) * batches) * rounds
+	elif d.get("family", "") == "military":
 		v = arms_value(c, r, e["trains"]) * minf(1.0, rounds / 3.0)
 	elif d.get("family", "") != "yield":
 		v = float(w["development"]) + (float(w["room"]) * 0.3 if full else 0.0)
@@ -501,6 +508,9 @@ static func court_value(c: Dictionary, name: String, arg: Dictionary, wait := 0)
 		v += 2.0 * price(c, "gold")
 	if e.has("reputation"):
 		v += rep_value(c, int(e["reputation"]))
+	if e.has("commission"):
+		var tid: String = arg["tid"]
+		v += develop_value(c, s.regions[s.T[tid]["h"]], e["commission"], tid, wait)
 	if e.has("survey"):
 		v += develop_choice_value(c, s.regions[arg["region"]], arg.get("what", ""), arg.get("tid", ""), wait)
 	if e.has("act"):

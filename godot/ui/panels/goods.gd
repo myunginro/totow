@@ -25,8 +25,23 @@ static func fill(g, box: Control, p: PlayerState) -> void:
 	_ledger(g, cols[0], p)
 	_exchange(g, cols[0], p)
 	_projects(g, cols[1], p)
+	_workshops(g, cols[1], p)
 	_routes(g, cols[1], p)
 	_payments(g, cols[1], p)
+
+
+static func _workshops(g, box: Control, p: PlayerState) -> void:
+	if p.industry.is_empty():
+		return
+	g._h(box, "Workshops at last Upkeep", 18)
+	for plant: Dictionary in p.industry:
+		var detail: String = "%d Works" % plant["works"]
+		if not plant["used"].is_empty():
+			detail += " from " + Rules._spell(plant["used"])
+		if plant["reason"] != "":
+			detail += " · " + plant["reason"]
+		var site: String = g.nice(g.m.state.T[plant["tid"]]["h"]) if g.m.state.T.has(plant["tid"]) else "Unknown site"
+		box.add_child(FM.label("%s · %s\n%s" % [plant["name"], site, detail], 14))
 
 
 # ------------------------------------------------------------------ the ledger

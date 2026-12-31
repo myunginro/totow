@@ -206,7 +206,7 @@ func furnish_cities() -> void:
 		else:
 			var good: String = rules.dev.main_good(tid)
 			var fits: Array = ids.filter(func(id): return table[id].get("family", "") == "yield" and not table[id].get("national", false) \
-					and table[id].get("types", []).has(good))
+					and not table[id].get("commission_only", false) and table[id].get("types", []).has(good))
 			if not fits.is_empty():
 				builds = [fits[posmod(hash([s.world_seed, tid, "city dev"]), fits.size())]]
 		s.devs[tid] = builds.map(func(id): return {"id": id, "by": -1, "from": 0, "ruin": false, "cold": false})

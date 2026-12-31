@@ -9,7 +9,7 @@ const UnitCard := preload("res://ui/unit_card.gd")
 const PeopleView := preload("res://ui/people_view.gd")
 const TREATY_ICON := {"Non-aggression": "peace", "Open Border": "alliance", "Spare": "raze", "Withdraw": "move", "Embargoed": "embargo", "Peace": "peace"}
 
-const SIM_DIR := "user://sims"
+const SIM_DIR := "user://v65-sims"
 const DIFFS := ["normal", "hard", "easy", "mixed"]
 const SIZES := ["small", "standard", "large", "huge"]
 
@@ -620,7 +620,7 @@ func _show_batch() -> void:
 # ------------------------------------------------------------------ files
 func _refresh_saves() -> void:
 	load_opt.clear()
-	for dir in [SIM_DIR, "user://saves"]:
+	for dir in [SIM_DIR, SimRecord.CAMPAIGN_SAVE_DIR]:
 		var d := DirAccess.open(dir)
 		if d == null:
 			continue

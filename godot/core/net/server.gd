@@ -15,7 +15,7 @@ const Snapshot := preload("res://core/snapshot.gd")
 const Commands := preload("res://core/commands.gd")
 const PlanAhead := preload("res://core/plan_ahead.gd")
 
-const SAVE_DIR := "user://saves"
+const SAVE_DIR := SimRecord.CAMPAIGN_SAVE_DIR
 const KEEP_SAVES := 3
 const RATE := 40.0            # messages a second, a client
 const BURST := 160.0

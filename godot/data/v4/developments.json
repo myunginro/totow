@@ -1,5 +1,87 @@
 {
  "DEVELOPMENTS": {
+  "Mechanical Farm": {
+   "family": "yield",
+   "rarity": "common",
+   "types": [
+    "Grain"
+   ],
+   "effect": {
+    "out": {
+     "Grain": 2
+    }
+   },
+   "text": "+2 Grain when fully staffed.",
+   "model": "seed_drills",
+   "housing": 1,
+   "commission_only": true
+  },
+  "Improved Mechanical Farm": {
+   "family": "yield",
+   "rarity": "common",
+   "types": [
+    "Grain"
+   ],
+   "effect": {
+    "out": {
+     "Grain": 3
+    }
+   },
+   "text": "+3 Grain when fully staffed.",
+   "model": "seed_drills",
+   "housing": 2,
+   "commission_only": true
+  },
+  "Boring Works": {
+   "family": "yield",
+   "rarity": "common",
+   "types": [
+    "Fuel"
+   ],
+   "effect": {
+    "out": {
+     "Fuel": 2
+    }
+   },
+   "text": "+2 Fuel when fully staffed.",
+   "model": "deep_shaft",
+   "housing": 1,
+   "commission_only": true
+  },
+  "Machine Works": {
+   "family": "yield",
+   "rarity": "common",
+   "types": [
+    "Capital",
+    "works",
+    "Materiel"
+   ],
+   "effect": {},
+   "text": "Makes up to 4 Works. Each batch uses 1 Fuel and 1 Materiel to make 2 Works.",
+   "model": "steam_mill",
+   "housing": 2,
+   "commission_only": true,
+   "recipe": {
+    "batches": 2,
+    "inputs": {
+     "Fuel": 1,
+     "Materiel": 1
+    },
+    "works": 2
+   }
+  },
+  "Workers’ Housing": {
+   "family": "yield",
+   "rarity": "common",
+   "types": [
+    "*"
+   ],
+   "effect": {},
+   "text": "Room for 3 more residents.",
+   "model": "tenements",
+   "housing": 3,
+   "commission_only": true
+  },
   "Granary": {
    "family": "yield",
    "rarity": "common",

@@ -275,5 +275,6 @@ func _settled(tid: String, _holdings: Array) -> void:
 	s.restless.erase(tid)
 	s.T[tid].erase("claimed")         # a Claim goes with the owner who made it
 	var owner: int = rules.owner_of(tid)
-	s.projects = s.projects.filter(func(j): return j["tid"] != tid or j["pid"] == owner)
+	for project in s.projects.filter(func(j): return j["tid"] == tid and j["pid"] != owner):
+		rules.ppl.cancel_project(project)
 	rules.sync_hexes()

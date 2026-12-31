@@ -2,7 +2,7 @@
 ## pieces. Also the version and the content hash of the hello.
 extends RefCounted
 
-const VERSION := 1
+const VERSION := 2
 const MAGIC := 0x54
 const HEAD := 13
 const PIECE := 60000

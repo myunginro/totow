@@ -17,6 +17,7 @@ var estates: Array = []
 var deck: Array[String] = []
 var hand: Array[String] = []
 var discard: Array[String] = []
+var completed_orders: Array[String] = []  # recurring orders set aside until round cleanup
 var upgrades: Dictionary = {}      # card -> "draw" | "cheaper" | "plus"
 var keep_cards: Array = []         # cards whose order failed: they come back next round
 var policies: Dictionary = {}      # laws on the table: card name -> what it names
@@ -35,6 +36,7 @@ var cards_played: int = 0          # this round
 var held: Array = []               # cards held over into this round
 var reputation: int = 0
 var stock: Dictionary = {"Grain": 0.0, "Materiel": 0.0, "Luxuries": 0.0, "Fuel": 0.0}
+var industry: Array = []           # last powered production and consumed inputs by site
 var works_penalty: int = 0         # taken from the next Works paid
 
 # people
@@ -78,4 +80,4 @@ func _init(p_pid: int, p_civ: String, p_focus: String) -> void:
 
 
 func all_cards() -> Array:
-	return deck + hand + discard
+	return deck + hand + discard + completed_orders

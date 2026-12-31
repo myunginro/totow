@@ -153,7 +153,7 @@ func _dormant(d: Dictionary, tid: String) -> bool:
 static func _is_yield(id: String) -> bool:
 	var d := data(id)
 	var e: Dictionary = d.get("effect", {})
-	return d.get("family", "") == "yield" and (e.has("out") or e.has("per_route"))
+	return d.get("family", "") == "yield" and (e.has("out") or e.has("per_route") or d.has("recipe"))
 
 
 ## The Yields that take staff, in build order (what came with the land first).
@@ -359,7 +359,7 @@ func possible(p: PlayerState, r: Dictionary) -> Dictionary:
 	var out := {}
 	var tids: Array = r.get("terr", {}).keys()
 	tids.sort()
-	var ids: Array = Content.table("DEVELOPMENTS").keys()
+	var ids: Array = Content.table("DEVELOPMENTS").keys().filter(func(id): return not data(id).get("commission_only", false))
 	ids.sort()
 	for id in ids:
 		var at: Array = ([""] + tids).filter(func(t): return can_stand(p, r, id, t))
@@ -587,6 +587,9 @@ func finish(p: PlayerState, project: Dictionary) -> void:
 	var r: Dictionary = s.regions[s.T[tid]["h"] if tid != "" else project["region"]]
 	if project["what"] in [FORT, RAIL]:
 		_raise(p, r, project["what"], tid)
+	elif project.has("program_card"):
+		Rules.Industry.install(rules, p, r, project["what"], tid)
+		p.upgrades.erase(project["program_card"])
 	else:
 		_place(p, r, project["what"], tid, project["into"])
 
@@ -618,7 +621,7 @@ static func estate_family(id: String) -> String:
 ## Returns the id ruined, or "".
 func wreck(tid: String, id := "") -> String:
 	for x in _planned(tid):
-		s.projects.erase(x)
+		rules.ppl.cancel_project(x)
 	var stand: Array = built(tid).filter(func(d): return id == "" or d["id"] == id)
 	if stand.is_empty():
 		return ""

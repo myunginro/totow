@@ -5,6 +5,7 @@ class_name Rules
 extends RefCounted
 
 const Names := preload("res://ui/names.gd")
+const Industry := preload("res://core/v65/industry.gd")
 const GOODS := ["Grain", "Materiel", "Luxuries", "Fuel"]
 const RITE := "Rite: "            # an allied circle's card: "C:Rite: <circle>"
 const MODULES := {"dev": "developments", "iss": "issues", "disp": "dispatch", "score": "score", "est": "estates",
@@ -403,7 +404,7 @@ func _on_draw(p: PlayerState, c: String) -> void:
 
 ## Take one copy of a card out of the game.
 func remove_card(p: PlayerState, card: String) -> void:
-	for pile in [p.deck, p.discard, p.hand]:
+	for pile in [p.deck, p.discard, p.hand, p.completed_orders]:
 		var i: int = pile.find(card)
 		if i >= 0:
 			pile.remove_at(i)
@@ -500,6 +501,8 @@ func end_turn(p: PlayerState) -> void:
 		else:
 			discard_card(p, c)
 	p.keep_cards.clear()
+	p.discard.append_array(p.completed_orders)
+	p.completed_orders.clear()
 	p.hand = keep
 	var carry: bool = won != null and won.effect(p.pid, "energy_keep") > 0
 	p.stored = maxi(0, p.energy if carry else mini(p.energy, int(p.boons.get("store", 0))))
@@ -521,11 +524,15 @@ func remove_card_gone(p: PlayerState, card: String) -> void:
 
 ## Put a card that wasn't played in the discards (the caller takes it from the hand); some pay as they go.
 func discard_card(p: PlayerState, card: String) -> void:
-	p.discard.append(card)
 	if card.begins_with("C:"):
-		var pays: Dictionary = card_effect(p, card.substr(2)).get("when_discarded", {})
+		var e := card_effect(p, card.substr(2))
+		if e.has("commission"):
+			p.completed_orders.append(card)
+			return
+		var pays: Dictionary = e.get("when_discarded", {})
 		for k in pays:
 			gain(p, k, pays[k])
+	p.discard.append(card)
 
 
 ## A court card's effect, its (+) version once upgraded.
@@ -789,6 +796,8 @@ func _check_court(p: PlayerState, name: String, arg: Dictionary, out: Dictionary
 		out["price"] = d["or"]["cost"].duplicate()
 	if d.get("unplayable", false):
 		out["why"] = "It pays when discarded; it can't be played."
+	elif e.has("commission"):
+		out.merge(Industry.check(self, p, e, arg.get("tid", "")), true)
 	elif e.has("refund"):
 		if not _may_discard(p, "C:" + name, [arg.get("discard", "")]):
 			out["why"] = "Choose a card to discard."
@@ -962,7 +971,10 @@ func _choices(p: PlayerState, card: String) -> Array:
 	var d: Dictionary = Content.table("CARDS4").get(card.substr(2), {})
 	var out: Array = []
 	var others: Array = p.hand.filter(func(c): return not c.begins_with("I:") and c != card)
-	if e.has("refund"):
+	if e.has("commission"):
+		for tid in Industry.targets(self, p, e["commission"]):
+			out.append(["card", {"tid": tid}])
+	elif e.has("refund"):
 		for c in others:
 			out.append(["card", {"discard": c}])
 	elif e.has("cycle"):
@@ -1228,7 +1240,11 @@ func _after_play(p: PlayerState, card: String, action: String, arg: Dictionary) 
 		p.discard.append(card)
 	else:
 		var d: Dictionary = Content.table("CARDS4").get(card.substr(2), {})
-		if d.get("keep", false) or card.begins_with("C:" + RITE):
+		var e := card_effect(p, card.substr(2))
+		if e.has("commission"):
+			if not e.get("program", false):
+				p.completed_orders.append(card)
+		elif d.get("keep", false) or card.begins_with("C:" + RITE):
 			p.discard.append(card)
 
 
@@ -1251,6 +1267,8 @@ func _court_card(p: PlayerState, name: String, arg: Dictionary) -> bool:
 	if name.begins_with(RITE):
 		return veil.rite(p, name.trim_prefix(RITE), arg.get("over", false), arg.get("target"))
 	var e := card_effect(p, name)
+	if e.has("commission"):
+		return Industry.commission(self, p, name, e, arg["tid"])
 	if e.has("muster_x"):
 		if not war.muster(p, s.regions[arg["region"]], arg["units"], arg.get("tid", ""), int(arg.get("army", 0)), int(arg["x"])):
 			return false
@@ -1779,6 +1797,7 @@ func upkeep() -> void:
 	for p in s.players:
 		end_turn(p)
 	ppl.upkeep_projects()
+	Industry.open_for_upkeep(s)
 	for p in s.players:
 		_collect(p)
 	if trade != null:
@@ -1788,6 +1807,7 @@ func upkeep() -> void:
 	ppl.upkeep_food()
 	ppl.upkeep_goods()
 	for p in s.players:
+		Industry.run(self, p)
 		if not s.owned(p.pid).is_empty():
 			_pay_gold(p)
 	for m in [war, settle, won, veil, king]:
@@ -1916,7 +1936,7 @@ func ledger(p: PlayerState) -> Dictionary:
 			_line(out, "works", name, -int(pen.get("works", 0)))
 	var owed := 0
 	for x in ppl.projects(p):
-		if x["tid"] == "" or not (s.occ.has(x["tid"]) or ppl.besieged(x["tid"])):
+		if not ppl.project_blocked(x) and (x["tid"] == "" or not ppl.besieged(x["tid"])):
 			owed += int(x["left"])
 	var have := int(p.works)
 	out["labour"] = {"have": have, "projects": mini(have, owed), "wasted": have - mini(have, owed)}

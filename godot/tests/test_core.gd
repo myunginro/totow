@@ -70,7 +70,7 @@ func _test_setup() -> void:
 		check(p.deck.size() == cards and p.hand.is_empty() and p.discard.is_empty(), "%s: region, basic and national cards in the deck" % p.civ)
 		check(m.rules.war.armies_of(p.pid).reduce(func(n, a): return n + a["units"].size(), 0) == m.rules.q["start_army"].size(),
 			"%s has the starting army" % p.civ)
-		check(int(p.renown) == int(m.rules.q["start_renown"]), "%s has the starting Renown" % p.civ)
+		check(p.reputation == int(m.rules.q["start_reputation"]), "%s has the starting Reputation" % p.civ)
 
 
 func _test_cards() -> void:
@@ -105,7 +105,8 @@ func _test_battle() -> void:
 	var a: Dictionary = rules.war.armies_of(0)[0]
 	for i in 6:
 		a["units"].append({"t": "Conscripts", "hp": 10.0})
-	check(rules.dip.declare(p, 1) and rules.at_war(0, 1), "war is declared")
+	rules.dip.hostile_act(0, 1, "battle")
+	check(rules.at_war(0, 1), "a hostile act starts a war")
 	# an enemy two hexes off, inside this round's march
 	var field: Dictionary = rules.ter.march_field(a)
 	var mine: Array = s.mhex.footprint(a)
@@ -133,17 +134,17 @@ func _test_treaty() -> void:
 	var m := _match()
 	var rules := m.rules
 	var s := m.state
-	var id: int = rules.dip.propose(s.players[2], {"to": 3, "treaty": {"kind": "Trade Pact"}})
-	check(id > 0 and rules.dip.treaty(2, 3, "Trade Pact").is_empty(), "an offer to a person waits for an answer")
-	check(rules.order(s.players[3], "answer", {"id": id, "yes": true}), "it is accepted")
-	var t: Dictionary = rules.dip.treaty(2, 3, "Trade Pact")
-	check(not t.is_empty(), "the Trade Pact stands")
-	if t.is_empty():
-		return
-	var card := "T:%d" % t["id"]
-	check(s.players[2].discard.has(card) and s.players[3].discard.has(card), "both get its treaty card")
-	check(rules.order(s.players[2], "break", {"treaty": t["id"]}), "it can be broken")
-	check(rules.dip.grievance(3, 2) and s.players[2].renown < int(rules.q["start_renown"]), "breaking it costs Renown and gives a grievance")
+	rules.dip.hostile_act(2, 3, "battle")
+	var give := [{"t": "end_war"}, {"t": "nap", "rounds": 3}]
+	var id: int = rules.dip.propose(s.players[2], {"to": 3, "give": give})
+	check(id > 0 and rules.at_war(2, 3), "a peace offer to a person waits for consent")
+	check(rules.order(s.players[3], "answer", {"id": id, "yes": true}), "the deal is accepted")
+	var t: Dictionary = rules.dip.treaty(2, 3, "Non-aggression")
+	check(not rules.at_war(2, 3) and not t.is_empty(), "peace and Non-aggression take effect")
+	var reputation: int = s.players[2].reputation
+	rules.dip.hostile_act(2, 3, "battle")
+	check(rules.at_war(2, 3) and rules.dip.treaty(2, 3, "Non-aggression").is_empty(), "hostility breaks the agreement")
+	check(rules.dip.grievance(3, 2) and s.players[2].reputation < reputation, "a breach costs Reputation and creates a grievance")
 
 
 func _test_score() -> void:
@@ -157,10 +158,10 @@ func _test_score() -> void:
 		sum += v
 	check(p.vp == sum and p.vp == rules.score.total(p), "the score is the sum of its sources")
 	var built := int(rules.score.breakdown(p).get("Development", 0))
-	s.regions[p.capital]["imps"].append("City")
-	check(int(rules.score.breakdown(p).get("Development", 0)) == built + int(rules.q["score"]["city"]), "a City scores")
-	p.renown = 9
-	check(int(rules.score.breakdown(p).get("Renown", 0)) == 2, "high Renown scores")
+	s.people[rules.capital_territory(p)] += int(rules.q["score"]["people_per"])
+	check(int(rules.score.breakdown(p).get("Development", 0)) == built + 1, "inhabited land adds Prosperity")
+	p.reputation = 9
+	check(int(rules.score.breakdown(p).get("Reputation", 0)) == 2, "high Reputation scores")
 	p.kept["Honours"] = 50
 	rules.score.check_race()
 	check(s.stats.has("countdown_from") and s.rounds == s.turn + int(rules.q["countdown"]) and not s.over,
@@ -173,7 +174,7 @@ func _test_score() -> void:
 func _test_clone() -> void:
 	var m := _match()
 	var s := m.state
-	var known: Array = Snapshot.STATE_PROPS + Snapshot.STATIC_PROPS + ["rng", "seas", "players", "log_lines", "wprog"]
+	var known: Array = Snapshot.STATE_PROPS + Snapshot.STATIC_PROPS + ["rng", "seas", "players", "log_lines", "log_who", "wprog"]
 	var lost: Array = s.get_property_list().filter(func(x):
 		return x["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not known.has(x["name"])).map(func(x): return x["name"])
 	check(lost.is_empty(), "every state field is cloned (missing: %s)" % str(lost))
