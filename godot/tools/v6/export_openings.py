@@ -1,0 +1,75 @@
+"""Regenerate frozen V6 openings and no-order economy fixtures from research."""
+from dataclasses import asdict
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "prototypes/v6_network8"))
+from catalogue import Core, E, build  # noqa: E402
+
+BASELINE = "1e69f8d326aeb06efff9e784af3924a595125ad7"
+DATA = ROOT / "godot/data/v6"
+
+
+def write(name, data):
+    (DATA / name).write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
+
+
+def export(scenario_id, seed, map_name):
+    lab = build(
+        seed, map_name, ["A"] * 4, seed % 4, "none", rounds=26, cls=Core,
+        model="A", assurance="certified", roster=True, politics=True, firm=True,
+        unified=True, compact=True, intent="baseline", maintenance="aggregate",
+        foreign=False, strict=True, return_terms=False, operation="denial",
+        standing="finished", contract_policy="priority", stress="none",
+        bundle_variant="M", investment_policy="fixed", prepared="control",
+    )
+    world = lab.w
+    opening = dict(
+        schema=1, rules_revision="v6-economy-1", content_revision="core13-1",
+        research=BASELINE, id=scenario_id, seed=seed, research_map=map_name,
+        sites=[dict(asdict(site), office=lab.office.get(site.id, 0)) for site in world.sites],
+        nations=[dict(id=n.id, capital=n.capital, trait=n.trait,
+                      role=lab.c.roles[n.id], gold=n.gold, army=n.army, fleet=n.fleet,
+                      known=sorted(lab.known[n.id])) for n in world.nations],
+        edges=[dict(a=a, b=b, kind=kind, base=base)
+               for (a, b), (kind, base) in sorted(world.edges.items())],
+        gateways=sorted(lab.gateway_sites), rules=asdict(world.rules),
+        recipes=E.recipes(world.rules), formations=[
+            dict(asdict(unit), composition=lab.compositions.get(unit.id, {}))
+            for unit in lab.alive()
+        ],
+        initial_bins=[dict(site=site, stock=dict(stock)) for site, stock in sorted(lab.bins.items())],
+        stations=[list(entry) for entry in lab.stations(world, 1)],
+    )
+    write(scenario_id + ".json", opening)
+    checkpoints = []
+    # Compare the physical kernel with explicit empty orders and diplomacy.
+    # No policy, politics, manufactured conversion or standing between ticks.
+    for round_number in range(1, 5):
+        E.settle_tick(world)
+        economy = E.economic(world, round_number, True, lab)
+        checkpoints.append(dict(
+            keys=[group[1] for _, group in sorted(economy["keys"].items())],
+            totals={k: economy[k] for k in ("raw", "waste", "consumed", "stock_before", "stock_after", "trade", "payments")},
+            nations=[{k: d[k] for k in ("power", "capacity", "food", "demand", "got", "imports", "exports", "short", "stockdraw")} for d in economy["by"]],
+            gold=[n.gold for n in world.nations],
+            stock=[t.stock.copy() for t in world.sites],
+            edges=[dict(a=min(a[1], b[1]), b=max(a[1], b[1]), capacity=cap, used=economy["edge_used"][a,b])
+                   for (a,b), cap in sorted(economy["edge_limit"].items())],
+        ))
+    return checkpoints
+
+
+if __name__ == "__main__":
+    DATA.mkdir(parents=True, exist_ok=True)
+    source = ROOT / "prototypes/v6_network8/starter_manifest.json"
+    write("core13-1.json", dict(json.loads(source.read_text()), schema=1, revision="core13-1", research=BASELINE))
+    fixtures = {
+        "corridor-4": export("corridor-4", 801, "developed"),
+        "maritime-4": export("maritime-4", 802, "island_asym"),
+    }
+    output = ROOT / "godot/v6/fixtures"
+    output.mkdir(exist_ok=True)
+    (output / "opening_economy.json").write_text(json.dumps(fixtures, separators=(",", ":"), allow_nan=False) + "\n")

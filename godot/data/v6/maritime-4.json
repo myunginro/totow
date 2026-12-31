@@ -1,0 +1,2446 @@
+{
+  "content_revision": "core13-1",
+  "edges": [
+    {
+      "a": 0,
+      "b": 1,
+      "base": 1.4241280275290074,
+      "kind": "land"
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "base": 3.780870869546037,
+      "kind": "land"
+    },
+    {
+      "a": 0,
+      "b": 6,
+      "base": 2.0794789782503207,
+      "kind": "sea"
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "base": 3.780870869546037,
+      "kind": "land"
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "base": 2.6340067057837393,
+      "kind": "land"
+    },
+    {
+      "a": 2,
+      "b": 12,
+      "base": 3.2389460449111054,
+      "kind": "land"
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "base": 1.4241280275290074,
+      "kind": "land"
+    },
+    {
+      "a": 3,
+      "b": 5,
+      "base": 3.780870869546037,
+      "kind": "land"
+    },
+    {
+      "a": 3,
+      "b": 6,
+      "base": 2.0794789782503207,
+      "kind": "sea"
+    },
+    {
+      "a": 3,
+      "b": 15,
+      "base": 2.0794789782503207,
+      "kind": "sea"
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "base": 3.780870869546037,
+      "kind": "land"
+    },
+    {
+      "a": 4,
+      "b": 6,
+      "base": 2.6340067057837393,
+      "kind": "land"
+    },
+    {
+      "a": 5,
+      "b": 6,
+      "base": 2.0794789782503207,
+      "kind": "sea"
+    },
+    {
+      "a": 5,
+      "b": 13,
+      "base": 2.6340067057837393,
+      "kind": "land"
+    },
+    {
+      "a": 5,
+      "b": 15,
+      "base": 2.6340067057837393,
+      "kind": "land"
+    },
+    {
+      "a": 5,
+      "b": 27,
+      "base": 2.0794789782503207,
+      "kind": "sea"
+    },
+    {
+      "a": 6,
+      "b": 7,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 6,
+      "b": 8,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 6,
+      "b": 18,
+      "base": 1.4517117395332426,
+      "kind": "sea"
+    },
+    {
+      "a": 7,
+      "b": 8,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 7,
+      "b": 9,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 8,
+      "b": 16,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 8,
+      "b": 18,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 9,
+      "b": 10,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 9,
+      "b": 11,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 9,
+      "b": 18,
+      "base": 1.4517117395332426,
+      "kind": "sea"
+    },
+    {
+      "a": 9,
+      "b": 21,
+      "base": 1.4517117395332426,
+      "kind": "sea"
+    },
+    {
+      "a": 10,
+      "b": 11,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 11,
+      "b": 19,
+      "base": 1.4165187276657702,
+      "kind": "land"
+    },
+    {
+      "a": 11,
+      "b": 21,
+      "base": 2.2611510124851115,
+      "kind": "land"
+    },
+    {
+      "a": 12,
+      "b": 13,
+      "base": 3.2389460449111054,
+      "kind": "land"
+    },
+    {
+      "a": 12,
+      "b": 14,
+      "base": 2.029067366656373,
+      "kind": "land"
+    },
+    {
+      "a": 12,
+      "b": 15,
+      "base": 2.0794789782503207,
+      "kind": "sea"
+    },
+    {
+      "a": 12,
+      "b": 24,
+      "base": 2.0794789782503207,
+      "kind": "sea"
+    },
+    {
+      "a": 13,
+      "b": 14,
+      "base": 3.2389460449111054,
+      "kind": "land"
+    },
+    {
+      "a": 13,
+      "b": 15,
+      "base": 2.6340067057837393,
+      "kind": "land"
+    },
+    {
+      "a": 14,
+      "b": 24,
+      "base": 2.6340067057837393,
+      "kind": "land"
+    },
+    {
+      "a": 15,
+      "b": 16,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 15,
+      "b": 17,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 16,
+      "b": 17,
+      "base": 2.2611510124851115,
+      "kind": "land"
+    },
+    {
+      "a": 16,
+      "b": 18,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 17,
+      "b": 25,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 17,
+      "b": 27,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 18,
+      "b": 19,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 18,
+      "b": 20,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 19,
+      "b": 20,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 19,
+      "b": 21,
+      "base": 2.2611510124851115,
+      "kind": "land"
+    },
+    {
+      "a": 20,
+      "b": 28,
+      "base": 1.4165187276657702,
+      "kind": "land"
+    },
+    {
+      "a": 20,
+      "b": 30,
+      "base": 2.2611510124851115,
+      "kind": "land"
+    },
+    {
+      "a": 21,
+      "b": 22,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 21,
+      "b": 23,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 21,
+      "b": 30,
+      "base": 1.4517117395332426,
+      "kind": "sea"
+    },
+    {
+      "a": 22,
+      "b": 23,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 23,
+      "b": 31,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 23,
+      "b": 33,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 24,
+      "b": 25,
+      "base": 2.2611510124851115,
+      "kind": "land"
+    },
+    {
+      "a": 24,
+      "b": 26,
+      "base": 2.2611510124851115,
+      "kind": "land"
+    },
+    {
+      "a": 25,
+      "b": 26,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 25,
+      "b": 27,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 27,
+      "b": 28,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 27,
+      "b": 29,
+      "base": 2.639475890060442,
+      "kind": "land"
+    },
+    {
+      "a": 28,
+      "b": 29,
+      "base": 2.639475890060442,
+      "kind": "land"
+    },
+    {
+      "a": 28,
+      "b": 30,
+      "base": 2.2611510124851115,
+      "kind": "land"
+    },
+    {
+      "a": 30,
+      "b": 31,
+      "base": 2.639475890060442,
+      "kind": "land"
+    },
+    {
+      "a": 30,
+      "b": 32,
+      "base": 1.4165187276657702,
+      "kind": "land"
+    },
+    {
+      "a": 30,
+      "b": 33,
+      "base": 1.4517117395332426,
+      "kind": "sea"
+    },
+    {
+      "a": 31,
+      "b": 32,
+      "base": 2.2611510124851115,
+      "kind": "land"
+    },
+    {
+      "a": 31,
+      "b": 33,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 33,
+      "b": 34,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 33,
+      "b": 35,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    },
+    {
+      "a": 34,
+      "b": 35,
+      "base": 1.8388348700754407,
+      "kind": "land"
+    }
+  ],
+  "formations": [
+    {
+      "arrival": 0,
+      "composition": {
+        "artillery": 0.09216589861751152,
+        "engineer": 0.18433179723502305,
+        "rifle": 0.6451612903225806
+      },
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 0,
+      "kind": "line",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 0,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 16,
+      "size": 1.8,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {
+        "armor": 0.07692307692307691,
+        "cavalry": 0.23076923076923073,
+        "mechanized": 0.23076923076923073,
+        "rifle": 0.23076923076923073
+      },
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 1,
+      "kind": "mobile",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 0,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 16,
+      "size": 1.35,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {},
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 2,
+      "kind": "fleet",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 0,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 15,
+      "size": 1.3,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {
+        "artillery": 0.09216589861751152,
+        "engineer": 0.18433179723502305,
+        "rifle": 0.6451612903225806
+      },
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 3,
+      "kind": "line",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 1,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 4,
+      "size": 1.8,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {
+        "artillery": 0.40160642570281124,
+        "engineer": 0.08032128514056225,
+        "rifle": 0.321285140562249
+      },
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 4,
+      "kind": "siege",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 1,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 4,
+      "size": 1.35,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {},
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 5,
+      "kind": "fleet",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 1,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 0,
+      "size": 1.3,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {
+        "artillery": 0.09216589861751152,
+        "engineer": 0.18433179723502305,
+        "rifle": 0.6451612903225806
+      },
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 6,
+      "kind": "line",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 2,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 33,
+      "size": 1.8,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {
+        "artillery": 0.09216589861751152,
+        "engineer": 0.18433179723502305,
+        "rifle": 0.6451612903225806
+      },
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 7,
+      "kind": "line",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 2,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 33,
+      "size": 1.35,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {},
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 8,
+      "kind": "fleet",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 2,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 33,
+      "size": 1.3,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {
+        "artillery": 0.09216589861751152,
+        "engineer": 0.18433179723502305,
+        "rifle": 0.6451612903225806
+      },
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 9,
+      "kind": "line",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 3,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 6,
+      "size": 1.8,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {
+        "armor": 0.07692307692307691,
+        "cavalry": 0.23076923076923073,
+        "mechanized": 0.23076923076923073,
+        "rifle": 0.23076923076923073
+      },
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 10,
+      "kind": "mobile",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 3,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 6,
+      "size": 1.35,
+      "task": ""
+    },
+    {
+      "arrival": 0,
+      "composition": {},
+      "entrench_from": 0,
+      "entrench_until": 0,
+      "fatigue": 0.0,
+      "id": 11,
+      "kind": "fleet",
+      "last_attack": -99,
+      "moving_to": -1,
+      "objective": -1,
+      "owner": 3,
+      "prepared_at": -1,
+      "pressure": 0.0,
+      "ready_at": 1,
+      "site": 6,
+      "size": 1.3,
+      "task": ""
+    }
+  ],
+  "gateways": [
+    0,
+    5,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33
+  ],
+  "id": "maritime-4",
+  "initial_bins": [
+    {
+      "site": 0,
+      "stock": {}
+    },
+    {
+      "site": 1,
+      "stock": {}
+    },
+    {
+      "site": 2,
+      "stock": {}
+    },
+    {
+      "site": 3,
+      "stock": {}
+    },
+    {
+      "site": 4,
+      "stock": {}
+    },
+    {
+      "site": 5,
+      "stock": {}
+    },
+    {
+      "site": 6,
+      "stock": {}
+    },
+    {
+      "site": 7,
+      "stock": {}
+    },
+    {
+      "site": 8,
+      "stock": {}
+    },
+    {
+      "site": 9,
+      "stock": {}
+    },
+    {
+      "site": 10,
+      "stock": {}
+    },
+    {
+      "site": 11,
+      "stock": {}
+    },
+    {
+      "site": 12,
+      "stock": {}
+    },
+    {
+      "site": 13,
+      "stock": {}
+    },
+    {
+      "site": 14,
+      "stock": {}
+    },
+    {
+      "site": 15,
+      "stock": {}
+    },
+    {
+      "site": 16,
+      "stock": {}
+    },
+    {
+      "site": 17,
+      "stock": {}
+    },
+    {
+      "site": 18,
+      "stock": {}
+    },
+    {
+      "site": 19,
+      "stock": {}
+    },
+    {
+      "site": 20,
+      "stock": {}
+    },
+    {
+      "site": 21,
+      "stock": {}
+    },
+    {
+      "site": 22,
+      "stock": {}
+    },
+    {
+      "site": 23,
+      "stock": {}
+    },
+    {
+      "site": 24,
+      "stock": {}
+    },
+    {
+      "site": 25,
+      "stock": {}
+    },
+    {
+      "site": 26,
+      "stock": {}
+    },
+    {
+      "site": 27,
+      "stock": {}
+    },
+    {
+      "site": 28,
+      "stock": {}
+    },
+    {
+      "site": 29,
+      "stock": {}
+    },
+    {
+      "site": 30,
+      "stock": {}
+    },
+    {
+      "site": 31,
+      "stock": {}
+    },
+    {
+      "site": 32,
+      "stock": {}
+    },
+    {
+      "site": 33,
+      "stock": {}
+    },
+    {
+      "site": 34,
+      "stock": {}
+    },
+    {
+      "site": 35,
+      "stock": {}
+    }
+  ],
+  "nations": [
+    {
+      "army": 3.1500000000000004,
+      "capital": 27,
+      "fleet": 1.3,
+      "gold": 7.0,
+      "id": 0,
+      "known": [
+        0,
+        1,
+        2
+      ],
+      "role": "commercial",
+      "trait": "industrial"
+    },
+    {
+      "army": 3.1500000000000004,
+      "capital": 0,
+      "fleet": 1.3,
+      "gold": 7.0,
+      "id": 1,
+      "known": [
+        0,
+        1,
+        2
+      ],
+      "role": "siege",
+      "trait": "commercial"
+    },
+    {
+      "army": 3.1500000000000004,
+      "capital": 33,
+      "fleet": 1.3,
+      "gold": 7.0,
+      "id": 2,
+      "known": [
+        0,
+        1,
+        2
+      ],
+      "role": "industrial",
+      "trait": "agrarian"
+    },
+    {
+      "army": 3.1500000000000004,
+      "capital": 9,
+      "fleet": 1.3,
+      "gold": 7.0,
+      "id": 3,
+      "known": [
+        0,
+        1,
+        2
+      ],
+      "role": "fortress",
+      "trait": "logistical"
+    }
+  ],
+  "recipes": {
+    "agro": {
+      "food": 1.15,
+      "oil": 0.35,
+      "ore": 0.22
+    },
+    "bioprocess": {
+      "food": 1.4,
+      "oil": 0.12,
+      "ore": 0.26
+    },
+    "heavy": {
+      "food": 0.0,
+      "oil": 0.3,
+      "ore": 1.25
+    },
+    "modular": {
+      "food": 0.15,
+      "oil": 0.92,
+      "ore": 0.24
+    },
+    "motor": {
+      "food": 0.0,
+      "oil": 1.05,
+      "ore": 0.46
+    },
+    "precision": {
+      "food": 0.15,
+      "oil": 0.12,
+      "ore": 1.2
+    },
+    "standard": {
+      "food": 0.0,
+      "oil": 0.68,
+      "ore": 0.9
+    }
+  },
+  "research": "1e69f8d326aeb06efff9e784af3924a595125ad7",
+  "research_map": "island_asym",
+  "rules": {
+    "actors": 4,
+    "aggression": 1.0,
+    "arch": "regional",
+    "breach_rule": "persistent",
+    "campaign": "limited",
+    "capacity_scale": 1.0,
+    "commerce_standing": false,
+    "concentration": 0.55,
+    "curve": 0.6,
+    "food_need": 0.44,
+    "frontier": true,
+    "guard": 1.0,
+    "industry_cluster": true,
+    "integration_rounds": 2,
+    "labor": "soft",
+    "logistics": 1.0,
+    "mobilized_only": true,
+    "order_slots": 2,
+    "payoffs": "balanced",
+    "postures": [],
+    "price": 1.0,
+    "recipe_mode": "expertise",
+    "reserve_order": "trade-first",
+    "reserve_policy": "surplus",
+    "reserve_rate": 1.25,
+    "reserves": 2.5,
+    "rounds": 26,
+    "scarcity": 1.05,
+    "seed": 802,
+    "skew": 0.8,
+    "substitution": 0.0,
+    "supply_priority": "military",
+    "topology": "island",
+    "trade": "open",
+    "upkeep": 0.5,
+    "utilization": "partial",
+    "war": true,
+    "width": 3
+  },
+  "rules_revision": "v6-economy-1",
+  "schema": 1,
+  "seed": 802,
+  "sites": [
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 1.2922400677628865,
+        "oil": 0.7073623546310556,
+        "ore": 0.9986939794721089
+      },
+      "home": 1,
+      "id": 0,
+      "integration": 0,
+      "link": 1,
+      "office": 1,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.3156667824990143,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 0,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 0.9510061383983649,
+        "oil": 1.4970427820040535,
+        "ore": 0.8632755293063011
+      },
+      "home": 1,
+      "id": 1,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7693341216919425,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 0,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 1,
+      "y": 0
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.124623035772193,
+        "oil": 1.443558917554444,
+        "ore": 0.664932016005629
+      },
+      "home": 1,
+      "id": 2,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.5328607911980074,
+      "recipes": {},
+      "region": 0,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 0,
+      "y": 1
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.6361263900167409,
+        "oil": 1.077396728933037,
+        "ore": 0.5179446779473208
+      },
+      "home": 1,
+      "id": 3,
+      "integration": 0,
+      "link": 1,
+      "office": 0,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.835942288539239,
+      "recipes": {},
+      "region": 1,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.513781677759956,
+        "oil": 0.8024511288766809,
+        "ore": 0.6136617444901935
+      },
+      "home": 1,
+      "id": 4,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.4554006685922538,
+      "recipes": {},
+      "region": 1,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 3,
+      "y": 0
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.3717645098633595,
+        "oil": 1.5372977675859085,
+        "ore": 0.9140735372763866
+      },
+      "home": 1,
+      "id": 5,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7420716946827557,
+      "recipes": {},
+      "region": 1,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 2,
+      "y": 1
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 1.1270784085720489,
+        "oil": 0.36433254256412734,
+        "ore": 1.6961911978145536
+      },
+      "home": 3,
+      "id": 6,
+      "integration": 0,
+      "link": 1,
+      "office": 0,
+      "owner": 3,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.46902272562448,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 2,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 4,
+      "y": 0
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.9533987490693248,
+        "oil": 0.46819983644813856,
+        "ore": 1.1102008388979596
+      },
+      "home": 3,
+      "id": 7,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 3,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.3418573739501052,
+      "recipes": {},
+      "region": 2,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 5,
+      "y": 0
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.112748436333782,
+        "oil": 0.43207271562665234,
+        "ore": 1.0596983368011155
+      },
+      "home": 3,
+      "id": 8,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 3,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.5039688427748334,
+      "recipes": {},
+      "region": 2,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 4,
+      "y": 1
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 1.8431930761456532,
+        "oil": 0.4697359187513523,
+        "ore": 0.9652956758712008
+      },
+      "home": 3,
+      "id": 9,
+      "integration": 0,
+      "link": 1,
+      "office": 0,
+      "owner": 3,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.5969170666499917,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 3,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 6,
+      "y": 0
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.888881396637755,
+        "oil": 0.6166295290162193,
+        "ore": 1.474371246524327
+      },
+      "home": 3,
+      "id": 10,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 3,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.5340182006494383,
+      "recipes": {},
+      "region": 3,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 7,
+      "y": 0
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.2029786519267285,
+        "oil": 0.45764045262834824,
+        "ore": 1.0037435532002523
+      },
+      "home": 3,
+      "id": 11,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 3,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.6377840459361699,
+      "recipes": {},
+      "region": 3,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 6,
+      "y": 1
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.1728882766328437,
+        "oil": 0.6772676947612402,
+        "ore": 0.5098044254666033
+      },
+      "home": 1,
+      "id": 12,
+      "integration": 0,
+      "link": 1,
+      "office": 0,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.353973840827054,
+      "recipes": {},
+      "region": 4,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 0,
+      "y": 2
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.7520288317470243,
+        "oil": 0.8990241699934909,
+        "ore": 0.42008530115799403
+      },
+      "home": 1,
+      "id": 13,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7651884763734327,
+      "recipes": {},
+      "region": 4,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 1,
+      "y": 2
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.3534882935584027,
+        "oil": 0.8457568494981035,
+        "ore": 0.9076845217358359
+      },
+      "home": 1,
+      "id": 14,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7620437846410995,
+      "recipes": {},
+      "region": 4,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 0,
+      "y": 3
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 1.0727412012837099,
+        "oil": 0.355286261025458,
+        "ore": 1.6568296632771635
+      },
+      "home": 0,
+      "id": 15,
+      "integration": 0,
+      "link": 1,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.372556643444144,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 5,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 2,
+      "y": 2
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 1.2452495208742265,
+        "oil": 0.5934481981401477,
+        "ore": 1.8225476468328878
+      },
+      "home": 0,
+      "id": 16,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.4490323675155987,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 5,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 3,
+      "y": 2
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.0785529985806053,
+        "oil": 0.31536314156604034,
+        "ore": 2.316204835999387
+      },
+      "home": 0,
+      "id": 17,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.6799793020798188,
+      "recipes": {},
+      "region": 5,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 2,
+      "y": 3
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 2.440660295498212,
+        "oil": 0.5359971608309333,
+        "ore": 1.0974712700315687
+      },
+      "home": 0,
+      "id": 18,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.70616621900161,
+      "recipes": {},
+      "region": 6,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 4,
+      "y": 2
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.1135333888146663,
+        "oil": 0.599387613913618,
+        "ore": 1.4229550997362548
+      },
+      "home": 0,
+      "id": 19,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.5143309348534462,
+      "recipes": {},
+      "region": 6,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 5,
+      "y": 2
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.5579354219798878,
+        "oil": 0.40140142367078685,
+        "ore": 2.807880874279478
+      },
+      "home": 0,
+      "id": 20,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7926164083802054,
+      "recipes": {},
+      "region": 6,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 4,
+      "y": 3
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.947920388198213,
+        "oil": 2.1345939419439324,
+        "ore": 0.9000651621118704
+      },
+      "home": 2,
+      "id": 21,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.765068299188041,
+      "recipes": {},
+      "region": 7,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 6,
+      "y": 2
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 2.990994051277945,
+        "oil": 0.5846434016835904,
+        "ore": 1.3237105288791176
+      },
+      "home": 2,
+      "id": 22,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.4509357521203592,
+      "recipes": {},
+      "region": 7,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 7,
+      "y": 2
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 3.6866752180295093,
+        "oil": 1.129518784916332,
+        "ore": 0.9220838148752553
+      },
+      "home": 2,
+      "id": 23,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.8430806650461067,
+      "recipes": {},
+      "region": 7,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 6,
+      "y": 3
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.0871080128627433,
+        "oil": 0.3870105730397139,
+        "ore": 2.467695337720818
+      },
+      "home": 0,
+      "id": 24,
+      "integration": 0,
+      "link": 1,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.4431313667219754,
+      "recipes": {},
+      "region": 8,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 0,
+      "y": 4
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.4282475176628104,
+        "oil": 0.43158792522420486,
+        "ore": 1.857526460464994
+      },
+      "home": 0,
+      "id": 25,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7470793537018565,
+      "recipes": {},
+      "region": 8,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 1,
+      "y": 4
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.5505841075282893,
+        "oil": 0.37619438845422354,
+        "ore": 1.5892348360176813
+      },
+      "home": 0,
+      "id": 26,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7694417797599231,
+      "recipes": {},
+      "region": 8,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 0,
+      "y": 5
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 1.3615797334026334,
+        "oil": 0.42182094469177933,
+        "ore": 2.7518877222519507
+      },
+      "home": 0,
+      "id": 27,
+      "integration": 0,
+      "link": 1,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7345172194366154,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 9,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 2,
+      "y": 4
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.6205781356198208,
+        "oil": 0.5158063544576378,
+        "ore": 1.7160916930960053
+      },
+      "home": 0,
+      "id": 28,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.3273026100310545,
+      "recipes": {},
+      "region": 9,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 3,
+      "y": 4
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.4995350415814133,
+        "oil": 0.3290341510241877,
+        "ore": 2.486820976024877
+      },
+      "home": 0,
+      "id": 29,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 0,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.7832726124766396,
+      "recipes": {},
+      "region": 9,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 2,
+      "y": 5
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.334607047193244,
+        "oil": 0.8728092216253762,
+        "ore": 1.7354332316081917
+      },
+      "home": 0,
+      "id": 30,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.6196379888923453,
+      "recipes": {},
+      "region": 10,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 4,
+      "y": 4
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 1.693643259564691,
+        "oil": 0.5488862730953888,
+        "ore": 3.856185938937999
+      },
+      "home": 0,
+      "id": 31,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.6675086121435303,
+      "recipes": {},
+      "region": 10,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 5,
+      "y": 4
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.2,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 2.02704314731047,
+        "oil": 0.38402299244287486,
+        "ore": 2.4718838651230635
+      },
+      "home": 0,
+      "id": 32,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": -1,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.4915885828780129,
+      "recipes": {},
+      "region": 10,
+      "stock": {
+        "food": 0.0,
+        "oil": 0.0,
+        "ore": 0.0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 4,
+      "y": 5
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 3.039667125893285,
+        "oil": 1.1089659234098725,
+        "ore": 0.5472855317206159
+      },
+      "home": 2,
+      "id": 33,
+      "integration": 0,
+      "link": 1,
+      "office": 0,
+      "owner": 2,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.755973385154723,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 11,
+      "stock": {
+        "food": 0.3,
+        "oil": 0.165,
+        "ore": 0.3
+      },
+      "timer": 0,
+      "warehouse": 1,
+      "will": 1.0,
+      "x": 6,
+      "y": 4
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 1,
+      "fort": 0,
+      "geology": {
+        "food": 1.5028565424872453,
+        "oil": 0.8260137877407778,
+        "ore": 0.524081824222829
+      },
+      "home": 2,
+      "id": 34,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 2,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.3087204883917045,
+      "recipes": {
+        "standard": 1
+      },
+      "region": 11,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 7,
+      "y": 4
+    },
+    {
+      "coast": true,
+      "damage": 0.0,
+      "disruption": 0.0,
+      "extraction": {
+        "food": 0.6,
+        "oil": 0.6,
+        "ore": 0.6
+      },
+      "factories": 0,
+      "fort": 0,
+      "geology": {
+        "food": 2.6116663936583033,
+        "oil": 0.7116392058873758,
+        "ore": 0.9699068082733399
+      },
+      "home": 2,
+      "id": 35,
+      "integration": 0,
+      "link": 0,
+      "office": 0,
+      "owner": 2,
+      "pending": 0,
+      "pending_recipe": "",
+      "population": 1.5240039477500837,
+      "recipes": {},
+      "region": 11,
+      "stock": {
+        "food": 0,
+        "oil": 0.0,
+        "ore": 0
+      },
+      "timer": 0,
+      "warehouse": 0,
+      "will": 1.0,
+      "x": 6,
+      "y": 5
+    }
+  ],
+  "stations": [
+    [
+      16,
+      "land",
+      0.4628571428571429
+    ],
+    [
+      16,
+      "land",
+      0.47146153846153854
+    ],
+    [
+      15,
+      "sea",
+      0.7150000000000001
+    ],
+    [
+      4,
+      "land",
+      0.4628571428571429
+    ],
+    [
+      4,
+      "land",
+      0.3990361445783133
+    ],
+    [
+      0,
+      "sea",
+      0.7150000000000001
+    ],
+    [
+      33,
+      "land",
+      0.4628571428571429
+    ],
+    [
+      33,
+      "land",
+      0.3471428571428572
+    ],
+    [
+      33,
+      "sea",
+      0.7150000000000001
+    ],
+    [
+      6,
+      "land",
+      0.4628571428571429
+    ],
+    [
+      6,
+      "land",
+      0.47146153846153854
+    ],
+    [
+      6,
+      "sea",
+      0.7150000000000001
+    ]
+  ]
+}

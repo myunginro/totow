@@ -1,0 +1,798 @@
+{
+  "designs": [
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "heavy",
+      "id": 0,
+      "inputs_per_full_output": {
+        "food": 0.0,
+        "oil": 0.3,
+        "ore": 1.25
+      },
+      "item": "heavy",
+      "kind": "industry",
+      "name": "Heavy process",
+      "physical_effect": "Build/retrofit paid physical recipe. Basic standard available without specialist.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "light",
+      "id": 1,
+      "inputs_per_full_output": {
+        "food": 0.0,
+        "oil": 1.05,
+        "ore": 0.46
+      },
+      "item": "motor",
+      "kind": "industry",
+      "name": "Motor process",
+      "physical_effect": "Build/retrofit paid physical recipe. Basic standard available without specialist.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "agrarian",
+      "id": 2,
+      "inputs_per_full_output": {
+        "food": 1.15,
+        "oil": 0.35,
+        "ore": 0.22
+      },
+      "item": "agro",
+      "kind": "industry",
+      "name": "Agro process",
+      "physical_effect": "Build/retrofit paid physical recipe. Basic standard available without specialist.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "heavy",
+      "id": 3,
+      "inputs_per_full_output": {
+        "food": 0.15,
+        "oil": 0.12,
+        "ore": 1.2
+      },
+      "item": "precision",
+      "kind": "industry",
+      "name": "Precision tools",
+      "physical_effect": "Build/retrofit paid physical recipe. Basic standard available without specialist.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "light",
+      "id": 4,
+      "inputs_per_full_output": {
+        "food": 0.15,
+        "oil": 0.92,
+        "ore": 0.24
+      },
+      "item": "modular",
+      "kind": "industry",
+      "name": "Modular process",
+      "physical_effect": "Build/retrofit paid physical recipe. Basic standard available without specialist.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Build or retrofit a working plant using this physical recipe and actual inputs.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "agrarian",
+      "id": 5,
+      "inputs_per_full_output": {
+        "food": 1.4,
+        "oil": 0.12,
+        "ore": 0.26
+      },
+      "item": "bioprocess",
+      "kind": "industry",
+      "name": "Bioprocess",
+      "physical_effect": "Build/retrofit paid physical recipe. Basic standard available without specialist.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Improve physical land connectivity.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "civil",
+      "id": 6,
+      "item": "",
+      "kind": "link",
+      "name": "Rail corridor",
+      "physical_effect": "Paid link upgrade; rail targets land connection, port targets sea connection. Bulk upgrade still paid.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Expand local stock capacity, with real storage and route needs.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "civil",
+      "id": 7,
+      "item": "",
+      "kind": "warehouse",
+      "name": "Distributed depot",
+      "physical_effect": "Store raw materials and manufactured equipment at the site; no automatic delivery.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Improve local extraction of ore from viable deposits.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "heavy",
+      "id": 8,
+      "item": "ore",
+      "kind": "extract",
+      "name": "Mining complex",
+      "physical_effect": "Paid local extraction increase or bulk extraction. Requires real deposit and remaining extractable capacity.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Improve local extraction of oil from viable deposits.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "heavy",
+      "id": 9,
+      "item": "oil",
+      "kind": "extract",
+      "name": "Oilfield complex",
+      "physical_effect": "Paid local extraction increase or bulk extraction. Requires real deposit and remaining extractable capacity.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Improve local extraction of food from viable deposits.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "agrarian",
+      "id": 10,
+      "item": "food",
+      "kind": "extract",
+      "name": "Agricultural improvement",
+      "physical_effect": "Paid local extraction increase or bulk extraction. Requires real deposit and remaining extractable capacity.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Improve physical sea connectivity.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "naval",
+      "id": 11,
+      "item": "",
+      "kind": "link",
+      "name": "Port corridor",
+      "physical_effect": "Paid link upgrade; rail targets land connection, port targets sea connection. Bulk upgrade still paid.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "core",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cost_source": "existing location-specific legal action quote"
+      },
+      "description": "Develop a local commercial office; contractual shipments still require actual routes and surplus.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "naval",
+      "id": 12,
+      "item": "",
+      "kind": "office",
+      "name": "Commercial district",
+      "physical_effect": "Physical commercial site, real commercial service rather than shipment VP.",
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 1
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 0.9,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 3.1
+      },
+      "description": "Works manufacture: use less paid capacity at a powered plant.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "heavy",
+      "id": 13,
+      "item": "tools",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Precision workshop",
+      "physical_effect": "Works manufacture: use less paid capacity at a powered plant.",
+      "prerequisite": "working plant",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 0.9,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 3.0
+      },
+      "description": "Arms manufacture: lower paid capacity cost at a powered plant.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "light",
+      "id": 14,
+      "item": "assembly",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Equipment assembly line",
+      "physical_effect": "Arms manufacture: lower paid capacity cost at a powered plant.",
+      "prerequisite": "working plant",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 0.75,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 2.5
+      },
+      "description": "Improve actual extraction of food from existing productive farmland.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "agrarian",
+      "id": 15,
+      "item": "irrigation",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Irrigation works",
+      "physical_effect": "Improve actual extraction of food from existing productive farmland.",
+      "prerequisite": "food deposit > .35 and extraction > .10",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 0.9,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 3.0
+      },
+      "description": "Improve actual oil extraction at an existing producing site.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "heavy",
+      "id": 16,
+      "item": "drilling",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Deep extraction works",
+      "physical_effect": "Improve actual oil extraction at an existing producing site.",
+      "prerequisite": "oil deposit > .35 and extraction > .10",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 0.8,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 2.8
+      },
+      "description": "Improve existing ore extraction; no ore from empty land.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "heavy",
+      "id": 17,
+      "item": "oreworks",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Ore beneficiation",
+      "physical_effect": "Improve existing ore extraction; no ore from empty land.",
+      "prerequisite": "ore deposit > .35 and extraction > .10",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 0.85,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 2.7
+      },
+      "description": "Increase capacity of adjacent land freight edges.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "civil",
+      "id": 18,
+      "item": "terminal",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Rail freight terminal",
+      "physical_effect": "Increase capacity of adjacent land freight edges.",
+      "prerequisite": "link and adjacent land edge",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 1.0,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 3.1
+      },
+      "description": "Increase capacity on adjacent sea freight edges.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "naval",
+      "id": 19,
+      "item": "port",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Port cargo terminal",
+      "physical_effect": "Increase capacity on adjacent sea freight edges.",
+      "prerequisite": "coast, link and adjacent sea edge",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 0.8,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 2.5
+      },
+      "description": "Expand local raw and manufactured reserve space.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "civil",
+      "id": 20,
+      "item": "depot",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Regional reserve depot",
+      "physical_effect": "Expand local raw and manufactured reserve space.",
+      "prerequisite": "existing warehouse",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "experimental engineering",
+      "available_in_native_catalogue": true,
+      "base_project": {
+        "cash": 1.1,
+        "checkpoints": 3,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 3.5
+      },
+      "description": "Reduce paid naval manufacture costs at an active coastal plant.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "naval",
+      "id": 21,
+      "item": "dock",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Dry dock",
+      "physical_effect": "Reduce paid naval manufacture costs at an active coastal plant.",
+      "prerequisite": "coast, link and working plant",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "excluded from native candidates",
+      "available_in_native_catalogue": false,
+      "base_project": {
+        "cash": 0.75,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 2.4
+      },
+      "description": "Accelerate integration of one adjacent controlled territory per checkpoint.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "civil",
+      "id": 22,
+      "item": "bureau",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Settlement bureau",
+      "physical_effect": "Accelerate integration of one adjacent controlled territory per checkpoint.",
+      "prerequisite": "link",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    },
+    {
+      "alpha_status": "excluded from native candidates",
+      "available_in_native_catalogue": false,
+      "base_project": {
+        "cash": 0.9,
+        "checkpoints": 2,
+        "quote_modifiers": "existing national profile, bundle, contextual terms and local credit",
+        "work": 2.8
+      },
+      "description": "Allows paid R&D at a local institute; actual practice can lower cost.",
+      "directed_knowledge": {
+        "checkpoints": 2,
+        "work": 2.4
+      },
+      "family": "rd",
+      "id": 23,
+      "item": "institute",
+      "kind": "facility",
+      "limits": "Existing owned, integrated site; condition > .32; free facility slot; no duplicate. Active prerequisites and payment needed to operate.",
+      "name": "Engineering institute",
+      "physical_effect": "Allows paid R&D at a local institute; actual practice can lower cost.",
+      "prerequisite": "working plant or population >= 1",
+      "recurring_cash": 0.1,
+      "specialist": {
+        "cash_multiplier": 1.25,
+        "sprint_cash_extra": 0.5,
+        "temporary_project_fee": 1.12
+      },
+      "tier": 2
+    }
+  ],
+  "research": "1e69f8d326aeb06efff9e784af3924a595125ad7",
+  "revision": "core13-1",
+  "schema": 1,
+  "shared": {
+    "baseline_recipe": {
+      "food": 0.0,
+      "oil": 0.68,
+      "ore": 0.9
+    },
+    "formation_attributes": [
+      "attack",
+      "holding",
+      "support",
+      "mobility",
+      "fuel",
+      "recruitment cost"
+    ],
+    "formation_templates": {
+      "armor": {
+        "armor": 5,
+        "engineer": 1,
+        "mechanized": 2,
+        "rifle": 2
+      },
+      "balanced": {
+        "armor": 1,
+        "artillery": 2,
+        "engineer": 1,
+        "mechanized": 2,
+        "rifle": 4
+      },
+      "cavalry": {
+        "cavalry": 10
+      },
+      "guns": {
+        "artillery": 10
+      },
+      "line": {
+        "artillery": 1,
+        "engineer": 2,
+        "rifle": 7
+      },
+      "mobile": {
+        "armor": 1,
+        "cavalry": 3,
+        "mechanized": 3,
+        "rifle": 3
+      },
+      "rifles": {
+        "rifle": 10
+      },
+      "siege": {
+        "artillery": 5,
+        "engineer": 1,
+        "rifle": 4
+      }
+    },
+    "formation_types": {
+      "armor": [
+        1.65,
+        0.75,
+        0.24,
+        1.45,
+        0.85,
+        1.9
+      ],
+      "artillery": [
+        0.85,
+        0.45,
+        2.0,
+        0.65,
+        0.48,
+        1.45
+      ],
+      "cavalry": [
+        1.05,
+        0.65,
+        0.15,
+        1.8,
+        0.3,
+        1.1
+      ],
+      "engineer": [
+        0.65,
+        1.2,
+        0.35,
+        0.85,
+        0.28,
+        1.2
+      ],
+      "mechanized": [
+        1.35,
+        0.9,
+        0.22,
+        1.75,
+        0.68,
+        1.6
+      ],
+      "rifle": [
+        1.0,
+        1.4,
+        0.1,
+        1.0,
+        0.25,
+        1.0
+      ]
+    },
+    "manufactured_goods": [
+      "works",
+      "arms",
+      "naval"
+    ],
+    "max_stock_draw_per_warehouse_per_good": 1.25,
+    "offers": "Every third checkpoint from R2, up to two unknown designs; one eligible unused offer may carry for one interval. Temporary build or occasional accelerated paid research. Essential ordinary actions independent.",
+    "raw_goods": [
+      "food",
+      "oil",
+      "ore"
+    ],
+    "reserve_space_per_warehouse_per_good": 2.5
+  },
+  "status": "V6 alpha manifest, no new effect or fixed final prices; experimental engineering not default"
+}
