@@ -20,6 +20,7 @@ func _ready() -> void:
 	v.add_child(sub)
 	v.add_child(Control.new())
 	v.add_child(UIKit.button("New game", func(): App.goto("res://ui/setup.tscn")))
+	v.add_child(UIKit.button("V6 Experimental", func(): App.goto("res://v6/v6_screen.tscn")))
 	v.add_child(UIKit.button("Online: host or join", func(): App.goto("res://ui/lobby.tscn")))
 	var saves := App.list_saves()
 	var cont := UIKit.button("Continue (autosave)", func(): App.load_game("autosave"))

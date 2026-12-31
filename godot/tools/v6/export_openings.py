@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "prototypes/v6_network8"))
-from catalogue import Core, E, build  # noqa: E402
+from catalogue import Contract, Core, E, build  # noqa: E402
 
 BASELINE = "1e69f8d326aeb06efff9e784af3924a595125ad7"
 DATA = ROOT / "godot/data/v6"
@@ -16,7 +16,7 @@ def write(name, data):
     (DATA / name).write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
-def export(scenario_id, seed, map_name):
+def export(scenario_id, seed, map_name, firm=False):
     lab = build(
         seed, map_name, ["A"] * 4, seed % 4, "none", rounds=26, cls=Core,
         model="A", assurance="certified", roster=True, politics=True, firm=True,
@@ -48,9 +48,19 @@ def export(scenario_id, seed, map_name):
     # Compare the physical kernel with explicit empty orders and diplomacy.
     # No policy, politics, manufactured conversion or standing between ticks.
     for round_number in range(1, 5):
+        term = None
+        if firm and round_number == 2:
+            _, source, destination, good, *_ = lab.network_flows[0]
+            term = dict(id=0, seller=source[0], buyer=destination[0], good=good,
+                        quantity=.4, price=.8, start=2, end=3)
+            lab.contracts.append(Contract(0, term["seller"], term["buyer"],
+                                          good, .4, .8, 2, 3))
         E.settle_tick(world)
         economy = E.economic(world, round_number, True, lab)
         checkpoints.append(dict(
+            input_contract=term,
+            firm=[dict(id=row["id"], due=row["due"], delivered=row["actual"])
+                  for row in lab.delivery_rows if row["r"] == round_number],
             keys=[group[1] for _, group in sorted(economy["keys"].items())],
             totals={k: economy[k] for k in ("raw", "waste", "consumed", "stock_before", "stock_after", "trade", "payments")},
             nations=[{k: d[k] for k in ("power", "capacity", "food", "demand", "got", "imports", "exports", "short", "stockdraw")} for d in economy["by"]],
@@ -69,6 +79,7 @@ if __name__ == "__main__":
     fixtures = {
         "corridor-4": export("corridor-4", 801, "developed"),
         "maritime-4": export("maritime-4", 802, "island_asym"),
+        "corridor-firm": export("corridor-4", 801, "developed", firm=True),
     }
     output = ROOT / "godot/v6/fixtures"
     output.mkdir(exist_ok=True)
