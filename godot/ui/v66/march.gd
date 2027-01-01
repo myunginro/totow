@@ -129,7 +129,8 @@ func click(hit: Vector2i, under: Dictionary) -> bool:
 		if wide and cover.size() >= MiniHex.cover_max(a) and MiniHex.neighbours(hit).any(func(nb): return cover.has(nb)) \
 				and (field["range"].has(hit) or field["own"].has(hit) or hit == from):
 			var n: int = a["units"].size()
-			note = "Covers its %d hexes" % MiniHex.cover_max(a) if n >= MiniHex.COVER_MAX else "Only %d units: %d hexes at most" % [n, n]
+			note = "%d hexes at most" % MiniHex.cover_max(a)
+			plate.tooltip_text = "Covers its %d hexes" % n if n >= MiniHex.COVER_MAX else "Only %d units: %d hexes at most" % [n, n]
 			t.refresh()
 			return true
 	if not under.is_empty() and str(under["id"]) != str(a["id"]):
@@ -287,7 +288,8 @@ func draw() -> void:
 	_cover_row.tooltip_text = "Covers %d of %d hexes" % [shown["n"], most]
 	_hint.text = note if not pin.is_empty() else ""
 	_hint.visible = _hint.text != ""
-	plate.tooltip_text = "Shaded: how far it can go\nClick a hex there, then click it again or press Enter."
+	if note == "":
+		plate.tooltip_text = "Shaded: how far it can go\nClick a hex there, then click it again or press Enter."
 	_fill_fight()
 	_go.visible = not pin.is_empty()
 	_go.disabled = _idle()
@@ -340,8 +342,9 @@ func _fill_fight() -> void:
 		_fight.add_child(bar)
 	for q in foes:
 		var who: String = t.m.state.players[q].civ if q is int else t.Names.kingdom(q)
-		var l := FM.label("Hostile with %s" % who, 13, FM.RED, "strong")
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var l := FM.row([FM.icon_rect("war", 18), FM.label(str(who), 13, FM.RED, "strong")], 4)
+		l.alignment = BoxContainer.ALIGNMENT_CENTER
+		Bits.still(l, "Hostile with %s" % who)
 		_fight.add_child(l)
 	if walled:
 		var on: bool = pin.get("storm", false)

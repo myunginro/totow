@@ -35,8 +35,11 @@ static func build(sh) -> void:
 	var tabs := C.wrapped_row(8)
 	var choices := [["take", "Take a card"], ["improve", "Improve one"], ["remove", "Remove one"], ["decline", "Decline"]]
 	if only != "":
-		sh.body.add_child(C.line("%s: %s of your cards, without a fee." % [str(offer.get("why", "A petition is met")),
-			"improve one" if only == "improve" else "remove one"], 17))
+		var reward := C.line("Petition reward: free %s" % ("improvement" if only == "improve" else "removal"), 16)
+		reward.tooltip_text = "%s: %s of your cards, without a fee." % [str(offer.get("why", "A petition is met")),
+			"improve one" if only == "improve" else "remove one"]
+		reward.mouse_filter = Control.MOUSE_FILTER_PASS
+		sh.body.add_child(reward)
 		choices = choices.filter(func(x): return x[0] == only or x[0] == "decline")
 	for m in choices:
 		var b := FM.button(m[1], func():
@@ -55,14 +58,14 @@ static func build(sh) -> void:
 		"remove":
 			_remove(sh)
 		"decline":
-			sh.body.add_child(C.line("Your deck stays as it is. Nothing is added, improved or removed.", 16))
-			_confirm(sh, "Decline Dispatch", {"type": "choice", "index": -1, "picks": []}, "")
+			_confirm(sh, "Decline Dispatch", {"type": "choice", "index": -1, "picks": []}, "",
+				"Your deck stays as it is. Nothing is added, improved or removed.")
 
 
 static func _take(sh, offer: Dictionary) -> void:
 	var options: Array = offer.get("options", [])
 	if options.is_empty():
-		C.empty(sh.body, "No card is on offer. You can still improve or remove one.")
+		C.empty(sh.body, "None", "No card is on offer. You can still improve or remove one.")
 		return
 	var pick: int = sh.ui.get("pick", -1)
 	var row := HBoxContainer.new()
@@ -79,14 +82,14 @@ static func _take(sh, offer: Dictionary) -> void:
 			sh.ui["pick"] = at
 			sh.refresh())
 		face.name = "Option%d" % i
-		var slot := C.text(SLOT_WORD.get(o.get("slot", ""), ""), 13, FM.INK_SOFT, 320.0 * k, "strong")
+		# which of the three it is; why it was offered is on hover
+		var slot := C.text(SLOT_WORD.get(o.get("slot", ""), "Offered"), 13, FM.INK_SOFT, 320.0 * k, "strong")
+		slot.name = "Why"
 		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot.tooltip_text = String(o.get("why", ""))
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS
 		v.add_child(slot)
 		v.add_child(face)
-		var why := C.text(String(o.get("why", "")), 14, FM.INK, 320.0 * k, "italic")
-		why.name = "Why"
-		why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(why)
 		row.add_child(v)
 	sh.body.add_child(row)
 	var chosen: String = "" if pick < 0 or pick >= options.size() else C.plain(options[pick]["card"])
@@ -99,7 +102,7 @@ static func _improve(sh, free := false) -> void:
 	var card: String = sh.ui.get("card", "")
 	var cards := C.counted(p.all_cards()).keys().filter(func(c): return C.can_improve(sh, c))
 	if cards.is_empty():
-		C.empty(sh.body, "No card of yours can be improved.")
+		C.empty(sh.body, "None", "No card of yours can be improved.")
 		return
 	if card != "":
 		var both := HBoxContainer.new()
@@ -125,17 +128,16 @@ static func _improve(sh, free := false) -> void:
 		both.add_child(after)
 		sh.body.add_child(both)
 		sh.body.add_child(FM.rule())
-	else:
-		sh.body.add_child(C.line("Click a card to see it before and after.", 15, FM.INK_SOFT, "italic"))
 	_picker(sh, cards, card)
 	var why := "Click a card first." if card == "" else ""
 	var note := ""
+	var fee: Control = null
 	if not free and sh.e.est != null and sh.e.est.opposed(sh.me, "Academy"):
-		note = "Costs 1 Gold: the Academy is opposed."
+		fee = Bits.count("gold", "−1", "Costs 1 Gold: the Academy is opposed.", FM.RED, 22)
 		if why == "" and p.gold < 1.0:
 			why = "Needs 1 Gold: the Academy is opposed."
 	_confirm(sh, "Improve: %s" % C.plain(card) if card != "" else "Improve a card",
-		{"type": "choice", "index": -2, "picks": ["improve", card]}, why, note)
+		{"type": "choice", "index": -2, "picks": ["improve", card]}, why, note, fee)
 
 
 static func _centred(l: Label) -> Label:
@@ -148,11 +150,13 @@ static func _remove(sh) -> void:
 	var n := p.all_cards().size()
 	var card: String = sh.ui.get("card", "")
 	var why := ""
+	var said := "You have %d cards. Removing one leaves %d. The deck never goes below %d." % [n, n - 1, LEAST]
 	if n <= LEAST:
 		why = "You have %d cards. A deck never goes below %d." % [n, LEAST]
-		sh.body.add_child(C.line(why, 16, FM.RED))
-	else:
-		sh.body.add_child(C.line("You have %d cards. Removing one leaves %d. The deck never goes below %d." % [n, n - 1, LEAST], 16))
+		said = why
+	var size := Bits.count("card", str(n) if n <= LEAST else "%d→%d" % [n, n - 1], said, FM.RED if why != "" else FM.INK, 22)
+	size.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	sh.body.add_child(size)
 	var counts := C.counted(p.all_cards())
 	_picker(sh, counts.keys(), card, why, counts)
 	if why == "" and card == "":
@@ -172,21 +176,26 @@ static func _picker(sh, cards: Array, chosen: String, why := "", counts := {}) -
 	sh.body.add_child(grid)
 
 
-static func _confirm(sh, word: String, cmd: Dictionary, why: String, note := "") -> void:
+static func _confirm(sh, word: String, cmd: Dictionary, why: String, note := "", extra: Control = null) -> void:
 	var row := C.row([], 12)
 	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_child(C.line(why if why != "" else note, 14, FM.INK_SOFT, "italic"))
+	if extra != null:
+		row.add_child(extra)
+	if why != "":
+		row.add_child(C.mark("locked", why, 22))
 	var b: Button = sh.order_button(word, func():
 		sh.ui = {}
 		sh.send(cmd), why, "btn_slate")
 	b.name = "Confirm"
+	if not b.disabled:
+		b.tooltip_text = note
 	row.add_child(b)
 	sh.foot.add_child(row)
 
 
 ## Two things found in a ruin: keep one.
 static func _find(sh, offer: Dictionary) -> void:
-	sh.body.add_child(C.line("Found in the ruins of %s. Keep one." % C.region_name(sh, str(offer.get("rn", ""))), 17))
+	sh.body.add_child(C.line("Ruins of %s: keep one" % C.region_name(sh, str(offer.get("rn", ""))), 17))
 	var pick: int = sh.ui.get("pick", -1)
 	var row := C.wrapped_row(10)
 	row.name = "Finds"
@@ -197,7 +206,7 @@ static func _find(sh, offer: Dictionary) -> void:
 		for k: String in x.get("give", {}):
 			parts.append("%d %s" % [int(x["give"][k]), C.good(k)])
 		if x.has("lead"):
-			parts.append("a lead: %s" % C.plain(x["lead"]))
+			parts.append("lead: %s" % C.plain(x["lead"]))
 		var at := i
 		var b := FM.button(", ".join(parts), func():
 			sh.ui["pick"] = at
@@ -214,7 +223,11 @@ static func _find(sh, offer: Dictionary) -> void:
 static func _direction(sh) -> void:
 	var now: String = sh.s.v66["nations"][sh.me].get("field", "")
 	var pick: String = sh.ui.get("field", now)
-	sh.body.add_child(C.line("Which field should next round's first card come from?", 17))
+	var ask := C.line("Next round's field", 17)
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ask.tooltip_text = "Which field should next round's first card come from?"
+	ask.mouse_filter = Control.MOUSE_FILTER_PASS
+	sh.body.add_child(ask)
 	var row := C.wrapped_row(10)
 	row.name = "Fields"
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -222,16 +235,11 @@ static func _direction(sh) -> void:
 		var key: String = f[0]
 		var b := Bits.act(f[1], key, func():
 			sh.ui["field"] = key
-			sh.refresh(), {"px": 48, "width": 150.0, "chosen": pick == key, "tip": f[2]})
+			sh.refresh(), {"px": 48, "width": 150.0, "chosen": pick == key, "tip": "%s\n%s" % [key, f[2]]})
 		row.add_child(b)
 	sh.body.add_child(row)
-	for f in C.FIELDS:
-		if f[0] == pick:
-			var said := C.line("%s: %s." % [pick, f[2]], 15, FM.INK_SOFT, "italic")
-			said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			sh.body.add_child(said)
 	var foot := C.row([], 12)
-	foot.add_child(C.line("Set for next round: %s" % now, 14, FM.INK_SOFT, "italic"))
+	foot.alignment = BoxContainer.ALIGNMENT_END
 	var done: Button
 	if pick == now:
 		done = FM.button("Keep %s" % now, sh.close, "btn_slate")

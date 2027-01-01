@@ -28,54 +28,69 @@ static func build(sh) -> void:
 
 static func _contracts(sh, into: Control) -> void:
 	var mine: Array = sh.s.v66.get("contracts", []).filter(func(c): return int(c["from"]) == sh.me or int(c["to"]) == sh.me)
-	C.section(into, "Contracts running")
+	var title := C.row([], 10)
+	C.section(title, "Contracts")
 	if sh.e.pol != null:
-		var room := int(sh.e.pol.contract_room(sh.me))
-		into.add_child(C.text("Free contract slots: %d" % maxi(0, room), 14, FM.INK_SOFT))
+		var room := maxi(0, int(sh.e.pol.contract_room(sh.me)))
+		title.add_child(Bits.count("caravan", str(room), "Free contract slots: %d" % room, FM.INK_SOFT, 18))
+	into.add_child(title)
 	if mine.is_empty():
-		C.empty(into, "None. Buy what you lack, or sell what you have to spare.")
+		C.empty(into, "None", "Buy what you lack, or sell what you have to spare.")
 	for c: Dictionary in mine:
 		var buying: bool = int(c["to"]) == sh.me
 		var other: int = int(c["from"]) if buying else int(c["to"])
 		var v := C.column(3)
-		var head := C.row([C.crest(C.civ(sh, other), 26), C.line("%s %s" % ["From" if buying else "To", C.civ(sh, other)], 15, FM.INK, "strong")], 6)
+		var way := FM.icon_rect("tri_right", 14)
+		way.flip_h = buying
+		var head := FM.row([C.crest(C.civ(sh, other), 26), Bits.still(FM.row([way], 0), "You buy from them" if buying else "You sell to them"),
+			C.line(C.civ(sh, other), 15, FM.INK, "strong")], 6)
 		var rounds: int = maxi(0, int(c.get("until", sh.s.turn)) - sh.s.turn + 1)
-		head.add_child(C.text("%d round%s left" % [rounds, "" if rounds == 1 else "s"], 13, FM.INK_SOFT))
+		head.add_child(Bits.count("timer", str(rounds), "%d round%s left" % [rounds, "" if rounds == 1 else "s"], FM.INK_SOFT, 18))
 		v.add_child(head)
 		var n := int(c["n"]) + int(c.get("extra", 0))
-		var deal := C.wrapped_row(14)
-		deal.add_child(C.text("You buy" if buying else "You sell", 14))
-		deal.add_child(C.goods_bit(c["good"], n))
-		deal.add_child(Bits.count("gold", "%s%d" % ["−" if buying else "+", n * int(c.get("price", 0))], "Gold a round", FM.RED if buying else FM.INK, 20))
+		var deal := FM.row([], 10)
+		var goods := C.goods_bit(c["good"], n, FM.INK, 20, "%s %d %s a round" % ["You get" if buying else "You give", n, C.good(c["good"])])
+		var gold := n * int(c.get("price", 0))
+		var coin := Bits.count("gold", str(gold), "%s %d Gold a round" % ["You give" if buying else "You get", gold], FM.INK, 20)
+		for side in [["You get", goods if buying else coin, "Get"], ["You give", coin if buying else goods, "Give"]]:
+			var word := C.text(side[0], 13, FM.INK_SOFT, 0, "strong")
+			var part := FM.row([word, side[1]], 5)
+			part.name = side[2]
+			deal.add_child(part)
 		var used := int(c.get("used", 0))
 		var sent := int(c.get("sent", 0))
-		deal.add_child(C.text("Last round: %d sent, %d used" % [sent, used], 13, FM.RED if sent > used else FM.INK_SOFT))
-		v.add_child(deal)
+		deal.add_child(Bits.count("goods", "%d/%d" % [used, sent], "Last round: %d sent, %d used" % [sent, used], FM.RED if sent > used else FM.INK_SOFT, 18))
 		var key := "%d|%d|%s" % [int(c["to"]), int(c["from"]), c["good"]]
 		if int(sh.s.v66.get("depend", {}).get(key, 0)) > 0:
-			v.add_child(C.line("%s on %s for %s." % ["You depend" if buying else "They depend", "them" if buying else "you", C.good(c["good"])], 13, FM.RED if buying else FM.SLATE))
+			deal.add_child(C.mark("short", "%s on %s for %s." % ["You depend" if buying else "They depend", "them" if buying else "you", C.good(c["good"])], 18))
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		deal.add_child(gap)
 		var id: Variant = c["id"]
 		if c.get("notice", false):
-			v.add_child(C.text("Ends next round.", 13, FM.RED))
+			deal.add_child(C.text("Ends next round", 13, FM.RED))
 		else:
-			var stop: Button = sh.order_button("Give notice", func(): sh.send({"type": "end_contract", "id": id, "now": false}), "", "btn", 13)
+			var stop: Button = sh.order_button("Notice", func(): sh.send({"type": "end_contract", "id": id, "now": false}), "", "btn", 13)
 			stop.name = "Notice%s" % id
-			var cut: Button = sh.order_button("Break now", func(): pass, "", "btn", 13)
+			if not stop.disabled:
+				stop.tooltip_text = "Give notice\nIt ends after one more round."
+			var cut: Button = sh.order_button("Break", func(): pass, "", "btn", 13)
 			cut.name = "Break%s" % id
-			cut.tooltip_text = "Stops at once and costs trust."
+			if not cut.disabled:
+				cut.tooltip_text = "Break now\nStops at once and costs trust."
 			cut.pressed.connect(func():
 				if Bits.asked(cut):
 					sh.send({"type": "end_contract", "id": id, "now": true}))
-			var acts := C.row([stop, cut], 6)
-			acts.alignment = BoxContainer.ALIGNMENT_END
-			v.add_child(acts)
+			deal.add_child(stop)
+			deal.add_child(cut)
+		v.add_child(deal)
 		into.add_child(Bits.tile(v))
 
 
 static func _orders(sh, into: Control) -> void:
 	var buys: Dictionary = sh.s.v66.get("buy", {})
 	var mine: Dictionary = buys.get(sh.me, buys.get(str(sh.me), {}))
-	C.section(into, "Buy orders")
+	C.section(into, "Buy orders", "What a nation has posted that it will buy.")
 	for key in buys:
 		var pid := int(key)
 		var o: Dictionary = buys[key]
@@ -86,27 +101,30 @@ static func _orders(sh, into: Control) -> void:
 		if sh.e.pol != null:
 			why = sh.e.pol.check_offer({"from": sh.me, "to": pid, "get": [],
 				"give": [{"t": "contract", "good": o["good"], "n": int(o["n"]), "price": int(o["price"]), "rounds": rounds}]})
-		var row := C.row([C.crest(C.civ(sh, pid), 26), C.text("%s wants" % C.civ(sh, pid), 14), C.goods_bit(o["good"], int(o["n"])),
-			Bits.count("gold", "%d each" % int(o["price"]), "Gold for each unit", FM.INK, 18)], 8)
-		var sell: Button = sh.order_button("Sell to them", func(): sh.send({"type": "sell", "to": pid}), why, "btn_slate", 13)
+		var wants := "%s wants %d %s at %d Gold each" % [C.civ(sh, pid), int(o["n"]), C.good(o["good"]), int(o["price"])]
+		var row := C.row([C.crest(C.civ(sh, pid), 26), C.goods_bit(o["good"], int(o["n"]), FM.INK, 20, wants),
+			Bits.count("gold", str(int(o["price"])), "Gold for each unit", FM.INK, 18)], 10)
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(gap)
+		if why != "":
+			row.add_child(C.mark("locked", why, 18))
+		var sell: Button = sh.order_button("Sell", func(): sh.send({"type": "sell", "to": pid}), why, "btn_slate", 13)
 		sell.name = "Sell%d" % pid
-		var v := C.column(2)
-		v.add_child(row)
-		var last := C.row([C.line(why, 13, FM.RED), sell], 8)
-		v.add_child(last)
-		into.add_child(Bits.tile(v))
-	if not buys.keys().any(func(k): return int(k) != sh.me and int(buys[k].get("n", 0)) > 0):
-		C.empty(into, "No other nation has posted one.")
+		row.add_child(sell)
+		into.add_child(Bits.tile(row))
 
 	var draft: Dictionary = sh.ui.get("buy", {"good": mine.get("good", "Fuel"), "n": int(mine.get("n", 1)), "price": 0})
 	if int(draft["price"]) == 0:
 		draft["price"] = int(mine.get("price", Deal.price_of(sh, draft["good"], sh.me)))
 	sh.ui["buy"] = draft
 	var v := C.column(4)
-	var said := "You have none posted."
+	var head := C.row([C.text("Your order", 14, FM.INK, 0, "strong")], 10)
 	if int(mine.get("n", 0)) > 0:
-		said = "Posted: %d %s at %d Gold each." % [int(mine["n"]), C.good(mine["good"]), int(mine["price"])]
-	v.add_child(C.line("Your buy order. " + said, 14, FM.INK, "strong"))
+		var said := "Posted: %d %s at %d Gold each." % [int(mine["n"]), C.good(mine["good"]), int(mine["price"])]
+		head.add_child(C.goods_bit(mine["good"], int(mine["n"]), FM.INK, 20, said))
+		head.add_child(Bits.count("gold", str(int(mine["price"])), said, FM.INK, 18))
+	v.add_child(head)
 	var goods := C.wrapped_row(4)
 	for g: String in C.GOODS:
 		var key := g
@@ -115,15 +133,16 @@ static func _orders(sh, into: Control) -> void:
 			draft["price"] = Deal.price_of(sh, key, sh.me)
 			sh.refresh(), {"px": 24, "width": 38.0, "chosen": draft["good"] == g, "tip": C.good(g)})
 		b.name = "Buy" + g
-		goods.add_child(b)
+		goods.add_child(C.tag(b, g))
 	v.add_child(goods)
-	var steps := C.wrapped_row(12)
-	steps.add_child(Deal.stepper(sh, draft, "n", "Amount", 1, 4))
-	steps.add_child(Deal.stepper(sh, draft, "price", "Gold each", 1, 12))
+	var steps := C.wrapped_row(18)
+	steps.add_child(Deal.stepper(sh, draft, "n", "Amount", 1, 4, "goods"))
+	steps.add_child(Deal.stepper(sh, draft, "price", "Gold each", 1, 12, "gold"))
 	v.add_child(steps)
-	var post: Button = sh.order_button("Post: %d %s for %d Gold" % [draft["n"], C.good(draft["good"]), int(draft["n"]) * int(draft["price"])],
-		func(): sh.send({"type": "buy", "good": draft["good"], "n": int(draft["n"]), "price": int(draft["price"])}), "", "btn_slate", 14)
+	var post: Button = sh.order_button("Post", func(): sh.send({"type": "buy", "good": draft["good"], "n": int(draft["n"]), "price": int(draft["price"])}), "", "btn_slate", 14)
 	post.name = "Post"
+	if not post.disabled:
+		post.tooltip_text = "Post a buy order\n%d %s for %d Gold" % [draft["n"], C.good(draft["good"]), int(draft["n"]) * int(draft["price"])]
 	var acts := C.row([post], 8)
 	if int(mine.get("n", 0)) > 0:
 		var no: Button = sh.order_button("Withdraw", func(): sh.send({"type": "buy", "good": mine["good"], "n": 0, "price": 0}), "", "btn", 14)
@@ -170,46 +189,55 @@ static func _partners(sh, into: Control) -> void:
 		var view := C.nation(sh, pid)
 		var spare := C.goods_of(view.get("spare", {}))
 		var wants := C.goods_of(view.get("wants", {}))
-		var head := C.row([C.crest(q.civ, 30), C.line(q.civ, 16, FM.INK, "strong"), C.text(C.trust_of(sh, pid), 14, FM.INK_SOFT)], 8)
+		var trust := C.trust_of(sh, pid)
+		var word := C.text(trust, 13, FM.INK_SOFT)
+		word.tooltip_text = "Trust: %s\nKept promises raise it; broken ones lower it." % trust
+		word.mouse_filter = Control.MOUSE_FILTER_PASS
+		var head := C.row([C.crest(q.civ, 30), C.line(q.civ, 16, FM.INK, "strong"), word], 8)
 		var deal := FM.button("Deal", func(): sh.open("deal", pid), "btn", 14)
 		deal.name = "Deal%d" % pid
 		head.add_child(deal)
 		v.add_child(head)
-		if C.at_war(sh, pid):
-			v.add_child(C.line("At war: no trade between you.", 14, FM.RED))
+		var war := C.at_war(sh, pid)
+		var facts := C.wrapped_row(10)
+		if war:
+			var no := FM.row([FM.icon_rect("war", 20), C.text("No trade", 14, FM.RED, 0, "strong")], 4)
+			facts.add_child(Bits.still(no, "At war: no trade between you."))
 		for side in [["Spare", spare], ["Wants", wants]]:
-			var list := C.wrapped_row(10)
+			if side[1].is_empty() and side[0] == "Wants":
+				continue
 			var label := C.text(side[0], 13, FM.INK_SOFT, 0, "strong")
-			label.custom_minimum_size.x = 48
-			list.add_child(label)
+			facts.add_child(label)
 			for g: String in side[1]:
-				list.add_child(C.goods_bit(g, side[1][g] if side[1][g] > 0 else null))
+				facts.add_child(C.goods_bit(g, side[1][g] if side[1][g] > 0 else null))
 			if side[1].is_empty():
-				list.add_child(C.text("unknown without Agents" if side[0] == "Spare" else "no buy order posted", 13, FM.INK_SOFT))
-			v.add_child(list)
-		if not C.at_war(sh, pid):
+				facts.add_child(C.mark("sight", "Unknown without Agents.", 20, Color(1, 1, 1, 0.45)))
+		v.add_child(facts)
+		var leads := C.wrapped_row(8)
+		if not war:
 			for g: String in spare:
 				if int(mine.get(g, {}).get("use", 0)) > int(mine.get(g, {}).get("make", 0)) or allows(sh, g) != "":
-					v.add_child(_lead(sh, pid, g, maxi(1, mini(spare[g], 4)), true))
+					leads.add_child(_lead(sh, pid, g, maxi(1, mini(spare[g], 4)), true))
 			for g: String in wants:
 				if int(mine.get(g, {}).get("make", 0)) > int(mine.get(g, {}).get("use", 0)):
 					var over := int(mine[g]["make"]) - int(mine[g]["use"])
-					v.add_child(_lead(sh, pid, g, clampi(over if wants[g] == 0 else mini(over, wants[g]), 1, 4), false))
+					leads.add_child(_lead(sh, pid, g, clampi(over if wants[g] == 0 else mini(over, wants[g]), 1, 4), false))
+		if leads.get_child_count() > 0:
+			v.add_child(leads)
 		var tile := Bits.tile(v)
 		tile.name = "Nation%d" % pid
 		into.add_child(tile)
 
 
-## One offer worth making: the price beside what it brings.
+## One offer worth making, as a button: what and for how much; what it brings, or why not, on hover.
 static func _lead(sh, pid: int, good: String, n: int, buying: bool) -> Control:
 	var cost := Deal.price_of(sh, good, sh.me if buying else pid)
 	var term := {"t": "contract", "good": good, "n": n, "price": cost, "rounds": 3}
 	var offer := {"from": sh.me, "to": pid, "give": [] if buying else [term], "get": [term] if buying else []}
 	var why: String = sh.e.pol.check_offer(offer) if sh.e.pol != null else ""
-	var word := "%s %d %s" % ["Buy" if buying else "Sell", n, C.good(good)]
-	var b := FM.button(word, func(): sh.open("deal", {"pid": pid, "give": offer["give"], "get": offer["get"]}), "btn_slate", 13)
-	b.name = "%s_%d_%s" % ["Buy" if buying else "Sell", pid, good]
-	b.custom_minimum_size.x = 150
+	var word := "Buy" if buying else "Sell"
+	var b := FM.button("", func(): sh.open("deal", {"pid": pid, "give": offer["give"], "get": offer["get"]}), "btn_slate", 13)
+	b.name = "%s_%d_%s" % [word, pid, good]
 	b.disabled = why != ""
 	var gain := "%s%d Gold a round" % ["−" if buying else "+", n * cost]
 	var does := why
@@ -217,5 +245,17 @@ static func _lead(sh, pid: int, good: String, n: int, buying: bool) -> Control:
 		does = allows(sh, good)
 	elif why == "":
 		does = "they ask for it"
-	var said := C.line("%s%s" % [gain, ": " + does if does != "" else ""], 14, FM.RED if why != "" else FM.INK)
-	return C.row([b, said], 8)
+	var ink := FM.INK if why != "" else FM.LIGHT
+	var row := FM.row([C.text(word, 13, ink, 0, "strong"), C.good_icon(good), C.text(str(n), 14, ink, 0, "strong"),
+		FM.icon_rect("gold", 18), C.text("%s%d" % ["−" if buying else "+", n * cost], 14, ink, 0, "strong")], 4)
+	if why != "":
+		row.add_child(FM.icon_rect("locked", 16))
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+	b.add_child(row)
+	Bits.still(row)
+	b.tooltip_text = "%s %d %s\n%s%s" % [word, n, C.good(good), gain, ": " + does if does != "" else ""]
+	var fit := func(): b.custom_minimum_size = Vector2(row.get_combined_minimum_size().x + 22.0, 34)
+	row.minimum_size_changed.connect(fit)
+	row.ready.connect(fit)
+	return b

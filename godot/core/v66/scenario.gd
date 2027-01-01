@@ -26,10 +26,61 @@ var rng := RandomNumberGenerator.new()
 
 
 static func apply(engine, name: String) -> void:
-	if name != "war_test" or engine.s.players.size() < 4:
+	if not name in ["war_test", "tutorial", "tutorial_war"] or engine.s.players.size() < 4:
 		return
 	var o = load("res://core/v66/scenario.gd").new()
-	o._war_test(engine)
+	match name:
+		"tutorial":
+			o._tutorial(engine)
+		"tutorial_war":
+			o._tutorial_war(engine)
+		_:
+			o._war_test(engine)
+
+
+# ================================================================== the tutorial's first rounds (ui/v66/tutor.gd)
+## Seat 0's cards in the order they are drawn: round 1's hand, then round 2's, then what is left.
+const TUTORIAL_DRAWS := ["Improve Works", "Raise a Plant", "Settlement Charter", "Raise Regiment", "Housing",
+	"Settlement Charter", "Road Gang", "Trade Mission", "Gun Batteries", "Improve Works", "Second Shift"]
+const TUTORIAL_GRAIN := 2
+
+
+func _tutorial(engine) -> void:
+	e = engine
+	s = e.s
+	var p: PlayerState = s.players[0]
+	var deck: Array[String] = []
+	for i in range(TUTORIAL_DRAWS.size() - 1, -1, -1):      # the top of the pile is its back
+		deck.append("C:" + TUTORIAL_DRAWS[i])
+	p.deck = deck
+	p.stock["Grain"] = float(TUTORIAL_GRAIN)
+	# seat 1 offers Grain for Gold; it stays open through round 2, when the second lesson takes it
+	s.offers = s.offers.filter(func(o): return not (o["to"] is int and (o["to"] == 0 or o["from"] == 0)))
+	e.pol._post({"from": 1, "to": 0, "drafted": true, "get": [],
+		"give": [{"t": "contract", "good": "Grain", "n": 2, "price": 1, "rounds": 4}]})
+	s.offers[-1]["round"] = 2
+	e.mirror()
+	s.epoch += 1
+	for pid in s.players.size():
+		e.look.remember(pid)
+
+
+## The war lesson: the war_test table, but the army facing seat 0's first one is under strength, so that the
+## lesson's attack is a good bet.
+const TUTORIAL_WAR_DEFENDER := ["Conscripts"]
+
+
+func _tutorial_war(engine) -> void:
+	_war_test(engine)
+	var foe: Dictionary = s.armies.filter(func(x): return x["owner"] == 1)[0]
+	var left: Array = TUTORIAL_WAR_DEFENDER.duplicate()
+	var units: Array = []
+	for u: Dictionary in foe["units"]:
+		if left.has(u["t"]):
+			left.erase(u["t"])
+			units.append(u)
+	foe["units"] = units
+	e.rules.war.seen.clear()
 
 
 func _war_test(engine) -> void:

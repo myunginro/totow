@@ -49,12 +49,11 @@ static func build(sh) -> void:
 	sh.body.add_child(grid)
 	if sh.e.stand == null:
 		return
-	C.section(sh.body, "Turning points")
+	C.section(sh.body, "Turning points", "" if sh.s.over else "The others' turning points are told at the end.")
 	for x in rows:
 		var pid: int = x["pid"]
 		if pid != sh.me and not sh.s.over:
 			continue
 		var done: Array = sh.e.stand.legacy_list(pid).filter(func(l): return l["done"]).map(func(l): return l["name"])
-		sh.body.add_child(C.line("%s: %s" % [C.civ(sh, pid), ", ".join(done) if not done.is_empty() else "none"], 15))
-	if not sh.s.over:
-		C.empty(sh.body, "The others' turning points are told at the end.")
+		var row := FM.row([C.crest(C.civ(sh, pid), 24), C.line(", ".join(done) if not done.is_empty() else "None", 15)], 8)
+		sh.body.add_child(row)

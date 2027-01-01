@@ -48,6 +48,10 @@ func _ready() -> void:
 	var start := FM.button("New game", func(): App.goto("res://ui/setup.tscn"), "btn_red", 22)
 	start.custom_minimum_size = Vector2(0, 52)
 	menu.add_child(start)
+	var learn := UIKit.button("Learn to play", func(): load("res://ui/v66/tutor.gd").menu(self))
+	learn.name = "Learn"
+	learn.visible = App.edition == GameEdition.V66
+	menu.add_child(learn)
 	var cont := UIKit.button("Continue (autosave)", func(): App.load_game("autosave"))
 	menu.add_child(cont)
 	menu.add_child(UIKit.button("Online: host or join", func(): App.goto("res://ui/lobby.tscn")))
@@ -66,7 +70,9 @@ func _ready() -> void:
 			opt.add_item(slot)
 		cont.disabled = not saves.has("autosave")
 		lb.disabled = saves.is_empty()
-	editions.item_selected.connect(func(_i): refresh_saves.call())
+	editions.item_selected.connect(func(_i):
+		refresh_saves.call()
+		learn.visible = App.edition == GameEdition.V66)
 	refresh_saves.call()
 	menu.add_child(FM.rule())
 	menu.add_child(UIKit.button("Settings", func(): App.goto("res://ui/settings.tscn")))

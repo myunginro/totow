@@ -1,4 +1,4 @@
-## The deal sheet: up to two terms a side, and always what each gives, what changes next Upkeep and what breaks it.
+## The deal sheet: up to two terms a side, what changes next Upkeep, and on hover what each gives and what breaks it.
 ## Offers received are answered at its head.
 extends RefCounted
 
@@ -83,16 +83,61 @@ static func received(sh) -> Array:
 	return sh.s.offers.filter(func(o): return not o.get("to") is String and int(o.get("to", -1)) == sh.me and o.get("state", "open") == "open")
 
 
+## A term as icons and numbers; the sentence is on hover.
+static func term_bits(sh, t: Dictionary) -> Control:
+	var kind := String(t.get("t", ""))
+	var n := int(t.get("n", 0))
+	var rounds := int(t.get("rounds", 0))
+	var row := FM.row([], 3)
+	match kind:
+		"goods", "contract":
+			row.add_child(C.good_icon(t.get("good", "")))
+			row.add_child(C.text(str(n), 14, FM.INK, 0, "strong"))
+		_:
+			row.add_child(FM.icon_rect(KINDS[kind][1] if KINDS.has(kind) else "offer", 20))
+			if t.has("rn"):
+				row.add_child(C.text(C.region_name(sh, t["rn"]), 14))
+	if rounds > 0:
+		row.add_child(FM.icon_rect("timer", 16))
+		row.add_child(C.text(str(rounds), 13, FM.INK_SOFT))
+	var word: String = KINDS[kind][0] if KINDS.has(kind) else kind
+	return Bits.still(row, "%s\n%s" % [word, said(sh, t)])
+
+
+## A contract's Gold, to stand on the side of the nation that pays it: not the one giving the goods.
+static func gold_bits(t: Dictionary) -> Control:
+	var gold := int(t.get("n", 0)) * int(t.get("price", 0))
+	var row := FM.row([FM.icon_rect("gold", 18), C.text(str(gold), 14, FM.INK, 0, "strong")], 3)
+	row.name = "Gold"
+	return Bits.still(row, "Contract\n%d Gold a round for the %s" % [gold, C.good(t.get("good", ""))])
+
+
+static func _paid(terms: Array) -> Array:
+	return terms.filter(func(t): return t.get("t", "") == "contract" and int(t.get("price", 0)) > 0)
+
+
 static func offers_block(sh, into: Control, only := -1) -> void:
 	for o: Dictionary in received(sh):
 		var from := int(o.get("from", -1))
 		if only >= 0 and from != only:
 			continue
-		var v := C.column(1)
+		var v := C.column(3)
 		v.add_child(C.row([C.crest(C.civ(sh, from), 26), C.text("%s offers" % C.civ(sh, from), 16, FM.INK, 0, "strong")]))
-		for side in [["They give", o.get("give", [])], ["You give", o.get("get", [])]]:
+		for side in [["You get", o.get("give", []), o.get("get", []), "Get"], ["You give", o.get("get", []), o.get("give", []), "Give"]]:
 			var list: Array = side[1]
-			v.add_child(C.line("%s: %s" % [side[0], "; ".join(list.map(func(t): return said(sh, t))) if not list.is_empty() else "nothing"], 14))
+			var pays := _paid(side[2])
+			if list.is_empty() and pays.is_empty():
+				continue
+			var row := C.wrapped_row(14)
+			row.name = side[3]
+			var label := C.text(side[0], 13, FM.INK_SOFT, 0, "strong")
+			label.custom_minimum_size.x = 60
+			row.add_child(label)
+			for t: Dictionary in list:
+				row.add_child(term_bits(sh, t))
+			for t: Dictionary in pays:
+				row.add_child(gold_bits(t))
+			v.add_child(row)
 		var id := int(o["id"])
 		var yes: Button = sh.order_button("Accept", func(): sh.send({"type": "answer", "id": id, "yes": true}), "", "btn_slate", 15)
 		yes.name = "Accept%d" % id
@@ -156,14 +201,15 @@ static func _tray(sh, other: int, side: String) -> Control:
 	var terms: Array = _draft(sh)[side]
 	var v := C.column(6)
 	v.add_child(C.row([C.crest(C.civ(sh, giver), 28), C.text("You give" if side == "give" else "You get", 18, FM.INK, 0, "strong")]))
-	if terms.is_empty():
-		v.add_child(C.text("Nothing yet.", 14, FM.INK_SOFT, 0, "italic"))
 	for i in terms.size():
 		v.add_child(_term(sh, terms, i, taker))
+	# what this side pays for the goods the other side sends
+	var owed: Array = _draft(sh)["get" if side == "give" else "give"].filter(func(t): return t["t"] == "contract")
+	for i in owed.size():
+		v.add_child(_payment(sh, owed[i], i))
 	var picking: Array = sh.ui.get("picking", [])
 	if terms.size() < MOST:
 		v.add_child(FM.rule())
-		v.add_child(C.text("Add", 13, FM.INK_SOFT, 0, "strong"))
 		var kinds := C.wrapped_row(6)
 		kinds.name = "Add_" + side
 		for k: String in KINDS:
@@ -177,12 +223,16 @@ static func _tray(sh, other: int, side: String) -> Control:
 					sh.ui.erase("picking")
 				sh.refresh(), "btn", 13)
 			b.name = k
+			b.set_meta("icon", KINDS[k][1])
 			b.icon = FM.icon(KINDS[k][1])
 			b.expand_icon = true
 			b.add_theme_constant_override("icon_max_width", 20)
 			b.custom_minimum_size = Vector2(148, 32)
 			b.disabled = why != "" or not sh.can_act()
 			b.tooltip_text = why
+			if why != "":
+				b.icon = FM.icon("locked")
+				b.set_meta("icon", "locked")
 			kinds.add_child(b)
 		v.add_child(kinds)
 		if picking.size() == 2 and picking[0] == side:
@@ -250,14 +300,20 @@ static func _term(sh, terms: Array, i: int, buyer: int) -> Control:
 	var term: Dictionary = terms[i]
 	var kind: String = term["t"]
 	var v := C.column(4)
-	var head := C.row([FM.icon_rect(KINDS[kind][1], 22), C.line(KINDS[kind][0], 15, FM.INK, "strong")], 6)
+	var named := FM.row([FM.icon_rect(KINDS[kind][1], 22), C.text(KINDS[kind][0], 15, FM.INK, 0, "strong")], 6)
+	if term.has("rn"):
+		named.add_child(C.text(C.region_name(sh, term["rn"]), 15))
+	Bits.still(named, "%s\n%s" % [KINDS[kind][0], said(sh, term)])
+	var head := C.row([named], 6)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(gap)
 	var drop := FM.button("Remove", func():
 		terms.remove_at(i)
 		sh.refresh(), "btn", 13)
 	drop.name = "Remove"
 	head.add_child(drop)
 	v.add_child(head)
-	v.add_child(C.line(said(sh, term).capitalize() if kind in ["peace", "guarantee"] else said(sh, term), 14))
 	if kind in ["goods", "contract"]:
 		var goods := C.wrapped_row(4)
 		goods.name = "Good"
@@ -269,17 +325,16 @@ static func _term(sh, terms: Array, i: int, buyer: int) -> Control:
 					term["price"] = price_of(sh, key, buyer)
 				sh.refresh(), {"px": 24, "width": 38.0, "chosen": term.get("good", "") == g, "tip": C.good(g)})
 			b.name = g
-			goods.add_child(b)
+			goods.add_child(C.tag(b, g))
 		v.add_child(goods)
-	var steps := C.wrapped_row(12)
+	var steps := C.wrapped_row(18)
 	if kind == "goods":
-		steps.add_child(stepper(sh, term, "n", "Amount", 1, 12))
+		steps.add_child(stepper(sh, term, "n", "Amount", 1, 12, "goods"))
 	elif kind == "contract":
-		steps.add_child(stepper(sh, term, "n", "Each round", 1, 4))
-		steps.add_child(stepper(sh, term, "price", "Gold each", 0, 12))
-		steps.add_child(stepper(sh, term, "rounds", "Rounds", 2, 4))
+		steps.add_child(stepper(sh, term, "n", "Each round", 1, 4, "goods"))
+		steps.add_child(stepper(sh, term, "rounds", "Rounds", 2, 4, "timer"))
 	elif term.has("rounds"):
-		steps.add_child(stepper(sh, term, "rounds", "Rounds", 1, 8))
+		steps.add_child(stepper(sh, term, "rounds", "Rounds", 1, 8, "timer"))
 	if steps.get_child_count() > 0:
 		v.add_child(steps)
 	var tile := Bits.tile(v, true)
@@ -287,7 +342,23 @@ static func _term(sh, terms: Array, i: int, buyer: int) -> Control:
 	return tile
 
 
-static func stepper(sh, d: Dictionary, key: String, word: String, low: int, high: int) -> Control:
+static func _payment(sh, term: Dictionary, i: int) -> Control:
+	var named := FM.row([FM.icon_rect("gold", 22), C.text("Gold for %s" % C.good(term.get("good", "")), 15, FM.INK, 0, "strong")], 6)
+	Bits.still(named, "Gold\nPaid each round for the contract.")
+	var steps := C.wrapped_row(18)
+	steps.add_child(stepper(sh, term, "price", "Gold each", 0, 12, "gold"))
+	var total := gold_bits(term)
+	total.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	steps.add_child(total)
+	var v := C.column(4)
+	v.add_child(named)
+	v.add_child(steps)
+	var tile := Bits.tile(v, true)
+	tile.name = "Pay%d" % i
+	return tile
+
+
+static func stepper(sh, d: Dictionary, key: String, word: String, low: int, high: int, icon := "goods") -> Control:
 	var now := int(d.get(key, low))
 	var less := FM.button("−", func():
 		d[key] = maxi(low, now - 1)
@@ -302,7 +373,7 @@ static func stepper(sh, d: Dictionary, key: String, word: String, low: int, high
 	var n := C.text(str(now), 16, FM.INK, 0, "strong")
 	n.custom_minimum_size.x = 20
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return C.row([C.text(word, 13, FM.INK_SOFT), less, n, more], 4)
+	return C.row([C.mark(icon, word), less, n, more], 4)
 
 
 ## What the draft would move at the next Upkeep, for the viewer: {good or "gold": change}.
@@ -322,25 +393,22 @@ static func moves(sh) -> Dictionary:
 
 static func _changes(sh) -> Control:
 	var flow := C.wrapped_row(16)
-	flow.add_child(C.text("For you next Upkeep", 14, FM.INK_SOFT, 0, "strong"))
+	flow.add_child(Bits.still(FM.row([C.text("Next Upkeep", 14, FM.INK_SOFT, 0, "strong")], 0), "For you next Upkeep"))
 	var moved := moves(sh)
 	var store: Dictionary = sh.e.look.store(sh.me).get("goods", {}) if sh.e.look != null else {}
 	for g: String in moved:
 		var by: int = moved[g]
 		if by == 0:
 			continue
-		var words := ("+%d %s" if by > 0 else "−%d %s") % [absi(by), C.good(g)]
 		var left := float(sh.player.gold) if g == "gold" else float(store.get(g, {}).get("after", sh.player.stock.get(g, 0)))
-		words += " (%d → %d)" % [int(left), int(left) + by]
-		flow.add_child(Bits.count(C.icon_of(g), words, "", FM.RED if by < 0 else FM.INK, 20))
-	var other: Array = []
+		flow.add_child(C.tag(Bits.count(C.icon_of(g), "%d→%d" % [int(left), int(left) + by],
+			("+%d %s" if by > 0 else "−%d %s") % [absi(by), C.good(g)], FM.RED if by < 0 else FM.INK, 20), g))
+	var seen: Array = []
 	for t: Dictionary in _draft(sh)["give"] + _draft(sh)["get"]:
-		if not t["t"] in ["goods", "contract"]:
-			other.append(KINDS[t["t"]][0])
-	if not other.is_empty():
-		flow.add_child(C.text("in force: " + ", ".join(other), 14))
-	if flow.get_child_count() == 1:
-		flow.add_child(C.text("nothing changes", 14))
+		if not t["t"] in ["goods", "contract"] and not t["t"] in seen:
+			seen.append(t["t"])
+			flow.add_child(C.mark(KINDS[t["t"]][1], "In force: %s" % KINDS[t["t"]][0]))
+	flow.visible = flow.get_child_count() > 1
 	return flow
 
 
@@ -352,13 +420,22 @@ static func _summary(sh, other: int) -> void:
 	for side in [["You give", d["give"]], ["%s gives" % C.civ(sh, other), d["get"]]]:
 		var list: Array = side[1]
 		sides.append("%s: %s" % [side[0], "; ".join(list.map(func(t): return said(sh, t))) if not list.is_empty() else "nothing"])
-	lines.add_child(C.line(".  ".join(sides) + ".", 15))
+	lines.tooltip_text = ".\n".join(sides) + "."
+	lines.mouse_filter = Control.MOUSE_FILTER_PASS
 	lines.add_child(_changes(sh))
+	# a line only for what binds the two sides or is gone for good
 	var breaks: Array = []
 	for t: Dictionary in d["give"] + d["get"]:
-		if not KINDS[t["t"]][2] in breaks:
+		if t["t"] != "goods" and not KINDS[t["t"]][2] in breaks:
 			breaks.append(KINDS[t["t"]][2])
-	lines.add_child(C.line("What breaks it: %s" % (" ".join(breaks) if not breaks.is_empty() else "there is nothing to break yet."), 14, FM.INK_SOFT))
+	var foot := C.row([], 14)
+	if not breaks.is_empty():
+		var risk := FM.row([FM.icon_rect("broken", 20), C.text("What breaks it", 13, FM.INK_SOFT, 0, "italic")], 4)
+		foot.add_child(Bits.still(risk, "What breaks it: %s" % " ".join(breaks)))
+	if d["give"].any(func(t): return t["t"] in ["region", "claim"]):
+		foot.add_child(C.text("Given for good", 14, FM.RED, 0, "strong"))
+	if foot.get_child_count() > 0:
+		lines.add_child(foot)
 	sh.foot.add_child(lines)
 
 	var nothing: bool = d["give"].is_empty() and d["get"].is_empty()
@@ -371,7 +448,7 @@ static func _summary(sh, other: int) -> void:
 	var draft: Button = sh.order_button("Diplomat's draft", func():
 		var x: Dictionary = sh.e.pol.suggest(sh.me, other)
 		if x.is_empty():
-			sh.ui["note"] = "Your diplomat sees no deal worth drafting."
+			sh.ui["note"] = "No deal to draft"
 		else:
 			var mine: bool = int(x.get("from", sh.me)) == sh.me
 			sh.ui["draft"] = {"give": x.get("give" if mine else "get", []).duplicate(true), "get": x.get("get" if mine else "give", []).duplicate(true)}
@@ -379,7 +456,13 @@ static func _summary(sh, other: int) -> void:
 		sh.refresh(), "" if sh.e.pol != null else "No diplomat.", "btn", 15)
 	draft.name = "Draft"
 	row.add_child(draft)
-	row.add_child(C.line(why if why != "" else sh.ui.get("note", ""), 14, FM.RED if not nothing else FM.INK_SOFT))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(gap)
+	if not nothing and why != "":
+		row.add_child(C.mark("locked", why, 22))
+	elif sh.ui.has("note"):
+		row.add_child(C.text(sh.ui["note"], 14, FM.INK_SOFT))
 	var send: Button = sh.order_button("Send offer", func():
 		var offer := offer_of(sh, other)
 		if sh.arg is Dictionary and sh.arg.has("reply_to"):
@@ -397,17 +480,22 @@ static func _build_free(sh, who: String) -> void:
 	var q: Dictionary = Data66.table("politics")
 	var want: String = f.get("want", "")
 	var offered: String = f.get("offer", "")
-	sh.body.add_child(C.line("They answer at once. They want %s and can sell %s. They have %d Gold." % [
-		C.good(want), C.good(offered) if offered != "" else "nothing", int(f.get("gold", 0))], 16))
+	var facts := FM.row([C.text("Wants", 13, FM.INK_SOFT, 0, "strong"), C.good_icon(want, 22),
+		C.text("Offers", 13, FM.INK_SOFT, 0, "strong"), C.good_icon(offered, 22) if offered != "" else FM.icon_rect("locked", 22),
+		FM.icon_rect("gold", 20), C.text(str(int(f.get("gold", 0))), 15, FM.INK, 0, "strong")], 6)
+	sh.body.add_child(Bits.still(facts, "They answer at once\nThey want %s and can sell %s. They have %d Gold." % [
+		C.good(want), C.good(offered) if offered != "" else "nothing", int(f.get("gold", 0))]))
 	var guard: bool = sh.ui.get("guard", false)
 	var trays := HBoxContainer.new()
 	trays.add_theme_constant_override("separation", 14)
 	var give := C.column(6)
 	give.add_child(C.text("You give", 18, FM.INK, 0, "strong"))
 	var sell: int = 0 if guard else int(sh.ui.get("sell", 0))
-	give.add_child(_count(sh, "sell", C.good(want), sell, int(q["free"]["want_n"]), guard))
+	var sells := _count(sh, "sell", want, sell, int(q["free"]["want_n"]), guard)
 	if sell > 0:
-		give.add_child(C.line("They pay %d Gold. %d at once also earns 1 Influence." % [sell * int(q["price"][want]), int(q["free"]["want_n"])], 14))
+		var paid := sell * int(q["price"][want])
+		sells.add_child(Bits.count("gold", "+%d" % paid, "They pay %d Gold. %d at once also earns 1 Influence." % [paid, int(q["free"]["want_n"])], FM.INK, 20))
+	give.add_child(sells)
 	var protect := FM.button("Promise protection", func():
 		sh.ui["guard"] = not guard
 		sh.ui.erase("sell")
@@ -416,9 +504,10 @@ static func _build_free(sh, who: String) -> void:
 	protect.toggle_mode = true
 	protect.button_pressed = guard
 	protect.disabled = not sh.can_act()
+	protect.tooltip_text = "Promise protection\n1 Influence. You owe them help if they are attacked."
 	give.add_child(protect)
 	if guard:
-		give.add_child(C.line("1 Influence. You owe them help if they are attacked.", 14))
+		give.add_child(C.line("You must defend them", 14, FM.RED))
 	var left := Bits.tile(give)
 	left.name = "Tray_give"
 	trays.add_child(left)
@@ -426,11 +515,13 @@ static func _build_free(sh, who: String) -> void:
 	take.add_child(C.text("You get", 18, FM.INK, 0, "strong"))
 	var buy := int(sh.ui.get("buy", 0))
 	if offered != "":
-		take.add_child(_count(sh, "buy", C.good(offered), buy, int(q["free"]["offer_n"]), false))
+		var buys := _count(sh, "buy", offered, buy, int(q["free"]["offer_n"]), false)
 		if buy > 0:
-			take.add_child(C.line("You pay %d Gold." % (buy * int(q["price"][offered])), 14))
+			var cost := buy * int(q["price"][offered])
+			buys.add_child(Bits.count("gold", "−%d" % cost, "You pay %d Gold." % cost, FM.RED, 20))
+		take.add_child(buys)
 	else:
-		take.add_child(C.line("They have nothing to sell.", 14))
+		take.add_child(C.line("Nothing to sell", 14, FM.INK_SOFT, "italic"))
 	var right := Bits.tile(take)
 	right.name = "Tray_get"
 	trays.add_child(right)
@@ -452,7 +543,8 @@ static func _build_free(sh, who: String) -> void:
 		why = sh.e.pol.check_offer(o)
 	var row := C.row([], 10)
 	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_child(C.line(why, 14, FM.INK_SOFT))
+	if why != "":
+		row.add_child(C.mark("locked", why, 22))
 	var send: Button = sh.order_button("Make the deal", func():
 		sh.ui.erase("sell")
 		sh.ui.erase("buy")
@@ -463,7 +555,7 @@ static func _build_free(sh, who: String) -> void:
 	sh.foot.add_child(row)
 
 
-static func _count(sh, key: String, word: String, now: int, high: int, shut: bool) -> Control:
+static func _count(sh, key: String, good: String, now: int, high: int, shut: bool) -> Control:
 	var less := FM.button("−", func():
 		sh.ui[key] = maxi(0, now - 1)
 		sh.refresh(), "btn", 15)
@@ -478,4 +570,4 @@ static func _count(sh, key: String, word: String, now: int, high: int, shut: boo
 	var n := C.text(str(now), 16, FM.INK, 0, "strong")
 	n.custom_minimum_size.x = 20
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return C.row([C.text(word, 14), less, n, more], 6)
+	return C.row([C.tag(C.mark(C.icon_of(good), C.good(good), 22), good), less, n, more], 6)

@@ -20,7 +20,7 @@ static func build(sh) -> void:
 		C.section(sh.body, part[1])
 		var lines: Array = r.get(part[0], []).slice(0, MOST[part[0]])
 		if lines.is_empty():
-			C.empty(sh.body, "Nothing to tell.")
+			C.empty(sh.body, "Nothing")
 		for i in lines.size():
 			sh.body.add_child(_line(sh, lines[i], "%s%d" % [part[0], i]))
 	var foot := C.row([], 8)
@@ -45,12 +45,11 @@ static func _standing(sh) -> void:
 	for m in Nations.MEASURES + [["Total", "honours"]]:
 		var to: int = total[1] if m[0] == "Total" else int(now.get(m[0], 0))
 		var from: int = to if was.is_empty() else (total[0] if m[0] == "Total" else int(was.get(m[0], 0)))
-		var words: String = "%s %d" % [m[0], to] if from == to else "%s %d → %d" % [m[0], from, to]
+		var words: String = str(to) if from == to else "%d→%d" % [from, to]
 		var tint: Color = FM.INK_SOFT if from == to else (FM.GREEN if to > from else FM.RED)
-		if m[0] == "Total":
-			row.add_child(C.text(words, 17, FM.INK if from == to else tint, 0, "strong"))
-		else:
-			row.add_child(Bits.count(m[1], words, "", tint, 22))
+		if m[0] == "Total" and from == to:
+			tint = FM.INK
+		row.add_child(Bits.count("vp" if m[0] == "Total" else m[1], words, "%s: %s" % [m[0], words], tint, 26 if m[0] == "Total" else 22))
 	sh.body.add_child(row)
 
 
@@ -65,9 +64,9 @@ static func _stores(sh) -> void:
 		var from := int(line.get("before", 0))
 		var to := int(line.get("after", 0))
 		if from != to:
-			row.add_child(Bits.count(C.icon_of(g), "%s %d → %d" % [C.good(g), from, to], "", FM.GREEN if to > from else FM.RED, 22))
+			row.add_child(C.tag(Bits.count(C.icon_of(g), "%d→%d" % [from, to], "%s: %d → %d" % [C.good(g), from, to], FM.GREEN if to > from else FM.RED, 22), g))
 	if row.get_child_count() == 0:
-		row.add_child(C.text("Nothing in store changed.", 15, FM.INK_SOFT, 0, "italic"))
+		row.add_child(C.text("Unchanged", 15, FM.INK_SOFT, 0, "italic"))
 	sh.body.add_child(row)
 
 

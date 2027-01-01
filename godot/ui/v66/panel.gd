@@ -111,6 +111,33 @@ func _again() -> void:
 	refresh.call_deferred()
 
 
+## An icon with a number or a few words, the sentence on hover.
+func _pair(icon: String, text: String, tip: String, tint := FM.INK, px := 18) -> Control:
+	var h := FM.row([Kit.icon(icon, px)], 3)
+	if text != "":
+		h.add_child(FM.label(text, 13, tint, "strong"))
+	return Bits.still(h, tip)
+
+
+## What the next stage waits for: the rounds, or the first thing missing.
+func _next(r: Dictionary) -> Control:
+	var said := String(r["next"])
+	var need: Array = r.get("need", [])
+	var tip := "Next stage\n%s%s" % [said, "" if need.is_empty() else "\n" + "\n".join(need)]
+	var row: Control
+	if said.begins_with("Seen") or said.begins_with("Known") or said.begins_with("Only"):
+		row = _pair("fog", str(int(r.get("round_seen", 0))) if said.begins_with("Seen") else "", said)
+	elif need.is_empty() or said.begins_with("Integrates in"):
+		var rounds := said.to_int() if said.begins_with("Integrates in") else 1
+		row = FM.row([FM.icon_rect("claim", 18), _pair("timer", str(rounds), tip)], 4)
+		Bits.still(row, tip)
+	else:
+		var first := String(need[0])
+		row = _pair("claim", first if first.split(" ").size() <= 4 else "", tip, FM.INK_SOFT)
+	row.name = "Next"
+	return row
+
+
 # ------------------------------------------------------------------ region
 func _region(rn: String) -> bool:
 	if rn == "":
@@ -141,17 +168,16 @@ func _region(rn: String) -> bool:
 	Bits.still(kind_row, "Stage: %s, %d of 3." % [r.get("stage_name", "—"), maxi(0, stage)])
 	body.add_child(kind_row)
 	if not own:
-		body.add_child(Kit.said(String(r.get("who", npc)), 14, FM.INK_SOFT, "italic"))
-		if _known(r, "round_seen") and int(r["round_seen"]) > 0 and know < 3 and not String(r.get("next", "")).begins_with("Seen"):
-			var seen := Kit.said("Last seen round %d." % int(r["round_seen"]) if int(r["round_seen"]) > 0 else "Known from before the first round.", 13, FM.INK_SOFT, "italic")
+		var who := FM.row([Kit.said(String(r.get("who", npc)), 14, FM.INK_SOFT, "italic")], 6)
+		var round_seen := int(r.get("round_seen", -1))
+		if round_seen >= 0 and know < 3 and not String(r.get("next", "")).begins_with("Seen"):
+			var seen := _pair("timer", str(round_seen) if round_seen > 0 else "0",
+				"Last seen round %d." % round_seen if round_seen > 0 else "Known from before the first round.")
 			seen.name = "Seen"
-			body.add_child(seen)
+			who.add_child(seen)
+		body.add_child(who)
 	if _known(r, "next") and String(r["next"]) != String(r.get("stage_name", "")):
-		var next := Kit.said(String(r["next"]), 13, FM.INK_SOFT)
-		next.tooltip_text = "Still needed\n%s" % "\n".join(r.get("need", [])) if not r.get("need", []).is_empty() else ""
-		next.mouse_filter = MOUSE_FILTER_PASS
-		body.add_child(next)
-
+		body.add_child(_next(r))
 	_alerts(r)
 	_hand_fits(rn, r)
 	_magic(r)
@@ -183,8 +209,10 @@ func _known(d: Dictionary, k: String) -> bool:
 
 
 func _head(title: String, line: String) -> void:
-	body.add_child(Kit.said(title, 22, FM.INK, "title"))
-	body.add_child(Kit.said(line, 14, FM.INK_SOFT, "italic"))
+	var l := Kit.said(title, 22, FM.INK, "title")
+	l.tooltip_text = line
+	l.mouse_filter = MOUSE_FILTER_PASS
+	body.add_child(l)
 
 
 func _alerts(r: Dictionary) -> void:
@@ -194,9 +222,15 @@ func _alerts(r: Dictionary) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
 	var quiet: bool = a.get("quiet", false)
-	var words := Kit.said(String(a.get("words", a.get("short", ""))), 14, FM.INK if quiet else FM.RED, "body" if quiet else "strong")
+	var full := String(a.get("words", a.get("short", "")))
+	var brief := full
+	if brief.split(" ").size() > 5:
+		brief = String(a.get("short", "")) if String(a.get("short", "")) != "" else brief.get_slice(".", 0)
+	var words := Kit.said(brief, 14, FM.INK if quiet else FM.RED, "body" if quiet else "strong")
 	words.name = "Alert"
-	v.add_child(FM.row([FM.icon_rect(String(a.get("icon", "alerts")), 24), words], 6))
+	var top := FM.row([FM.icon_rect(String(a.get("icon", "alerts")), 24), words], 6)
+	Bits.still(top, full)
+	v.add_child(top)
 	var fixes := HFlowContainer.new()
 	fixes.add_theme_constant_override("h_separation", 5)
 	var list = a.get("fix", [])
@@ -209,7 +243,8 @@ func _alerts(r: Dictionary) -> void:
 	body.add_child(Bits.tile(v))
 	var rest: Array = r.get("alerts", []).filter(func(x): return x.get("words", "") != a.get("words", ""))
 	if not rest.is_empty():
-		var row := FM.row([FM.label("Also", 13, FM.INK_SOFT)], 6)
+		var row := FM.row([], 6)
+		row.name = "Also"
 		for x in rest:
 			var mark := FM.icon_rect(String(x.get("icon", "alerts")), 20)
 			mark.tooltip_text = String(x.get("words", ""))
@@ -247,20 +282,24 @@ func _independent(r: Dictionary) -> void:
 	var infl: Variant = r.get("influence")
 	if infl is Array:
 		infl = infl[t.me] if t.me < infl.size() else null
-	for row in [["Wants", r.get("want", "")], ["Offers", r.get("offer", "")]]:
-		var said := Kit.word(str(row[1])) if str(row[1]) != "" else "—"
-		if row[0] == "Wants" and r.has("budget"):
-			said += " (has %d Gold)" % r["budget"]
-		var line := Kit.said("%s: %s" % [row[0], said], 14)
-		line.name = row[0]
-		v.add_child(line)
-	var pips: Control = FM.row([FM.label("Influence", 14, FM.INK)], 6)
+	var trade := FM.row([], 12)
+	for x in [["Wants", r.get("want", "")], ["Offers", r.get("offer", "")]]:
+		var good := str(x[1])
+		var word := Kit.word(good) if good != "" else "—"
+		var line := FM.row([FM.label(x[0], 13, FM.INK_SOFT)], 3)
+		line.name = x[0]
+		line.add_child(Kit.icon(Kit.good_name(good), 18) if Kit.ICON.has(good) else FM.label(word, 13))
+		trade.add_child(Bits.still(line, "%s: %s" % [x[0], word]))
+	if r.has("budget"):
+		trade.add_child(_pair("gold", str(int(r["budget"])), "Has %d Gold to spend" % int(r["budget"])))
+	v.add_child(trade)
+	var pips: Control
 	if infl == null:
-		pips.add_child(FM.label("—", 14, FM.INK_SOFT))
+		pips = _pair("favour", "—", "Influence unknown")
 	else:
-		pips.add_child(Bits.pips("favour", int(infl), 3, "Influence %d of 3. At 3, and more than anyone else, they become your Protectorate." % int(infl), 18))
-		pips.add_child(FM.label("%d/3" % int(infl), 13, FM.INK_SOFT))
-	v.add_child(pips)
+		pips = Bits.pips("favour", int(infl), 3,
+			"Influence %d/3. At 3, and more than anyone else, they become your Protectorate." % int(infl), 18)
+	trade.add_child(pips)
 	body.add_child(Bits.tile(v))
 
 
@@ -269,8 +308,10 @@ func _occupation(rn: String, r: Dictionary) -> void:
 	if occ.is_empty():
 		return
 	var mine: bool = occ.values().has(t.me)
-	var held := Kit.said("%d of its territories are %s." % [occ.size(), "held by your troops" if mine else "occupied"], 14, FM.RED)
-	body.add_child(FM.row([FM.icon_rect("occupied", 22), held], 6))
+	var said := "%d of its territories are %s." % [occ.size(), "held by your troops" if mine else "occupied"]
+	var held := _pair("occupied", str(occ.size()), said, FM.RED, 22)
+	held.name = "Occupied"
+	body.add_child(held)
 	if not mine:
 		return
 	var how := String(r.get("occupy", ""))
@@ -283,11 +324,10 @@ func _occupation(rn: String, r: Dictionary) -> void:
 		b.disabled = not t.my_turn()
 		row.add_child(Kit.compact(b, 10, 4, how == id))
 	body.add_child(row)
-	body.add_child(Kit.said("Requisition: half its goods, a worse mood later.  Administer: nothing now, sooner yours.", 13, FM.INK_SOFT))
 
 
 func _people(r: Dictionary, own: bool) -> void:
-	var row := FM.row([FM.label("People", 14, FM.INK, "strong")], 8)
+	var row := FM.row([Bits.still(FM.row([FM.icon_rect("people", 20)]), "People\nHow many live here, and how many there is room for.")], 8)
 	row.name = "People"
 	var people := int(r.get("people", -1))
 	var room := int(r.get("room", -1))
@@ -299,11 +339,7 @@ func _people(r: Dictionary, own: bool) -> void:
 			causes.append("%s %s" % [Kit.signed(int(w[1])), w[0]])
 		var mood := String(r.get("mood_name", ""))
 		var said := "%s\n%s" % [mood, "\n".join(causes) if not causes.is_empty() else "Nothing is moving it."]
-		var flag := Bits.morale(int(r["mood"]), said, 22)
-		var word := FM.label(mood, 14, FM.INK)
-		word.tooltip_text = said
-		word.mouse_filter = MOUSE_FILTER_PASS
-		row.add_child(FM.row([flag, word], 3))
+		row.add_child(Bits.morale(int(r["mood"]), said, 22))
 	body.add_child(row)
 	if people < 0:
 		return
@@ -321,6 +357,7 @@ func _people(r: Dictionary, own: bool) -> void:
 		for i in n:
 			group.add_child(FM.icon_rect("person", 20))
 		var job := FM.icon_rect(j[1], 16)
+		job.remove_meta("icon")      # here it is a kind of work, which the group's own tip says
 		job.size_flags_vertical = SIZE_SHRINK_END
 		group.add_child(job)
 		Bits.still(group, "%d %s" % [n, j[2]])
@@ -383,9 +420,9 @@ func _region_orders(rn: String, r: Dictionary) -> void:
 		drop.disabled = not t.my_turn()
 		row.add_child(Kit.compact(drop, 8, 3))
 	for p in r.get("projects", []):
-		var said := "%s · %d Works left" % [_project_name(p), int(p.get("left", 0))]
-		var line := FM.row([FM.icon_rect("plans", 18), FM.label(said, 13)], 4)
-		Bits.still(line, "A project: paid from Works at each Upkeep.")
+		var line := FM.row([FM.icon_rect("plans", 18), FM.label(_project_name(p), 13),
+			FM.icon_rect("works", 16), FM.label(str(int(p.get("left", 0))), 13, FM.INK, "strong")], 4)
+		Bits.still(line, "%s: %d Works left\nA project, paid from Works at each Upkeep." % [_project_name(p), int(p.get("left", 0))])
 		row.add_child(line)
 		if p.has("id"):
 			var go := Kit.button("First", "", "Build this first\nWorks go to it before other projects.",
@@ -444,7 +481,13 @@ func _site_row(rn: String, i: int, s: Dictionary, own: bool) -> void:
 	b.name = "Site " + tid
 	Feel.wire_button(b)
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	b.tooltip_text = "%s\n%s" % [s.get("name", tid), "Click to close." if open_tid == tid else "Click for what it takes, gives and allows."]
+	var about: Array = [s.get("name", tid)]
+	if STATES.has(state):
+		about.append(STATES[state][1] + ("" if String(s.get("why", "")) == "" else ": " + String(s["why"])))
+	if String(s.get("good", "")) != "" and _levels(s) != "":
+		about.append("%s, level %s" % [Kit.word(String(s["good"])), _levels(s)])
+	about.append("Click to close." if open_tid == tid else "Click for what it takes, gives and allows.")
+	b.tooltip_text = "\n".join(about)
 	b.pressed.connect(_open.bind(tid))
 	var row := FM.row([], 5)
 	row.add_child(FM.label("%s" % ROMAN[mini(i + 1, ROMAN.size() - 1)], 13, FM.INK_SOFT, "strong"))
@@ -456,8 +499,8 @@ func _site_row(rn: String, i: int, s: Dictionary, own: bool) -> void:
 	var good := String(s.get("good", ""))
 	var builds: Array = s.get("builds", [])
 	if good != "":
-		row.add_child(FM.icon_rect(Kit.ICON.get(good, "land"), 18))
-		var reach := _levels(s)
+		row.add_child(Kit.icon(Kit.good_name(good) if Kit.ICON.has(good) else "land", 18))
+		var reach := _levels(s).replace(" of ", "/")
 		if reach != "":
 			row.add_child(FM.label(reach, 13))
 	elif not builds.is_empty():
@@ -465,7 +508,7 @@ func _site_row(rn: String, i: int, s: Dictionary, own: bool) -> void:
 	elif _known(s, "place"):
 		row.add_child(FM.label(String(s["place"]), 13))
 	if state != "":
-		row.add_child(FM.label("%s %s" % [mark[0], mark[1] if state != "working" else ""], 13, Color(mark[2]), "strong"))
+		row.add_child(FM.label("%s %s" % [mark[0], mark[1] if not state in ["working", "empty"] else ""], 13, Color(mark[2]), "strong"))
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	row.offset_left = 8
 	row.offset_right = -8
@@ -482,20 +525,7 @@ func _site_open(rn: String, s: Dictionary, own: bool) -> void:
 	var v := VBoxContainer.new()
 	v.name = "Open " + tid
 	v.add_theme_constant_override("separation", 3)
-	var ground: Array = [String(s.get("ground", "")), String(s.get("place", ""))].filter(func(x): return x != "")
-	if not ground.is_empty():
-		v.add_child(Kit.said(" · ".join(ground), 13, FM.INK_SOFT, "italic"))
-	var state := String(s.get("state", ""))
-	if STATES.has(state):
-		var why := String(s.get("why", ""))
-		var said: String = STATES[state][1] + ("" if why == "" else ": " + why)
-		v.add_child(Kit.said(said, 13, Color(STATES[state][2]), "strong"))
-	if _known(s, "good"):
-		var reach := _levels(s)
-		v.add_child(Kit.said("%s%s" % [Kit.word(String(s["good"])), "" if reach == "" else ", level " + reach], 13))
-	var gives: Dictionary = s.get("gives", {})
-	if not gives.is_empty():
-		v.add_child(FM.row([FM.label("Gives", 13, FM.INK_SOFT), Kit.amounts(gives, false, 16, 13)], 6))
+	v.add_child(_site_head(s))
 	for build in s.get("builds", []):
 		var head := "%s%s" % [build.get("name", build.get("id", "")), " II" if int(build.get("level", 1)) > 1 else ""]
 		if String(build.get("state", "ok")) != "ok":
@@ -517,22 +547,58 @@ func _site_open(rn: String, s: Dictionary, own: bool) -> void:
 				row.add_child(Bits.still(FM.row([FM.icon_rect("person", 18), FM.label(str(int(build["staff"])), 13)], 1),
 					"%d people work it" % int(build["staff"])))
 			v.add_child(row)
-	if int(s.get("slots", -1)) >= 0 and int(s.get("free", -1)) >= 0:
-		v.add_child(Kit.said("%d of %d building slots free" % [int(s["free"]), int(s["slots"])], 13, FM.INK_SOFT))
 	var project: Dictionary = s.get("project", {})
 	if not project.is_empty():
 		var row := FM.row([FM.icon_rect("plans", 18), FM.label(_project_name(project), 13),
 			FM.meter(float(project.get("done", 0.0)), 1.0, FM.SLATE, Vector2(90, 10))], 5)
 		if int(project.get("left", -1)) >= 0:
-			row.add_child(FM.label("%d left" % int(project["left"]), 13))
+			row.add_child(FM.icon_rect("works", 16))
+			row.add_child(FM.label(str(int(project["left"])), 13, FM.INK, "strong"))
 		v.add_child(Bits.still(row, "Building site: Works still to pay."))
 	var orders: Array = _orders_at(rn, tid, "") if t.my_turn() else []
-	for o in orders:
-		v.add_child(_order(o))
+	for o in _orders(orders):
+		v.add_child(o)
 	# without a button to show for them, the names of the cards that could go here
 	if orders.is_empty() and not s.get("can", []).is_empty():
-		v.add_child(Kit.said("Cards: " + ", ".join(s["can"]), 13, FM.INK_SOFT))
+		var can: Array = s["can"].map(func(name_):
+			return _pair("card", String(name_), "A card that could go here: %s" % name_, FM.INK_SOFT))
+		v.add_child(Bits.flow(can, 8))
 	body.add_child(Bits.tile(v, true))
+
+
+## The territory at a glance: how it does, what it gives, how far its deposit goes, and its building places.
+func _site_head(s: Dictionary) -> Control:
+	var row := HFlowContainer.new()
+	row.name = "Head"
+	row.add_theme_constant_override("h_separation", 12)
+	var ground := " · ".join([String(s.get("ground", "")), String(s.get("place", ""))].filter(func(x): return x != ""))
+	var state := String(s.get("state", ""))
+	var good := String(s.get("good", "")) if _known(s, "good") else ""
+	if STATES.has(state) and (state != "empty" or int(s.get("slots", -1)) <= 0):      # the open places say it
+		var why := String(s.get("why", ""))
+		var trouble := not state in ["working", "empty"]
+		var said: String = STATES[state][0]
+		if trouble:
+			said += " " + (why if why != "" and why.split(" ").size() <= 4 else STATES[state][1])
+		var mark := FM.label("✓" if state == "working" else said, 14, Color(STATES[state][2]), "strong")
+		row.add_child(Bits.still(FM.row([mark]), "\n".join([STATES[state][1], why, ground].filter(func(x): return x != ""))))
+	var gives: Dictionary = s.get("gives", {})
+	var shown := gives if not gives.is_empty() else ({good: 0} if good != "" else {})
+	for g in shown:
+		var n := int(shown[g])
+		row.add_child(_pair(Kit.good_name(g) if Kit.ICON.has(g) else "land", str(n) if n != 0 else "",
+			"Gives %d %s" % [n, Kit.word(g)] if n != 0 else Kit.word(g)))
+	var reach := _levels(s)
+	if good != "" and reach != "":
+		var l := FM.row([FM.label(reach.replace(" of ", "/"), 14, FM.INK, "strong")])
+		row.add_child(Bits.still(l, "%s, level %s" % [Kit.word(good), reach]))
+	var slots := int(s.get("slots", -1))
+	var free := int(s.get("free", -1))
+	if slots > 0 and free >= 0:
+		var pips := Bits.pips("house", free, slots, "%d of %d building slots free" % [free, slots], 18)
+		pips.name = "Slots"
+		row.add_child(pips)
+	return row
 
 
 # ------------------------------------------------------------------ cards that fit
@@ -584,42 +650,63 @@ func _orders_at(rn: String, tid: String, link: String) -> Array:
 	return out
 
 
-## An order, with its price beside what it changes, and the estates' faces at it.
-func _order(o: Dictionary) -> Control:
-	var card: String = o["card"]
-	var at: Dictionary = o["at"]
-	var c: Dictionary = o["check"]
-	var why := String(c.get("why", ""))
+## The orders a place takes, one row a card. A card with one way to be played is a button with its cost and what comes of
+## it; one with several is a button that opens the popup of picture cards for this place.
+func _orders(list: Array) -> Array:
+	var cards: Array = []
+	var by := {}
+	for o in list:
+		if not by.has(o["card"]):
+			by[o["card"]] = []
+			cards.append(o["card"])
+		by[o["card"]].append(o)
+	return cards.map(func(c): return _order(c, by[c]))
+
+
+func _order(card: String, ways: Array) -> Control:
+	var at: Dictionary = ways[0]["at"]
+	var many := ways.size() > 1
 	var word := Kit.name_of_card(card)
-	for k in ["what", "unit", "good"]:
-		if String(at.get(k, "")) != "":
-			word += ": " + String(WHAT.get(at[k], String(at[k]).capitalize()))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 1)
-	var after: Array = c.get("after", [])
-	var price: Dictionary = c.get("price", {})
-	var b := Kit.button(word, "card", "%s\n%s" % [word, why if why != "" else "Play it here. Undone from its seal."],
-		func(): t.send({"type": "card", "card": card, "at": at}), 13)
+	var named := func(a: Dictionary) -> String:
+		for k in ["what", "unit", "good"]:
+			if String(a.get(k, "")) != "":
+				return String(WHAT.get(a[k], String(a[k]).capitalize()))
+		return ""
+	if not many and named.call(at) != "":
+		word += ": " + String(named.call(at))
+	var open: Array = ways.filter(func(o): return String(o["check"].get("why", "")) == "")
+	var c: Dictionary = (open[0] if not open.is_empty() else ways[0])["check"]
+	var why := "" if not open.is_empty() else String(c.get("why", ""))
+	var about := why
+	if about == "":
+		about = "Play it here. Undone from its seal."
+		if many:
+			var names: Array = ways.map(func(o): return named.call(o["at"])).filter(func(x): return x != "")
+			about = "Choose here: %s." % (", ".join(names) if not names.is_empty() else "%d ways" % ways.size())
+	var run := func(): t.send({"type": "card", "card": card, "at": at})
+	if many:
+		run = func(): t.pick_here(card, ways.map(func(o): return o["at"]))
+	var b := Kit.button(word, "card" if why == "" else "locked", "%s\n%s" % [word, about], run, 13)
 	b.name = "Play " + word
 	b.disabled = why != ""
-	var line := FM.row([Kit.compact(b, 8, 3)], 8)
-	var cost := Kit.amounts(price, false, 16, 13)
-	if price.is_empty():
-		cost.add_child(FM.label("free", 13, FM.INK_SOFT))
-	line.add_child(cost)
+	var line := HFlowContainer.new()
+	line.add_theme_constant_override("h_separation", 8)
+	line.add_child(Kit.compact(b, 8, 3))
+	var cost_of := func(q: Dictionary): return str([q.get("price", {}), q.get("uses", 0), q.get("project", false)])
+	if ways.all(func(o): return cost_of.call(o["check"]) == cost_of.call(c)):
+		line.add_child(Kit.cost(c, 16))
+	if not many:
+		line.add_child(Kit.result(c, 16))
 	if t.e.est != null:
-		for x in _reaction(card, at):
-			var face := FM.figure(ArtMap.estate(x[0]), Vector2(22, 22))
-			var good := int(x[1]) > 0
-			line.add_child(Bits.still(FM.row([face, FM.label("▲" if good else "▼", 13, FM.GREEN if good else FM.RED, "strong")], 0),
-				"%s: %s" % [x[0], x[2]]))
-	v.add_child(line)
-	if why != "":
-		v.add_child(Kit.said(why, 13, FM.RED))
-	# each change on its own line
-	for line_ in after:
-		v.add_child(Kit.said(String(line_), 13, FM.INK_SOFT))
-	return v
+		# the faces once for the card, if every way of playing it moves them alike
+		var faces := _reaction(card, at)
+		if ways.all(func(o): return str(_reaction(card, o["at"])) == str(faces)):
+			for x in faces:
+				var face := FM.figure(ArtMap.estate(x[0]), Vector2(22, 22))
+				var good := int(x[1]) > 0
+				line.add_child(Bits.still(FM.row([face, FM.label("▲" if good else "▼", 13, FM.GREEN if good else FM.RED, "strong")], 0),
+					"%s: %s" % [x[0], x[2]]))
+	return line
 
 
 ## Who would nod or frown: a card answers as the event it will raise.
@@ -647,9 +734,9 @@ func _hand_fits(rn: String, r: Dictionary) -> void:
 	var fits := _fitting(rn, "", "")
 	if fits.is_empty():
 		return
-	body.add_child(FM.label("Cards in hand that fit", 14, FM.INK, "strong"))
 	var row := HFlowContainer.new()
 	row.name = "Fits"
+	row.tooltip_text = "Cards in hand that fit"
 	row.add_theme_constant_override("h_separation", 5)
 	row.add_theme_constant_override("v_separation", 4)
 	var p: PlayerState = t.e.s.players[t.me]
@@ -676,15 +763,27 @@ func _magic(r: Dictionary) -> void:
 	var w: Dictionary = r.get("wonder", {})
 	if not w.is_empty():
 		var v := _magic_box("Wonder", FM.icon_rect("wonders", 24), "%s%s" % [w["name"], ", restored" if w["done"] else ""], w)
-		v.add_child(Kit.said("Now: " + String(w["now"]), 13))
+		v.add_child(_magic_line("wonders", "Now", String(w["now"])))
 		if String(w["restore"]) != "":
-			v.add_child(Kit.said("If restored: " + String(w["restore"]), 13, FM.INK_SOFT))
+			v.add_child(_magic_line("upgrade", "If restored", String(w["restore"])))
 		_magic_card(v, r, w)
 	var c: Dictionary = r.get("circle", {})
 	if not c.is_empty():
 		var v := _magic_box("Circle", FM.figure(FM.place("Circle"), Vector2(24, 24)), String(c["name"]), c)
-		v.add_child(Kit.said(String(c["words"]), 13))
+		var words := String(c["words"])
+		var back := RegEx.create_from_string("\\d+ Veil").search(words)
+		var line := _pair("veil", "+%d" % back.get_string().to_int() if back != null else "Sealed", words)
+		line.name = "Words"
+		v.add_child(line)
 		_magic_card(v, r, c)
+
+
+## A Wonder's effect, without its flourish and only as long as a glance; all of it on hover.
+func _magic_line(icon: String, when: String, words: String) -> Control:
+	var brief := words.get_slice(": ", words.get_slice_count(": ") - 1).trim_suffix(".").trim_suffix(" each round here")
+	var line := _pair(icon, brief if brief.split(" ").size() <= 5 else "", "%s: %s" % [when, words])
+	line.name = when
+	return line
 
 
 func _magic_box(kind: String, icon: Control, title: String, d: Dictionary) -> VBoxContainer:
@@ -694,8 +793,9 @@ func _magic_box(kind: String, icon: Control, title: String, d: Dictionary) -> VB
 	body.add_child(v)
 	var said := Kit.said(title, 15, FM.INK, "strong")
 	said.name = "Title"
-	v.add_child(FM.row([icon, said], 6))
-	v.add_child(Kit.said("%s at %s" % [kind, d["place"]], 13, FM.INK_SOFT, "italic"))
+	var head := FM.row([icon, said], 6)
+	Bits.still(head, "%s\n%s at %s" % [title, kind, d["place"]])
+	v.add_child(head)
 	return v
 
 
@@ -706,7 +806,10 @@ func _magic_card(v: VBoxContainer, r: Dictionary, d: Dictionary) -> void:
 	var why := ""
 	if not d["reach"]:
 		why = ", once you hold this region" if int(r.get("owner", -1)) != t.me else ", not payable yet"
-	var line := Kit.said("In hand: %s%s" % [d["card"], why], 13, FM.INK, "strong")
+	var line := _pair("card", String(d["card"]), "In hand: %s%s" % [d["card"], why])
+	if why != "":
+		line = FM.row([line, FM.icon_rect("locked", 16)], 4)
+		Bits.still(line, "In hand: %s%s" % [d["card"], why])
 	line.name = "Card"
 	v.add_child(line)
 
@@ -716,39 +819,59 @@ func _links(rn: String, r: Dictionary) -> void:
 	var links: Array = r.get("links", [])
 	if links.is_empty():
 		return
-	body.add_child(FM.label("Links", 14, FM.INK, "strong"))
+	var row := HFlowContainer.new()
+	row.name = "Links"
+	row.add_theme_constant_override("h_separation", 5)
+	row.add_theme_constant_override("v_separation", 4)
 	for l in links:
 		var key := String(l.get("key", ""))
 		var other := String(l.get("b", "")) if l.get("a", "") == rn else String(l.get("a", ""))
 		var load := ""
 		if l.has("used") and l.has("cap"):
 			load = "%d/%d" % [int(l["used"]), int(l["cap"])]
-		var trouble := " ✗ cut" if l.get("cut", false) else (" ⚠ full" if l.get("full", false) else "")
-		var text := "→ %s  %s %s%s" % [Names.place(other), LINK_WORD.get(l.get("kind", ""), "Link").to_lower(), load, trouble]
-		var b := Kit.button(text, "railway" if l.get("kind", "") == "rail" else "route", "%s\nClick for what it carries." % text,
+		var trouble := " ✗" if l.get("cut", false) else (" ⚠" if l.get("full", false) else "")
+		var text := "%s %s%s" % [Names.place(other), load, trouble]
+		var said := "%s to %s %s%s" % [LINK_WORD.get(l.get("kind", ""), "Link"), Names.place(other), load,
+			", cut" if l.get("cut", false) else (", full" if l.get("full", false) else "")]
+		var b := Kit.button(text, "railway" if l.get("kind", "") == "rail" else "route", "%s\nClick for what it carries." % said,
 			func(): t.select("link", key), 13)
 		b.name = "Link " + key
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
 		if trouble != "":
 			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 				b.add_theme_color_override(k, FM.RED)
-		body.add_child(Kit.compact(b, 8, 2))
+		row.add_child(Kit.compact(b, 8, 2))
+	body.add_child(row)
 
 
 func _could(r: Dictionary) -> void:
 	var could: Array = r.get("could", [])
 	if could.is_empty():
 		return
-	var b := Kit.button(("▾ " if could_open else "▸ ") + "What it could become", "", "What this region could become.", func():
+	var b := Kit.button(("▾ " if could_open else "▸ ") + "Could become", "", "What it could become\n%s" % "\n".join(could), func():
 		could_open = not could_open
 		_again(), 14)
 	b.name = "Could"
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	body.add_child(Kit.compact(b, 8, 3))
 	if could_open:
-		for line in could:
-			body.add_child(Kit.said("· " + String(line), 13))
+		var items: Array = could.map(func(line): return _could_item(String(line)))
+		var flow := Bits.flow(items, 10)
+		flow.name = "Becomes"
+		body.add_child(flow)
+
+
+## One of look.gd's lines as an icon and a few words; the line itself on hover.
+func _could_item(line: String) -> Control:
+	var deep := RegEx.create_from_string("^(.+) at .+ can reach (\\d+)$").search(line)
+	if deep != null:
+		for g in Kit.WORD:
+			if Kit.WORD[g] == deep.get_string(1):
+				return _pair(Kit.good_name(g), ROMAN[clampi(deep.get_string(2).to_int(), 0, ROMAN.size() - 1)], line)
+	if line.ends_with("free slot") or line.ends_with("free slots"):
+		return _pair("house", "+%d" % line.to_int(), line)
+	if line.begins_with("Prize: "):
+		return _pair("vp", "", line)
+	return _pair("route", line.trim_prefix("Road to ").trim_prefix("River barge or road to "), line)
 
 
 # ------------------------------------------------------------------ army
@@ -768,7 +891,12 @@ func _army(id: int) -> bool:
 	var who: String = t.e.s.players[owner].civ if owner >= 0 else "No nation"
 	head.add_child(Kit.said("%s army%s" % [who, "" if spec == "" else " · " + spec], 14, FM.INK_SOFT, "italic"))
 	var portrait := ArtMap.tex("generals", spec)
-	body.add_child(FM.row([FM.figure(portrait, Vector2(60, 66)), head] if portrait != null else [head], 8))
+	var face: Control = null
+	if portrait != null:
+		face = FM.figure(portrait, Vector2(60, 66))
+		face.tooltip_text = "%s\n%s" % [named if named != "" else "General", spec]
+		face.mouse_filter = MOUSE_FILTER_PASS
+	body.add_child(FM.row([face, head] if face != null else [head], 8))
 	if own:
 		_rename(id, named)
 	body.add_child(FM.rule())
@@ -792,29 +920,40 @@ func _army(id: int) -> bool:
 			cards.add_child(UnitCard.chip(kind, float(u.get("hp", 10.0))))
 		body.add_child(cards)
 	elif units is int:
-		body.add_child(Kit.said("%s units. What they are, your scouts can't tell." % units, 14, FM.INK_SOFT, "italic"))
+		body.add_child(_pair("fog", "?", "%s units. What they are, your scouts can't tell." % units, FM.INK_SOFT, 22))
 	else:
-		body.add_child(Kit.said("What they are, your scouts can't tell.", 14, FM.INK_SOFT, "italic"))
+		body.add_child(_pair("fog", "?", "What they are, your scouts can't tell.", FM.INK_SOFT, 22))
 
 	var ready: Variant = a.get("ready")
-	if ready != null:
-		var line := Kit.said("✓ Ready" if ready else "○ Reserve: eats nothing, needs one Upkeep to be ready", 14, FM.INK, "strong")
-		line.name = "Ready"
-		body.add_child(line)
 	var supplied: Variant = a.get("supplied")
+	var status := FM.row([], 14)
+	status.name = "Status"
+	if ready != null:
+		var line := FM.label("✓ Ready" if ready else "○ Reserve", 14, FM.INK, "strong")
+		line.name = "Ready"
+		line.tooltip_text = "Ready\nIt can march and fight." if ready else "Reserve\nEats nothing, needs one Upkeep to be ready."
+		line.mouse_filter = MOUSE_FILTER_PASS
+		status.add_child(line)
 	if supplied != null:
-		var line := Kit.said("✓ Supplied" if supplied else "⚠ Not supplied", 14, FM.INK if supplied else FM.RED, "strong")
+		var line := FM.label("✓ Supplied" if supplied else "⚠ Not supplied", 14, FM.INK if supplied else FM.RED, "strong")
 		line.name = "Supplied"
-		body.add_child(line)
+		line.tooltip_text = "Supplied" if supplied else "Not supplied\nNo line back to your store."
+		line.mouse_filter = MOUSE_FILTER_PASS
+		status.add_child(line)
+	body.add_child(status)
 	var order: Variant = a.get("order")
 	var ordered := String(order.get("kind", order.get("type", ""))) if order is Dictionary else str(order) if order != null else ""
-	if own or ordered != "":
-		body.add_child(Kit.said("Order: %s" % (ordered.capitalize() if ordered != "" else "none"), 14))
+	var said := "Order: %s" % (ordered.capitalize() if ordered != "" else "none")
+	status.tooltip_text = said
+	# an order with no button of its own below shows as a mark; Hold and Entrench light their button
+	if ordered != "" and (not own or not ordered in ["hold", "entrench"]):
+		status.add_child(_pair("move" if ordered == "march" else "hold", "", said))
 	var aim: Variant = a.get("aim")
 	if aim is Dictionary and not aim.is_empty():
-		body.add_child(Kit.said("Aim: %s %s" % [String(aim.get("aim", "")).capitalize(), Names.place(String(aim.get("at", "")))], 14, FM.RED))
+		var aimed := "%s %s" % [String(aim.get("aim", "")).capitalize(), Names.place(String(aim.get("at", "")))]
+		body.add_child(_pair("war", aimed, "Aim: " + aimed, FM.RED))
 	elif aim is String and aim != "":
-		body.add_child(Kit.said("Aim: " + aim, 14, FM.RED))
+		body.add_child(_pair("war", aim, "Aim: " + aim, FM.RED))
 	if not own:
 		return true
 	var row := HFlowContainer.new()
@@ -830,9 +969,12 @@ func _army(id: int) -> bool:
 		var b := Kit.button(x[0], x[1], x[2], func(): t.send(cmd), 14)
 		b.name = x[0]
 		b.disabled = not t.my_turn()
-		row.add_child(Kit.compact(b, 8, 4))
+		var on: bool = String(cmd["type"]) == ordered
+		if on:
+			b.tooltip_text += "\n" + said
+		row.add_child(Kit.compact(b, 8, 4, on))
+	row.add_child(_pair("move", "", "March\nClick the map to march.", FM.INK, 24))
 	body.add_child(row)
-	body.add_child(Kit.said("Click the map to march.", 13, FM.INK_SOFT, "italic"))
 	return true
 
 
@@ -874,12 +1016,16 @@ func _link(key: String) -> bool:
 	body.add_child(FM.rule())
 	if l.has("used") and l.has("cap"):
 		var full: bool = l.get("full", false)
+		var said := "%d of %d used%s" % [int(l["used"]), int(l["cap"]), " · full" if full else ""]
 		var row := FM.row([FM.meter(float(l["used"]), float(l["cap"]), FM.RED if full else FM.SLATE, Vector2(180, 14)),
-			FM.label("%d of %d used%s" % [int(l["used"]), int(l["cap"]), " · full" if full else ""], 14, FM.RED if full else FM.INK, "strong")], 8)
+			FM.label("%d/%d" % [int(l["used"]), int(l["cap"])], 14, FM.RED if full else FM.INK, "strong")], 8)
 		row.name = "Load"
+		Bits.still(row, said if String(l.get("why", "")) == "" else said + "\n" + String(l["why"]))
 		body.add_child(row)
 	if l.get("cut", false):
-		body.add_child(FM.row([FM.icon_rect("cutoff", 22), Kit.said("Cut: nothing passes.", 14, FM.RED, "strong")], 6))
+		var cut := _pair("cutoff", "Cut", "Cut: nothing passes.", FM.RED, 22)
+		cut.name = "Cut"
+		body.add_child(cut)
 	var goods: Dictionary = l.get("goods", {})
 	var carries := FM.row([FM.label("Carries", 14, FM.INK, "strong")], 6)
 	carries.name = "Carries"
@@ -891,14 +1037,17 @@ func _link(key: String) -> bool:
 		behind.name = "Behind"
 		behind.add_child(Kit.amounts(left) if left is Dictionary else FM.label(str(left), 14, FM.RED, "strong"))
 		body.add_child(behind)
-	if String(l.get("why", "")) != "":
-		body.add_child(Kit.said(String(l["why"]), 13, FM.INK_SOFT))
 	var raise: Array = _orders_at(a, "", key) if t.my_turn() else []
-	body.add_child(FM.label("What would raise it", 14, FM.INK, "strong"))
-	for o in raise:
-		body.add_child(_order(o))
+	var orders := VBoxContainer.new()
+	orders.name = "Raise"
+	orders.tooltip_text = "What would raise it"
+	orders.mouse_filter = MOUSE_FILTER_PASS
+	body.add_child(orders)
+	for o in _orders(raise):
+		orders.add_child(o)
 	if raise.is_empty():
-		body.add_child(Kit.said("No card in hand works on this link.", 13, FM.INK_SOFT, "italic"))
+		var none := _pair("card", "—", "No card in hand works on this link.", FM.INK_SOFT)
+		orders.add_child(none)
 	return true
 
 

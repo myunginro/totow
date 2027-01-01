@@ -8,6 +8,8 @@ const Feel := preload("res://ui/feel.gd")
 const Sfx := preload("res://ui/sfx.gd")
 const Bits := preload("res://ui/bits.gd")
 const Card := preload("res://ui/v66/card.gd")
+const Kit := preload("res://ui/v66/kit.gd")
+const PickPop := preload("res://ui/v66/pick_pop.gd")
 const March := preload("res://ui/v66/march.gd")
 const SheetParts := preload("res://ui/v66/sheets/common.gd")
 const OnlineBar := preload("res://ui/online_bar.gd")
@@ -24,6 +26,11 @@ const BASICS := [["labour", "Labour gang", "works", "+2 Works toward one project
 	["militia", "Militia", "militia", "1 Works: raise 1 Militia in a Secured region."],
 	["repair", "Repair", "develop", "1 Works: fix one building or link."],
 	["scout", "Scout", "sight", "See one region next to your sight."]]
+## what each Basic Order costs and brings, as marks (the sentences above are their tooltips)
+const BASIC_QUOTE := {"labour": {"price": {}, "marks": [{"icon": "works", "text": "+2", "tone": 1}]},
+	"militia": {"price": {"works": 1}, "marks": [{"icon": "militia", "text": "+1", "tone": 1}]},
+	"repair": {"price": {"works": 1}, "marks": [{"icon": "develop", "text": "repair", "tone": 1}]},
+	"scout": {"price": {}, "marks": [{"icon": "sight", "text": "+1 region", "tone": 1}]}}
 const LEGAL := Color("#c8972f")
 
 
@@ -80,8 +87,6 @@ var status_slip: PanelContainer
 var picker: PanelContainer         # the one small choice box
 var picker_rows: Array = []
 var picker_sel := -1
-var _picker_go: Button
-var _picker_title := ""
 var confirm_box: Control
 var drag_layer: Control
 var drag_ghost: FMCard
@@ -149,6 +154,8 @@ func _ready() -> void:
 		_move_online()
 	game_menu = Menu.new(self)
 	add_child(game_menu)
+	if str(App.setup.get("tutorial", "")) != "" and not App.is_online():
+		add_child(load("res://ui/v66/tutor.gd").new(self))
 	App.run_cpus()
 	refresh()
 	_frame_when_laid_out()
@@ -1073,122 +1080,26 @@ func _play(at_: Dictionary, from: Vector2) -> void:
 
 
 # ------------------------------------------------------------------ the picker
-## One small box for every choice: a row each with its price and result, select then confirm.
-## rows: [{"label", "price": {}, "lines": [], "why": "", "run": Callable}]
+## Every choice in one popup of picture cards (ui/v66/pick_pop.gd): select, then confirm.
+## rows: [{"label", "lines": [], "why": "", "run": Callable, ...}]; pick_pop.gd says what else a row may hold.
 func ask(title: String, rows: Array, anchor: Vector2, go_word := "Play") -> void:
 	_close_picker()
 	if rows.is_empty():
 		return
 	picker_rows = rows
-	_picker_title = title
 	picker_sel = -1
 	for i in rows.size():
 		if str(rows[i].get("why", "")) == "":
 			picker_sel = i
 			break
-	picker = PanelContainer.new()
-	picker.name = "Picker"
-	picker.z_index = 185
-	picker.add_theme_stylebox_override("panel", FM.box("panel", 20, 14))
-	add_child(picker)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 5)
-	picker.add_child(v)
-	var head := FM.row([], 8)
-	var t := FM.title(title, 19)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(t)
-	var x := FM.button("×", cancel, "btn", 15)
-	x.name = "Cancel"
-	x.focus_mode = Control.FOCUS_NONE
-	head.add_child(x)
-	v.add_child(head)
-	var list := VBoxContainer.new()
-	list.name = "Rows"
-	list.add_theme_constant_override("separation", 4)
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var buttons: Array = []
-	for i in rows.size():
-		var row: Dictionary = rows[i]
-		var b := Button.new()
-		b.name = "Row%d" % i
-		b.toggle_mode = true
-		b.focus_mode = Control.FOCUS_NONE
-		b.button_pressed = i == picker_sel
-		Feel.wire_button(b)
-		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-			var chosen: bool = st.ends_with("pressed")
-			var box := StyleBoxFlat.new()
-			box.bg_color = Color(FM.SKY, 0.6) if chosen else (Color(FM.SKY, 0.25) if st == "hover" else Color(0, 0, 0, 0))
-			box.border_color = FM.INK if chosen else Color(FM.INK, 0.45)
-			box.set_border_width_all(2 if chosen else 1)
-			box.set_corner_radius_all(3)
-			b.add_theme_stylebox_override(st, box)
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 1)
-		col.position = Vector2(9, 5)
-		var name_l := FM.wrap(FM.label(str(row["label"]), 15, FM.INK, "strong"), 284)
-		col.add_child(name_l)
-		var price: Dictionary = row.get("price", {})
-		if not price.is_empty():
-			col.add_child(_price_row(price))
-		for line in row.get("lines", []):
-			col.add_child(FM.wrap(FM.label(str(line), 13), 284))
-		if str(row.get("why", "")) != "":
-			col.add_child(FM.wrap(FM.label(str(row["why"]), 13, FM.RED, "strong"), 284))
-		Bits.still(col)
-		b.add_child(col)
-		b.custom_minimum_size = Vector2(304, col.get_combined_minimum_size().y + 10)
-		b.pressed.connect(func():
-			picker_sel = i
-			for j in buttons.size():
-				buttons[j].set_pressed_no_signal(j == i)
-			_picker_go.disabled = str(rows[i].get("why", "")) != "")
-		buttons.append(b)
-		list.add_child(b)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.add_child(list)
-	sc.custom_minimum_size = Vector2(318, minf(list.get_combined_minimum_size().y, get_viewport_rect().size.y * 0.46))
-	v.add_child(sc)
-	_picker_go = FM.button(go_word, confirm_picker, "btn_red", 16)
-	_picker_go.name = "Confirm"
-	_picker_go.focus_mode = Control.FOCUS_NONE
-	_picker_go.disabled = picker_sel < 0
-	_picker_go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(_picker_go)
-	picker.reset_size()
-	_place_picker(anchor)
-	_fit_picker(picker, buttons, list, sc, anchor)
-
-
-func _fit_picker(box: PanelContainer, buttons: Array, list: Control, sc: ScrollContainer, anchor: Vector2) -> void:
-	for pass_ in 2:
-		await get_tree().process_frame
-		if not is_instance_valid(box) or box != picker:
-			return
-		for b: Button in buttons:
-			b.custom_minimum_size.y = (b.get_child(0) as Control).get_combined_minimum_size().y + 10.0
-		sc.custom_minimum_size.y = minf(list.get_combined_minimum_size().y, get_viewport_rect().size.y * 0.46)
-		_place_picker(anchor)
-
-
-func _place_picker(anchor: Vector2) -> void:
-	if picker == null:
-		return
-	picker.reset_size()
-	var vp := get_viewport_rect().size
-	var sz := picker.size
-	var at := anchor + Vector2(-sz.x * 0.5, -sz.y - 16.0)
-	if at.y < 96.0:
-		at = anchor + Vector2(28.0, -sz.y * 0.5)
-		if at.x + sz.x > vp.x - 8.0:
-			at.x = anchor.x - sz.x - 28.0
-	picker.position = at.clamp(Vector2(8, 96), (vp - sz - Vector2(8, _peek() + 8.0)).max(Vector2(8, 96))).round()
+	picker = PickPop.new()
+	picker.setup(self, title, go_word)
 
 
 func confirm_picker() -> void:
 	if picker == null or picker_sel < 0 or str(picker_rows[picker_sel].get("why", "")) != "":
+		return
+	if picker.advance():
 		return
 	var run: Callable = picker_rows[picker_sel]["run"]
 	_close_picker()
@@ -1197,6 +1108,7 @@ func confirm_picker() -> void:
 
 func _close_picker() -> void:
 	if picker != null:
+		picker.shade.hide()
 		picker.hide()
 		picker.queue_free()
 		picker = null
@@ -1272,17 +1184,43 @@ func _ask_choices(options: Array, anchor: Vector2) -> void:
 	var card := picked
 	var how := _how
 	var p := _player()
+	# kinds and places both to choose: the kinds first, then the places of the kind
+	var by := ""
+	for k: String in ["unit", "what", "good"]:
+		if by == "" and options.size() > 1 and options.all(func(o): return o.has(k)):
+			var kinds := {}
+			for o: Dictionary in options:
+				kinds[str(o[k])] = true
+			if kinds.size() > 1 and kinds.size() < options.size():
+				by = k
 	var rows: Array = []
-	for at_ in options:
-		var q: Dictionary = e.cards.check(p, card, at_) if how == "card" else {"why": "", "price": {}, "lines": [_basic(how)[3]]}
-		rows.append({"label": _label_of(at_, options), "price": q.get("price", {}), "lines": _result_lines(q), "why": q.get("why", ""),
-			"run": func(): _play(at_, anchor)})
+	for at_: Dictionary in options:
+		var q: Dictionary = e.cards.check(p, card, at_) if how == "card" else BASIC_QUOTE.get(how, {})
+		var row := {"at": at_, "quote": q, "why": q.get("why", ""), "lines": [] if how == "card" else [_basic(how)[3]],
+			"run": func(): _play(at_, anchor)}
+		var rest: Dictionary = at_
+		if by != "":
+			row["kind"] = str(at_[by])
+			row["kind_label"] = _word_for(by, at_[by])
+			rest = at_.duplicate()
+			rest.erase(by)
+		row["label"] = _label_of(rest, options)
+		rows.append(row)
 	ask(_title_of(card, how), rows, anchor, "Play" if how == "card" else "Give the order")
 
 
-## What changes there. The rules' `after` lines already say "was → now"; `before` is only the old half of them.
-func _result_lines(q: Dictionary) -> Array:
-	return q["lines"] if q.has("lines") else q.get("after", [])
+## The popup for a card with several choices at one place, opened from the panel.
+func pick_here(card: String, options: Array) -> void:
+	if not my_turn() or options.is_empty():
+		return
+	_cancel_drag()
+	_close_picker()
+	_unpick()
+	picked = card
+	_how = "card"
+	_targets = options
+	_ask_choices(options, Vector2(-1, -1))
+	refresh()
 
 
 # ------------------------------------------------------------------ Basic Orders
@@ -1299,7 +1237,8 @@ func ask_basic(card: String) -> void:
 	var rows: Array = []
 	for b in BASICS:
 		var open: Array = _targets_of(card, b[0])
-		rows.append({"label": b[1], "lines": [b[3]], "why": "" if not open.is_empty() else "Nothing to use it on now.",
+		rows.append({"label": b[1], "icon": b[2], "quote": BASIC_QUOTE[b[0]], "lines": [b[3]],
+			"why": "" if not open.is_empty() else "Nothing to use it on now.",
 			"run": func(): pick_place(card, b[0])})
 	ask("Turn %s face down" % str(_card_data(card).get("name", "")), rows, anchor, "Choose")
 
@@ -1333,6 +1272,8 @@ func _start_drag(i: int, card: String, grab := Vector2(-1, -1)) -> void:
 	drag_ghost = Card.new()
 	(drag_ghost as Card).fill(card, _card_data(card), _card_k())
 	drag_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for x in drag_ghost.find_children("Price*", "Control", true, false):
+		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var g := grab if grab.x >= 0.0 else drag_ghost.size * Vector2(0.5, 0.2)
 	drag_layer.add_child(drag_ghost)
 	hand.carry(drag_ghost, i, g)
@@ -1374,7 +1315,8 @@ func _update_drag(at: Vector2) -> void:
 		where = _word_for("link", there["link"])
 	elif there.has("rn"):
 		where = Names.place(there["rn"])
-	v.add_child(FM.label(where if where != "" else str(_card_data(picked).get("name", "")), 16, FM.INK, "strong"))
+	var head := FM.row([FM.label(where if where != "" else str(_card_data(picked).get("name", "")), 16, FM.INK, "strong")], 10)
+	v.add_child(head)
 	if found.is_empty():
 		var why := _why_not(there)
 		if _places().is_empty():
@@ -1382,27 +1324,33 @@ func _update_drag(at: Vector2) -> void:
 		else:
 			v.add_child(FM.wrap(FM.label(why if why != "" else "Not here.", 14, FM.RED, "strong"), 270))
 	else:
+		# the cost once, then a line for each choice: its name and what comes of it
 		var options: Array = found["options"]
+		var quotes: Array = options.map(func(at_): return e.cards.check(_player(), picked, at_))
+		var cost_of := func(q): return str([q.get("price", {}), q.get("uses", 0), q.get("project", false)])
+		var one: bool = quotes.all(func(q): return cost_of.call(q) == cost_of.call(quotes[0]))
+		if one:
+			head.add_child(Kit.cost(quotes[0], 16, true))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 2)
+		v.add_child(grid)
 		for i in mini(3, options.size()):
-			var q: Dictionary = e.cards.check(_player(), picked, options[i])
-			if options.size() > 1:
-				v.add_child(FM.wrap(FM.label(_label_of(options[i], options), 14, FM.INK, "strong"), 270))
-			v.add_child(_price_row(q.get("price", {}), "Free"))
-			for line in _result_lines(q):
-				v.add_child(FM.wrap(FM.label(str(line), 14), 270))
+			var q: Dictionary = quotes[i]
+			var words: String = _label_of(options[i], options) if options.size() > 1 else str(_card_data(picked).get("name", ""))
+			grid.add_child(FM.label(words, 14, FM.INK, "strong"))
+			var line := FM.row([], 8)
+			if not one:
+				line.add_child(Kit.cost(q, 16, true))
+			line.add_child(Kit.result(q, 16, 3))
 			if str(q.get("why", "")) != "":
-				v.add_child(FM.wrap(FM.label(str(q["why"]), 14, FM.RED, "strong"), 270))
+				line.add_child(FM.label(str(q["why"]), 13, FM.RED, "strong"))
+			grid.add_child(line)
 		if options.size() > 3:
-			v.add_child(FM.italic("%d more choices" % (options.size() - 3), 13))
+			v.add_child(FM.italic("+%d" % (options.size() - 3), 13))
 	Bits.still(v)
 	_place_preview(at)
-
-
-## "Pay" and the price, icon then number as everywhere; `none` when there is nothing to pay.
-func _price_row(price: Dictionary, none := "") -> Control:
-	if price.is_empty():
-		return FM.row([FM.italic(none, 14)])
-	return FM.row([FM.italic("Pay", 14), SheetParts.price(price, {}, 18)], 6)
 
 
 ## The preview stands clear of the place aimed at and of the card in the hand's grip: right of them, else left,
@@ -1550,10 +1498,11 @@ func ask_aim(on: int, then: Callable) -> void:
 	var war = e.war
 	var caused := _has_cause(on)
 	for o in war.aim_targets(me, on):
-		var lines: Array = [str(o.get("words", ""))]
-		if not caused:
-			lines.append("No just cause: witnesses turn Wary and your regions lose 1 mood.")
-		rows.append({"label": "%s: %s" % [str(o["aim"]).capitalize(), _aim_place(str(o.get("at", "")))], "lines": lines,
+		var place := _aim_place(str(o.get("at", "")))
+		rows.append({"label": str(o["aim"]).capitalize() + ("" if place == "" else ": " + place), "lines": [str(o.get("words", ""))],
+			"icon": PickPop.AIM_ICON.get(str(o["aim"]), "war"),
+			"words": PickPop.AIM_WORDS.get(str(o["aim"]), ""), "warn": "" if caused else "No just cause",
+			"warn_said": "No just cause: witnesses turn Wary and your regions lose 1 mood.",
 			"run": func():
 				if send({"type": "aim", "on": on, "aim": o["aim"], "at": o.get("at", "")}):
 					then.call()})
@@ -1581,8 +1530,9 @@ func _ask_general() -> void:
 	for i in options.size():
 		var o: Variant = options[i]
 		var label := str(o.get("title", o.get("name", o.get("spec", "")))) if o is Dictionary else str(o)
-		var lines: Array = [str(o["text"])] if o is Dictionary and o.has("text") else []
-		rows.append({"label": label.capitalize(), "lines": lines, "run": func(): send({"type": "choice", "index": i})})
+		var spec := str(o.get("spec", label)) if o is Dictionary else str(o)
+		var text := str(o["text"]) if o is Dictionary and o.has("text") else str(Content.table("GENERALS4").get(spec, {}).get("text", ""))
+		rows.append({"label": label.capitalize(), "spec": spec, "lines": [text], "run": func(): send({"type": "choice", "index": i})})
 	ask("Choose a general", rows, free_rect().get_center() + Vector2(0, 150), "Appoint")
 
 
@@ -1880,6 +1830,21 @@ func _input(ev: InputEvent) -> void:
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
+	if picker != null:
+		var step: Vector2i = {KEY_LEFT: Vector2i(-1, 0), KEY_RIGHT: Vector2i(1, 0), KEY_UP: Vector2i(0, -1),
+			KEY_DOWN: Vector2i(0, 1)}.get(key, Vector2i.ZERO)
+		if step != Vector2i.ZERO:
+			picker.move(step.x, step.y)
+			get_viewport().set_input_as_handled()
+			return
+		# a right click, or Backspace, goes back a step before it closes
+		if (right or key == KEY_BACKSPACE) and picker.back():
+			get_viewport().set_input_as_handled()
+			return
+		if right:
+			cancel()
+			get_viewport().set_input_as_handled()
+			return
 	# a right click on a card is the card's own (Basic Order)
 	if right and hand.hovered_card() == null and (picked != "" or picker != null or not march.pin.is_empty()):
 		if picker != null or picked != "":

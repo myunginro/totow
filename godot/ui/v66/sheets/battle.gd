@@ -88,7 +88,7 @@ static func build(sh) -> void:
 	var bar := Bits.odds(chance, 0.0, 1.0 - chance, Vector2(240, 18))
 	bar.name = "Odds"
 	bar.tooltip_text = "The attacker had a %d%% chance" % roundi(chance * 100)
-	var odds := C.row([C.text("Attacker's chance", 14, FM.INK_SOFT), bar], 10)
+	var odds := C.row([bar], 10)
 	odds.alignment = BoxContainer.ALIGNMENT_CENTER
 	sh.body.add_child(odds)
 
@@ -178,7 +178,8 @@ static func _side(sh, e: Dictionary, side: String, mine: bool) -> Control:
 ## One army or fleet of a side: its units (one's own by picture, a rival's as counters) and what it lost.
 static func _army(sh, into: Control, e: Dictionary, x: Dictionary) -> void:
 	if x.has("garrison"):
-		into.add_child(Bits.count("strength", "Garrison, strength %d" % roundi(float(x["garrison"])), "The town's own defenders.", FM.INK, 20))
+		var g := roundi(float(x["garrison"]))
+		into.add_child(Bits.count("walls", str(g), "Garrison, strength %d\nThe town's own defenders." % g, FM.INK, 20))
 		return
 	var sea: bool = e["t"] == "sea_battle"
 	var own: bool = View._is_seat(x["owner"], sh.me)
@@ -201,17 +202,16 @@ static func _army(sh, into: Control, e: Dictionary, x: Dictionary) -> void:
 			var box := Counter.new()
 			box.custom_minimum_size = Vector2(36, 36)
 			box.icon = FM.icon("ship" if sea else "infantry")
-			box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			box.tooltip_text = "Ship" if sea else "Unit"
+			box.mouse_filter = Control.MOUSE_FILTER_PASS
 			if k >= n - lost:
 				box.name = "Lost%d" % k
 				_strike(box)
 			units.add_child(box)
 	into.add_child(units)
 	var what := "ship" if sea else "unit"
-	var said := "Lost %d of %d %s%s" % [lost, n, what, "" if n == 1 else "s"]
-	if not own:
-		said += " · %d left" % (n - lost)
-	var tally := C.row([C.text(said, 15, FM.RED if lost > 0 else FM.INK)], 8)
+	var said := "Lost %d of %d %s%s, %d left" % [lost, n, what, "" if n == 1 else "s", n - lost]
+	var tally := C.row([Bits.count("ship" if sea else "men", "%d/%d" % [n - lost, n], said, FM.RED if lost > 0 else FM.INK, 20)], 8)
 	tally.name = "Tally%d" % int(x["id"])
 	if x["gone"]:
 		tally.add_child(C.text("Destroyed", 16, FM.RED, 0, "strong"))

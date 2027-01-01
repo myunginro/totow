@@ -58,6 +58,7 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `map3d/yield_marks.gd`: the layer of goods and troubles over each territory, from further off over each region (Y in the game; `game.gd _land_gives()` fills it).
 - `map3d/round_play.gd`: acts out `state.playback` on the map after a round. `map3d/pieces/`: unit and ship models; `army_mass.gd`
   is an army on the map (a group of figures for each unit, or counters: setting `army_style`). Only the chosen army has a flag and the outline of `army_ring.gdshader`, which stays off whatever writes 7 in the stencil.
+- `ui/v66/tutor.gd`: the V6.6 tutorial overlay (lit targets, arrow, bubble); lessons in `data/v66/tutorial.json`, see "Tutorial" in `context/docs/v66_build.md`.
 - `map3d/traffic.gd`: goods on the move in V6.6 (arrowheads, trade lens only; the vehicles of `map3d/pieces/carriers.gd` are switched off).
 - `map3d/minihex.gd`: MiniHex grid: territory per small hex, height levels, fog.
 - `map3d/relief.gd`: smooth-elevation prototype, visual only.

@@ -45,6 +45,7 @@ func _run() -> void:
 	await _lenses(t)
 	await _card(t)
 	await _basic(t)
+	await _popup(t)
 	await _march(t)
 	await _aim(t)
 	await _seals(t)
@@ -268,6 +269,98 @@ func _basic(t) -> void:
 		t._keep(held[0])
 		await _frames()
 		check(str(t._nation()["keep"]) == held[0], "a card is kept for next round")
+
+
+## The popup of picture cards: three plants, then a choice of kind and place in two steps. Nothing is left ordered.
+func _popup(t) -> void:
+	await _close(t)
+	var p: PlayerState = t.m.state.players[t.me]
+	var held: Array = p.hand.duplicate()
+	var purse := [p.gold, p.works, p.stock.duplicate()]
+	p.gold = 30.0
+	p.works = 30.0
+	for good in ["Grain", "Materiel", "Fuel", "Luxuries", "Machines", "Arms"]:
+		p.stock[good] = 9.0
+	p.hand.assign(["C:Raise a Plant", "C:Raise Regiment"])
+	var plants: Array = t.e.cards.targets(p, "C:Raise a Plant")
+	if plants.is_empty():
+		check(false, "a place for a plant")
+	else:
+		var here: Array = plants.filter(func(x): return x["tid"] == plants[0]["tid"])
+		var orders: int = t._nation()["orders"].size()
+		t.pick_here("C:Raise a Plant", here)
+		await _frames(4)
+		check(t.picker != null and t.picker.boxes.size() == 3, "three plants, three cards")
+		var pictures := {}
+		var square := true
+		for b in t.picker.boxes:
+			for r in b.find_children("*", "TextureRect", true, false):
+				if r.custom_minimum_size.y >= 54.0:
+					pictures[r.texture.resource_path] = true
+			square = square and is_equal_approx(b.size.x, b.size.y)
+		check(pictures.size() == 3, "each plant has its own picture (%s)" % ", ".join(pictures.keys()))
+		check(square, "the cards are square")
+		check(t.picker.boxes.all(func(b): return b.find_child("Result", true, false) != null), "each card shows its marks")
+		check(t.picker.boxes[0].tooltip_text.contains("Works each round in"), "the sentences are in the tooltip")
+		var second: Button = t.picker.boxes[1]
+		second.pressed.emit()
+		check(t.picker != null and t.picker_sel == 1, "a click selects")
+		(t.picker.find_child("Confirm", true, false) as Button).pressed.emit()
+		await _frames(3)
+		var given: Array = t._nation()["orders"]
+		check(t.picker == null and t.picked == "" and given.size() == orders + 1, "confirm plays it")
+		check(t.m.state.v66["projects"].any(func(j): return int(j["pid"]) == t.me and str(j.get("what", "")) == here[1]["what"]),
+			"and plays the chosen one (%s)" % here[1]["what"])
+		t.send({"type": "undo", "index": t._nation()["orders"].size() - 1})
+		await _frames(3)
+	# two kinds over several places: the kinds first, then the places
+	p = t.m.state.players[t.me]
+	p.hand.assign(["C:Raise Regiment"])
+	var all: Array = t.e.cards.targets(p, "C:Raise Regiment")
+	if all.map(func(x): return x["rn"]).reduce(func(a, x): return a if a.has(x) else a + [x], []).size() < 2:
+		check(false, "two regions to raise in")
+	else:
+		var orders: int = t._nation()["orders"].size()
+		t.pick_here("C:Raise Regiment", all)
+		await _frames(4)
+		var kinds: Array = t.picker.find_children("Kind*", "Button", true, false)
+		check(kinds.size() == 2, "first the two kinds (%d)" % kinds.size())
+		kinds[1].pressed.emit()
+		t.confirm_picker()
+		await _frames(4)
+		var rows: Array = t.picker.find_children("Row*", "Button", true, false)
+		check(t.picker != null and rows.size() == all.size() / 2, "then the places of that kind (%d)" % rows.size())
+		check(t.picker.find_child("Back", true, false) != null and t.picker.back(), "with a way back")
+		await _frames(2)
+		check(t.picker.find_children("Kind*", "Button", true, false).size() == 2, "to the kinds")
+		t.picker.find_children("Kind*", "Button", true, false)[1].pressed.emit()
+		t.confirm_picker()
+		await _frames(3)
+		var last: Button = t.picker.find_children("Row*", "Button", true, false).back()
+		last.pressed.emit()
+		var want: Dictionary = t.picker_rows[t.picker_sel]["at"]
+		var before: int = _units(t, want)
+		t.confirm_picker()
+		await _frames(3)
+		check(want["unit"] == all[-1]["unit"] and t.picker == null and t._nation()["orders"].size() == orders + 1
+			and _units(t, want) == before + 1, "the chosen kind is raised in the chosen place %s" % want)
+		t.send({"type": "undo", "index": t._nation()["orders"].size() - 1})
+		await _frames(3)
+	p = t.m.state.players[t.me]
+	p.hand.assign(held)
+	p.gold = purse[0]
+	p.works = purse[1]
+	p.stock = purse[2]
+	t.refresh()
+
+
+## How many of the ordered kind stand in the ordered region.
+func _units(t, at: Dictionary) -> int:
+	var n := 0
+	for a in t.m.state.armies:
+		if a["owner"] == t.me and t.m.state.T[a["ter"]]["h"] == at["rn"]:
+			n += a["units"].filter(func(u): return u["t"] == t.e.cards._v4(at["unit"])).size()
+	return n
 
 
 func _march(t) -> void:

@@ -94,7 +94,7 @@ var _held := false                # the left button went down on the map itself,
 
 const DIST_MIN := 2.2
 const DIST_MAX := 45.0
-const ZOOM_STEP := 1.07           # distance ratio per wheel notch
+const ZOOM_STEP := 1.035          # distance ratio per wheel notch
 const PITCH_LOW := 24.0           # closest zoom: looking across the ground
 const PITCH_HIGH := 78.0          # farthest zoom: near bird's eye
 const PLAN_FROM := 17.0           # camera distance where the map begins to turn into a plan ...

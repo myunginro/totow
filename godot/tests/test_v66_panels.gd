@@ -30,7 +30,8 @@ class Cards:
 	func check(_p, card: String, _at: Dictionary) -> Dictionary:
 		checks += 1
 		return {"why": "" if card != "C:Road Gang" else "Not enough Works.", "price": {"works": 2, "Materiel": 1},
-			"after": ["2 → 4 Fuel each round", "Uses 1 worker"]}
+			"after": ["2 → 4 Fuel each round", "Uses 1 worker"], "uses": 1,
+			"marks": [{"icon": "fuel", "text": "+2", "tone": 1, "tip": "2 → 4 Fuel each round"}]}
 
 
 class Est:
@@ -158,6 +159,7 @@ class Table extends Control:
 	var hand = null
 	var sent: Array = []
 	var placed: Array = []
+	var picked_here: Array = []
 	var lit: Dictionary = {}
 	var opened := ""
 	var focused := ""
@@ -176,6 +178,9 @@ class Table extends Control:
 
 	func pick_place(card: String, how: String) -> void:
 		placed.append([card, how])
+
+	func pick_here(card: String, options: Array) -> void:
+		picked_here = [card, options]
 
 	func light(what: Dictionary) -> void:
 		lit = what
@@ -354,11 +359,9 @@ func _hud() -> void:
 	var text := words(hud)
 	check(text.contains("Round 1 of 8") and text.contains("24 points"), "hud: round and points")
 	check(find(hud, "Industry") != null and find(hud, "Dominion") != null, "hud: four standing bars")
-	check(text.contains("▲ Backing") and text.contains("▼ Opposed") and text.contains("● Watching"), "hud: stances have shape and word")
-	check(text.contains("Raise your population by 1") and text.contains("one card removed"), "hud: petition with its reward")
-	check(find(hud, "Slip3") != null and find(hud, "Slip4") == null, "hud: at most four slips")
-	check(text.contains("1 left") and text.contains("−2"), "hud: a good running out says in how many rounds")
-	check(text.contains("grows −2") and not text.contains("3 left"), "hud: what growth takes is said as growth")
+	check(text.contains("▲") and text.contains("▼") and text.contains("●") and not text.contains("Backing"), "hud: stances by shape, the word in the tip")
+	check(words(find(find(hud, "Store"), "Fuel")).split("\n").has("1") and text.contains("−2"), "hud: a good running out says in how many rounds")
+	check(words(find(find(hud, "Store"), "Grain")).split("\n").has("−2") and not words(find(find(hud, "Store"), "Grain")).split("\n").has("3"), "hud: what growth takes is said as growth")
 	check(press(hud, "Supply rail") and table.sent.back() == {"type": "supply", "order": ["rail", "armies", "plants"]},
 		"hud: the supply order")
 	check(press(hud, "Trade goods") and table.sent.back()["type"] == "exchange", "hud: the Commodity Exchange")
@@ -404,8 +407,11 @@ func _regions() -> void:
 	check(press(panel, "Site " + tids[0]), "own: a territory row opens")
 	panel.refresh()
 	var opened := words(find(panel, "Open " + tids[0]))
-	check(opened.contains("2 → 4 Fuel each round") and opened.contains("Fuel, level II of III") and opened.contains("Raise a Plant: Arsenal"),
+	check(opened.contains("2 → 4 Fuel each round") and opened.contains("Fuel, level II of III") and opened.contains("Choose here: Power House, Arsenal."),
 		"own: opened row shows limits and actions with what they change")
+	check(find(panel, "Play Raise a Plant: Arsenal") == null and press(panel, "Play Raise a Plant")
+		and table.picked_here == ["C:Raise a Plant", [{"tid": tids[0], "what": "power"}, {"tid": tids[0], "what": "arsenal"}]],
+		"own: a card with several choices is one button, which opens the popup for this place")
 	check(opened.contains("A new chimney."), "own: the estates' reaction stands by the order")
 	check(press(panel, "Play Improve Works") and table.sent.back() == {"type": "card", "card": "C:Improve Works", "at": {"tid": tids[0]}},
 		"own: an order goes with its place")

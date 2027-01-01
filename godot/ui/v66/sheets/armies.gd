@@ -15,7 +15,7 @@ static func title(_sh) -> String:
 static func build(sh) -> void:
 	var mine: Array = sh.s.armies.filter(func(a): return int(a["owner"]) == sh.me and not a["units"].is_empty())
 	if mine.is_empty():
-		C.empty(sh.body, "You have no army. Raise a regiment with a War card, or a Militia with a Basic Order.")
+		C.empty(sh.body, "No army", "Raise a regiment with a War card, or a Militia with a Basic Order.")
 		return
 	for a: Dictionary in mine:
 		sh.body.add_child(_army(sh, a))
@@ -46,10 +46,16 @@ static func _army(sh, a: Dictionary) -> Control:
 	# null: the warfare rules have nothing to say
 	var ready: bool = not reserve if view.get("ready") == null else bool(view["ready"])
 	var state := "Ready" if ready else ("Reserve" if reserve else "Mobilising")
-	head.add_child(Bits.count("hold" if ready else "idle", state, "Reserves eat nothing, but need one Upkeep to be ready.", FM.INK if ready else FM.INK_SOFT, 20))
+	var about := "%s\nReserves eat nothing, but need one Upkeep to be ready." % state
+	if ready:
+		head.add_child(C.mark("hold", about, 20))
+	else:
+		head.add_child(Bits.count("idle", state, about, FM.INK_SOFT, 20))
 	if view.get("supplied") != null:
-		var fed: bool = bool(view["supplied"])
-		head.add_child(Bits.count("grain" if fed else "cutoff", "Supplied" if fed else "Cut off", "", FM.INK if fed else FM.RED, 20))
+		if bool(view["supplied"]):
+			head.add_child(C.mark("grain", "Supplied", 20))
+		else:
+			head.add_child(Bits.count("cutoff", "Cut off", "Out of supply", FM.RED, 20))
 	v.add_child(head)
 
 	var units := C.wrapped_row(6)
@@ -61,13 +67,16 @@ static func _army(sh, a: Dictionary) -> Control:
 	var at := str(a.get("ter", ""))
 	var place: String = C.Names.territory(sh.s, at) if sh.s.T.has(at) else "At sea"
 	var facts := C.wrapped_row(16)
-	facts.add_child(Bits.count("men", "%d unit%s" % [a["units"].size(), "" if a["units"].size() == 1 else "s"], "", FM.INK, 18))
+	var size: int = a["units"].size()
+	facts.add_child(Bits.count("men", str(size), "%d unit%s" % [size, "" if size == 1 else "s"], FM.INK, 18))
 	if view.has("power") and not (view["power"] is Array and view["power"].is_empty()):
 		var power: Variant = view["power"]
 		var said := "–".join(power.map(func(x): return str(int(x)))) if power is Array else str(power if power is String else int(power))
-		facts.add_child(Bits.count("strength", "Power %s" % said, "", FM.INK, 18))
-	facts.add_child(Bits.count("land", place, "", FM.INK, 18))
-	facts.add_child(Bits.count("move", _order_words(view.get("order", a.get("order", {}))), "", FM.INK, 18))
+		facts.add_child(Bits.count("strength", said, "Power %s" % said, FM.INK, 18))
+	facts.add_child(Bits.count("land", place, "Where it stands", FM.INK, 18))
+	var order := _order_words(view.get("order", a.get("order", {})))
+	if order != ORDERS[""]:
+		facts.add_child(Bits.count("move", order, "Order", FM.INK, 18))
 	var aim := str(view.get("aim", {}).get("aim", "")) if view.get("aim") is Dictionary else str(view.get("aim", ""))
 	if aim != "":
 		facts.add_child(Bits.count("war", aim.capitalize(), "War aim", FM.RED, 18))

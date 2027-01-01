@@ -18,6 +18,7 @@ var settings := {
 	"autosave": true, "difficulty": "normal", "map_view": "3d", "confirm_end_turn": false,
 	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false, "yields": false, "army_style": "men", "paper_grain": false, "yields_v65": true,
 	"shadows": true, "aa": 4, "vsync": true, "max_fps": 0, "vehicle_size": 0.33,
+	"tutorial_done": [],
 	"online_name": "", "online_address": "127.0.0.1", "online_port": Net.DEFAULT_PORT,
 }
 var edition: String:
@@ -270,7 +271,7 @@ func _apply(pid: int, cmd: Dictionary) -> void:
 		applied.emit(pid, cmd)
 	run_cpus()
 	if match_.state.turn != turn:
-		if settings["autosave"] and not _replaying:
+		if settings["autosave"] and not _replaying and str(setup.get("tutorial", "")) == "":     # none during a lesson
 			save_game("autosave")
 
 
@@ -425,6 +426,8 @@ func load_game(slot: String) -> bool:
 		return false
 	net.leave()
 	setup = d["setup"].merged({"edition": edition}, true)
+	if setup.has("tutorial"):
+		setup["tutorial"] = ""        # a saved lesson is played on as a game
 	local_seats = d.get("local_seats", [0]).map(func(x): return int(x))
 	_open(func():
 		_replay(d["commands"])

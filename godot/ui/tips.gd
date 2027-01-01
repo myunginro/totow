@@ -16,6 +16,10 @@ const CARD_WAIT := 0.25          # seconds on a game card before its keywords
 const CardTips := preload("res://ui/card_tips.gd")
 
 static var _means := {}          # icon -> [name, text]
+static var _means66 := {}        # the V6.6 table, kept apart from the others'
+
+## meanings that have no picture of their own, and the one they borrow
+const ART := {"good_machines": "engineer", "good_arms": "guns"}
 
 var card: Control
 var _edge: Control = null        # the card the tip stands beside; null: it follows the pointer
@@ -56,6 +60,12 @@ func _ready() -> void:
 
 
 static func means(icon: String) -> Array:
+	# V6.6 has its own words; an icon it does not name falls through to the common table
+	if App.match_ != null and App.match_.rules.has_v66_rules():
+		if _means66.is_empty():
+			_means66 = JSON.parse_string(FileAccess.get_file_as_string("res://data/v66/icon_tips.json"))["ICON_TIPS"]
+		if _means66.has(icon):
+			return _means66[icon]
 	if App.match_ != null and App.match_.rules.has_v65_rules() and CAMPAIGN_MEANINGS.has(icon):
 		return CAMPAIGN_MEANINGS[icon]
 	if _means.is_empty():
@@ -266,7 +276,7 @@ static func _page(text: String, icon: String) -> Control:
 			x.free()
 	elif text != "":
 		v.add_child(FM.rule())
-	v.add_child(FM.row([FM.icon_rect(icon, 26), FM.label(m[0], 15, FM.INK, "strong")], 6))
+	v.add_child(FM.row([FM.icon_rect(ART.get(icon, icon), 26), FM.label(m[0], 15, FM.INK, "strong")], 6))
 	if m[1] != "":
 		v.add_child(_line(m[1], FM.INK_SOFT))
 	return v

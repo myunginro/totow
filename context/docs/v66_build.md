@@ -128,7 +128,9 @@ eco:   upkeep_output() … called by run(): the whole of §17 step 5 up to stage
        reach(pid) -> {rn: true} regions joined to the store · pay(p, price) · can_pay(p, price) -> bool
        project(p, d: Dictionary) · finish(project) calls e.cards.finish(project)
 cards: data(card) -> {name, family, kind, rarity, price, text, effect, target, plus…} with the improvement merged in for p: data_for(p, card)
-       targets(p, card) -> Array of `at` dictionaries (all legal) · check(p, card, at) -> {"why", "price", "before", "after": [words], "tid", "rn"}
+       targets(p, card) -> Array of `at` dictionaries (all legal) · check(p, card, at) -> {"why", "price", "now", "before", "after": [words], "tid", "rn", "marks", "uses", "project"}
+         marks: the few results to show, first things first: {icon, text, tone 1|0|-1, tip}; uses: people taken up; project: Works paid at Upkeep.
+         Every screen draws a quote with ui/v66/kit.gd cost() and result(); the `after` sentences are tooltips.
        play(p, card, at) -> bool · finish(project) · usable_soon(p, name) -> bool · leads(p) -> Array
 deck:  orders_left(p) · legal(p) · draw_up(p) · offer(p) · choose(p, index, picks)
 est:   event(pid, kind, data) · reaction(pid, kind, data) -> [[estate, -1|1, words]] · tick() · backing(pid, estate) · opposed(pid, estate)
@@ -188,6 +190,9 @@ hud.gd      Control over the table: refresh(). Standing bars, estates, store, sl
 panel.gd    PanelContainer on the right: refresh(). Region (no tabs), army, link; empty and hidden without a selection
 tip.gd      hover tips over the map, 0.3 s, at most four lines; Alt pins. ask(point) -> Control
 sheets.gd   Control over everything: open(name, arg), close(), is_open(). dispatch, trade, deal, nations, armies, deck, battle, report, end
+
+Screen words: sheets, HUD and hover tips show icons and numbers; sentences are in `tooltip_text`. Beside its sentences `look` gives the short forms they are drawn from: `slips()` rows carry `place`, `short` (and `good`/`n`, `rounds`, `who`), `forecast_bits(pid)` the chips over the seals, `tip_marks(pid, kind, id)` the icon rows of a tip's lines. Every icon explains itself on hover: `ui/tips.gd` reads `data/v66/icon_tips.json` first in V6.6 (`good_machines`/`good_arms` for the borrowed pictures); `tests/test_v66_icons.gd` lists icons and pictures that say nothing.
+pick_pop.gd every choice of table.ask(): square picture cards in a popup (a kind, then a place, when both are open); UNIT_ART and BUILDING_ART name the paintings
 march.gd    plotting a march for the selected army (map path, cover, aim and cost of a hostile act)
 ```
 
@@ -313,3 +318,12 @@ run the tool again after such changes.
 - Draw calls are the cost, not resolution or antialiasing. All buildings' pen lines are baked into a few meshes (`Structures._bake_lines()`); the bodies are not, as their hatching hangs on where each stands. A UI frame is one call (`Ink.Strokes`).
 - `eco.forecast()` plays a whole Upkeep on a clone. One run is kept, keyed on a hash of everything the clone is made from. `forecasts()` is read-only, `forecast(pid)` a copy.
 - `App._open()` calls `Match.dispose()` on the last game once its screen is gone, and the map lets go of its terrain when it closes: rules and terrain hold themselves in circles and are never freed otherwise.
+
+## Tutorial
+"Learn to play" on the title screen (V6.6 only) offers three lessons: Your first round, Trade and land, War. Finished ones are ticked (`App.settings["tutorial_done"]`). It is not reachable from the game menu.
+- Steps are data in `data/v66/tutorial.json`: `id`, `title`, `text` (at most 22 words), `target` (the first is what the arrow points at), `allow` (more that takes clicks), `do` (what ends the step; none = look at it and press Next), `open` (`sheet`, `lens`, `select`, `army`, `focus`, `zoom`, applied on entering), `sheet`/`auto` (a step on an automatic screen, skipped if it does not come) and `back` (`no_picker`, `no_sheet`, `no_pin`).
+- Targets: `hud:Store/Grain`, `panel:People`, `sheet:<node name>`, `pop:<node name>`, `plate:Go`, `seal`, `hand:<card>`, `hand:*`, `ter:`, `region:`, `link:`, `army:`, `hex:` and `places`. `$home $grain $free $offer $link $army $hex` are found in the game.
+- `ui/v66/tutor.gd` is the overlay, made by the table only if `App.setup["tutorial"]` names a lesson. It only opens and selects; it changes no rule. A target missing for 1 s, or an order the rules would not take, brings the bubble to the middle with Next. "Leave lesson" removes it and the game plays on.
+- Lessons 1 and 2 use the named start `tutorial` (`core/v66/scenario.gd`: world seed 6, Qolla's draw order, Grain store 2, Kahedriya's standing Grain offer open through round 2). Lesson 2 begun on its own submits lesson 1's orders first. Lesson 3 uses `tutorial_war` (`war_test` with the army facing Qolla's first one cut to one Conscripts) with Qolla in seat 0; `war_test` itself is unchanged. Its march goes to a hex beside the enemy: the planning odds do not count the halt when a march is aimed onto an army (`core/v4/march.gd` `preview`), so aiming there would show better odds than are fought.
+- No autosave while a lesson runs; after "Play on" or "Leave lesson" it works again (`ui/app.gd`). A save from a lesson loads without the tutor.
+- Test: `tests/test_v66_tutorial.gd` plays all three lessons. It writes no settings file, and it backs the autosave up and puts it back.

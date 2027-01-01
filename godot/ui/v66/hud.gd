@@ -6,6 +6,7 @@ extends Control
 const Kit := preload("res://ui/v66/kit.gd")
 const Bits := preload("res://ui/bits.gd")
 const Feel := preload("res://ui/feel.gd")
+const SheetParts := preload("res://ui/v66/sheets/common.gd")
 const MEASURES := ["Industry", "Prosperity", "Commerce", "Dominion"]
 const MEASURE_ICON := {"Industry": "works", "Prosperity": "people", "Commerce": "trade", "Dominion": "land"}
 const FULL := 25.0             # the most a measure can give; 20 is the goal
@@ -18,6 +19,7 @@ const LENSES := [["realm", "land", "Realm", "Owner, stage and what each region s
 	["future", "plans", "Future", "Stages to come, free slots and projects."]]
 const SHEETS := [["trade", "trade", "Trade and deals"], ["nations", "nations", "Nations"],
 	["armies", "infantry", "Armies"], ["deck", "card", "Deck and policies"]]
+const SUPPLY_ICON := {"armies": "infantry", "rail": "railway", "plants": "develop"}
 const STANCE := {-1: ["down", "Opposed", "▼"], 0: ["", "Watching", "●"], 1: ["up", "Backing", "▲"]}
 
 var t                             # ui/v66/table.gd
@@ -102,13 +104,16 @@ func _standing() -> void:
 	standing_box.add_child(v)
 
 	var crest := FM.figure(ArtMap.crest(t.m.state.players[me].civ), Vector2(34, 38))
+	crest.tooltip_text = String(t.m.state.players[me].civ)
 	var total := 0
 	for k in MEASURES + ["Legacy"]:
 		total += int(now.get(k, 0))
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", -3)
 	names.add_child(FM.label(String(t.m.state.players[me].civ), 15, FM.INK, "strong"))
-	names.add_child(FM.label("Round %d of %d · %d points" % [t.m.state.turn, t.m.state.rounds, total], 13, FM.INK_SOFT))
+	names.add_child(FM.row([
+		Bits.count("timer", "%d/%d" % [t.m.state.turn, t.m.state.rounds], "Round %d of %d" % [t.m.state.turn, t.m.state.rounds], FM.INK_SOFT, 17),
+		Bits.count("vp", str(total), "%d points" % total, FM.INK_SOFT, 17)], 12))
 	v.add_child(FM.row([crest, names], 6))
 
 	for k in MEASURES:
@@ -130,7 +135,6 @@ func _standing() -> void:
 		seal.done = i < got.size()
 		seal.custom_minimum_size = Vector2(16, 16)
 		seals.add_child(seal)
-	seals.add_child(FM.label("%d/%d" % [mini(got.size(), LEGACY_MOST), LEGACY_MOST], 13, FM.INK_SOFT))
 	var lines: Array = ["Legacy: turning points, 5 points each, at most %d." % LEGACY_MOST]
 	for x in legacy:
 		lines.append("%s %s" % ["✓" if x.get("done", false) else "○", x.get("name", "")])
@@ -167,12 +171,12 @@ func _estates() -> void:
 	for x in view.get("estates", []):
 		var estate := String(x["name"])
 		var stance := int(x["stance"])
-		var said: Array = STANCE[stance]
+		var said: Array = STANCE[stance]      # the shape here, the word in the tip
 		var names := VBoxContainer.new()
 		names.add_theme_constant_override("separation", -4)
 		names.alignment = BoxContainer.ALIGNMENT_CENTER
 		names.add_child(FM.label(estate, 13, FM.INK, "strong"))
-		names.add_child(FM.label("%s %s" % [said[2], said[1]], 13, FM.GREEN if stance > 0 else (FM.RED if stance < 0 else FM.INK_SOFT), "strong"))
+		names.add_child(FM.label(said[2], 13, FM.GREEN if stance > 0 else (FM.RED if stance < 0 else FM.INK_SOFT), "strong"))
 		var one := FM.row([FM.figure(ArtMap.estate(estate), Vector2(40, 40)), names], 4)
 		one.name = estate
 		Bits.still(one)
@@ -189,25 +193,41 @@ func _petition(v: VBoxContainer, p: Dictionary) -> void:
 	if words == "":
 		return
 	var reward := String(p.get("reward", ""))
+	var kind := String(p.get("reward_kind", ""))
+	if kind == "":
+		kind = "remove" if reward.ends_with("removed") else ("improve" if reward.ends_with("improved") else "card")
 	var taken := String(p.get("state", "")) == "accepted"
 	var line := FM.row([], 5)
 	line.name = "Petition"
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	var text := "%s: %s%s" % [p.get("estate", "Petition"), words, "" if reward == "" else " → " + reward]
-	var l := FM.label(text, 13, FM.INK)
-	l.clip_text = true
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	l.custom_minimum_size.x = mini(330, ceili(FM.font("body").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) + 4)
+	var estate := String(p.get("estate", "Petition"))
 	var until := int(p.get("until", 0))
 	var progress := String(p.get("progress", ""))
-	l.tooltip_text = "%s\n%s%s%s" % [p.get("estate", "Petition"), text, "" if progress == "" else "\nDone: " + progress,
-		"" if until == 0 else "\nOpen until round %d." % until]
+	var about := "%s petition\n%s%s%s%s" % [estate, words, "" if reward == "" else " → " + reward,
+		"" if progress == "" else "\nDone: " + progress, "" if until == 0 else "\nOpen until round %d." % until]
+	if p.has("estate"):
+		line.add_child(Bits.still(FM.row([FM.figure(ArtMap.estate(estate), Vector2(22, 22))], 0), about))
+	var l := FM.label(words, 13, FM.INK)
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.custom_minimum_size.x = mini(300, ceili(FM.font("body").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) + 4)
+	l.tooltip_text = about
 	var needs: Dictionary = p.get("needs", {})
 	_lights(l, func() -> Dictionary: return needs)
 	l.mouse_filter = MOUSE_FILTER_PASS
 	line.add_child(l)
+	if reward != "":
+		var prize: Control
+		match kind:
+			"remove": prize = Bits.count("card", "−1", "Reward: " + reward, FM.INK, 18)
+			"improve": prize = Bits.count("upgrade", "+1", "Reward: " + reward, FM.INK, 18)
+			_: prize = Bits.count("card", reward, "Reward: the card " + reward, FM.INK, 18)
+		line.add_child(prize)
 	if taken:
-		line.add_child(FM.label("✓ accepted", 13, FM.GREEN, "strong"))
+		var tick := FM.label("✓", 14, FM.GREEN, "strong")
+		tick.tooltip_text = "Accepted"
+		tick.mouse_filter = MOUSE_FILTER_PASS
+		line.add_child(tick)
 	else:
 		var yes := Kit.button("✓", "", "Accept the petition.", func(): t.send({"type": "petition", "yes": true}))
 		yes.name = "Accept"
@@ -248,12 +268,23 @@ func _store() -> void:
 		for c in row.get_children():
 			c.remove_meta("icon")      # tip.gd says what it is, not ui/tips.gd
 		chip.add_child(row)
+		# a second line only for what is about to go wrong or what growth takes; the words are in the tip
+		var under := FM.row([], 2)
 		if red:
-			chip.add_child(FM.label("⚠ short" if out_in < 0 else ("⚠ out" if out_in == 0 else "⚠ %d left" % out_in), 13, FM.RED, "strong"))
+			under.add_child(FM.icon_rect("short", 13))
+			if out_in >= 0:
+				under.add_child(FM.icon_rect("timer", 13))
+				under.add_child(FM.label(str(out_in), 13, FM.RED, "strong"))
 		elif grows > 0:
-			chip.add_child(FM.label("grows %s" % Kit.signed(-grows), 13, FM.INK_SOFT))
+			under.add_child(FM.icon_rect("people", 13))
+			under.add_child(FM.label(Kit.signed(-grows), 13, FM.INK_SOFT))
 		elif out_in >= 0 and out_in <= 3:
-			chip.add_child(FM.label("%d left" % out_in, 13, FM.INK_SOFT))
+			under.add_child(FM.icon_rect("timer", 13))
+			under.add_child(FM.label(str(out_in), 13, FM.INK_SOFT))
+		for c in under.get_children():
+			c.remove_meta("icon")
+		if under.get_child_count() > 0:
+			chip.add_child(under)
 		Bits.still(chip)
 		chip.set_meta(Kit.TIP, ["good", good])
 		_lights(chip, func() -> Dictionary:
@@ -271,20 +302,27 @@ func _store() -> void:
 func _supply(v: VBoxContainer, order: Array) -> void:
 	if order.is_empty():
 		return
-	var row := FM.row([FM.label("Food first, then", 13, FM.INK_SOFT)], 3)
+	var food := FM.icon_rect("grain", 20)
+	food.tooltip_text = "Supply order\nFood is always served first, then these when goods are short."
+	food.mouse_filter = MOUSE_FILTER_PASS
+	var row := FM.row([food], 3)
 	row.name = "Supply"
+	row.add_child(FM.icon_rect("tri_right", 12))
 	for i in order.size():
 		var word := String(order[i])
 		var to := order.duplicate()
 		if i > 0:
 			to[i] = to[i - 1]
 			to[i - 1] = word
-		var b := Kit.button("%d %s" % [i + 1, word.capitalize()], "", "%s are served %s when goods are short.\n%s" % [
+		var b := Kit.button("", SUPPLY_ICON.get(word, "goods"), "%s\nServed %s when goods are short.\n%s" % [
 			word.capitalize(), ["first", "second", "last"][i], "Click to serve them sooner." if i > 0 else "Served first after food."],
 			func(): t.send({"type": "supply", "order": to}), 13)
 		b.name = "Supply " + word
 		b.disabled = i == 0 or not t.my_turn()
-		row.add_child(Kit.compact(b, 5, 1))
+		b.custom_minimum_size = Vector2(34, 26)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.expand_icon = true
+		row.add_child(Kit.compact(b, 4, 2))
 	v.add_child(row)
 
 
@@ -292,16 +330,22 @@ func _supply(v: VBoxContainer, order: Array) -> void:
 func _exchange(v: VBoxContainer, x: Dictionary) -> void:
 	if x.is_empty():
 		return
-	var row := FM.row([FM.label("Exchange", 13, FM.INK_SOFT)], 3)
+	var sign := FM.icon_rect("exchange", 20)
+	sign.tooltip_text = "Commodity Exchange\nOnce a round, %d of one good for %d of another." % [x["give"], x["get"]]
+	sign.mouse_filter = MOUSE_FILTER_PASS
+	var row := FM.row([sign], 3)
 	row.name = "Exchange"
 	var stock: Dictionary = t.e.s.players[t.me].stock
 	var pick := func(node_name: String, goods: Array) -> OptionButton:
 		var o := OptionButton.new()
 		o.name = node_name
 		o.add_theme_font_size_override("font_size", 13)
+		o.add_theme_constant_override("icon_max_width", 20)
 		for good in goods:
-			o.add_item(Kit.word(good))
+			o.add_icon_item(FM.icon(Kit.ICON[good]), "")
 			o.set_item_metadata(o.item_count - 1, good)
+			o.get_popup().set_item_tooltip(o.item_count - 1, Kit.word(good))
+		o.tooltip_text = "Give" if node_name == "Give" else "Get"
 		row.add_child(o)
 		return o
 	var goods: Array = Kit.GOODS.slice(2)
@@ -342,13 +386,7 @@ func _slips() -> void:
 		b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		b.tooltip_text = "%s\nClick to go there." % s.get("words", "")
 		b.pressed.connect(_go.bind(s))
-		var icon := FM.icon_rect(String(s.get("icon", "alerts")), 24)
-		var l := FM.label(String(s.get("words", "")), 13)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.max_lines_visible = 2
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		l.custom_minimum_size.x = 196
-		var row := FM.row([icon, l], 6)
+		var row := _slip_row(s)
 		row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		row.offset_left = 8
 		row.offset_right = -6
@@ -358,6 +396,40 @@ func _slips() -> void:
 		b.custom_minimum_size = Vector2(244, 42)
 		Kit.compact(b)
 		left_col.add_child(b)
+
+
+## An alert as icon, place and two or three words; the sentence and the advice are in the slip's tooltip.
+func _slip_row(s: Dictionary) -> HBoxContainer:
+	var row := FM.row([FM.icon_rect(String(s.get("icon", "alerts")), 24)], 6)
+	if s.has("rounds"):       # a good running out: its icon is the alert's
+		for good in ["Machines", "Arms"]:
+			if String(s.get("words", "")).begins_with(good):
+				SheetParts.tag(row, good)
+	if s.has("who"):
+		var flag := FM.figure(ArtMap.crest(t.m.state.players[int(s["who"])].civ), Vector2(20, 22))
+		flag.tooltip_text = t.m.state.players[int(s["who"])].civ
+		row.add_child(flag)
+	var words := String(s.get("words", ""))
+	if s.has("short"):
+		var place := String(s.get("place", ""))
+		if place != "":
+			row.add_child(FM.label(place, 13, FM.INK, "strong"))
+		if s.has("good") and int(s.get("n", 0)) > 0:
+			row.add_child(SheetParts.good_icon(s["good"], 18))
+			row.add_child(FM.label(str(s["n"]), 13, FM.RED, "strong"))
+		words = String(s["short"])
+		if s.has("rounds"):
+			row.add_child(FM.label(words, 13))
+			row.add_child(FM.icon_rect("timer", 16))
+			words = str(s["rounds"])
+		elif not s.has("good") and int(s.get("n", 0)) > 0:
+			words = "%d %s" % [s["n"], words]
+	var l := FM.label(words, 13)
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(l)
+	return row
 
 
 func _go(s: Dictionary) -> void:
@@ -416,18 +488,7 @@ func _seals() -> void:
 	var view: Dictionary = t.look.orders(t.me)
 	var orders: Array = view["filled"]
 	var most := int(view["most"])
-	var line := FM.label(_forecast(), 13, FM.INK)
-	line.name = "Forecast"
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.max_lines_visible = 2
-	line.custom_minimum_size.x = 440
-	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", FM.box("panel_single", 6, 4))
-	plate.size_flags_horizontal = SIZE_SHRINK_CENTER
-	plate.add_child(line)
-	Bits.still(plate, "What the next Upkeep does, as things stand.")
-	bottom_col.add_child(plate)
+	_forecast()
 	var row := FM.row([], 6)
 	row.name = "Seals"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -443,7 +504,7 @@ func _seals() -> void:
 			Kit.compact(b, 6, 4, true)
 			b.disabled = not t.my_turn()
 		else:
-			b = Kit.button("Order %d" % (i + 1), "", "A free order. Play a card, or turn one face down for a Basic Order.", func(): pass, 13)
+			b = Kit.button(str(i + 1), "", "A free order\nPlay a card, or turn one face down for a Basic Order.", func(): pass, 13)
 			b.modulate.a = 0.72
 			Kit.compact(b, 6, 4)
 		b.name = "Seal%d" % i
@@ -454,10 +515,29 @@ func _seals() -> void:
 	bottom_col.add_child(row)
 
 
-func _forecast() -> String:
+## Over the seals: only what the next Upkeep does that stands nowhere else, as icons; the whole sentence on hover.
+func _forecast() -> void:
 	var said: String = t.look.forecast_line(t.me)
 	var warn: Array = t.look.warnings(t.me)
-	return said + ("" if warn.is_empty() else "  ⚠ " + ", ".join(warn) + ".")
+	var whole := said + ("" if warn.is_empty() else "  ⚠ " + ", ".join(warn) + ".")
+	var bits: Array = t.look.forecast_bits(t.me) if t.look.has_method("forecast_bits") \
+		else warn.map(func(x): return {"icon": "alerts", "text": "", "tip": x, "red": true})
+	var row := FM.row([], 12)
+	row.name = "Forecast"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	for x: Dictionary in bits:
+		row.add_child(Bits.count(x["icon"], x["text"], x["tip"], FM.RED if x["red"] else FM.INK, 18))
+	if bits.is_empty():
+		var quiet := FM.icon_rect("timer", 18)
+		quiet.mouse_filter = MOUSE_FILTER_IGNORE
+		row.add_child(quiet)
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", FM.box("panel_single", 8, 4))
+	plate.size_flags_horizontal = SIZE_SHRINK_CENTER
+	plate.add_child(row)
+	plate.tooltip_text = "The next Upkeep\n" + whole
+	plate.mouse_filter = MOUSE_FILTER_PASS
+	bottom_col.add_child(plate)
 
 
 # ------------------------------------------------------------------ large screens
@@ -477,7 +557,7 @@ func _sheets() -> void:
 
 ## The Veil Reserve, the whole table's: one quiet number at the end of the row.
 func _veil() -> void:
-	var line := FM.label("Veil %d" % int(maxf(0.0, t.e.s.veil)), 13, FM.INK_SOFT)
+	var line := FM.row([FM.icon_rect("veil", 18), FM.label(str(int(maxf(0.0, t.e.s.veil))), 13, FM.INK_SOFT, "strong")], 3)
 	line.name = "Veil"
 	line.size_flags_vertical = SIZE_SHRINK_CENTER
 	var pc := PanelContainer.new()

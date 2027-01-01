@@ -25,6 +25,23 @@ const LATER := {"survey": "What the survey finds is known when the round resolve
 	"prospect": "A deposit to suit the ground, or what lies there, is known when the round resolves.",
 	"almanac": "Which Wonder is known when the round resolves.",
 	"agents": "The agents report when the round resolves."}
+## marks: the icon of a good or a unit, and a few words for effects no measure shows ([icon, words, tone])
+const MARK_ICON := {"gold": "gold", "works": "works", "Grain": "grain", "Materiel": "steel", "Fuel": "fuel",
+	"Luxuries": "lux", "Machines": "good_machines", "Arms": "good_arms"}
+const UNIT_ICON := {"Militia": "militia", "Infantry": "infantry", "Guards": "infantry", "Cavalry": "cavalry",
+	"Guns": "guns", "Engineers": "engineer", "Engine": "engine"}
+const ROMAN := ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
+const SHORT_LATER := {"survey": ["sight", "known at resolve"], "expedition": ["voyage", "2 finds at resolve"],
+	"prospect": ["sight", "known at resolve"], "almanac": ["wonders", "known at resolve"], "agents": ["agent", "reports at resolve"]}
+## by effect, or by the mod or building it brings
+const SHORT := {"reform": ["claim", "integrates sooner", 1], "exchange": ["exchange", "2 for 1", 1],
+	"staff": ["infantry", "+1 defending", 1], "charcoal": ["fuel", "forests give Fuel", 1], "saving": ["fuel", "plants use less", 1],
+	"granary": ["grain", "holds %d", 1], "depot": ["goods", "2nd store entrance", 1], "exclusive": ["trade", "sole buyer", 1],
+	"smuggle": ["route", "past blockades", 1], "corner": ["gold", "+1 a unit", 1], "freight": ["gold", "+1 per 2 carried", 1],
+	"guarantee": ["pact", "may defend", 1], "partisans": ["militia", "rise if occupied", 1], "congress": ["peace", "offers peace", 0],
+	"reshuffle": ["card", "draw as many", 0], "sabotage": ["sabotage", "stops one Upkeep", 1], "claim": ["war", "just cause", 1],
+	"silence": ["fog", "hidden from all", 1], "passage": ["move", "any ground", 1], "restore": ["wonders", "restored", 1],
+	"bonds": ["debt", "repaid later", -1]}
 const ANY_ORDER := ["mood_up", "mood_down", "agents", "survey", "link", "raid", "reshuffle"]
 
 var e
@@ -94,10 +111,12 @@ func targets(p: PlayerState, card: String) -> Array:
 	return _all(p, d).filter(func(at): return _can_pay(p, _now(p, d, _price(p, d, at))))
 
 
-## {"why", "price", "now", "before", "after", "tid", "rn"}. "price" is all of it; "now" is what play() takes at once
+## {"why", "price", "now", "before", "after", "tid", "rn", "marks", "uses", "project"}. "marks": the results worth a
+## glance, most important first, as {"icon", "text", "tone": 1 | 0 | -1, "tip"}; "uses": people it takes up. "price" is all of it; "now" is what play() takes at once
 ## (a Program's Works are paid into its project at Upkeep). Nothing changes.
 func check(p: PlayerState, card: String, at: Dictionary) -> Dictionary:
-	var out := {"why": "", "price": {}, "now": {}, "before": [], "after": [], "tid": "", "rn": ""}
+	var out := {"why": "", "price": {}, "now": {}, "before": [], "after": [], "tid": "", "rn": "",
+		"marks": [], "uses": 0, "project": false}
 	var d := data_for(p, card)
 	if d.is_empty():
 		out["why"] = "No such card."
@@ -108,6 +127,7 @@ func check(p: PlayerState, card: String, at: Dictionary) -> Dictionary:
 	var aim: Dictionary = at if found == null else found
 	out["price"] = _price(p, d, aim)
 	out["now"] = _now(p, d, out["price"])
+	out["project"] = _is_project(p, d)
 	if not p.hand.has(d["card"]):
 		out["why"] = "Not in hand."
 	elif _barred(p, d) != "":
@@ -1061,6 +1081,7 @@ func _preview(p: PlayerState, d: Dictionary, at: Dictionary, out: Dictionary) ->
 		var batch: Dictionary = Data66.table("economy").get("plants", {}).get(_plants(at["tid"])[0]["id"], {})
 		if not batch.is_empty():
 			out["after"].append("%s → %s this Upkeep" % [_goods_words(batch["in"]), _goods_words(batch["out"])])
+	out["marks"] = _marks(d, at, out, before, after)
 	copy.dispose()
 	if LATER.has(d["fx"]):
 		out["after"].append(LATER[d["fx"]])
@@ -1078,6 +1099,203 @@ func _preview(p: PlayerState, d: Dictionary, at: Dictionary, out: Dictionary) ->
 		out["after"].append("Uses 1 person")
 	if _is_project(p, d):
 		out["after"].append("Project: %d Works, paid at Upkeep" % int(out["price"].get("works", 0)))
+
+
+## The few results worth seeing, from the same measures as "after". What the option's name, the price or "uses" already
+## says is left out. Also sets out["uses"].
+func _marks(d: Dictionary, at: Dictionary, out: Dictionary, before: Dictionary, after: Dictionary) -> Array:
+	var found: Array = []                 # [rank, order, mark]
+	var add := func(rank: int, icon: String, text: String, tone: int, tip: String) -> void:
+		for x: Array in found:
+			if x[2]["icon"] == icon and x[2]["text"] == text:
+				if not String(x[2]["tip"]).contains(tip):
+					x[2]["tip"] += "\n" + tip
+				return
+		found.append([rank, found.size(), {"icon": icon, "text": text, "tone": tone, "tip": tip}])
+	var signed := func(n: int) -> String: return "+%d" % n if n > 0 else "−%d" % -n
+
+	var net := {}          # good -> change each round, free people's Works with it
+	var net_tips := {}
+	var uses := 0
+	var rns := {}
+	for key: String in after:
+		var part: PackedStringArray = key.split("|")
+		var now: Variant = after[key][1]
+		var was: Variant = before.get(key, [after[key][0], 0 if now is int else "none"])[1]
+		if str(was) == str(now):
+			continue
+		var tip := "%s → %s %s" % [was, now, after[key][0]]
+		var up: int = int(now) - int(was) if now is int else 0
+		var tone := 1 if up > 0 else -1
+		match part[0]:
+			"make", "hands":
+				var g: String = part[1] if part[0] == "make" else "works"
+				net[g] = int(net.get(g, 0)) + up
+				net_tips[g] = (String(net_tips[g]) + "\n" if net_tips.has(g) else "") + tip
+			"jobs":
+				uses += up
+			"units":
+				var unit := ""
+				for k: String in UNIT_ICON:
+					if _v4(k) == part[2]:
+						unit = k
+				add.call(3, UNIT_ICON.get(unit, "men"), signed.call(up), tone, tip)
+			"hurt":
+				add.call(4, "men", "%d healed" % -up, 1, tip)
+			"people", "mood":
+				rns[part[1]] = true
+			"level":
+				add.call(6, "develop", ROMAN[clampi(int(now), 0, 8)], tone, tip)
+			"limit":
+				add.call(7, "upgrade", ROMAN[clampi(int(now), 0, 8)], tone, tip)
+			"good":
+				var icon := "land"
+				for g: String in GOODS:
+					if good_name(g) == now:
+						icon = MARK_ICON.get(g, "land")
+				add.call(8, icon, String(now), 1, tip)
+			"builds":
+				if not d["fx"] in ["plant", "building"]:
+					var old: Array = String(was).split(", ")
+					var said: String = ", ".join(Array(String(now).split(", ")).filter(func(x): return not old.has(x)))
+					var harmed := String(now).contains("(damaged)")
+					if harmed != String(was).contains("(damaged)"):
+						add.call(9, "develop", "damaged" if harmed else "repaired", -1 if harmed else 1, tip)
+					elif d["fx"] == "fort":
+						add.call(9, "walls", "II" if said.ends_with(" II") else "I", 1, tip)
+					elif said != "" and said != "none":
+						add.call(9, "develop", said, 0, tip)
+			"kind":
+				var cut := String(now) == "cut"
+				add.call(10, "cutoff" if cut else ("railway" if String(now) == "Rail" else "route"), String(now), -1 if cut else 1, tip)
+			"cap":
+				add.call(11, "trade", "%s→%s" % [was, now], tone, tip)
+			"room":
+				add.call(12, "house", signed.call(up), tone, tip)
+			"stage":
+				add.call(14, "claim", String(now), 1, tip)
+			"stock", "gold", "veil":
+				var paid := int(out["now"].get(part[1] if part[0] == "stock" else part[0], 0))
+				if up != -paid:
+					var icon: String = MARK_ICON.get(part[1], "land") if part[0] == "stock" else part[0]
+					add.call(15 if part[0] == "stock" else 16, icon, signed.call(up), tone, tip)
+			"contract":
+				add.call(18, "trade", signed.call(up), tone, tip)
+			"reserve":
+				if before.has(key) or now != "ready":          # a newly raised army is ready: nothing to say
+					add.call(18, "timer", String(now), 1, tip)
+			"boost":
+				add.call(18, "move", signed.call(up), tone, tip)
+			"siege":
+				add.call(18, "walls", "−%d" % int(now), 1, tip)
+			"infl":
+				add.call(19, "favour", signed.call(up), tone, tip)
+			"project":
+				add.call(20, "plans", signed.call(up), 1, tip)
+			"policy":
+				add.call(21, "estates", String(now), 0, tip)
+	for key: String in before:
+		if key.begins_with("project|") and not after.has(key):
+			add.call(20, "plans", "done", 1, "%s: finished" % String(before[key][0]).trim_prefix("Works still needed for "))
+
+	for g: String in ["works"] + GOODS:
+		var n := int(net.get(g, 0))
+		if n != 0:
+			add.call(1 if n > 0 else 17, MARK_ICON.get(g, "land"), signed.call(n), 1 if n > 0 else -1, net_tips[g])
+
+	uses = maxi(0, uses)
+	if d["fx"] in ["raise", "engine"] and at.get("unit", "") != "Militia":
+		uses += 1
+	out["uses"] = uses
+
+	# people and mood, region by region; several regions that move alike make one mark
+	for rn: String in rns:
+		for what: String in ["people", "mood"]:
+			var key := "%s|%s" % [what, rn]
+			if not after.has(key) or not before.has(key) or str(before[key][1]) == str(after[key][1]):
+				continue
+			var tip := "%s → %s %s" % [before[key][1], after[key][1], after[key][0]]
+			if what == "people":
+				var k := int(after[key][1]) - int(before[key][1])
+				if k != -uses:
+					add.call(5, "people", signed.call(k), 1 if k > 0 else -1, tip)
+			else:
+				var k: int = MOODS.find(after[key][1]) - MOODS.find(before[key][1])
+				add.call(13, "morale", String(after[key][1]) if rns.size() == 1 else signed.call(k), 1 if k > 0 else -1, tip)
+
+	var fx := String(d["fx"])
+	var brings := fx
+	if fx in ["region_mod", "nation_mod", "army_mod"]:
+		brings = String(d["p"].get("mod", ""))
+	elif fx == "building":
+		brings = String(d["p"].get("id", ""))
+	if SHORT.has(brings):
+		var short: Array = SHORT[brings]
+		var words: String = short[1]
+		if words.contains("%d"):
+			words = words % int(d["p"].get("holds", 0))
+		add.call(22, short[0], words, short[2], String(d["effect"]))
+	# a second shift only shows at Upkeep: what the extra batch takes and makes
+	if fx == "shift" and not _plants(String(at.get("tid", ""))).is_empty():
+		var batch: Dictionary = Data66.table("economy").get("plants", {}).get(_plants(at["tid"])[0]["id"], {})
+		for side: Array in [["out", 1, -1], ["in", -1, 0]]:
+			for g: String in batch.get(side[0], {}):
+				found.append([side[2], found.size(), {"icon": MARK_ICON.get(g, "land"),
+					"text": signed.call(int(side[1]) * int(batch[side[0]][g])), "tone": side[1], "tip": out["after"][-1]}])
+	# what the new batches take each round; a refit nets the old plant against the new
+	if fx in ["plant", "refit"]:
+		var recipes: Dictionary = Data66.table("economy").get("plants", {})
+		var tid := String(at.get("tid", ""))
+		var takes := {}          # good -> more of it used each round
+		var changes: Array = []          # [plant, batches]
+		if fx == "plant":
+			changes.append([String(at.get("what", "")), 1])
+		else:
+			for b: Dictionary in _plants(tid):
+				if b["id"] != String(at.get("name", "")):
+					continue
+				if String(at.get("what", "")) == "II":
+					changes.append([b["id"], 1])
+				else:
+					var n: int = int(b.get("level", 1)) if int(_reg(s.T[tid]["h"]).get("stage", 0)) >= 3 else 1
+					changes.append([String(at.get("what", "")), n])
+					changes.append([b["id"], -n])
+				break
+		for c: Array in changes:
+			var batch: Dictionary = recipes.get(c[0], {}).get("in", {})
+			for g: String in batch:
+				takes[g] = int(takes.get(g, 0)) + int(c[1]) * int(batch[g])
+		for g: String in GOODS:
+			var n := int(takes.get(g, 0))
+			if n != 0:
+				add.call(2, MARK_ICON.get(g, "land"), signed.call(-n), 0,
+					"Uses %d %s %s each round it runs" % [absi(n), "more" if n > 0 else "less", good_name(g)] if fx == "refit"
+					else "Uses %d %s each round it runs" % [n, good_name(g)])
+	if SHORT_LATER.has(fx):
+		add.call(23, SHORT_LATER[fx][0], SHORT_LATER[fx][1], 0, LATER[fx])
+	# the two warnings of a thinning Veil, never pushed out of sight
+	if out["price"].has("veil"):
+		var shown := float(Data66.table("land").get("magic", {}).get("circles_shown", 8))
+		var left: float = s.veil - float(out["price"]["veil"])
+		if s.veil > shown and left <= shown:
+			add.call(-2, "veil", "every Circle shows", -1, "Every Circle shows when the round resolves")
+		if left <= 4.0:
+			add.call(-2, "veil", "neighbour's mood falls", -1, "A neighbour's mood falls when the round resolves")
+
+	found.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var marks: Array = found.map(func(x): return x[2])
+	if fx in ["plant", "refit"] and marks.size() > 5:
+		marks.resize(5)
+	# nothing to measure: that it builds, or the start of the card's printed words
+	if marks.is_empty():
+		var effect := String(d["effect"]).trim_suffix(".")
+		var words: PackedStringArray = effect.split(" ")
+		if fx in ["plant", "building", "fort"]:
+			marks.append({"icon": "develop", "text": "build", "tone": 1, "tip": String(d["effect"])})
+		else:
+			marks.append({"icon": "card", "text": effect if words.size() <= 6 else " ".join(words.slice(0, 5)) + "…",
+				"tone": 0, "tip": String(d["effect"])})
+	return marks
 
 
 ## {key: [words, value]} of everything a card aimed at `at` could change.

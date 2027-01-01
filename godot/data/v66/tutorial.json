@@ -1,0 +1,54 @@
+{
+"lessons": [
+{"id": "first", "name": "Your first round", "steps": [
+ {"id": "welcome", "title": "You lead Qolla", "text": "Eight rounds. Most points wins. Let's play the first one together."},
+ {"id": "score", "title": "Four ways to score", "text": "Industry, Prosperity, Commerce, Dominion: up to 25 points each.", "target": ["hud:Standing"]},
+ {"id": "store", "title": "Your goods", "text": "The big number is what you have. The small one is what you gain or lose each round.", "target": ["hud:Store"], "open": {"lens": "realm"}},
+ {"id": "grain", "title": "Food comes first", "text": "People eat Grain. You grow too little, and your store will run out. Hover over it to see why.", "target": ["hud:Store/Grain"], "do": {"tip": "Grain"}},
+ {"id": "region", "title": "A region", "text": "Click it.", "target": ["region:$home"], "do": {"selected": "$home"}, "open": {"select": "", "focus": "$home"}},
+ {"id": "people", "title": "People are your budget", "text": "Each deposit level, plant batch and regiment needs a person. The rest make Works.", "target": ["panel:People"], "open": {"select": "$home"}},
+ {"id": "works", "title": "Works build things", "text": "You pay for orders with Works. What's left goes to building sites; the rest is lost.", "target": ["hud:Store/works"], "open": {"select": ""}},
+ {"id": "hand", "title": "Your orders", "text": "Five cards, three orders a round. The price is at the top.", "target": ["hand:*"]},
+ {"id": "improve", "title": "Grow more Grain", "text": "Drag this card to the lit Grain field.", "target": ["hand:Improve Works", "ter:$grain"], "do": {"ordered": "Improve Works"}, "open": {"lens": "realm", "select": "", "focus": "$grain"}},
+ {"id": "seals", "title": "One order used", "text": "Click a seal to take the order back.", "target": ["hud:Seals/Seal0"]},
+ {"id": "plant", "title": "Build a plant", "text": "Drag it to a lit place.", "target": ["hand:Raise a Plant", "places"], "do": {"picker": "Raise a Plant"}, "open": {"lens": "realm", "select": "", "focus": "$home"}},
+ {"id": "choose", "title": "Choose one", "text": "Icons show what each plant makes and uses. Hover for more, then press Play.", "target": ["pop:Rows", "pop:Confirm"], "do": {"ordered": "Raise a Plant"}, "back": "no_picker"},
+ {"id": "lens", "title": "Look through a lens", "text": "Supply shows how goods travel to your Capital. Click it.", "target": ["hud:Lenses/supply"], "do": {"lens": "supply"}, "open": {"lens": "realm", "select": ""}},
+ {"id": "links", "title": "Links carry goods", "text": "A Track carries 2, a Road 4, a Rail 8. What doesn't fit is lost.", "target": ["link:$link"], "open": {"lens": "supply", "focus": "$home"}},
+ {"id": "basic", "title": "No use for a card?", "text": "Right-click one to turn it face down for a small Basic Order instead.", "target": ["hand:*"], "do": {"basic": true}, "open": {"lens": "realm", "select": ""}},
+ {"id": "seal", "title": "Seal your orders", "text": "Everyone plans in secret. Then the round plays out at once.", "target": ["seal"], "do": {"sealed": true}}
+]},
+{"id": "trade", "name": "Trade and land", "steps": [
+ {"id": "report", "title": "What changed", "text": "Each round ends with your score, your stores and the news. Then press Continue.", "sheet": "report", "auto": true, "target": ["sheet:Standing", "sheet:Stores", "sheet:Confirm"], "allow": ["sheet:Panel"], "do": {"closed": "report"}},
+ {"id": "dispatch", "title": "A new card", "text": "Take one. Then choose what next round's offer leans to.", "sheet": "dispatch", "auto": true, "target": ["sheet:Offer", "sheet:Fields"], "allow": ["sheet:Panel"], "do": {"dispatched": true}},
+ {"id": "open_trade", "title": "Food can be bought", "text": "Kahedriya has Grain to sell. Open Trade.", "target": ["hud:Sheet trade"], "do": {"sheet": "trade"}, "open": {"sheet": "", "select": "", "lens": "realm"}},
+ {"id": "accept", "title": "They have Grain", "text": "You need it. Accept: a contract brings Grain every round, for Gold.", "sheet": "trade", "target": ["sheet:Accept$offer", "sheet:Offer$offer"], "do": {"accepted": true}, "open": {"sheet": "trade"}, "back": "no_sheet"},
+ {"id": "commerce", "title": "Commerce", "text": "Both sides score when traded goods are used.", "target": ["hud:Standing/Commerce"], "open": {"sheet": ""}},
+ {"id": "settle", "title": "Claim free land", "text": "Drag Settlement Charter to the lit region. One of your people moves there.", "target": ["hand:Settlement Charter", "region:$free"], "do": {"ordered": "Settlement Charter"}, "open": {"sheet": "", "select": "", "focus": "$free"}},
+ {"id": "ripen", "title": "Land ripens", "text": "Claimed, then Secured, then Integrated: the ring fills. Linked and content land ripens.", "target": ["region:$free"], "open": {"focus": "$free", "lens": "realm", "select": ""}},
+ {"id": "estates", "title": "Three groups with wishes", "text": "The marks show who backs you. Meet a petition for a reward. Refusing is allowed.", "target": ["hud:Estates"], "allow": ["hud:Estates/Petition"]},
+ {"id": "peoples", "title": "Independent peoples", "text": "Give them what they want for Influence. At 3, ahead of others, they are your Protectorate.", "sheet": "nations", "target": ["sheet:Free"], "open": {"sheet": "nations"}},
+ {"id": "policies", "title": "Policies", "text": "Four seats for lasting rules. Dispatch offers them.", "sheet": "deck", "target": ["sheet:Policies"], "open": {"sheet": "deck"}},
+ {"id": "points", "title": "Turning points", "text": "Legacy: 5 points each, at most four count.", "sheet": "deck", "target": ["sheet:Points"], "open": {"sheet": "deck"}},
+ {"id": "seal2", "title": "Seal your orders", "text": "Play more cards if you like. Then seal.", "target": ["seal"], "do": {"sealed": true}, "allow": ["hand:*", "hud:Seals"], "open": {"sheet": ""}},
+ {"id": "arrived", "title": "The Grain arrives", "text": "Your contract delivers every round. Check your stores, then press Continue.", "sheet": "report", "auto": true, "target": ["sheet:Stores", "sheet:Confirm"], "allow": ["sheet:Panel"], "do": {"closed": "report"}}
+]},
+{"id": "war", "name": "War", "steps": [
+ {"id": "start", "title": "War", "text": "Your armies already face a rival's. Let's fight one round.", "open": {"lens": "realm", "select": ""}},
+ {"id": "war_lens", "title": "The war lens", "text": "Control, threats, forts and aims. Click War.", "target": ["hud:Lenses/war"], "do": {"lens": "war"}, "open": {"lens": "realm", "select": ""}},
+ {"id": "army", "title": "Your army", "text": "Click it.", "target": ["army:$army"], "do": {"army": "$army"}, "open": {"select": "", "focus": "$army", "zoom": 8.4}},
+ {"id": "units", "title": "Units and supply", "text": "Its units, how ready they are, and whether they are supplied.", "target": ["panel"], "open": {"army": "$army"}},
+ {"id": "march", "title": "March", "text": "Click the lit hex, beside the enemy. March onto them and you are caught mid-march.", "target": ["hex:$hex"], "do": {"pinned": true}, "open": {"army": "$army", "focus": "$army", "zoom": 8.4}},
+ {"id": "odds", "title": "Read the odds", "text": "Your chance to win. Hover the bar for both strengths.", "target": ["plate:Odds", "plate"], "back": "no_pin"},
+ {"id": "attack", "title": "Attack", "text": "Press Attack. Nothing moves until the round resolves.", "target": ["plate:Go", "plate"], "do": {"marched": true}, "back": "no_pin"},
+ {"id": "aim", "title": "War needs an aim", "text": "Named with your first hostile order. Hold it two Upkeeps, war score 3 ahead, and it is enforced.", "sheet": "nations", "target": ["sheet:Nation0"], "open": {"sheet": "nations", "select": ""}},
+ {"id": "cards", "title": "War cards", "text": "Raise Regiment adds troops, Field Works fortifies. Each is one of your orders.", "target": ["hand:*"], "open": {"sheet": "", "lens": "realm", "select": ""}},
+ {"id": "eat", "title": "Armies eat", "text": "Every 2 ready units eat 1 Grain a round and need supply.", "target": ["hud:Store/Grain"]},
+ {"id": "seal3", "title": "Seal your orders", "text": "Both sides move at once. Seal.", "target": ["seal"], "do": {"sealed": true}},
+ {"id": "battle", "title": "The battle", "text": "Who won, what each side lost, and the odds. Close it when done.", "sheet": "battle", "auto": true, "target": ["sheet:Outcome", "sheet:Confirm"], "allow": ["sheet:Panel"], "do": {"closed": "battle"}},
+ {"id": "war_report", "title": "The news", "text": "Read it, then press Continue.", "sheet": "report", "auto": true, "target": ["sheet:Confirm"], "allow": ["sheet:Panel"], "do": {"closed": "report"}},
+ {"id": "war_dispatch", "title": "Your new card", "text": "Take one, or decline. Then choose next round's field.", "sheet": "dispatch", "auto": true, "target": ["sheet:Offer", "sheet:Fields"], "allow": ["sheet:Panel"], "do": {"dispatched": true}},
+ {"id": "ending", "title": "Ending a war", "text": "Open Nations and Deal to offer peace. A held aim ends it too.", "target": ["hud:Sheet nations"]}
+]}
+]
+}

@@ -23,14 +23,63 @@ static func icon_of(k: String) -> String:
 	return GOOD_ICON.get(k, "goods")
 
 
+## Machines and Arms borrow the engineers' and the guns' pictures: this makes their icons explain the good.
+static func tag(c: Control, good: String) -> Control:
+	if good in ["Machines", "Arms"]:
+		for x in [c] + c.find_children("*", "TextureRect", true, false):
+			if x.get_meta("icon", "") == icon_of(good):
+				x.set_meta("icon", "good_" + good.to_lower())
+	return c
+
+
+## A good's icon, explained as the good.
+static func good_icon(good: String, px := 20) -> Control:
+	return tag(FM.icon_rect(icon_of(good), px), good)
+
+
 static func plain(card: String) -> String:
 	return card.trim_prefix("C:")
 
 
-## An icon, a number and the good's name.
-static func goods_bit(k: String, n: Variant = null, tint := FM.INK, px := 20, word := true) -> Control:
-	var said := good(k) if n == null else ("%s %s" % [n, good(k)] if word else str(n))
-	return Bits.count(icon_of(k), said if word or n != null else "", "%s" % good(k), tint, px)
+## A good as its icon and a number; the word is in the tooltip. No number: the icon alone.
+static func goods_bit(k: String, n: Variant = null, tint := FM.INK, px := 20, tip := "") -> Control:
+	var said := tip if tip != "" else (good(k) if n == null else "%s %s" % [n, good(k)])
+	if n == null:
+		return tag(mark(icon_of(k), said, px), k)
+	return tag(Bits.count(icon_of(k), str(n), said, tint, px), k)
+
+
+## An icon that stands for words, which are in its tooltip.
+static func mark(icon: String, tip: String, px := 20, shade := Color.WHITE) -> Control:
+	var r := FM.icon_rect(icon, px)
+	r.tooltip_text = tip
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.modulate = shade
+	return r
+
+
+## `n` of `most` as dots; what they count is in the tooltip.
+static func dots(n: int, most: int, tip: String) -> Control:
+	var d := Dots.new()
+	d.n = n
+	d.most = most
+	d.custom_minimum_size = Vector2(most * 12.0, 12)
+	d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	d.tooltip_text = tip
+	d.mouse_filter = Control.MOUSE_FILTER_PASS
+	return d
+
+
+class Dots extends Control:
+	var n := 0
+	var most := 3
+
+	func _draw() -> void:
+		for i in most:
+			var at := Vector2(6.0 + i * 12.0, size.y * 0.5)
+			draw_circle(at, 4.6, FM.INK if i < n else FM.SHADE)
+			draw_arc(at, 4.6, 0, TAU, 16, FM.INK, 1.1, true)
 
 
 ## A price in every good there is; "Free" when there is none.
@@ -43,7 +92,7 @@ static func price(cost: Dictionary, have := {}, px := 20) -> Control:
 		if n <= 0:
 			continue
 		var short: bool = have.has(k) and float(have[k]) < n
-		h.add_child(Bits.count(icon_of(k), str(n), "%d %s" % [n, good(k)], FM.RED if short else FM.INK, px))
+		h.add_child(tag(Bits.count(icon_of(k), str(n), "%d %s" % [n, good(k)], FM.RED if short else FM.INK, px), k))
 	if h.get_child_count() == 0:
 		h.add_child(FM.label("Free", 14, FM.INK_SOFT))
 	return h
@@ -74,7 +123,9 @@ static func line(words: String, size := 15, tint := FM.INK, kind := "body") -> L
 
 static func crest(civ: String, px := 34) -> Control:
 	var tex := ArtMap.crest(civ)
-	return FM.figure(tex if tex != null else FM.icon("nations"), Vector2(px, px * 1.1))
+	var r := FM.figure(tex if tex != null else FM.icon("nations"), Vector2(px, px * 1.1))
+	r.tooltip_text = civ
+	return r
 
 
 static func wrapped_row(sep := 10) -> HFlowContainer:
@@ -99,12 +150,20 @@ static func row(items: Array, sep := 8) -> HBoxContainer:
 	return h
 
 
-static func section(into: Control, words: String) -> void:
-	into.add_child(FM.heading(words, 18))
+static func section(into: Control, words: String, tip := "") -> void:
+	var h := FM.heading(words, 18)
+	if tip != "":
+		h.tooltip_text = tip
+		h.mouse_filter = Control.MOUSE_FILTER_PASS
+	into.add_child(h)
 
 
-static func empty(into: Control, words: String) -> void:
-	into.add_child(line(words, 15, FM.INK_SOFT, "italic"))
+static func empty(into: Control, words: String, tip := "") -> void:
+	var l := line(words, 15, FM.INK_SOFT, "italic")
+	if tip != "":
+		l.tooltip_text = tip
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+	into.add_child(l)
 
 
 # ------------------------------------------------------------------ places and people
@@ -252,14 +311,17 @@ static func face(sh, d: Dictionary, k := 0.66, chosen := false, cb := Callable()
 	return v
 
 
-## A small card for piles and pickers: picture, name, price, what it does.
+## A small card for piles and pickers: picture, name, price. What it does is on hover.
 static func mini(sh, card: String, chosen := false, cb := Callable(), why := "", count := 1) -> Control:
 	var d := card_data(sh, card)
 	var b := Button.new()
 	b.name = plain(card)
-	b.custom_minimum_size = Vector2(158, 196)
+	b.custom_minimum_size = Vector2(158, 130)
 	b.disabled = why != ""
-	b.tooltip_text = why if why != "" else String(d.get("effect", ""))
+	var does := String(d.get("text", d.get("effect", "")))
+	if sh.player.upgrades.has(card) and str(d.get("improved", "")) != "":
+		does += "\nImproved: %s" % d["improved"]
+	b.tooltip_text = "%s\n%s%s" % [d.get("name", ""), why + "\n" if why != "" else "", does]
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if cb.is_valid() and why == "" else Control.CURSOR_ARROW
 	var frame := FM.box("btn", 16, 8, FM.SKY if chosen else Color.WHITE)
 	b.add_theme_stylebox_override("normal", frame)
@@ -280,14 +342,11 @@ static func mini(sh, card: String, chosen := false, cb := Callable(), why := "",
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(head)
 	v.add_child(price(d.get("price", {}), {}, 18))
-	var said := text(String(d.get("text", "")), 13, FM.INK, 142)
-	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(said)
 	b.add_child(v)
 	Bits.still(v)
 	if why != "":
 		v.modulate.a = 0.5
-	var fit := func(): b.custom_minimum_size.y = maxf(196.0, v.get_combined_minimum_size().y + 18.0)
+	var fit := func(): b.custom_minimum_size.y = maxf(130.0, v.get_combined_minimum_size().y + 18.0)
 	v.minimum_size_changed.connect(fit)
 	v.ready.connect(fit)
 	return b

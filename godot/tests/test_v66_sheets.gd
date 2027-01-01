@@ -263,6 +263,18 @@ func _sheets(t: Table) -> Control:
 	return sh
 
 
+## What is on the screen without hovering: labels and button words.
+func shown(n: Node) -> String:
+	if n is CanvasItem and not n.visible:
+		return ""
+	var out := ""
+	if n.get("text") is String:
+		out += n.get("text") + "\n"
+	for c in n.get_children():
+		out += shown(c)
+	return out
+
+
 ## Everything a player could read: labels, button words, tooltips and card faces.
 func said(n: Node) -> String:
 	var out := ""
@@ -306,6 +318,7 @@ func _run() -> void:
 	await _boot()
 	await _builds()
 	await _buttons()
+	await _gold()
 	print("\n%d failed" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -403,6 +416,7 @@ func _buttons() -> void:
 	var words := said(sh)
 	check("runs your idle Arsenal in Taveno" in words, "trade: says what a purchase would allow")
 	check("You depend on them for Fuel." in words, "trade: says who depends on whom")
+	check(not "You depend" in shown(sh) and not "runs your idle" in shown(sh) and "1/2" in shown(sh), "trade: sentences on hover, last round as used of sent")
 	press(sh, "Notice7")
 	check(sent.call() == {"type": "end_contract", "id": 7, "now": false}, "trade: give notice")
 	var n := t.sent.size()
@@ -433,6 +447,7 @@ func _buttons() -> void:
 	await process_frame
 	words = said(sh)
 	check("You give: sells 2 Grain a round at 1 Gold each for 3 rounds" in words and "For you next Upkeep" in words and "What breaks it:" in words, "deal: draft, and the three lines")
+	check(not "You give:" in shown(sh) and not "sells 2 Grain" in shown(sh) and "What breaks it" in shown(sh), "deal: the terms are icons, the sentences on hover")
 	press(sh, "goods")
 	await process_frame
 	check(button(sh, "goods") != null and sh.ui["draft"]["give"].size() == 2 and button(sh.find_child("Tray_give", true, false), "goods") == null, "deal: two terms a side at most")
@@ -473,6 +488,7 @@ func _buttons() -> void:
 	await process_frame
 	words = said(sh)
 	check("War on Kahedriya: Annex Taveno (held 1 of 2 Upkeeps)" in words and "The Reed Folk" in words and "Standing 32 → 35" in words, "nations: wars, standing, independents")
+	check("32→35" in shown(sh) and not "Upkeeps" in shown(sh) and not "protectorate" in shown(sh) and not "Treaty" in shown(sh), "nations: no sentences on the screen")
 
 	sh.open("armies")
 	await process_frame
@@ -484,7 +500,10 @@ func _buttons() -> void:
 	sh.open("deck")
 	await process_frame
 	words = said(sh)
-	check("UNDER CONSTRUCTION: 2 OF 2 PROGRAMS" in words and "3 of 6" in words and "The Lamp Relit" in words and "Free Trade" in words, "deck: programs, turning points, policies")
+	check("UNDER CONSTRUCTION: 2/2" in words and "2 of 2 Programs" in words and "3 of 6" in words and "3/6" in shown(sh)
+		and "The Lamp Relit" in words and "Free Trade" in words, "deck: programs, turning points, policies")
+	var works: Dictionary = Data66.table("cards")["cards"].filter(func(d): return d["name"] == "Improve Works")[0]
+	check(works["text"] in words and not works["text"] in shown(sh), "deck: a card's rule is read on hover")
 	var pile: Array = sh.find_child("Draw", true, false).get_children().map(func(c): return String(c.name))
 	check(pile == ["Improve Works", "Raise a Plant", "Settlement Charter"], "deck: the draw pile is shown by name, not in order")
 	press(sh, "First2")
@@ -519,3 +538,40 @@ func _buttons() -> void:
 	n = t.sent.size()
 	sh.send({"type": "reserve", "army": 2, "on": false})
 	check(t.sent.size() == n, "nothing is sent when it is not the player's turn")
+
+
+## A contract's Gold stands on the side that pays it, whichever way the goods go.
+func _gold() -> void:
+	var t := make(1)
+	var sh := _sheets(t)
+	var grain := {"t": "contract", "good": "Grain", "n": 2, "price": 1, "rounds": 4}
+	var fuel := {"t": "contract", "good": "Fuel", "n": 2, "price": 3, "rounds": 3}
+	t.e.s.offers.assign([{"id": 901, "from": 1, "to": 0, "state": "open", "give": [grain], "get": []},
+		{"id": 902, "from": 1, "to": 0, "state": "open", "give": [], "get": [fuel]}])
+	sh.open("trade")
+	await process_frame
+	var buy: Node = sh.find_child("Offer901", true, false)
+	var sell: Node = sh.find_child("Offer902", true, false)
+	var side := func(n: Node, name_: String) -> Node: return n.find_child(name_, true, false)
+	var gold := func(n: Node) -> String:
+		var g: Node = n.find_child("Gold", true, false)
+		return "" if g == null else shown(g).strip_edges()
+	check(gold.call(side.call(buy, "Give")) == "2" and gold.call(side.call(buy, "Get")) == "", "offer: they sell to you, so you give the Gold")
+	check(gold.call(side.call(sell, "Get")) == "6" and gold.call(side.call(sell, "Give")) == "", "offer: you sell to them, so you get the Gold")
+	check(shown(buy).split("\n").count("4") == 1 and shown(sell).split("\n").count("3") == 1, "offer: the rounds are said once")
+	var listed := said(sh)
+	for c: Dictionary in t.e.s.v66.get("contracts", []):
+		var buying: bool = int(c["to"]) == 0
+		var n := (int(c["n"]) + int(c.get("extra", 0))) * int(c.get("price", 0))
+		var word := "You give %d Gold a round" % n if buying else "You get %d Gold a round" % n
+		if int(c["to"]) == 0 or int(c["from"]) == 0:
+			var goods := "%s %d %s a round" % ["You get" if buying else "You give", int(c["n"]) + int(c.get("extra", 0)), c["good"]]
+			check(word in listed and goods.replace("Materiel", "Ore") in listed, "trade: contracts list, %s and %s" % [goods, word])
+	for way in [["give", "Tray_get", "Tray_give"], ["get", "Tray_give", "Tray_get"]]:
+		sh.open("deal", {"pid": 1, way[0]: [grain.duplicate()]})
+		await process_frame
+		var pays: Node = sh.find_child(way[1], true, false)
+		var sends: Node = sh.find_child(way[2], true, false)
+		check(pays.find_child("Pay0", true, false) != null and gold.call(pays) == "2" and gold.call(sends) == "" and button(sends, "priceMore") == null,
+			"deal: a contract you %s has its Gold on the other side" % way[0])
+	sh.queue_free()

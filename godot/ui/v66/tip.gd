@@ -4,6 +4,7 @@
 extends Control
 
 const Kit := preload("res://ui/v66/kit.gd")
+const Tips := preload("res://ui/tips.gd")
 const WAIT := 0.3
 const MOST := 4
 const WIDE := 300.0
@@ -77,8 +78,13 @@ func make(kind: String, id: Variant) -> Control:
 	if lines.is_empty():
 		return null
 	lines = lines.slice(0, MOST)
+	if kind == "good" and lines.size() < MOST:      # what it is for, as its icon would say
+		var means: Array = Tips.means({"Machines": "good_machines", "Arms": "good_arms"}.get(id, Kit.ICON.get(id, "")))
+		if means.size() > 1:
+			lines.append(means[1])
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", FM.box("panel_single", 14, 10))
+	var marks: Dictionary = t.look.tip_marks(t.me, kind, id) if t.look.has_method("tip_marks") else {}
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	pc.add_child(v)
@@ -95,11 +101,28 @@ func make(kind: String, id: Variant) -> Control:
 	head.add_child(_line(String(lines[0]), 15, "strong"))
 	v.add_child(head)
 	for i in range(1, lines.size()):
-		if String(lines[i]) != "":
+		if marks.has(lines[i]):
+			v.add_child(_icons(marks[lines[i]], String(lines[i])))
+		elif String(lines[i]) != "":
 			v.add_child(_line(String(lines[i]), 14, "body"))
 	for c in pc.find_children("*", "Control", true, false):
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 	return pc
+
+
+## A line as icons and numbers: [[icon, text], ...].
+func _icons(bits: Array, said: String) -> Control:
+	var row := FM.row([], 3)
+	for x in bits:
+		if row.get_child_count() > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 5
+			row.add_child(gap)
+		if String(x[0]) != "":
+			row.add_child(FM.icon_rect(x[0], 18))
+		row.add_child(FM.label(str(x[1]), 14, FM.INK, "strong"))
+	row.tooltip_text = said      # the tip is not hoverable: kept for reading it in code
+	return row
 
 
 func _line(text: String, size: int, kind: String) -> Label:

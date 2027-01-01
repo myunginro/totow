@@ -91,6 +91,7 @@ func build() -> void:
 	_basic_btn.name = "Basic"
 	_keep_btn = _tool("Keep", 182.0, 110.0, func(): keep_asked.emit())
 	_keep_btn.name = "Keep"
+	_price_spots()
 	back = null
 	_restyle()
 
@@ -144,6 +145,26 @@ func _draw_sheet(c: Control) -> void:
 		var at := Vector2(290, 27) * k
 		c.draw_circle(at, 24.0 * k, FM.RED)
 		c.draw_texture_rect(FM.icon("keep"), Rect2(at - Vector2.ONE * 18.0 * k, Vector2.ONE * 36.0 * k), false)
+
+
+## Over each painted price icon, an empty control that says which it is: ui/tips.gd explains it on hover. The mouse
+## passes through to the card, and the hand finds its card by where the pointer is, so raising and dragging are as before.
+func _price_spots() -> void:
+	var k := scale_k
+	var font := FM.font("strong")
+	var px := maxi(11, roundi(29.0 * k))
+	var x := 16.0 * k
+	for good in price:
+		if ICONS.has(good):
+			var spot := Control.new()
+			spot.name = "Price " + String(good)
+			spot.position = Vector2(x, 10.0 * k)
+			spot.size = Vector2.ONE * 34.0 * k
+			spot.mouse_filter = Control.MOUSE_FILTER_PASS
+			spot.set_meta("icon", {"Machines": "good_machines", "Arms": "good_arms"}.get(good, ICONS[good]))
+			face.add_child(spot)
+			x += 36.0 * k
+		x += font.get_string_size(str(int(price[good])), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0 * k
 
 
 ## Price across the top: an icon and a number for each good, in that order, as everywhere else.

@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_keeping()
 	_deck_minimum()
 	_replay()
+	_plant_uses()
 	_dispatch()
 	_offered_when_needed()
 	_wonder_effects()
@@ -989,6 +990,25 @@ func _deck_minimum() -> void:
 	check(v.deck.choose(p, -2, ["improve", "C:Agents"]) and p.upgrades["C:Agents"] == "plus", "improve a card")
 	p.pending = [{"kind": "dispatch66", "options": [{"card": "C:Depot", "slot": "wildcard", "why": ""}]}]
 	check(v.deck.choose(p, 0, []) and p.deck.back() == "C:Depot" and p.pending.is_empty(), "a taken card goes on top")
+	r.dispose()
+
+
+## A plant's marks say what it takes each round, after what it makes.
+func _plant_uses() -> void:
+	var t := _table("Raise a Plant")
+	var r: Rules = t[0]
+	var p: PlayerState = t[1]
+	var rn: String = _home(r)[0]
+	var tid := _tid(r, rn)
+	r.s.v66["regions"][rn]["stage"] = 3
+	_free_slot(r, tid)
+	var want := {"power": ["fuel −1"], "machine": ["steel −1", "fuel −1"], "arsenal": ["steel −1", "fuel −1"]}
+	for what: String in want:
+		var marks: Array = r.v66.cards.check(p, "C:Raise a Plant", {"tid": tid, "what": what})["marks"]
+		var used := marks.filter(func(m): return String(m["tip"]).begins_with("Uses ") and String(m["tip"]).ends_with("it runs"))
+		var got := used.map(func(m): return "%s %s" % [m["icon"], m["text"]])
+		check(got == want[what] and used.all(func(m): return int(m["tone"]) == 0) and marks.size() <= 5,
+				"the %s plant shows what it uses: %s of %d marks" % [what, got, marks.size()])
 	r.dispose()
 
 

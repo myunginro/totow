@@ -1328,28 +1328,52 @@ func forecast_line(pid: int) -> String:
 
 ## What to ask about before sealing: unused orders, new hunger, cut-off armies, expiring deals.
 func warnings(pid: int) -> Array:
+	return _warnings(pid).map(func(x): return x["tip"])
+
+
+## The same as chips: {"icon", "text", "tip", "red"}.
+func _warnings(pid: int) -> Array:
 	var g := gather(pid)
 	var s: GameState = g["s"]
 	var p: PlayerState = g["me"]
 	var out: Array = []
+	var add := func(icon: String, text: String, said: String): out.append({"icon": icon, "text": text, "tip": said, "red": true})
 	if e.deck != null and not p.hand.is_empty():
 		var left := int(e.deck.orders_left(p))
 		if left > 0:
-			out.append("%d order%s unused" % [left, "" if left == 1 else "s"])
+			add.call("card", str(left), "%d order%s unused" % [left, "" if left == 1 else "s"])
 	for stop: Array in _forecast(g).get("stops", []):
 		if String(stop[0]).begins_with("Hungry") and not _reg(stop[1]).get("short", {}).has("Grain"):
-			out.append("New hunger in %s" % _name(stop[1]))
+			add.call("hungry", _name(stop[1]), "New hunger in %s" % _name(stop[1]))
 	for a: Dictionary in s.armies:
 		if a["owner"] == pid and not a["units"].is_empty() and not _supplied(a):
 			var at: String = s.T[a["ter"]]["h"] if s.T.has(a.get("ter", "")) else ""
-			out.append("Your army in %s is cut off" % _name(at))
+			add.call("cutoff", _name(at), "Your army in %s is cut off" % _name(at))
 	for c: Dictionary in g["v"]["contracts"]:
 		if int(c.get("until", -1)) == s.turn and (int(c["from"]) == pid or int(c["to"]) == pid):
 			var other := int(c["to"]) if int(c["from"]) == pid else int(c["from"])
-			out.append("Your %s contract with %s ends this round" % [_good(c["good"]), _civ(other)])
+			add.call("caravan", _civ(other), "Your %s contract with %s ends this round" % [_good(c["good"]), _civ(other)])
 	for t: Dictionary in s.treaties:
 		if int(t.get("until", -1)) == s.turn and t["b"] is int and (t["a"] == pid or t["b"] == pid):
-			out.append("Your pact with %s ends this round" % _civ(t["b"] if t["a"] == pid else t["a"]))
+			var other: int = t["b"] if t["a"] == pid else t["a"]
+			add.call("pact", _civ(other), "Your pact with %s ends this round" % _civ(other))
+	return out
+
+
+## What of the forecast the rest of the HUD does not show, as chips: {"icon", "text", "tip", "red"}. The goods'
+## changes stand in the store, so they are left to forecast_line().
+func forecast_bits(pid: int) -> Array:
+	var g := gather(pid)
+	var f := _forecast(g)
+	var out: Array = []
+	if e.land != null and not f.is_empty():
+		for rn: String in e.s.region_names:
+			if _owner(rn) == pid and int(_reg(rn).get("stage", 0)) == 2 and e.land.stage_need(rn).is_empty():
+				out.append({"icon": "up", "text": _name(rn), "tip": "%s integrates next round" % _name(rn), "red": false})
+	var growing: Array = f.get("grow", []).map(_name)
+	if not growing.is_empty():
+		out.append({"icon": "people", "text": "+%d" % growing.size(), "tip": "Next round: a new person in %s" % " and ".join(growing), "red": false})
+	out.append_array(_warnings(pid))
 	return out
 
 
@@ -1369,36 +1393,47 @@ func slips(pid: int) -> Array:
 			slots.append([rn, String(problems[0][2].get("tid", ""))])
 			continue
 		var kind: String = problems[0][0]
+		var brief := {"place": _name(rn), "short": String(ALERTS[kind][1])}
+		if kind == "full":
+			var good := String(problems[0][2]["good"])
+			brief.merge({"short": "left behind", "good": good, "n": int(_reg(rn).get("left", {}).get(good, 0))}, true)
+		elif kind == "starving":
+			brief.merge({"good": "Grain", "n": int(_reg(rn).get("short", {}).get("Grain", 0))}, true)
 		found.append({"icon": ALERTS[kind][0], "rn": rn, "tid": String(problems[0][2].get("tid", "")),
-			"weight": 100 - 10 * ORDER.find(kind), "problem": problems[0]})
+			"weight": 100 - 10 * ORDER.find(kind), "problem": problems[0]}.merged(brief))
 	var f := _forecast(g)
 	var goods: Dictionary = _goods(f) if not f.is_empty() else {}
 	for good: String in goods:
 		var line: Dictionary = goods[good]
 		var left := int(line["rounds"])
 		if line["red"] and left >= 0:
-			found.append({"icon": GOOD_ICON.get(good, "short"), "rn": "", "tid": "", "weight": 75 - left,
+			found.append({"icon": GOOD_ICON.get(good, "short"), "rn": "", "tid": "", "weight": 75 - left, "place": "", "short": "runs out", "rounds": left,
 				"words": "%s runs out %s" % [_good(good), "next round" if left == 0 else "in " + _rounds(left)], "fix": _buy_fix(g, good, 1)})
 	for aim: Dictionary in g["v"]["aims"]:
 		if int(aim["on"]) == pid and not aim.get("done", false):
 			found.append({"icon": "war", "rn": _aim_region(String(aim.get("at", ""))), "tid": "", "weight": 85,
+				"who": int(aim["by"]), "place": "", "short": String(aim.get("aim", "")).capitalize(),
 				"words": "%s aims at you: %s" % [_civ(int(aim["by"])), String(aim.get("aim", "")).capitalize()],
 				"fix": [{"label": "Show the war", "lens": "war"}]})
 	for o: Dictionary in s.offers:
 		if int(o.get("to", -1)) == pid and String(o.get("state", "")) == "open":
 			found.append({"icon": "offer", "rn": "", "tid": "", "weight": 50, "words": "%s offers a deal" % _civ(int(o["from"])),
+				"who": int(o["from"]), "place": "", "short": "offers",
 				"fix": [{"label": "Look at trade", "lens": "trade"}]})
 	var petition: Dictionary = g["v"]["nations"][pid].get("petition", {})
 	if petition.get("state", "") == "offered" and g["planning"]:
-		found.append({"icon": "estates", "rn": "", "tid": "", "weight": 20,
+		found.append({"icon": "estates", "rn": "", "tid": "", "weight": 20, "place": String(petition["estate"]), "short": "petition",
 			"words": "%s ask: %s" % [petition["estate"], petition["words"]],
 			"fix": [{"label": "Accept", "cmd": {"type": "petition", "yes": true}},
 				{"label": "Refuse", "cmd": {"type": "petition", "yes": false}}]})
 	if found.is_empty() and not slots.is_empty():
 		var words := "Free slot at %s" % Names.territory(s, slots[0][1])
+		var brief := {"place": Names.territory(s, slots[0][1]), "short": "free slot"}
 		if slots.size() > 1:
 			words = "Free slots in %d regions" % slots.size()
-		found.append({"icon": ALERTS["slot"][0], "rn": slots[0][0], "tid": slots[0][1], "weight": 10, "words": words,
+			brief = {"place": "", "short": "free slots", "n": slots.size()}
+		found.append({"place": brief["place"], "short": brief["short"], "n": brief.get("n", 0),
+			"icon": ALERTS["slot"][0], "rn": slots[0][0], "tid": slots[0][1], "weight": 10, "words": words,
 			"fix": _fixes(g, slots[0][0], "slot", {"tid": slots[0][1]}), "quiet": true})
 	found.sort_custom(func(a, b): return a["weight"] > b["weight"])
 	var out: Array = []
@@ -1490,6 +1525,7 @@ func estates(pid: int) -> Dictionary:
 	var asked: Dictionary = nation.get("petition", {})
 	if not asked.is_empty():
 		var reward: Variant = asked.get("reward", "")
+		var reward_kind := String(reward.get("kind", "")) if reward is Dictionary else ""
 		if reward is Dictionary:
 			reward = String(reward["card"]).trim_prefix("C:") if reward.has("card") else String(reward.get("words", ""))
 		var task := String(asked.get("task", ""))
@@ -1497,6 +1533,7 @@ func estates(pid: int) -> Dictionary:
 		if e.est != null and asked.has("goal") and e.est.has_method("count"):
 			progress = "%d of %d" % [mini(int(e.est.count(pid, task)), int(asked["goal"])), int(asked["goal"])]
 		petition = {"estate": asked["estate"], "words": String(asked.get("words", "")), "reward": String(reward),
+			"reward_kind": reward_kind,
 			"until": int(asked.get("until", 0)), "state": String(asked.get("state", "")), "progress": progress,
 			"needs": _task_places(g, task)}
 	var list: Array = []
@@ -1626,6 +1663,22 @@ func _magic_line(d: Dictionary) -> String:
 
 
 func tip(pid: int, kind: String, id: Variant) -> Array:
+	return _tip(pid, kind, id, {})
+
+
+## {line of tip(): [[icon, text], ...]} for the lines that can be shown as icons and numbers ("" = no icon).
+func tip_marks(pid: int, kind: String, id: Variant) -> Dictionary:
+	var marks := {}
+	_tip(pid, kind, id, marks)
+	return marks
+
+
+func _mark(out: Array, marks: Dictionary, line: String, bits: Array) -> void:
+	out.append(line)
+	marks[line] = bits
+
+
+func _tip(pid: int, kind: String, id: Variant, marks: Dictionary) -> Array:
 	var g := gather(pid)
 	var s: GameState = g["s"]
 	var out: Array = []
@@ -1640,7 +1693,10 @@ func tip(pid: int, kind: String, id: Variant) -> Array:
 				out.append(magic)
 			if t["good"] != "":
 				var got: Array = t["gives"].keys().map(func(x): return "%d %s" % [t["gives"][x], _good(x)])
-				out.append(", ".join(got) if not got.is_empty() else "%s deposit" % _good(t["good"]))
+				if got.is_empty():
+					out.append("%s deposit" % _good(t["good"]))
+				else:
+					_mark(out, marks, ", ".join(got), t["gives"].keys().map(func(x): return [GOOD_ICON.get(x, "goods"), str(t["gives"][x])]))
 			var state := String(t["state"]).capitalize()
 			if t["why"] != "":
 				state += ": " + t["why"]
@@ -1666,7 +1722,11 @@ func tip(pid: int, kind: String, id: Variant) -> Array:
 			else:
 				out.append("%s, %s" % [v["who"], v["stage_name"]])
 				if v["mood"] >= 0:
-					out.append(v["mood_name"] if v["people"] < 0 else "People %d of %d, %s" % [v["people"], v["room"], v["mood_name"]])
+					if v["people"] < 0:
+						out.append(v["mood_name"])
+					else:
+						_mark(out, marks, "People %d of %d, %s" % [v["people"], v["room"], v["mood_name"]],
+							[["people", "%d/%d" % [v["people"], v["room"]]], ["", v["mood_name"]]])
 				if not v["alert"].is_empty():
 					out.append(v["alert"]["words"])
 				elif v["next"] != "":
@@ -1678,10 +1738,15 @@ func tip(pid: int, kind: String, id: Variant) -> Array:
 			out.append("%s: %s to %s" % [LINKS.get(l["kind"], "Link"), _name(l["a"]), _name(l["b"])])
 			var inside: bool = maxi(know(pid, l["a"], g), know(pid, l["b"], g)) >= 3
 			var load_ := "%d of %d used" % [l["used"], l["cap"]] if inside and not l["planned"] else "Moves %d a round" % l["cap"]
-			out.append(load_ if l["why"] == "" else "%s. %s" % [load_, l["why"]])
+			if l["why"] == "":
+				_mark(out, marks, load_, [["carry", "%d/%d" % [l["used"], l["cap"]] if inside and not l["planned"] else str(l["cap"])]])
+			else:
+				out.append("%s. %s" % [load_, l["why"]])
 			for to: String in l["way"]:
 				var carried: Array = l["way"][to].keys().map(func(x): return "%d %s" % [l["way"][to][x], _good(x)])
-				out.append("%s to %s: %s" % ["Next Upkeep" if l["planned"] else "Carried", _name(to), ", ".join(carried)])
+				var icons: Array = l["way"][to].keys().map(func(x): return [GOOD_ICON.get(x, "goods"), str(l["way"][to][x])])
+				_mark(out, marks, "%s to %s: %s" % ["Next Upkeep" if l["planned"] else "Carried", _name(to), ", ".join(carried)],
+					[["tri_right", _name(to)]] + icons + ([["timer", "next"]] if l["planned"] else []))
 			if inside and l["way"].is_empty():
 				out.append("Nothing moves on it")
 		"army":
@@ -1690,7 +1755,8 @@ func tip(pid: int, kind: String, id: Variant) -> Array:
 				return []
 			out.append(String(a["general"].get("name", "%s army" % _civ(a["owner"]))))
 			var power: Variant = a["power"]
-			out.append("%d units, power %s" % [a["size"], "%d to %d" % [power[0], power[1]] if power is Array and power.size() == 2 else str(power)])
+			var strength: String = "%d to %d" % [power[0], power[1]] if power is Array and power.size() == 2 else str(power)
+			_mark(out, marks, "%d units, power %s" % [a["size"], strength], [["men", str(a["size"])], ["strength", strength.replace(" to ", "–")]])
 			if a["ready"] != null:
 				out.append("Ready" if a["ready"] else "Reserve")
 			if a["supplied"] != null:
@@ -1702,20 +1768,40 @@ func tip(pid: int, kind: String, id: Variant) -> Array:
 			if good == "gold":
 				var held := store(pid, g)
 				var change := int(held.get("gold", 0))
-				out.append("%d Gold%s" % [int(g["me"].gold), "" if change == 0 else ", %s next round" % _signed(change)])
+				var bits: Array = [["gold", str(int(g["me"].gold))]]
+				if change != 0:
+					bits.append(["up" if change > 0 else "down", _signed(change)])
+				_mark(out, marks, "%d Gold%s" % [int(g["me"].gold), "" if change == 0 else ", %s next round" % _signed(change)], bits)
 				if int(held.get("wonder_gold", 0)) > 0:
-					out.append("From Wonders: %s each round" % _signed(int(held["wonder_gold"])))
+					_mark(out, marks, "From Wonders: %s each round" % _signed(int(held["wonder_gold"])), [["wonders", _signed(int(held["wonder_gold"]))]])
 				return out.filter(func(x): return x != "")
-			out.append(String(store(pid, g).get("words", {}).get(good, "")))
+			var kept := store(pid, g)
+			var said := String(kept.get("words", {}).get(good, ""))
+			var line: Dictionary = kept.get("goods", {}).get(good, {})
+			if said == "" or line.is_empty():
+				out.append(said)
+			else:
+				var bits: Array = [[GOOD_ICON.get(good, "goods"), str(line["now"])]]
+				var delta := int(line["after"]) - int(line["now"]) + int(line["grows"])
+				if delta != 0:
+					bits.append(["up" if delta > 0 else "down", _signed(delta)])
+				if int(line["grows"]) > 0:
+					bits.append(["people", _signed(-int(line["grows"]))])
+				if int(line["rounds"]) >= 0:
+					bits.append(["timer", str(line["rounds"])])
+				if int(line.get("lost", 0)) > 0:
+					bits.append(["", "%d lost" % line["lost"]])
+				_mark(out, marks, said, bits)
 			var makers := users.values().filter(func(n): return n > 0).size()
 			out.append("Made in %d, used in %d places" % [makers, users.size() - makers])
 		"measure":
 			var measure := String(id)
 			var score := _stand(pid)
 			out.append(measure)
-			out.append("%d points" % int(score.get(measure, 0)))
+			_mark(out, marks, "%d points" % int(score.get(measure, 0)), [["vp", str(int(score.get(measure, 0)))]])
 			if e.stand != null:
-				out.append("%d if what is coming arrives" % int(e.stand.rising(pid, pid).get(measure, 0)))
+				var coming := int(e.stand.rising(pid, pid).get(measure, 0))
+				_mark(out, marks, "%d if what is coming arrives" % coming, [["up", str(coming)], ["", "on the way"]])
 				var shares: Dictionary = e.stand.shares(pid, measure)
 				var from: Array = shares.keys().map(func(rn): return "%s %d" % [_name(rn), roundi(shares[rn])])
 				if not from.is_empty():
