@@ -63,6 +63,7 @@ var grievances: Dictionary = {}  # "holder|against" -> {"why", "round": the firs
 var claims: Array = []           # {"army", "pid", "tid"}: claim orders of this round
 var occ_since: Dictionary = {}   # territory -> round its occupation began
 var next_id: int = 1
+var v66: Dictionary = {}         # everything V6.6 adds (context/docs/v66_build.md); {} in other editions
 var playback: Array = []         # what the last resolve did, for the map to act out
 var route_offers: Dictionary = {}    # region -> destinations, filled only in an online client's view
 var ledger_cache: Dictionary = {}    # pid -> ledger, filled only in an online client's view (Dossiers)

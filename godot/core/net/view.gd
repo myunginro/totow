@@ -13,7 +13,7 @@ const PUBLIC := ["world_seed", "seats", "W", "H", "turn", "rounds", "region_name
 ## Sent cut down to what the seat may know (see for_seat). "people" is also named above: it is cut below.
 const FILTERED := ["regions", "players", "voyages", "armies", "fleets", "rel", "stats", "log_lines", "T",
 	"devs", "people", "projects", "sieged_spent", "prebuilt_cold", "wonders", "trade", "treaties", "offers", "payments",
-	"grievances", "claims", "playback", "explored", "route_offers", "ledger_cache"]
+	"grievances", "claims", "playback", "explored", "route_offers", "ledger_cache", "v66"]
 ## Never sent.
 const SECRET := ["secret_seed", "rng", "next_id", "log_who", "stores", "wprog", "settled"]
 ## Never change after setup: sent once, at the start.
@@ -34,7 +34,7 @@ const P_NEVER := ["memory"]
 
 const MASK_UNIT := "Levy"        # what a rival's unit looks like: it can be counted, not told apart
 const STATS := ["countdown_from", "winner", "winners"]
-const STAT_PREFIX := ["honours|", "rebelled|", "burned|", "fled|"]
+const STAT_PREFIX := ["honours|", "rebelled|", "burned|", "fled|", "battle|"]
 const DEALT := "dealt|"           # goods passed in a deal: known to the two
 
 
@@ -241,6 +241,7 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 	if me.hand.has("C:Old Surveyors’ Almanac"):
 		stats["almanac_lead"] = s.wonders.values().any(func(w): return not w["found"])
 	out["stats"] = stats
+	out["v66"] = _v66(s, pid, rules, seen_regions) if rules.has_v66_rules() and not s.v66.is_empty() else {}
 	out["playback"] = _playback(s, pid, fog, out["armies"], fleets)
 	var mem := {}
 	mem[pid] = memory.duplicate()
@@ -248,13 +249,13 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 
 	# worked out by the host, who has what these need
 	var routes := {}
-	if rules.trade != null:
+	if rules.trade != null and not rules.has_v66_rules():
 		for r in s.owned(pid):
 			if me.hand.has("R:" + String(r["name"])) or me.hand.has("C:Freight Charter"):
 				routes[r["name"]] = rules.trade.destinations(me, r)
 	out["route_offers"] = routes
 	var ledgers := {}
-	for q in dossier:
+	for q in ([] if rules.has_v66_rules() else dossier.keys()):
 		ledgers[q] = rules.ledger(s.players[q])
 	out["ledger_cache"] = ledgers
 
@@ -262,11 +263,132 @@ static func for_seat(s: GameState, pid: int, rules: Rules, memory: Dictionary, l
 	for p in s.players:
 		players.append(_player(s, p, pid, dossier))
 	var lines: Array = []
+	var readers: Array = []          # all, or this seat alone: who else got a private line is not said
+	var before: Array = [0]          # how many of the first n lines were sent
 	for i in log_lines.size():
 		var who = log_who[i] if i < log_who.size() else null
 		if who == null or pid in (who["to"] if who is Dictionary else who):
 			lines.append(log_lines[i])
-	return {"state": out, "players": players, "log": lines}
+			readers.append(null if who == null else [pid])
+		before.append(lines.size())
+	if rules.has_v66_rules():
+		_count_log(out["v66"], pid, before)
+	return {"state": out, "players": players, "log": lines, "log_who": readers}
+
+
+## A nation's mark of where the last round's report lies is a count of the host's lines: make it a count of its own.
+static func _count_log(v: Dictionary, pid: int, before: Array) -> void:
+	var nations: Array = v.get("nations", [])
+	if pid < nations.size() and nations[pid].get("marks", {}).has("look_log"):
+		var marks: Dictionary = nations[pid]["marks"]
+		marks["look_log"] = marks["look_log"].map(func(n): return before[mini(int(n), before.size() - 1)])
+
+
+# ------------------------------------------------------------------ V6.6 (design §14)
+## The keys of s.v66 a view holds, each cut below to what the seat may know (context/docs/v66_build.md).
+const V66_KEYS := ["regions", "sites", "links", "nations", "projects", "contracts", "buy", "free", "aims", "occupy",
+	"trust", "kept", "transit", "causes", "agents", "claimed", "depend"]
+## Does pid know region rn from inside: its own, one of its Protectorates', one an Agent works in, or one whose owner
+## shares its map?
+static func _inside(s: GameState, pid: int, rules: Rules, rn: String) -> bool:
+	var r: Dictionary = s.regions.get(rn, {})
+	var owner: int = r.get("owner", -1)
+	if owner == pid or int(s.v66.get("agents", {}).get("%d|%s" % [pid, rn], -1)) >= s.turn:
+		return true
+	if owner < 0:
+		return int(s.v66.get("free", {}).get(r.get("npc", ""), {}).get("prot", -1)) == pid
+	if rules.dip.sees(pid, owner):
+		return true
+	var pol = rules.v66.pol
+	return pol != null and pol.has_method("shares_map") and pol.shares_map(pid, owner)
+
+
+## s.v66 cut to what pid may know. Every key stays, with an empty value, so the screens read a view like the real
+## state. Standing, wars, aims, trust, independents and buy orders are public.
+static func _v66(s: GameState, pid: int, rules: Rules, seen_regions: Dictionary) -> Dictionary:
+	var v: Dictionary = {}
+	for key: String in V66_KEYS:             # anything else is the host's own (the opening's notes, caches)
+		if s.v66.has(key):
+			v[key] = _copy(s.v66[key])
+	var inside := {}
+	for rn: String in s.regions:
+		if _inside(s, pid, rules, rn):
+			inside[rn] = true
+	for rn: String in v.get("regions", {}):
+		if inside.has(rn):
+			continue
+		var r: Dictionary = v["regions"][rn]
+		_blank(r, ["why", "short", "net", "left", "idle", "mods", "fair", "hungry", "mut"])
+		if not seen_regions.has(rn):
+			# remembered ground: the Prize is a named place known since the opening
+			_blank(r, ["stage", "since", "people", "claims", "cut", "built"])
+			if r.has("mood"):
+				r["mood"] = 2
+	for tid: String in v.get("sites", {}):
+		var rn: String = s.T.get(tid, {}).get("h", "")
+		if inside.has(rn):
+			continue
+		var site: Dictionary = v["sites"][tid]
+		_blank(site, ["mods"])
+		if not seen_regions.has(rn):
+			_blank(site, ["builds"])
+			continue
+		for b: Dictionary in site.get("builds", []):
+			_blank(b, ["why", "ran"])
+	for key: String in v.get("links", {}):
+		var l: Dictionary = v["links"][key]
+		if not inside.has(l.get("a", "")) and not inside.has(l.get("b", "")):
+			_blank(l, ["used", "goods", "foreign"])
+	var nations: Array = v.get("nations", [])
+	for q in nations.size():
+		if q == pid:
+			continue
+		var n: Dictionary = nations[q]
+		_blank(n, ["orders", "keep", "field", "stance", "petition", "ignored", "marks", "legacy_private", "loans",
+			"supply", "favoured", "report", "leads", "programs"])
+		# a guarantee is a promise between nations; the rest of a nation's mods is its own business
+		var guard: Variant = n.get("mods", {}).get("guard")
+		n["mods"] = {} if guard == null else {"guard": guard}
+	# a building site shows where one can see; what is being built does not
+	var projects: Array = []
+	for x: Dictionary in v.get("projects", []):
+		var rn: String = x.get("rn", "")
+		if x.get("pid", -1) == pid or inside.has(rn):
+			projects.append(x)
+		elif seen_regions.has(rn):
+			_blank(x, ["card", "what", "arg"])
+			projects.append(x)
+	v["projects"] = projects
+	v["contracts"] = v.get("contracts", []).filter(func(c): return c.get("from", -1) == pid or c.get("to", -1) == pid)
+	for key: String in ["transit", "causes", "depend"]:
+		var d: Dictionary = v.get(key, {})
+		for k: String in d.keys():
+			if not str(pid) in k.split("|").slice(0, 2):
+				d.erase(k)
+	var agents: Dictionary = v.get("agents", {})
+	for k: String in agents.keys():
+		if not k.begins_with("%d|" % pid):
+			agents.erase(k)
+	return v
+
+
+## Empty each of these keys of d, keeping its kind of value.
+static func _blank(d: Dictionary, keys: Array) -> void:
+	for k: String in keys:
+		if d.has(k):
+			match typeof(d[k]):
+				TYPE_STRING:
+					d[k] = ""
+				TYPE_DICTIONARY:
+					d[k] = {}
+				TYPE_ARRAY:
+					d[k] = []
+				TYPE_BOOL:
+					d[k] = false
+				TYPE_FLOAT:
+					d[k] = 0.0
+				_:
+					d[k] = 0
 
 
 static func _mask_ship() -> String:
@@ -391,4 +513,5 @@ static func to_state(view: Dictionary, st: Dictionary, into: GameState = null) -
 		for k in P_PUBLIC + P_OWN:
 			_put(p, k, _copy(src[k] if src.has(k) else blank.get(k)))
 	s.log_lines.assign(view["log"])
+	s.log_who = view.get("log_who", [])
 	return s

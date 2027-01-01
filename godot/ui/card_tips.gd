@@ -50,6 +50,11 @@ static func build(card: FMCard, said := "") -> Control:
 	for n in card.get_meta("notes", []):
 		boxes.append(_box(n[0], "", n[1], FM.INK))
 	var campaign := card.family != ""
+	if card.prices.values().has("?"):
+		boxes.append(_box("Variable price", "works", "Hover over a destination while dragging to see the actual cost.", FM.INK))
+	elif card.prices.values().any(func(value): return "/" in str(value)):
+		var about := "The first amount is for a caravan and the second is for a merchant ship." if card.family != "Rite" else ("The first amount casts the rite and the second overcasts it.")
+		boxes.append(_box("Two prices", "goods" if card.family != "Rite" else "veil", about, FM.INK))
 	var said_already: Array = []
 	for m in card.marks:        # what its corner signs mean
 		var word: String = MARKS.get(m, "")

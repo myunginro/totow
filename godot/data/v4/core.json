@@ -212,7 +212,7 @@
     "act": "muster",
     "most": 1
    },
-   "text": "Raise one unit in a supplied holding. Pay the muster cost shown for the unit and its post.",
+   "text": "Raise one unit at an eligible territory.",
    "news": "The staff has drawn up a new establishment.",
    "basic": true
   },
@@ -229,7 +229,7 @@
    "effect": {
     "act": "expand"
    },
-   "text": "Spend Works to settle one eligible territory beside a holding. Pick the site on the map.",
+   "text": "Settle one eligible territory beside a holding.",
    "news": "A delegation seeks a charter for new farms and settlements.",
    "basic": true
   },
@@ -247,7 +247,7 @@
    "effect": {
     "act": "caravan"
    },
-   "text": "Pay for a Caravan or Merchantman at a Market or Harbour. Choose a destination and inspect the route.",
+   "text": "Open a caravan or merchant sea route to a trading partner.",
    "news": "Carriers are petitioning to serve the neighboring markets.",
    "basic": true
   },
@@ -265,7 +265,7 @@
    "effect": {
     "act": "rail"
    },
-   "text": "Pay for rail in one developed holding. Unsupplied labour can carry over as a construction project. Running lines carry more freight.",
+   "text": "Lay rail across a holding as a project if needed. Supplied rail speeds armies and carries more freight.",
    "news": "Surveyors have submitted the route and earthworks estimate.",
    "basic": true
   },
@@ -288,7 +288,7 @@
     "law": true,
     "route_slot": 1
    },
-   "text": "Pay 2 Gold and 1 Materiel to enact a permanent law. Maintain one additional trade route.",
+   "text": "Maintain one additional trade route permanently.",
    "news": "Merchants ask the assembly to license a second carrier."
   },
   "Army Provisioning Act": {
@@ -310,7 +310,7 @@
     "law": true,
     "grain_off": 1
    },
-   "text": "Pay 2 Gold and 2 Grain to enact a permanent law. Armies need one fewer Grain each Upkeep.",
+   "text": "Armies use one fewer Grain at each Upkeep.",
    "news": "A commission proposes a permanent victualling service."
   },
   "Deep Shaft Contract": {
@@ -330,7 +330,7 @@
      "gold": 1
     }
    },
-   "text": "Pay 2 Works and 1 Gold on a Materiel site. Open a staffed shaft yielding up to 1 more Materiel each Upkeep.",
+   "text": "Build a staffed shaft on Materiel land that yields up to 1 additional Materiel each Upkeep.",
    "news": "A mining guild offers to sink a deeper shaft."
   },
   "Watermill Contract": {
@@ -350,7 +350,7 @@
      "Materiel": 1
     }
    },
-   "text": "Pay 2 Works and 1 Materiel on Grain or Works land. Install a staffed watermill for 1 additional Works each Upkeep.",
+   "text": "Install a staffed watermill on Grain or Works land for 1 additional Works each Upkeep.",
    "news": "Millwrights offer a design that runs on water power."
   },
   "Public Granaries": {
@@ -370,7 +370,7 @@
      "Materiel": 1
     }
    },
-   "text": "Pay 1 Works and 1 Materiel on Grain land. Staff the granary for more Grain and shelter the site from hunger-driven departures.",
+   "text": "Build a granary on Grain land. It adds Grain when staffed and prevents departures due to hunger at that site.",
    "news": "Local councils ask for storage before the next lean year."
   },
   "Survey Expedition": {
@@ -382,7 +382,7 @@
    "works_art": "observatory",
    "tags": ["expand"],
    "effect": {"survey_land": true, "cost": {"works": 1, "Grain": 1}},
-   "text": "Pay 1 Works and 1 Grain. Survey an eligible site to reveal it and bring a lead to a later Dispatch.",
+   "text": "Survey a site and bring a discovery lead to Dispatch.",
    "news": "The ministry is hiring surveyors and drawing up itineraries.",
    "basic": true
   },
@@ -394,7 +394,7 @@
    "rarity": "rare",
    "tags": ["expand"],
    "effect": {"survey_almanac": true, "cost": {"works": 1}},
-   "text": "Spend 1 Works and 1 Veil. Reveal an unknown Wonder. This card retires after use.",
+   "text": "Reveal an unknown Wonder.",
    "news": "A notebook joins the accounts of two expeditions lost a century apart.",
    "basic": true
   },
@@ -415,7 +415,7 @@
      "Materiel": 1
     }
    },
-   "text": "Pay 2 Works and 1 Materiel on Grain land. Build machinery for up to 2 more Grain each Upkeep.",
+   "text": "Mechanise a farm on Grain land for up to 2 additional Grain each Upkeep.",
    "news": "Machinists are offering drills fit for the local soil.",
    "basic": true,
    "plus": {
@@ -426,7 +426,7 @@
       "Materiel": 2
      }
     },
-    "text": "Pay 2 Works and 2 Materiel on Grain land. Build machinery for up to 3 more Grain each Upkeep."
+    "text": "Mechanise a farm on Grain land for up to 3 additional Grain each Upkeep."
    }
   },
   "Deep Boring": {
@@ -446,7 +446,7 @@
      "Materiel": 1
     }
    },
-   "text": "Pay 2 Works and 1 Materiel on Fuel land. Open a shaft for up to 2 more Fuel each Upkeep.",
+   "text": "Open a shaft on Fuel land for up to 2 additional Fuel each Upkeep.",
    "news": "Surveyors send word of seams within reach.",
    "basic": true
   },
@@ -469,7 +469,7 @@
     },
     "program": true
    },
-   "text": "Pay 2 Materiel and 1 Gold. Spare labour funds 6 Works of construction at a capital, workshop site or Materiel site. Retire this card when complete. The staffed plant turns Fuel and Materiel into Works.",
+   "text": "Build a staffed plant that turns Fuel and Materiel into Works. Spare labour funds construction.",
    "news": "Engineers have drawn up plans for a domestic machine works.",
    "basic": true
   },
@@ -489,7 +489,7 @@
      "Materiel": 1
     }
    },
-   "text": "Pay 2 Works and 1 Materiel to house up to 3 more residents in a territory.",
+   "text": "Build housing for 3 additional residents.",
    "news": "Crowded towns petition the ministry for new homes.",
    "basic": false
   },

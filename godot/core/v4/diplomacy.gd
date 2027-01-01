@@ -110,7 +110,7 @@ func attack_cost(pid: int, other: Variant) -> Dictionary:
 
 ## THE one door into war. what: battle, occupy, raze, raid, burn, cut_route. The price is paid once, by whoever
 ## makes the pair Hostile.
-func hostile_act(pid: int, other: Variant, what: String, _tid := "") -> void:
+func hostile_act(pid: int, other: Variant, what: String, tid := "") -> void:
 	if pid < 0 or (other is int and (other == pid or other < 0)):
 		return
 	var p: PlayerState = s.players[pid]
@@ -125,6 +125,7 @@ func hostile_act(pid: int, other: Variant, what: String, _tid := "") -> void:
 	if other is String and rules.king != null:
 		rules.king.attacked(p, other)
 	if not began:
+		_aims66(pid, other, tid)
 		return
 	var war := {"a": pid, "b": other, "from": s.turn, "last": s.turn, "att": pid, "battles": 0,
 		"score": {str(pid): 0}, "why": {str(pid): []}}
@@ -134,6 +135,7 @@ func hostile_act(pid: int, other: Variant, what: String, _tid := "") -> void:
 		s.wars[key] = war
 		rules.event("hostile", pid, {"on": other, "what": what})
 		s.emit("war", {"pid": pid, "text": "%s turns on %s" % [p.civ, Names.kingdom(other)]})
+		_aims66(pid, other, tid)
 		return
 	war["a"] = mini(pid, other)
 	war["b"] = maxi(pid, other)
@@ -162,6 +164,13 @@ func hostile_act(pid: int, other: Variant, what: String, _tid := "") -> void:
 		rules.event("war_with_partner", pid, {"on": other})
 		rules.event("war_with_partner", other, {"on": pid})
 	s.emit("war", {"pid": pid, "text": "%s and %s are now Hostile" % [p.civ, s.players[other].civ]})
+	_aims66(pid, other, tid)
+
+
+## V6.6: every hostile act is told to the war aims (§12).
+func _aims66(pid: int, other: Variant, tid: String) -> void:
+	if rules.v66 != null and rules.v66.war != null:
+		rules.v66.war.on_hostile(pid, other, tid)
 
 
 ## p's word is broken: the treaty goes, `cost` reputation with it, and the victim is owed. Part of hostile_act.
@@ -268,7 +277,8 @@ func transfer(giver: Variant, taker: Variant, tid: String, how: String) -> void:
 	if how == "claim":
 		s.T[tid]["claimed"] = {"by": to.pid, "round": s.turn}
 		for i in 2 if rules.titles != null and rules.titles.has(to.pid, "Tyrant") else 1:
-			rules.iss.add(to, "Disorder", tid)
+			if rules.iss != null:
+				rules.iss.add(to, "Disorder", tid)
 	rules.event("territory_lost", from.pid, {"tid": tid, "how": how})
 	rules.event("territory_gained", to.pid, {"tid": tid, "how": how})
 	if how == "claim":
@@ -769,7 +779,8 @@ func _pay_one(pay: Dictionary) -> void:
 				rules.pay(giver, {k: n})
 			if short > 0 and k == "gold":
 				for i in ceili(short / float(_t()["debt_per"])):
-					rules.iss.add(giver, "Debt Due")
+					if rules.iss != null:
+						rules.iss.add(giver, "Debt Due")
 		if n > 0:
 			rules.gain(taker, k, n)
 

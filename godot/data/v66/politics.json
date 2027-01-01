@@ -1,0 +1,22 @@
+{
+ "goods": ["Grain", "Materiel", "Fuel", "Luxuries", "Machines", "Arms"],
+ "price": {"Grain": 1, "Materiel": 2, "Fuel": 2, "Luxuries": 3, "Machines": 4, "Arms": 4},
+ "price_short": 1,
+ "price_max": 12,
+ "contract": {"min": 1, "max": 4, "rounds_min": 2, "rounds_max": 4, "sell_rounds": 2, "slots": 3, "market": 1, "port": 1},
+ "terms_max": 2,
+ "terms": ["goods", "contract", "transit", "nap", "guarantee", "region", "claim", "peace", "map"],
+ "rounds": {"transit": 3, "nap": 3, "guarantee": 4, "map": 2},
+ "rounds_max": 8,
+ "transit_per_gold": 2,
+ "kept_rounds": 2,
+ "depend_share": 0.5,
+ "draft": {"n": 2, "rounds": 3},
+ "free": {
+  "gold": 8, "gold_max": 8, "gold_back": 2,
+  "want_n": 2, "offer_n": 2,
+  "protect_at": 3, "content_mood": 3, "join_rounds": 2, "join_stage": 2,
+  "characters": ["Hill clans", "River traders", "Free townsfolk", "Old faithful", "Herders", "Boatmen"],
+  "attacked_cause_rounds": 4
+ }
+}

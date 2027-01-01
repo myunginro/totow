@@ -13,7 +13,7 @@ const PAPER := Color(0.945, 0.930, 0.890)
 
 ## The player's "shadows" setting. Set on the main thread only (App.apply_graphics), never while rules run.
 static var shadows := true
-static var grain := true           # the paper's tooth and stains laid over the whole picture
+static var grain := false          # the paper's tooth and stains laid over the whole picture
 const GRAIN := 0.5
 
 

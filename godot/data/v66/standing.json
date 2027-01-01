@@ -1,0 +1,37 @@
+{
+ "rounds": 8,
+ "final_after": 6,
+ "points": {"goal": 20, "cap": 25, "beyond": 10},
+ "measures": {
+  "Industry": {"open": 0, "goal": 6},
+  "Prosperity": {"open": 12, "goal": 20},
+  "Commerce": {"open": 0, "goal": 8},
+  "Dominion": {"open": 9, "goal": 18}
+ },
+ "dominion": {"stage": [0, 1, 2, 3], "prize": 2, "protectorate": 1},
+ "plants": ["power", "machine", "arsenal"],
+ "steady": 2,
+ "legacy_worth": 5,
+ "legacy_max": 4,
+ "legacy_private": 2,
+ "settlement_upkeeps": 2,
+ "great_line": {"regions": 3, "goods": 6},
+ "indispensable": {"nations": 2, "rounds": 2},
+ "truce_rounds": 3,
+ "keeper_veil": 4,
+ "abroad": 3,
+ "open_legacy": ["settlement", "ashes", "line", "indispensable", "province"],
+ "private_legacy": ["lamp", "compact", "truce", "keeper", "door"],
+ "legacy": {
+  "settlement": {"name": "The Settlement", "text": "Win an aim, or broker a peace, and see its terms kept for two Upkeeps."},
+  "ashes": {"name": "From the Ashes", "text": "Bring a region from occupied or Mutinous back to Integrated."},
+  "line": {"name": "The Great Line", "text": "Join three Integrated regions by rail and move 6 goods on it in one round."},
+  "indispensable": {"name": "The Indispensable Nation", "text": "Two nations depend on you for two rounds."},
+  "province": {"name": "A New Province", "text": "Bring one gained region to Integrated."},
+  "lamp": {"name": "The Lamp Relit", "text": "Restore a Wonder."},
+  "compact": {"name": "The Social Compact", "text": "Meet petitions from two estates that hold rival views."},
+  "truce": {"name": "The Long Truce", "text": "Keep a pact for three rounds with someone you fought."},
+  "keeper": {"name": "The Last Keeper", "text": "Hold a sealed Circle when the Veil is 4 or lower."},
+  "door": {"name": "The Open Door", "text": "Gain 3 people from abroad."}
+ }
+}

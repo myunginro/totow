@@ -311,8 +311,29 @@ func light(under: String, chosen: String, under_region := "", chosen_region := "
 
 
 ## What a hex can be marked as while planning. Where two marks meet, the higher one rules the line between them.
-const MARK := {"range": 1, "site": 2, "spot": 3, "more": 4, "maybe": 5, "cover": 6, "lit": 6, "lit_spot": 7, "order": 8}
+const MARK := {"range": 1, "site": 2, "spot": 3, "more": 4, "maybe": 5, "cover": 6, "lit": 6, "lit_spot": 7, "order": 8, "destination": 9, "destination_hover": 10}
 var _mark_tex: ImageTexture
+
+## V6.6: how firmly land is held. Claimed and disputed land is hatched, occupied land striped, integrated land painted full.
+const PATTERN := {"": 0, "claimed": 1, "integrated": 2, "occupied": 3, "disputed": 4}
+var _over_tex: ImageTexture
+
+
+## over: territory -> [a PATTERN, the second colour]. `lens`: the wash is a lens's colour, without patterns.
+func pattern(over: Dictionary, lens: bool) -> void:
+	ground_mat.set_shader_parameter("staged", true)
+	ground_mat.set_shader_parameter("lens", 1.0 if lens else 0.0)
+	var a := PackedInt32Array()
+	a.resize(mh.size.x * mh.size.y)
+	for t in over:
+		_wash(a, _land_px.get(t, PackedInt32Array()), [over[t][1], PATTERN[over[t][0]] / 255.0 + 0.0005])
+	var img := Image.create_from_data(mh.size.x, mh.size.y, false, Image.FORMAT_RGBA8, a.to_byte_array())
+	if _over_tex == null:
+		_over_tex = ImageTexture.create_from_image(img)
+		ground_mat.set_shader_parameter("over_tex", _over_tex)
+	else:
+		_over_tex.update(img)
+
 
 ## marks: grid key -> a kind of MARK. The ground draws them on itself, cut as the land is.
 func mark(marks: Dictionary) -> void:

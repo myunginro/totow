@@ -1,0 +1,51 @@
+{
+ "open_rounds": 2,
+ "ignored_limit": 2,
+ "works_in_reach": 12,
+ "estates": {
+  "Industrialists": {"wants": "Running plants, steady Fuel", "tasks": ["plant", "deposit"], "cards": ["Public Works", "Refit Plant", "Deep Seam", "Salvage"],
+   "likes": {"plant_built": "A new chimney.", "policy:long_hours": "Longer shifts."},
+   "dislikes": {"plant_idle": "A plant stands idle.", "policy:factory_act": "The Act binds our hands."}},
+  "Workers": {"wants": "Food, room, safety", "tasks": ["housing", "growth"], "cards": ["Granary", "Harvest Fair", "Resettlement", "Garden Towns"],
+   "likes": {"fed_and_housed": "Full tables and dry roofs.", "housing": "Room to live.", "policy:factory_act": "A law for the shop floor.", "policy:open_settlement": "The door is open."},
+   "dislikes": {"hunger": "Our people go hungry.", "second_shift": "Another shift, no rest.", "mobilised": "They take us for the line.", "policy:long_hours": "The hours are too long.", "policy:conscription": "Our sons are drafted."}},
+  "Merchants": {"wants": "Kept contracts, open routes", "tasks": ["road", "contract", "treasury"], "cards": ["Freight Company", "Exclusive Contract", "Commodity Exchange", "River Barges"],
+   "likes": {"contract_kept": "Paid and delivered.", "policy:free_trade": "Open markets."},
+   "dislikes": {"contract_broken": "A broken contract.", "policy:tariffs": "Duties on our cargo.", "policy:domestic_first": "Home orders come first."}},
+  "Army": {"wants": "Readiness, honour, victories", "tasks": ["regiment", "claim"], "cards": ["Field Works", "Forced March", "Field Hospital", "Gun Batteries"],
+   "likes": {"battle_won": "A victory.", "mobilised": "The colours are called out.", "policy:conscription": "Full ranks.", "policy:professional": "A real army.", "policy:provisioning": "Full wagons."},
+   "dislikes": {"region_lost": "Ground given up.", "treaty_broken": "Our word was worth more than that."}},
+  "Nobility": {"wants": "Land and rank", "tasks": ["claim", "road", "treasury"], "cards": ["Press a Claim", "Guards", "Land Reform", "Settlement Charter"],
+   "likes": {"region_gained": "New land, new titles.", "policy:local_charters": "Our charters are honoured."},
+   "dislikes": {"region_lost": "Ancestral ground is lost.", "policy:central_control": "The centre takes our rights."}},
+  "Crown": {"wants": "Order and kept treaties", "tasks": ["treasury", "road", "claim"], "cards": ["Amnesty", "Guarantee", "Great Congress", "Cabinet Reshuffle"],
+   "likes": {"treaty_kept": "A treaty honoured.", "peace": "Peace is restored.", "policy:central_control": "One authority."},
+   "dislikes": {"treaty_broken": "A treaty torn up.", "policy:local_charters": "Too many masters."}},
+  "Clergy": {"wants": "Mercy, holy places, a guarded Veil", "tasks": ["growth", "housing"], "cards": ["Amnesty", "Seal the Circle", "Far Expedition", "Harvest Fair"],
+   "likes": {"amnesty": "Mercy shown.", "peace": "The guns fall silent.", "circle_sealed": "The Veil is guarded."},
+   "dislikes": {"rite": "The Veil is torn for gain.", "policy:emergency": "Power without mercy."}},
+  "Academy": {"wants": "Schools, surveys, Wonders", "tasks": ["survey", "deposit", "treasury"], "cards": ["Survey Expedition", "Public Schools", "Prospectors", "Old Almanac"],
+   "likes": {"survey": "New ground charted.", "school": "A school is opened.", "wonder": "An old marvel stands again."},
+   "dislikes": {"policy:emergency": "Argument is forbidden."}}
+ },
+ "tasks": {
+  "plant": {"words": "Add a plant level", "add": 1, "card": "Raise a Plant"},
+  "deposit": {"words": "Improve a deposit", "add": 1, "card": "Improve Works"},
+  "housing": {"words": "Build more Housing", "add": 1, "card": "Housing"},
+  "growth": {"words": "Raise your population by 1", "add": 1},
+  "road": {"words": "Lay a new Road", "add": 1, "card": "Road Gang"},
+  "contract": {"words": "Fill another nation's buy order", "add": 1},
+  "treasury": {"words": "Fill the treasury to %d Gold", "add": 2},
+  "regiment": {"words": "Raise a regiment", "add": 1, "card": "Raise Regiment"},
+  "claim": {"words": "Take another region", "add": 1, "card": "Settlement Charter"},
+  "survey": {"words": "Send out a survey", "add": 1, "card": "Survey Expedition"}
+ },
+ "rivals": [["Industrialists", "Workers"], ["Industrialists", "Clergy"], ["Workers", "Nobility"], ["Merchants", "Nobility"],
+  ["Merchants", "Army"], ["Merchants", "Crown"], ["Army", "Crown"], ["Army", "Clergy"], ["Academy", "Clergy"]],
+ "profiles": {
+  "Kahedriya": ["Workers", "Clergy", "Army"],
+  "Aurebor": ["Nobility", "Industrialists", "Merchants"],
+  "Qolla": ["Industrialists", "Army", "Workers"],
+  "Haus Rang de Fre": ["Merchants", "Crown", "Academy"]
+ }
+}

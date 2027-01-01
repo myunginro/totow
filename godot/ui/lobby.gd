@@ -27,9 +27,10 @@ var last_clock := 60
 
 
 func _ready() -> void:
-	if App.edition == GameEdition.V65:
+	if App.edition != GameEdition.V4:
 		seats = 4
 		rounds = 8
+	world = WorldOptions.world_defaults(App.edition)
 	theme = UIKit.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	UIKit.backdrop(self)
@@ -167,7 +168,7 @@ func _host_page() -> void:
 	v.add_child(taken)
 	v.add_child(_name_row())
 	v.add_child(_port_row())
-	v.add_child(FM.row([_label("Nations"), _spin(4, 8, seats, func(x): seats = x)]))
+	v.add_child(FM.row([_label("Nations"), _spin(4, 4 if App.edition == GameEdition.V66 else 8, seats, func(x): seats = x)]))
 	v.add_child(FM.row([_label("Last round"), _spin(8, 20, rounds, func(x): rounds = x)]))
 	v.add_child(FM.row([_label("Computers"), UIKit.option(["Easy", "Normal", "Hard"], DIFFS.find(difficulty), func(i): difficulty = DIFFS[i])]))
 	v.add_child(FM.row([_label("Round timer"), _pick(TIMERS, timer, func(x): timer = x)]))
@@ -179,7 +180,7 @@ func _host_page() -> void:
 	var wide := get_viewport_rect().size.x >= 1500
 	var lw := 160.0 if wide else 124.0
 	var sw := 120.0 if wide else 90.0
-	WorldOptions.world(_column(cols), world, lw, sw)
+	WorldOptions.world(_column(cols), world, lw, sw, App.edition)
 	WorldOptions.ground(_column(cols), world, rules_opts, lw, sw, App.edition)
 	_foot([_button("Back", func(): _go("choose")), _button("Open the table", _host, "btn_red", 19)])
 

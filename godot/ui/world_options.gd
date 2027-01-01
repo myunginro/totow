@@ -3,10 +3,11 @@
 extends RefCounted
 
 const SIZES := ["small", "standard", "large", "huge"]
+const COMPACT := 0.5          # V6.6's map scale (§16)
 
 
-static func world_defaults() -> Dictionary:
-	return {"size": "standard", "land_frac": 0.58, "far_frac": 0.45, "islands": 3, "minors": 2.2, "great_powers": -1, "ocean_gap": 3,
+static func world_defaults(edition := "") -> Dictionary:
+	return {"size": COMPACT if edition == GameEdition.V66 else "standard", "land_frac": 0.58, "far_frac": 0.45, "islands": 3, "minors": 2.2, "great_powers": -1, "ocean_gap": 3,
 		"coast_rough": 1.0, "bays": 6, "peninsulas": 3}
 
 
@@ -15,10 +16,18 @@ static func rules_defaults() -> Dictionary:
 
 
 ## "The world" heading and its controls, added to v.
-static func world(v: Control, w: Dictionary, label_w: float, slider_w: float) -> void:
+static func world(v: Control, w: Dictionary, label_w: float, slider_w: float, edition := "") -> void:
 	v.add_child(FM.heading("The world", 20))
-	v.add_child(UIKit.row([name_label("Map size", label_w), UIKit.option(["Small", "Standard", "Large", "Huge"], SIZES.find(w["size"]),
-		func(i): w["size"] = SIZES[i])]))
+	var labels: Array = ["Small", "Standard", "Large", "Huge"]
+	var values: Array = SIZES.duplicate()
+	if edition == GameEdition.V66:
+		labels.push_front("Compact")
+		values.push_front(COMPACT)
+	var at := 0
+	for i in values.size():
+		if typeof(values[i]) == typeof(w["size"]) and values[i] == w["size"]:
+			at = i
+	v.add_child(UIKit.row([name_label("Map size", label_w), UIKit.option(labels, at, func(i): w["size"] = values[i])]))
 	v.add_child(slider_row("Home land share", 0.42, 0.72, 0.02, w, "land_frac", label_w, slider_w))
 	v.add_child(slider_row("Far shores", 0.0, 0.7, 0.05, w, "far_frac", label_w, slider_w))
 	v.add_child(slider_row("Ocean gap", 2, 6, 1, w, "ocean_gap", label_w, slider_w))

@@ -348,7 +348,9 @@ func offer_general(a: Dictionary, vet: bool) -> void:
 	var pool: Array = Content.table("GENERALS4").keys()
 	pool.erase(a["general"]["spec"])
 	var offer: Array = []
-	while offer.size() < 3:
+	# V6.6 General Staff: five to choose from
+	var shown := 5 if rules.has_v66_rules() and s.v66["nations"][a["owner"]]["mods"].has("staff") else 3
+	while offer.size() < shown:
 		offer.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
 	var p: PlayerState = s.players[a["owner"]]
 	var pick: String = offer[0]
@@ -900,18 +902,20 @@ func walls_left(tid: String) -> int:
 ## pid's army has won tid: an old kingdom's land is taken at once, a nation's is occupied.
 func conquer(pid: int, tid: String) -> void:
 	var h: Variant = rules.ter.holder(tid)
-	if h is String:
+	# V6.6 keeps a region whole: an independent's land is occupied like a nation's, and its title settled later
+	if h is String and rules.v66 == null:
 		rules.tm.take_territory(s.players[pid], tid, "conquest")
 		rules.event("territory_gained", pid, {"tid": tid, "how": "conquest"})
 		s.emit("war", {"pid": pid, "text": "%s takes %s from %s" % [s.players[pid].civ, Names.territory(s, tid), Names.kingdom(h)]})
 		if rules.get("king") != null and rules.king.is_city(h) and rules.get("iss") != null:        # townsfolk don't take to it
 			rules.iss.add(s.players[pid], "Disorder", tid)
-	elif h is int and h != pid and s.occ.get(tid, -1) != pid:
+	elif h != null and not (h is int and h == pid) and s.occ.get(tid, -1) != pid:
 		s.occ[tid] = pid
 		s.occ_since[tid] = s.turn
-		rules.event("occupied", h, {"tid": tid, "goods": s.land_out.get(tid, {}).keys(), "by": pid})
+		if h is int:
+			rules.event("occupied", h, {"tid": tid, "goods": s.land_out.get(tid, {}).keys(), "by": pid})
 		var iss: Variant = rules.get("iss")
-		if iss != null:
+		if iss != null and h is int:
 			iss.add(s.players[h], "Disorder", tid)
 		s.playback.append({"t": "occupy", "tid": tid, "by": pid})
 		s.emit("war", {"pid": pid, "text": "%s occupies %s" % [s.players[pid].civ, Names.territory(s, tid)]})

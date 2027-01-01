@@ -29,6 +29,7 @@ var seat := ""                   # whose hand this is; set before set_cards
 var deck: Control                # where cards come from
 var pile: Control                # where they go
 var covered := Callable()        # true while the screen is hidden: nothing is dealt meanwhile
+var peek := PEEK                 # card units a resting card shows; V6.6 writes its cards from the top and shows less
 var play_into := Vector2.INF     # where the card being played was dropped, in viewport coordinates
 var returning := {}              # card id -> where on the screen it comes back from (an online play turned down)
 var hovered: FMCard = null
@@ -64,7 +65,7 @@ func hovered_card() -> FMCard:
 
 ## How far the resting hand stands above the bottom edge.
 func peek_height() -> float:
-	return PEEK * (cards[0].scale_k if not cards.is_empty() else 0.5)
+	return peek * (cards[0].scale_k if not cards.is_empty() else 0.5)
 
 
 ## Still moving: read by tests.

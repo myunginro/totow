@@ -5,7 +5,7 @@ extends RefCounted
 const STATE_PROPS := ["world_seed", "secret_seed", "seats", "W", "H", "turn", "rounds", "region_names", "voyages", "armies", "fleets", "wars",
 	"rel", "minors", "minor_info", "epoch", "stats", "firsts", "over", "regions", "T", "TTYPE", "gsize", "settled",
 	"veil", "road", "rail", "road_links", "rail_links", "TT", "stores", "explored",
-	"devs", "people", "projects", "sieged_spent", "prebuilt", "prebuilt_cold", "occ", "restless", "wonders", "trade", "treaties", "offers", "payments", "grievances", "claims", "occ_since", "next_id", "playback", "route_offers", "ledger_cache"]
+	"devs", "people", "projects", "sieged_spent", "prebuilt", "prebuilt_cold", "occ", "restless", "wonders", "trade", "treaties", "offers", "payments", "grievances", "claims", "occ_since", "next_id", "playback", "route_offers", "ledger_cache", "v66"]
 # never changes after setup: shared, not copied
 const STATIC_PROPS := ["mhex", "orig_size", "elev", "blocked", "passes", "rivers", "river_banks", "river_list", "lakes", "lake_banks", "land_out", "cities"]
 
@@ -46,4 +46,5 @@ static func clone_rules(rules: Rules) -> Rules:
 	var r := Rules.new(clone_state(rules.s))
 	r.cpu_decider = rules.cpu_decider
 	r.q = rules.q.duplicate(true)
+	r.use_edition()
 	return r

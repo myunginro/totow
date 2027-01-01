@@ -160,6 +160,8 @@ func power(pid: int, name: String) -> int:
 
 
 func _powers(tid: String) -> Dictionary:
+	if rules.has_v66_rules():       # V6.6 has its own effects: data/v66/wonders.json
+		return {}
 	var w: Dictionary = s.wonders[tid]
 	return Content.table("WONDERS4")[w["name"]]["restored" if w["restored"] else "held"]
 

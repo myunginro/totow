@@ -1,0 +1,14 @@
+{"note": "§14: what a held and a restored Wonder gives its region. key: a good, works, gold, cap (links) or mood (a floor)",
+ "wonders": {
+  "The Ancient Wall": {"key": "Materiel", "held": 1, "restored": 2, "held_text": "Cut stone from the Wall: +1 Ore each round in this region.", "restored_text": "Cut stone from the Wall: +2 Ore each round in this region."},
+  "The Geometric Sealed Door": {"key": "Machines", "held": 1, "restored": 2, "held_text": "Old engines behind the Door: +1 Machines each round here.", "restored_text": "Old engines behind the Door: +2 Machines each round here."},
+  "The Hole into the Dark": {"key": "Fuel", "held": 1, "restored": 2, "held_text": "Black seep from the Hole: +1 Fuel each round in this region.", "restored_text": "Black seep from the Hole: +2 Fuel each round in this region."},
+  "The Drowned Observatory": {"key": "works", "held": 1, "restored": 2, "held_text": "Its tables guide the builders: +1 Works each round here.", "restored_text": "Its tables guide the builders: +2 Works each round here."},
+  "The Imperial Mint": {"key": "gold", "held": 1, "restored": 2, "held_text": "The Mint still strikes coin: +1 Gold each round.", "restored_text": "The Mint still strikes coin: +2 Gold each round."},
+  "The Bridge of Olt": {"key": "cap", "held": 1, "restored": 2, "held_text": "Every link into this region carries 1 more.", "restored_text": "Every link into this region carries 2 more."},
+  "The Kaleidoscopic Refractions": {"key": "Luxuries", "held": 1, "restored": 2, "held_text": "Glass that sells itself: +1 Luxuries each round here.", "restored_text": "Glass that sells itself: +2 Luxuries each round here."},
+  "The Forgotten City": {"key": "mood", "held": 1, "restored": 2, "held_text": "Shelter for all: this region's mood never drifts below Sullen.", "restored_text": "Shelter for all: this region's mood never drifts below Steady."},
+  "The Veil Gate": {"key": "Arms", "held": 1, "restored": 2, "held_text": "Strange steel comes through: +1 Arms each round here.", "restored_text": "Strange steel comes through: +2 Arms each round here."},
+  "The Granaries of Aio": {"key": "Grain", "held": 1, "restored": 2, "held_text": "The bins never quite empty: +1 Grain each round here.", "restored_text": "The bins never quite empty: +2 Grain each round here."}
+ }
+}

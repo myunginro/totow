@@ -19,8 +19,13 @@ static func apply(m: Match, pid: int, cmd: Dictionary) -> bool:
 	if kind == "end_turn":
 		m.next_turn()
 		return true
+	# only V6.6 has peoples that are dealt with by name
+	if kind == "offer" and not m.rules.has_v66_rules() and not args.get("offer", {}).get("to") is int:
+		return false
 	if ANYTIME.has(kind):
 		return m.act_now(pid, kind, args)
+	if kind == "undo":
+		return m.undo(pid, int(args.get("index", -1)))
 	return m.rules.order(m.state.players[pid], kind, args)
 
 
@@ -28,12 +33,16 @@ static func apply(m: Match, pid: int, cmd: Dictionary) -> bool:
 ## What each order's args may hold, for orders that come from outside: "S" string, "I" int, "B" bool, "C" a hex,
 ## [shape] a list, {key: shape} a dictionary; a key ending in "!" must be there; "S|I" either.
 const _PEACE := {"p!": "S", "tid": "S", "against": "I", "good": "S"}
-const _TERM := {"t!": "S", "good": "S", "n": "I", "rounds": "I", "tid": "S", "region": "S", "id": "I", "peace": [_PEACE]}
-const _OFFER := {"from": "I", "to!": "I", "give": [_TERM], "get": [_TERM], "threat": "S"}
+const _TERM := {"t!": "S", "good": "S", "n": "I", "rounds": "I", "tid": "S", "region": "S", "id": "I", "peace": [_PEACE],
+	"price": "I", "rn": "S"}
+const _OFFER := {"from": "I", "to!": "S|I", "give": [_TERM], "get": [_TERM], "threat": "S"}
 const _ARG := {"units": ["S"], "tid": "S", "tids": ["S"], "target": "S|I", "heading": "S", "id": "S", "region": "S", "unit": "S",
 	"issue": "S", "op": "S", "what": "S", "good": "S", "action": "S", "pid": "I", "army": "I", "over": "B", "call": "B",
 	"dest": {"to!": "S", "sea!": "B"}}
 const _THEN := {"action": "S", "arg": _ARG}
+## what a V6.6 card or Basic Order is aimed at
+const _AT := {"tid": "S", "rn": "S", "link": "S", "army": "I", "pid": "I", "good": "S", "unit": "S", "what": "S",
+	"tids": ["S"], "rns": ["S"], "links": ["S"], "cards": ["S"], "name": "S"}
 const SHAPES := {
 	"play": {"card!": "S", "action!": "S", "arg": "ARG"},
 	"march": {"army!": "I", "hex!": "C", "cover": ["C"], "storm": "B"},
@@ -48,6 +57,13 @@ const SHAPES := {
 	"court": {"tid!": "S"}, "restore": {"tid!": "S"},
 	"choice": {"index!": "I", "picks": ["S"]},
 	"offer": {"offer!": _OFFER}, "answer": {"id!": "I", "yes!": "B"},
+	# V6.6 (context/docs/v66_build.md); march, hold, entrench, rename, sail, mission, embark, exchange and choice above
+	"card": {"card!": "S", "at": _AT}, "basic": {"card!": "S", "what!": "S", "at": _AT},
+	"keep": {"card!": "S"}, "field": {"field!": "S"}, "undo": {"index!": "I"},
+	"favour": {"rn!": "S"}, "supply": {"order!": ["S"]}, "project_first": {"id!": "S|I"},
+	"reserve": {"army!": "I", "on!": "B"}, "aim": {"on!": "I", "aim!": "S", "at": "S"}, "occupy": {"rn!": "S", "how!": "S"},
+	"drop_claim": {"rn!": "S"}, "buy": {"good!": "S", "n!": "I", "price": "I"}, "sell": {"to!": "I"},
+	"end_contract": {"id!": "S|I", "now": "B"}, "petition": {"yes!": "B"},
 }
 
 

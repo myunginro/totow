@@ -18,6 +18,7 @@ static func load_all(path: String = "res://data/content.json") -> void:
 			var extra = JSON.parse_string(FileAccess.get_file_as_string("res://data/v4/" + n))
 			assert(extra is Dictionary, "bad JSON in data/v4/" + n)
 			_data.merge(extra, true)
+	Data66.load_all()
 
 static func table(name: String) -> Variant:
 	load_all()

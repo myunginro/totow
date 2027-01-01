@@ -21,9 +21,10 @@ const DIFFS := ["easy", "normal", "hard"]
 
 
 func _ready() -> void:
-	if App.edition == GameEdition.V65:
+	if App.edition != GameEdition.V4:
 		seats = 4
 		rounds = 8
+	world = WorldOptions.world_defaults(App.edition)
 	theme = UIKit.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	UIKit.backdrop(self)
@@ -36,7 +37,8 @@ func _ready() -> void:
 	page.offset_bottom = -12
 	page.add_theme_constant_override("separation", 6)
 	add_child(page)
-	var volume := "Twilight of the Old World · V6.5" if App.edition == GameEdition.V65 else "Twilight of the Old World — Vol. I: The Muster"
+	var volume: String = {GameEdition.V65: "Twilight of the Old World · V6.5", GameEdition.V66: "Twilight of the Old World · V6.6"}.get(App.edition,
+		"Twilight of the Old World — Vol. I: The Muster")
 	page.add_child(FM.plate_head(volume, "New game"))
 	var root := HBoxContainer.new()
 	root.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -56,10 +58,10 @@ func _ready() -> void:
 	cols.add_theme_constant_override("separation", 14)
 	lsc.add_child(cols)
 	var v := _column(cols)
-	v.add_child(FM.heading("Campaign" if App.edition == GameEdition.V65 else "The war", 20))
+	v.add_child(FM.heading("The war" if App.edition == GameEdition.V4 else "Campaign", 20))
 	var seats_spin := SpinBox.new()
 	seats_spin.min_value = 4
-	seats_spin.max_value = 8
+	seats_spin.max_value = 4 if App.edition == GameEdition.V66 else 8        # V6.6 has four test nations
 	seats_spin.value = seats
 	seats_spin.value_changed.connect(func(x):
 		seats = int(x)
@@ -80,7 +82,7 @@ func _ready() -> void:
 	v.add_child(UIKit.row([_name("Map seed"), seed_edit, UIKit.button("Random", func():
 		seed_edit.text = str(randi() % 100000)
 		_preview())]))
-	WorldOptions.world(v, world, label_w, slider_w)
+	WorldOptions.world(v, world, label_w, slider_w, App.edition)
 	v = _column(cols)
 	WorldOptions.ground(v, world, rules_opts, label_w, slider_w, App.edition)
 	root.add_child(FM.pillar())
@@ -139,13 +141,14 @@ func _rebuild_seats() -> void:
 	for c in seat_rows.get_children():
 		c.queue_free()
 	seat_rows.add_child(FM.heading("The seats", 20))
-	var nations: Array = Content.table("NATIONS").keys()
-	nations.sort()
+	var nations: Array = _nations()
+	var v66: bool = App.edition == GameEdition.V66
 	while seat_cfg.size() < seats:
-		seat_cfg.append({"kind": "human" if seat_cfg.is_empty() else "cpu", "difficulty": App.settings["difficulty"], "civ": "", "focus": ""})
+		# V6.6 has no computer players yet, so people hold every seat unless one is left idle
+		seat_cfg.append({"kind": "human" if seat_cfg.is_empty() or v66 else "cpu", "difficulty": App.settings["difficulty"], "civ": "", "focus": ""})
 	for i in seats:
 		var c: Dictionary = seat_cfg[i]
-		var kind := UIKit.option(["Human", "CPU"], 0 if c["kind"] == "human" else 1, func(k): c["kind"] = "human" if k == 0 else "cpu")
+		var kind := UIKit.option(["Human", "Idle" if v66 else "CPU"], 0 if c["kind"] == "human" else 1, func(k): c["kind"] = "human" if k == 0 else "cpu")
 		var diff := UIKit.option(["Easy", "Normal", "Hard"], DIFFS.find(c["difficulty"]), func(k): c["difficulty"] = DIFFS[k])
 		var civ := UIKit.option(["Random nation"] + nations, 0 if c["civ"] == "" else nations.find(c["civ"]) + 1, func(k): c["civ"] = "" if k == 0 else nations[k - 1])
 		var foci := ["build", "explore", "trade", "war"]
@@ -155,14 +158,27 @@ func _rebuild_seats() -> void:
 		sw.custom_minimum_size = Vector2(22, 22)
 		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		kind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if v66:          # neither plays any part without a computer player
+			diff.free()
+			focus.free()
+			seat_rows.add_child(UIKit.row([sw, UIKit.label("Seat %d" % (i + 1)), kind, civ]))
+			continue
 		seat_rows.add_child(UIKit.row([sw, UIKit.label("Seat %d" % (i + 1)), kind, diff, focus]))
+
+
+## The nations a seat can be given: V6.6 has its four test nations.
+func _nations() -> Array:
+	var out: Array = Data66.table("nations").get("order", []).duplicate() if App.edition == GameEdition.V66 else []
+	if out.is_empty():
+		out = Content.table("NATIONS").keys()
+	out.sort()
+	return out
 
 
 func _make_setup() -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(seed_edit.text)
-	var nations: Array = Content.table("NATIONS").keys()
-	nations.sort()
+	var nations: Array = _nations()
 	var taken: Array = seat_cfg.slice(0, seats).map(func(c): return c["civ"]).filter(func(x): return x != "")
 	var pool: Array = nations.filter(func(x): return not taken.has(x))
 	var civs: Array = []
@@ -210,6 +226,9 @@ func _start() -> void:
 	for i in seats:
 		if s["seat_kinds"][i]["kind"] == "human":
 			humans.append(i)
+	if App.edition == GameEdition.V66:       # no deal: the four nations are already set
+		App.new_game(s, humans)
+		return
 	# deal the nations: each seat sees three (two at 7-8 seats) and picks one on the choosing screen
 	s["offers"] = Match.deal(seats, int(seed_edit.text))
 	s["civs"] = []

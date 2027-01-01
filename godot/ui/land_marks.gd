@@ -50,10 +50,40 @@ static func operations(rules, pid: int, tid: String, seen: bool) -> Array[String
 			if report["reason"] != "":
 				line += " · " + report["reason"]
 			result.append(line)
-	var survey: Dictionary = p.surveys.get(tid, {})
-	if not survey.is_empty():
-		result.append("Surveyed in round %d" % int(survey["round"]))
+	if p.surveys.has(tid):
+		var survey: Dictionary = p.surveys[tid]
+		result.append("Surveyed in round %d" % int(survey["round"]) if survey.has("round") else "Survey expedition ordered")
 	return result
+
+
+## [icon, count, ink]. Public installations are visible, receipts and unbuilt projects belong to their owner.
+static func site_marks(rules, pid: int, tid: String) -> Array:
+	var s: GameState = rules.s
+	var marks: Array = []
+	var mine: bool = rules.owner_of(tid) == pid
+	if mine:
+		var p: PlayerState = s.players[pid]
+		var reports := p.industry.filter(func(report): return report["tid"] == tid)
+		if not reports.is_empty():
+			var works := 0
+			for report in reports:
+				works += int(report["works"])
+			marks.append(["develop", str(works), FM.RED if works == 0 else Color("#215a52")])
+		var projects := s.projects.filter(func(job): return job["pid"] == pid and job["tid"] == tid)
+		if not projects.is_empty():
+			var left := 0
+			for job in projects:
+				left += int(job["left"])
+			marks.append(["building", str(left), Color("#9a5625")])
+	if not marks.any(func(mark): return mark[0] == "develop") and rules.dev.built(tid).any(
+			func(asset): return not rules.dev.data(asset["id"]).get("recipe", {}).is_empty()):
+		marks.append(["develop", "", Color("#215a52")])
+	if s.TTYPE.get(tid, "") in ["Market", "Harbour"]:
+		var count := s.trade.filter(func(route): return route["owner"] == pid and route["from"] == tid and route["state"] != "captured").size()
+		marks.append(["route" if s.TTYPE[tid] == "Market" else "ship", str(count) if count > 0 else "", Color("#305577")])
+	if is_city(s, tid) or s.TTYPE.get(tid, "") == "Capital":
+		marks.append(["people", str(rules.ppl.count(tid)), FM.INK])
+	return marks
 
 
 ## The icon of the good the land gives most of.

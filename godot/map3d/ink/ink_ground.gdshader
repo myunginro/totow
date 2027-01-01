@@ -8,6 +8,9 @@ render_mode cull_back, specular_disabled, ambient_light_disabled, fog_disabled;
 #include "res://map3d/ink/ink_cells.gdshaderinc"
 
 uniform float sea_y = -0.02;
+uniform bool campaign_map = false;
+uniform bool staged = false;             // V6.6: the wash says how firmly land is held, or what the lens in use says
+uniform float lens = 0.0;                // 1: a lens colours the regions, flat and even
 uniform float plan : hint_range(0.0, 1.0) = 0.0;       // 1: a political map: paper, hatched mountains, flat washes, bold borders
 uniform float hex_lines : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 bounds = vec4(-1000.0, -1000.0, 1000.0, 1000.0);   // xz min, xz max: the drawing fades to paper there
@@ -62,6 +65,15 @@ float pen(float d, float w, float px) {       // d, px in world units; w in pen 
 
 // World size of a pen pixel across a line, from how its distance changes on the screen: keeps lines on slopes and
 // far, flattened ground as wide as the rest.
+// Slanting strokes as wide at any distance: 1 on a stroke. dir: across them; every: pixels from one to the next.
+float stripes(vec2 p, vec2 dir, float every, float share, float px, float shake) {
+	float gap = exp2(ceil(log2(px * every / 0.01))) * 0.01;
+	float u = dot(p, dir) / gap + shake;
+	float off = abs(fract(u) - 0.5) * 2.0;
+	float aa = 2.0 * px / dpr / gap * 1.2;
+	return 1.0 - smoothstep(share - aa, share + aa, off);
+}
+
 float across_px(float d, float px) {
 	return clamp(length(vec2(dFdx(d), dFdy(d))) * dpr, px * 0.25, px * 4.0);
 }
@@ -359,18 +371,40 @@ void fragment() {
 		}
 		realm_e = other.z > 0.0 ? abs(own.z - other.z) / max(length((own.xy - other.xy) * bend), 1e-2) / px : 40.0;
 	}
+	int pattern = 0;
+	vec4 second = vec4(0.0);
+	if (staged && !sea) {
+		second = cell_over(cell_near(home, mine));
+		pattern = int(second.a * 255.0 + 0.5);
+	}
 	if (tint.a > 0.0) {
 		// owner's wash: strong in a band along the border, a glaze inside
 		vec3 g = tint.rgb * (0.62 + 0.55 * dot(c, vec3(0.30, 0.55, 0.15)));
 		float band = 1.0 - smoothstep(0.018, 0.050, to_edge + wob * 0.02);
-		float inner = INNER * 0.27 + INNER * 0.25 * smoothstep(0.004, 0.012, px);      // read from afar by colour, from close by the band
+		float inner = INNER * 0.27 + INNER * 0.25 * smoothstep(0.004, 0.012, px);
+		if (staged) inner = mix(pattern == 1 ? 0.07 : (pattern == 2 ? 0.44 : 0.27), 0.62, lens);
+      // read from afar by colour, from close by the band
 		c = mix(c, g, clamp(tint.a * mix(inner * (1.0 - max(snow * 0.75, rocky * 0.45)), 0.92, band) * (1.0 + wob * 0.5), 0.0, 0.95));
 		k *= 1.0 - 0.35 * band * tint.a;
 		if (plan > 0.0) {      // one even wash that pools along the frontier
 			vec3 soft = mix(tint.rgb, vec3(dot(tint.rgb, vec3(0.30, 0.55, 0.15))), 0.36);
 			float pool = 1.0 - smoothstep(2.0, 9.0, realm_e + wob * 6.0);
 			float full = clamp(tint.a * 1.25, 0.0, 1.0) * (0.58 + 0.22 * pool) * (1.0 + (gn(p * 0.35) - 0.5) * 0.55);
+			if (staged) full *= mix(pattern == 1 ? 0.30 : (pattern == 2 ? 1.18 : 0.86), 1.0, lens);
 			c = mix(c, base * mix(vec3(1.0), soft * 1.12, clamp(full, 0.0, 0.92)), plan);
+		}
+	}
+	if (pattern > 0 && lens < 0.5) {
+		vec2 slant = vec2(0.8, 0.6), back = vec2(0.8, -0.6);
+		float shake = wob * 0.10, bare = 1.0 - max(snow * 0.6, rocky * 0.35);
+		if (pattern == 1) {            // claimed: open hatching in the claimant's colour
+			c = mix(c, tint.rgb * 0.80, stripes(p, slant, 11.0, 0.13, px, shake) * 0.60 * bare);
+		} else if (pattern == 3) {     // occupied: the occupier's stripes over the owner's wash
+			c = mix(c, second.rgb * (0.70 + 0.35 * dot(c, vec3(0.33))), stripes(p, slant, 15.0, 0.42, px, shake) * 0.80);
+		} else if (pattern == 4) {     // disputed: both colours woven
+			float a = stripes(p, slant, 15.0, 0.34, px, shake), b = stripes(p, back, 15.0, 0.34, px, shake);
+			c = mix(c, tint.rgb * 0.92, a * 0.72);
+			c = mix(c, second.rgb * 0.92, b * mix(0.72, 0.30, a));
 		}
 	}
 	if (!sea) {
@@ -388,8 +422,15 @@ void fragment() {
 		float clear_ = max(pen(to_edge, BORDER + 5.0, epx) * dry_e, pen(to_terr, TERRITORY + 3.0, tpx) * 0.75 * dry_t) * there * (1.0 - plan);
 		k *= 1.0 - clear_ * 0.85;
 		c = mix(c, mix(c, vec3(1.0), 0.45), clear_);
-		k = max(k, mix(1.0, 0.35, plan) * pen(to_terr, TERRITORY, tpx) * there * dash * dry_t);
-		k = max(k, pen(to_edge, mix(BORDER, DETAIL, plan), epx) * mix(1.15, 0.42, plan) * there * dry_e);
+		if (campaign_map) {
+			float parcel = pen(to_terr, max(TERRITORY, 1.6), tpx) * there * dry_t;
+			float holding = pen(to_edge, mix(BORDER + 0.8, 1.8, plan), epx) * there * dry_e;
+			c = mix(c, vec3(0.31, 0.24, 0.17), parcel * mix(0.37, 0.23, plan));
+			k = max(k, holding * mix(0.95, 0.63, plan));
+		} else {
+			k = max(k, mix(1.0, 0.35, plan) * pen(to_terr, TERRITORY, tpx) * there * dash * dry_t);
+			k = max(k, pen(to_edge, mix(BORDER, DETAIL, plan), epx) * mix(1.15, 0.42, plan) * there * dry_e);
+		}
 		if (river > 0.0) {
 			c = mix(c, mix(vec3(0.62, 0.74, 0.79), vec3(0.50, 0.63, 0.71), smoothstep(0.4, 0.6, gn(p * 0.5))), river);
 			k *= 1.0 - river;
@@ -454,22 +495,32 @@ void fragment() {
 				if (d < side) { side = d; beyond = mk; }
 			}
 		}
-		if (s2.z > 0.0 && to_edge / epx < side) { side = to_edge / epx; beyond = mark_e; }
+		bool parcel_edge = false;
+		if (s2.z > 0.0 && to_edge / epx < side) { side = to_edge / epx; beyond = mark_e; parcel_edge = true; }
 		if (t2.z > 0.0) {
 			vec2 tn = normalize((t1.xy - t2.xy) * bend + 1e-6);
 			float one = clamp(length(vec2(dot(tn, dFdx(p)), dot(tn, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
-			if (to_terr / one < side) { side = to_terr / one; beyond = mark_t; }
+			if (to_terr / one < side) { side = to_terr / one; beyond = mark_t; parcel_edge = true; }
 		}
-		if (shore < side) { side = shore; beyond = 0; }
+		if (shore < side) { side = shore; beyond = 0; parcel_edge = true; }
 		if (own_mark > 0) {
 			bool red = own_mark >= 5;
 			float full = own_mark == 1 || own_mark == 2 ? 0.17 : own_mark == 3 ? 0.40 : own_mark == 4 ? 0.10 : own_mark == 5 ? 0.18 : own_mark == 7 ? 0.45 : 0.34;
 			float pool = 1.0 - smoothstep(0.0, 16.0, side + wob * 8.0);      // the wash gathers at the edge
-			if (own_mark == 8) lay(marks, mark_own, 0.16 * (0.80 + 0.70 * pool));
+			if (own_mark >= 9) {
+				vec3 target = own_mark == 10 ? vec3(0.83, 0.55, 0.19) : vec3(0.21, 0.62, 0.54);
+				lay(marks, target, (own_mark == 10 ? 0.43 : 0.20) * (0.85 + 0.60 * pool));
+			} else if (own_mark == 8) lay(marks, mark_own, 0.16 * (0.80 + 0.70 * pool));
 			else lay(marks, red ? vec3(0.74, 0.25, 0.18) : vec3(0.40, 0.55, 0.76), full * (0.80 + 0.70 * pool) * (1.0 + wob * 0.5));
 		}
 		int kind = max(own_mark % 8, beyond % 8);
-		if (kind > 0) rule(marks, side, kind >= 6 ? 3.6 : (kind == 3 ? 2.8 : 2.1), kind >= 5 ? MARK_RED : MARK_BLUE, kind == 5 ? 0.75 : 1.0);
+		int target_edge = max(own_mark, beyond);
+		if (target_edge >= 9) {
+			if (parcel_edge || beyond != own_mark) {
+				vec3 target_ink = target_edge == 10 ? vec3(0.56, 0.32, 0.09) : vec3(0.13, 0.42, 0.36);
+				rule(marks, side, target_edge == 10 ? 4.0 : 2.6, target_ink, 1.0);
+			}
+		} else if (kind > 0) rule(marks, side, kind >= 6 ? 3.6 : (kind == 3 ? 2.8 : 2.1), kind >= 5 ? MARK_RED : MARK_BLUE, kind == 5 ? 0.75 : 1.0);
 		else if (max(own_mark, beyond) == 8) rule(marks, side, 1.7, mark_own, 0.9);
 		else if (hex_grid > 0.0) lay(marks, MARK_BLUE * 0.7, (1.0 - smoothstep(0.3, 1.1, side)) * 0.55 * hex_grid * drawn);
 	}

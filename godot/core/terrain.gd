@@ -670,6 +670,9 @@ func ground_cost(a: Dictionary, i: int, j: int) -> float:
 		c += float(w["climb"])
 	if t != u and s.rivers.has(ekey(t, u)) and not rail_step(i, j) and not _olt(t) and not _olt(u):
 		c += float(w["river"])
+	# V6.6 Rite of Passage: all ground is as easy as open land
+	if rules.has_v66_rules() and a.get("passage", 0):
+		return 1.0
 	return c
 
 
@@ -683,6 +686,8 @@ func hex_step(a: Dictionary, i: int, j: int) -> float:
 	var pid: int = a["owner"]
 	if _enemy_wonder(pid, u, "The Ancient Wall"):
 		return c                                  # no marching in column there
+	if rules.has_v66_rules() and a.get("passage", 0):
+		return c * float(w["rail"])
 	if rail_step(i, j) and _is_holder(t, pid) and _is_holder(u, pid):
 		return c * float(w["road" if s.players[pid].rail_cold else "rail"])
 	if road_step(i, j) or _olt(u):

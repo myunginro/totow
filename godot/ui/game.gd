@@ -27,6 +27,7 @@ const Foresight := preload("res://core/v4/foresight.gd")
 const Supply := preload("res://ui/panels/supply.gd")
 const WorksGauge := preload("res://ui/works_gauge.gd")
 const OperationsDesk := preload("res://ui/operations_desk.gd")
+const MapOrders := preload("res://ui/map_orders.gd")
 const LandTip := preload("res://ui/land_tip.gd")
 const Choices := preload("res://ui/choices.gd")
 const OnlineBar := preload("res://ui/online_bar.gd")
@@ -126,6 +127,9 @@ var drag_layer: Control           # the play boxes shown while a card is dragged
 var drag_ghost: FMCard            # the card itself, out of the hand and on the pointer
 var drag_grab := Vector2.ZERO     # where on the card it was taken hold of
 var drag_over: PanelContainer     # the play box under the pointer
+var drag_map := {}               # the current card's legal map targets and their checked quotes
+var drag_preview: PanelContainer
+var map_drop := {}               # exact destination waiting for a choice of unit, route or rite
 var drop_boxes: Array = []        # [{node, act, deed}]
 var picked := ""
 var picked_i := -1
@@ -194,6 +198,7 @@ func _ready() -> void:
 		map3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		map3d.setup(m.state)
 		map3d.set_style(7)
+		map3d.set_campaign_map(m.rules.has_v65_rules())
 		for n in m.state.region_names:
 			if m.state.regions[n]["kind"] == "capital" and m.state.regions[n]["owner"] == _local_active():
 				map3d.dist = 15.0
@@ -317,7 +322,7 @@ func _ready() -> void:
 			map3d.add_child(settle_marks)
 		var yield_tip := "What the land gives (Y)\nGoods and troubles of every territory; from further off, of every region."
 		if m.rules.has_v65_rules():
-			yield_tip = "Current production (Y)\nVisible output and disruptions, by site or holding. Hover over a site for details."
+			yield_tip = "Territory economy (Y)\nLocal output, plant Works, construction remaining, and freight hubs."
 		yield_btn = _icon_button("land", yield_tip, func(): pass)
 		yield_btn.name = "Yields"
 		yield_btn.toggle_mode = true
@@ -574,6 +579,7 @@ func _deselect() -> void:
 	muster_into = 0
 	budget = {}
 	picking = {}
+	map_drop = {}
 	sel_region = ""
 	sel_territory = ""
 	sel_army = {}
@@ -610,9 +616,11 @@ func _land_gives(tid: String) -> Dictionary:
 	if seen == 2 and m.rules.morale.of(region) <= 1:
 		marks.append("mood:%d" % m.rules.morale.of(region))
 	var goods: Dictionary = m.rules.dev.territory_output(tid) if seen == 2 else m.rules.dev.base_out(tid)
-	if m.rules.has_v65_rules() and m.rules.owner_of(tid) == me and s.players[me].industry.any(func(report): return report["tid"] == tid):
-		marks.append("develop")
-	return {"goods": goods, "pic": LandMarks.emblem(s, tid), "marks": marks, "mine": m.rules.owner_of(tid) == me}
+	var report := {"goods": goods, "pic": LandMarks.emblem(s, tid), "marks": marks, "mine": m.rules.owner_of(tid) == me}
+	if m.rules.has_v65_rules():
+		report["economy"] = LandMarks.site_marks(m.rules, me, tid)
+		marks.erase("building")
+	return report
 
 
 var _forecast := {}
@@ -645,8 +653,12 @@ func refresh() -> void:
 	_refresh_score(p)
 	estates_bar.refresh(p)
 	_refresh_hand(p)
-	if drag_layer != null and online != null and (picked_i < 0 or not _my_turn() or m.state.turn != _drag_turn):
-		_cancel_drag.call_deferred()
+	if drag_layer != null:
+		if picked_i < 0 or not _my_turn() or m.state.turn != _drag_turn:
+			_cancel_drag.call_deferred()
+		elif not drag_map.is_empty():
+			drag_map["targets"] = MapOrders.targets(m.rules, p, picked, drag_map["kind"])
+			_update_map_drag(get_viewport().get_mouse_position(), true)
 	_refresh_map(p)
 	_refresh_context(p)
 	_draw_march()                # after the panel, which has just made a new move bar
@@ -1031,7 +1043,8 @@ func make_card(c: String, k: float = 0.5, cost := -2) -> FMCard:
 		cv = -1
 		family = "Pressure" if c.begins_with("I:") else ("Rite" if c.begins_with("C:" + Rules.RITE) else
 			str(Content.table("CARDS4").get(c.substr(2), {}).get("family", "Order")))
-	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k, _card_marks(c), family)
+	var prices := MapOrders.printed_price(m.rules, p, c) if family != "" else {}
+	var fc := FMCard.make(_card_title(c), _card_body(c), _card_pic(c), _card_frame(c), cv, k, _card_marks(c), family, prices)
 	fc.key = c
 	return fc
 
@@ -1326,6 +1339,9 @@ func _refresh_foresight(p: PlayerState) -> void:
 
 # ------------------------------------------------------------------ the card in the side panel
 func _card_view(p: PlayerState) -> void:
+	if not map_drop.is_empty():
+		_map_drop_choices(p)
+		return
 	army_box.add_child(FM.heading(_card_title(picked), 24))
 	if ActView.active(self) and _budget_kind(picked) == "":
 		_card_words(army_box, picked)
@@ -1640,6 +1656,30 @@ func _start_drag(i: int, c: String, grab := Vector2(-1, -1)) -> void:
 	drag_layer.mouse_filter = Control.MOUSE_FILTER_STOP      # drops are read in _input; this holds the drag cursor
 	drag_layer.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	add_child(drag_layer)
+	var mode := MapOrders.kind(m.rules, p, c)
+	if mode == "":
+		_make_drop_boxes(p, c)
+	else:
+		var dev: String = m.rules.card_effect(p, c.substr(2)).get("commission", "") if mode == "build" else ""
+		drag_map = {"kind": mode, "dev": dev, "targets": MapOrders.targets(m.rules, p, c, mode), "tid": ""}
+		var vp := get_viewport_rect().size
+		drag_preview = FM.floating(drag_layer, Vector2(vp.x - right_w - 12, CTX_TOP + 12), Vector2(right_w, 0), "panel", 18, 15)
+		drag_preview.name = "MapOrderPreview"
+		drag_preview.custom_minimum_size.x = right_w
+		var sites: Array = drag_map["targets"].keys()
+		if map3d != null and not sites.is_empty() and not map3d.in_view(sites):
+			map3d.focus(m.state.T[sites[0]]["h"])
+		_update_map_drag(get_viewport().get_mouse_position(), true)
+
+	drag_ghost = make_card(c, hand_k)
+	drag_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	drag_grab = grab if grab.x >= 0.0 else drag_ghost.size * Vector2(0.5, 0.2)
+	drag_layer.add_child(drag_ghost)
+	hand.carry(drag_ghost, i, drag_grab)      # the hand moves it: lag, swing and shadow
+	if i >= 0 and i < hand.cards.size():
+		hand.cards[i].visible = false
+
+func _make_drop_boxes(p: PlayerState, c: String) -> void:
 	var dim := ColorRect.new()
 	dim.color = FM.DIM
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1667,13 +1707,131 @@ func _start_drag(i: int, c: String, grab := Vector2(-1, -1)) -> void:
 		drop_boxes.back()["deed"] = o
 	if opts.is_empty():
 		grid.add_child(_drop_box("Can't be played", "Nothing to do with this card right now.", "", Callable()))
-	drag_ghost = make_card(c, hand_k)
-	drag_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	drag_grab = grab if grab.x >= 0.0 else drag_ghost.size * Vector2(0.5, 0.2)
-	drag_layer.add_child(drag_ghost)
-	hand.carry(drag_ghost, i, drag_grab)      # the hand moves it: lag, swing and shadow
-	if i >= 0 and i < hand.cards.size():
-		hand.cards[i].visible = false
+
+
+func _site_under_card(at: Vector2) -> String:
+	if at.y < TOP_H or (drag_preview != null and drag_preview.get_global_rect().has_point(at)):
+		return ""
+	if map3d != null:
+		var hex: Vector2i = map3d.peek_hex(at, false)
+		return _tid_at(hex) if hex != Terrain.NO_HEX else ""
+	return map2d.territory_at(map2d.to_local(at))
+
+
+func _update_map_drag(at: Vector2, force := false) -> void:
+	var tid := _site_under_card(at)
+	var options: Array = drag_map["targets"].get(tid, [])
+	if options.is_empty():
+		tid = ""
+	if drag_ghost != null:
+		hand.carry_small(tid != "", at.y + 52.0)
+	if tid == drag_map["tid"] and not force:
+		return
+	drag_map["tid"] = tid
+	_draw_map_targets()
+	_clear(drag_preview)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	drag_preview.add_child(box)
+	if tid == "":
+		estates_bar.unpoint(drag_preview)
+		_h(box, _card_title(picked), 20)
+		var prompt := "No affordable target is available." if drag_map["targets"].is_empty() else "Drop on a highlighted territory."
+		if drag_map["targets"].is_empty() and drag_map["kind"] == "caravan":
+			prompt = "No known destination can accept the charter. Click the card to see route offers and requirements."
+		_line(box, prompt, 15, FM.INK_SOFT)
+	else:
+		_h(box, _tname(tid), 20)
+		if options.size() == 1:
+			var option: Dictionary = options[0]
+			_line(box, option["title"], 16, FM.INK, "strong")
+			box.add_child(_map_order_price(option))
+			_line(box, MapOrders.preview(m.rules, tid, drag_map["kind"], option, drag_map["dev"]), 15)
+			estates_bar.point(drag_preview, _notes(_play_deeds({"card": picked, "action": "card", "arg": option["arg"]})))
+		else:
+			estates_bar.unpoint(drag_preview)
+			_line(box, "Release here to choose an order.", 15, FM.INK_SOFT)
+			for option in options.slice(0, 3):
+				var label := FM.wrap(FM.label(option["title"], 14), 0)
+				label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				box.add_child(FM.row([label, _map_order_price(option)], 6))
+			if options.size() > 3:
+				_line(box, "%d more choices" % (options.size() - 3), 13, FM.INK_SOFT)
+	drag_preview.reset_size()
+	Bits.still(box)
+
+
+func _map_order_price(option: Dictionary) -> Control:
+	var row := FM.row([], 5)
+	var has_veil: bool = option["arg"].has("over")
+	if not option["price"].is_empty():
+		row.add_child(Bits.goods(option["price"], false, 18))
+	if has_veil:
+		row.add_child(Bits.count("veil", str(m.rules.veil.rite_veil(option["arg"]["over"])), "", FM.VIOLET, 18))
+	if option["project"]:
+		row.add_child(Bits.count("building", "", "Spare labour funds the project.", FM.INK, 18))
+	return row
+
+
+func _draw_map_targets() -> void:
+	var sites: Array = drag_map.get("targets", {}).keys()
+	var tid: String = drag_map.get("tid", "")
+	if map3d != null:
+		map3d.show_sites(sites, drag_map.get("dev", ""), tid, null, not drag_map.is_empty())
+	else:
+		map2d.site_targets.clear()
+		for site in sites:
+			map2d.site_targets[site] = true
+		map2d.hovered_site = tid
+		map2d.queue_redraw()
+
+
+func _release_map_order(at: Vector2) -> void:
+	var p: PlayerState = m.state.players[me]
+	var tid := _site_under_card(at)
+	var options: Array = drag_map["targets"].get(tid, [])
+	if not _foreseeing() or m.state.turn != _drag_turn or not _held_cards(p).has(picked):
+		_cancel_drag()
+		return
+	options = options.filter(func(offer): return m.rules.check_play(p, picked, "card", offer["arg"])["why"] == "")
+	if options.is_empty():
+		_cancel_drag()
+		return
+	var card := picked
+	var choice := {"tid": tid, "options": options, "kind": drag_map["kind"], "dev": drag_map["dev"]}
+	hand.take_back(picked_i, drag_ghost)
+	_end_drag()
+	if options.size() == 1:
+		hand.play_into = at
+		_apply_map_order(card, tid, options[0]["arg"])
+		hand.play_into = Vector2.INF
+	else:
+		map_drop = choice
+		refresh()
+
+
+func _apply_map_order(card: String, tid: String, args: Dictionary) -> void:
+	if _foreseeing() and m.rules.check_play(m.state.players[me], card, "card", args)["why"] == "":
+		sel_region = m.state.T[tid]["h"]
+		sel_territory = tid
+		_play_card(card, "card", args, true)
+
+
+func _map_drop_choices(p: PlayerState) -> void:
+	var tid: String = map_drop["tid"]
+	_h(army_box, _tname(tid), 21)
+	_line(army_box, _card_title(picked), 15, FM.INK_SOFT)
+	var card := picked
+	for option in map_drop["options"]:
+		var args: Dictionary = option["arg"]
+		var help := MapOrders.preview(m.rules, tid, map_drop["kind"], option, map_drop["dev"])
+		var entry := _entry(p, card, option["title"], "card", args, "muster" if map_drop["kind"] == "muster" else "develop", help,
+			func(): _apply_map_order(card, tid, args))
+		_option_row(army_box, entry, true)
+	army_box.add_child(FM.button("Cancel", func():
+		_deselect()
+		refresh(), "btn", 14))
+
 
 ## The card shrinks over a play box, so that the box can still be read, and the box takes a blue wash.
 func _hover_box(box: PanelContainer) -> void:
@@ -1732,6 +1890,11 @@ func _drop_box(label: String, help: String, cost: String, act: Callable, icon :=
 	return box
 
 func _end_drag() -> void:
+	if not drag_map.is_empty():
+		estates_bar.unpoint(drag_preview)
+		drag_map = {}
+		_draw_map_targets()
+		drag_preview = null
 	if drag_layer != null:
 		drag_layer.queue_free()
 		ctx_panel.visible = true
@@ -1803,6 +1966,19 @@ func _input(ev: InputEvent) -> void:
 			_deselect()
 			refresh()
 		return
+	if not drag_map.is_empty():
+		if ev is InputEventMouseMotion and (ev.button_mask & MOUSE_BUTTON_MASK_LEFT):
+			_update_map_drag(ev.position)
+			get_viewport().set_input_as_handled()
+			return
+		if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_release_map_order(ev.position)
+			get_viewport().set_input_as_handled()
+			return
+		if map3d != null and ev is InputEventMouseButton and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			map3d._gui_input(ev)
+			get_viewport().set_input_as_handled()
+			return
 	# ask Input too: Godot sends itself mouse motions without buttons whenever the cursor has to be refreshed
 	if ev is InputEventMouseMotion and not (ev.button_mask & MOUSE_BUTTON_MASK_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_cancel_drag()       # the button was let go somewhere we never heard about
@@ -2056,14 +2232,20 @@ func _refresh_map(p: PlayerState) -> void:
 		map2d.state = m.state
 		if map2d.campaign:
 			map2d.show_fog(me, fog_on and not m.state.over)
+			map2d.site_marks.clear()
+			for tid: String in m.rules.territories_of(me):
+				map2d.site_marks[tid] = LandMarks.site_marks(m.rules, me, tid)
 			map2d.site_targets = site_targets
-			map2d.selected_site = sel_territory
+			map2d.selected_site = map_drop.get("tid", sel_territory)
 		map2d.targets = targets
 		map2d.attack_targets = {}
 		map2d.sea_targets = seas
 		map2d.selected = lit
 		map2d.selected_sea = sel_fleet.get("sea", "")
-		map2d.queue_redraw()
+		if not drag_map.is_empty():
+			_draw_map_targets()
+		else:
+			map2d.queue_redraw()
 	if map3d:
 		var want_viewer := me if fog_on and not m.state.over else -1
 		if _shown_state != m.state or _shown_turn != m.state.turn or map3d.viewer != want_viewer:
@@ -2074,7 +2256,7 @@ func _refresh_map(p: PlayerState) -> void:
 		map3d.hover_hexes = not march_field.is_empty() or not picking.is_empty() or Expand.active(self) or ActView.active(self)
 		_show_sites()
 		_refresh_settle_marks(p)
-		map3d.choose_territory(sel_territory if _lit_region() != "" else "")
+		map3d.choose_territory(map_drop.get("tid", sel_territory if _lit_region() != "" else ""))
 		map3d.light_region("", _shown_region())
 		map3d.show_people(_people_shown(p, _shown_region()))
 		map3d.show_range(march_field.get("range", {}))      # before highlight, which paints it
@@ -2082,6 +2264,9 @@ func _refresh_map(p: PlayerState) -> void:
 
 ## The tiles over the places on offer; the pointed-at one is filled in.
 func _show_sites() -> void:
+	if not drag_map.is_empty():
+		_draw_map_targets()
+		return
 	if picking.is_empty() and ActView.active(self) and not Expand.active(self):
 		map3d.show_sites(ActView.sites(self), "")
 		return
@@ -2177,6 +2362,8 @@ func _on_region(n: String, flat_site := "") -> void:
 				territory = map3d.mh.tid[i]
 	if plans_pop.peeking():      # only looking; a place on offer takes the plan there
 		plans_pop.map_pick(_tid_at(hit) if hit != Terrain.NO_HEX else territory)
+		return
+	if not map_drop.is_empty():
 		return
 	if not picking.is_empty():
 		if hit != Terrain.NO_HEX:      # the tile that was clicked, not the bent ground under it

@@ -11,13 +11,14 @@ const MAX_FROM_CLIENT := 64 * 1024
 
 
 ## Hash of the rules' content: both ends must play by the same numbers.
-static func content_hash() -> String:
+static func content_hash(edition := "") -> String:
 	var files: Array = ["res://data/content.json", "res://data/region_names.json"]
-	var d := DirAccess.open("res://data/v4")
-	if d != null:
-		for f in d.get_files():
-			if f.ends_with(".json"):
-				files.append("res://data/v4/" + f)
+	for dir: String in ["res://data/v4"] + (["res://data/v66"] if edition == GameEdition.V66 else []):
+		var d := DirAccess.open(dir)
+		if d != null:
+			for f in d.get_files():
+				if f.ends_with(".json"):
+					files.append(dir + "/" + f)
 	files.sort()
 	var all := ""
 	for f in files:

@@ -30,13 +30,14 @@ static func create(seats: int, world_seed: int, human_seats: Array = [], world: 
 	if setup_opts.has("secret_seed"):
 		m.state.secret_seed = int(setup_opts["secret_seed"])
 	m.rules = Rules.new(m.state)
-	var edition := GameEdition.normalize(setup_opts.get("edition", GameEdition.DEFAULT))
+	var edition := GameEdition.normalize(setup_opts.get("edition", GameEdition.UNNAMED))
 	if edition == GameEdition.V4:
 		m.rules.q["basic_cards"] = m.rules.q["classic_basic_cards"]
 	m.rules.q.merge(setup_opts.get("rules", {}), true)
 	m.rules.q["edition"] = edition
-	# the AI is loaded only when a computer is at the table
-	var ai = load(BRAIN) if human_seats.size() < seats else null
+	m.rules.use_edition()
+	# the AI is loaded only when a computer is at the table; V6.6 has none yet, so its computer seats sit still
+	var ai = load(BRAIN) if human_seats.size() < seats and edition != GameEdition.V66 else null
 	if ai != null:
 		m.rules.cpu_decider = Callable(ai, "decide")
 	m.brain = ai
@@ -95,7 +96,7 @@ static func from_setup(setup: Dictionary) -> Match:
 		diffs.append(k.get("difficulty", setup.get("difficulty", "normal")))
 	return create(seats, int(setup.get("seed", 1)), humans, world,
 		({"rounds": setup["rounds"]} if setup.has("rounds") else {}).merged({"civs": setup.get("civs", []), "foci": setup.get("foci", []), "difficulty": diffs,
-		"edition": setup.get("edition", GameEdition.DEFAULT), "rules": setup.get("rules", {}), "round_mode": setup.get("rules", {}).get("round_mode", "ready"),
+		"edition": setup.get("edition", GameEdition.UNNAMED), "rules": setup.get("rules", {}), "round_mode": setup.get("rules", {}).get("round_mode", "ready"),
 		"plan_seconds": setup.get("rules", {}).get("plan_seconds", 120)}).merged({"secret_seed": setup["secret_seed"]} if setup.has("secret_seed") else {}))
 
 
@@ -240,6 +241,8 @@ func finish_round() -> void:
 
 ## One computer's orders for this round, made on its own snapshot.
 func cpu_plan(pid: int) -> Array:
+	if brain == null:
+		return []
 	return _ahead.take(rules, brain, pid)
 
 
@@ -252,6 +255,39 @@ func resolve(plans: Dictionary) -> void:
 	state.emit("round_end", {"text": "End of round %d. Points: %s" % [state.turn, ", ".join(state.players.map(func(x): return "%s %d" % [x.civ, x.vp]))]})
 	if not state.over:
 		_begin_round()
+
+
+## V6.6: take back the order in this place among pid's three. The plan is made again on a new copy of the real game,
+## without it; later entries that are no longer legal drop out. The copy (rules, state) is a new object.
+func undo(pid: int, index: int) -> bool:
+	if planning_pid != pid or not rules.has_v66_rules():
+		return false
+	var log: Array = rules.plan_log.duplicate(true)
+	var at := -1
+	for i in log.size():
+		if int(log[i].get("slot", -1)) == index:
+			at = i
+	if at < 0:
+		return false
+	log.remove_at(at)
+	var copy: Rules = replan(_real_rules, log)
+	# cards once seen stay dealt: nothing they were drawn on the strength of is taken back
+	if copy.lost_deal and not rules.lost_deal:
+		copy.dispose()
+		return false
+	rules.dispose()
+	rules = copy
+	state = copy.s
+	return true
+
+
+## A new planning copy of `real` with these logged orders done on it.
+static func replan(real: Rules, log: Array) -> Rules:
+	var copy: Rules = Snapshot.clone_rules(real)
+	copy.planning = true
+	for e: Dictionary in log:
+		copy.replay(e)
+	return copy
 
 
 # ------------------------------------------------------------------ human planning (simultaneous, hot-seat or online)

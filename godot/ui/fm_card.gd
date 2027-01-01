@@ -20,6 +20,10 @@ const KINDS := {"card_land": ["Land", "6e7d45"], "card_court": ["Court", "3f5f86
 	"card_intrigue": ["Intrigue", "72589a"], "card_issue": ["Issue", "b4453a"], "card_law": ["Law", "8a6a3c"],
 	"card_war": ["War", "8c4a2f"], "card_rite": ["Rite", "4b7f86"]}
 
+const PRICE_ICONS := {"works": "works", "gold": "gold", "Grain": "grain", "Materiel": "steel",
+	"Fuel": "fuel", "Luxuries": "lux", "Machines": "engineer", "Arms": "guns", "reputation": "reputation", "veil": "veil",
+	"goods": "goods"}
+
 const ORDER_COLOURS := {"Order": "2b5b56", "Program": "8e502b", "Expedition": "5c6a35",
 	"Policy": "6f344a", "Discovery": "534274", "Rite": "534274", "Pressure": "994837"}
 
@@ -29,6 +33,7 @@ var body_text := ""
 var pic: Texture2D
 var frame := "card_court"
 var cost := -1
+var prices := {}
 var selected := false
 var disabled := false
 var scale_k := 0.5
@@ -98,10 +103,11 @@ func show_back(on: bool) -> void:
 	face.visible = not on
 
 
-static func make(t: String, body: String, picture: Texture2D, frame_name: String, cost_v: int, k: float = 0.5, marks_: Array = [], family_: String = "") -> FMCard:
+static func make(t: String, body: String, picture: Texture2D, frame_name: String, cost_v: int, k: float = 0.5, marks_: Array = [], family_: String = "", prices_: Dictionary = {}) -> FMCard:
 	var c := FMCard.new()
 	c.marks = marks_
 	c.family = family_
+	c.prices = prices_
 	c.title_text = t
 	c.body_text = body
 	c.pic = picture
@@ -195,6 +201,13 @@ func build() -> void:
 		cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		face.add_child(cl)
 		_cost_label = cl
+	if not prices.is_empty():
+		var costs := Control.new()
+		costs.name = "Price"
+		costs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		costs.size = size
+		costs.draw.connect(_draw_price.bind(costs))
+		face.add_child(costs)
 	if not marks.is_empty():
 		var signs := Control.new()
 		signs.name = "Marks"
@@ -284,6 +297,29 @@ func _draw_lines(c: Control) -> void:
 		var poor := why != "" and not disabled
 		var wax := 40.0 * k
 		c.draw_texture_rect(ArtMap.tex("ui", "seal_dear" if poor else "seal"), Rect2(at - Vector2(wax, wax), Vector2(wax, wax) * 2.0), false)
+
+
+## Printed on a paper slip so prices stay legible over the artwork and at hand scale.
+func _draw_price(c: Control) -> void:
+	var k := scale_k
+	var font := FM.font("strong")
+	var px := maxi(10, roundi(24.0 * k))
+	var pos := Vector2(12, 13) * k
+	for good in PRICE_ICONS:
+		var amount = prices.get(good, 0)
+		if amount is float or amount is int:
+			if amount <= 0:
+				continue
+			amount = int(amount)
+		var value := str(amount)
+		var wide := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var rect := Rect2(pos, Vector2(39.0 * k + wide, 35.0 * k))
+		c.draw_rect(rect, FM.LIGHT)
+		c.draw_rect(rect, Color(FM.INK, 0.85), false, maxf(1.0, 1.6 * k), true)
+		var icon := Rect2(pos + Vector2(4, 3) * k, Vector2.ONE * 28.0 * k)
+		c.draw_texture_rect(FM.icon(PRICE_ICONS[good]), icon, false)
+		c.draw_string(font, pos + Vector2(34, 25) * k, value, HORIZONTAL_ALIGNMENT_LEFT, -1, px, FM.INK)
+		pos.x += rect.size.x + 4.0 * k
 
 
 ## The signs in the corners: the action it does, opposite the cost; a torn corner and a stamp for how long it lasts.

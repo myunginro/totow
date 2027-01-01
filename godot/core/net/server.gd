@@ -63,7 +63,7 @@ func _init(game_edition := GameEdition.DEFAULT) -> void:
 	edition = GameEdition.normalize(game_edition)
 	version = GameEdition.format_for(edition)
 	Content.load_all()
-	content = Wire.content_hash()
+	content = Wire.content_hash(GameEdition.normalize(edition))
 
 
 ## Open a new table. `game` is the setup dictionary of Match.from_setup; "timer" and "last_player_clock" (seconds,
@@ -71,6 +71,7 @@ func _init(game_edition := GameEdition.DEFAULT) -> void:
 func open(game: Dictionary) -> void:
 	edition = GameEdition.normalize(game.get("edition", edition))
 	version = GameEdition.format_for(edition)
+	content = Wire.content_hash(edition)
 	setup = game.duplicate(true).merged({"edition": edition}, true)
 	timer = int(setup.get("timer", 0))
 	last_clock = int(setup.get("last_player_clock", 0))
@@ -581,6 +582,31 @@ func _do(pid: int, kind: String, args: Dictionary) -> String:
 	if p.pid != pid or not _sane(copy, pid, args):
 		return "That order names something that isn't there."
 	var no := "That order isn't possible now."
+	if copy.has_v66_rules():
+		match kind:
+			"offer":
+				var locked := _locked("offer")
+				if locked != "":
+					return locked
+				args["offer"]["from"] = pid
+				# the sender cannot count the other side's places: say why
+				var why: String = copy.v66.pol.check_offer(args["offer"])
+				if why != "":
+					return why
+			"answer":
+				var locked := _locked("answer")
+				if locked != "":
+					return locked
+				for o: Dictionary in m.state.offers:
+					if o["id"] == args["id"] and o["to"] is int and o["to"] == pid and args["yes"]:
+						var why: String = m.rules.v66.pol.check_offer(o, true)
+						if why != "":
+							return why
+			"undo":
+				return _undo(pid, int(args["index"]))
+		if Commands.ANYTIME.has(kind):
+			return "" if _act(pid, kind, args) else no
+		return "" if copy.order(p, kind, args) else no
 	match kind:
 		"play":
 			var card: String = args["card"]
@@ -597,6 +623,8 @@ func _do(pid: int, kind: String, args: Dictionary) -> String:
 			if why != "":
 				return why
 		"offer":
+			if not args["offer"]["to"] is int:
+				return no
 			args["offer"]["from"] = pid
 			var why: String = _locked("offer")
 			if why == "":
@@ -617,6 +645,28 @@ func _do(pid: int, kind: String, args: Dictionary) -> String:
 	if Commands.ANYTIME.has(kind):
 		return "" if _act(pid, kind, args) else no
 	return "" if copy.order(p, kind, args) else no
+
+
+## V6.6: strike out one of the seat's three orders and make its planning copy again. Returns why not, or "".
+func _undo(pid: int, index: int) -> String:
+	var log: Array = plan[pid].plan_log
+	for i in range(log.size() - 1, -1, -1):
+		if int(log[i].get("slot", -1)) != index:
+			continue
+		# cards once seen stay dealt: try it first
+		var rest: Array = log.duplicate(true)
+		rest.remove_at(i)
+		var tried := _copy()
+		for e: Dictionary in rest:
+			tried.replay(e)
+		var lost: bool = tried.lost_deal and not plan[pid].lost_deal
+		tried.dispose()
+		if lost:
+			return "New cards were drawn on the strength of that order: it stays."
+		log.remove_at(i)
+		_rebuild(pid)
+		return ""
+	return "That order isn't possible now."
 
 
 ## Offers and answers close before a running clock does.
@@ -644,7 +694,7 @@ func _sane(r: Rules, pid: int, v: Variant, key := "") -> bool:
 	match key:
 		"tid":
 			return v == "" or s.T.has(v)
-		"region":
+		"region", "rn":
 			return v == "" or s.regions.has(v)
 		"pid":
 			return v >= 0 and v < s.players.size() and v != pid
@@ -656,7 +706,8 @@ func _sane(r: Rules, pid: int, v: Variant, key := "") -> bool:
 			return v >= 0 and v < s.players.size()
 		"to":
 			# a nation in an offer; a sea or a territory in a fleet's orders
-			return v >= 0 and v < s.players.size() if v is int else (s.T.has(v) or s.seas.has(v) or s.regions.has(v))
+			return v >= 0 and v < s.players.size() if v is int else (s.T.has(v) or s.seas.has(v) or s.regions.has(v)
+					or (r.has_v66_rules() and s.v66.get("free", {}).has(v)))
 	return true
 
 
@@ -724,6 +775,8 @@ func _rebuild(pid: int) -> void:
 func _describe(r: Rules, e: Dictionary) -> String:
 	if e["kind"] == "play":
 		return "%s (%s)" % [Describe.card(r, r.s.players[e["pid"]], e["args"]["card"])["name"], e["args"]["action"]]
+	if e["kind"] in ["card", "basic"]:
+		return String(e["args"].get("card", "")).substr(2)
 	return str(e["kind"])
 
 
@@ -754,6 +807,8 @@ func set_computer(pid: int, on: bool) -> String:
 
 
 func _computer_takes(p: PlayerState) -> void:
+	if m.rules.has_v66_rules():
+		return          # no V6.6 computer players yet: the seat sits still
 	if m.brain == null:
 		m.brain = load(Match.BRAIN)
 		m.rules.cpu_decider = Callable(m.brain, "decide")
@@ -851,7 +906,8 @@ func resume(path: String) -> String:
 	m.state = s
 	m.rules = Rules.new(s)
 	m.rules.q = d["q"].merged({"edition": edition}, true)
-	if s.players.any(func(p): return p.is_cpu):
+	m.rules.use_edition()
+	if edition != GameEdition.V66 and s.players.any(func(p): return p.is_cpu):
 		m.brain = load(Match.BRAIN)
 		m.rules.cpu_decider = Callable(m.brain, "decide")
 	m._round_started = true

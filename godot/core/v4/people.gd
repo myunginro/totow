@@ -546,7 +546,8 @@ func _hunger(p: PlayerState, out: Dictionary) -> void:
 		if hit[tid] > hit[worst]:
 			worst = tid
 	if not p.all_cards().has("I:Disorder@" + worst):
-		rules.iss.add(p, "Disorder", worst)
+		if rules.iss != null:
+			rules.iss.add(p, "Disorder", worst)
 
 
 ## Armies eat in the order they were raised. A hungry one loses heart faster each round, then men.

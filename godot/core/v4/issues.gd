@@ -38,6 +38,17 @@ func words(p: PlayerState, card: String) -> String:
 		if d.get("penalty", {}).has("works"):
 			lose.append("-%d Works" % d["penalty"]["works"])
 		pen = "Unresolved: %s." % ", ".join(lose)
+	if rules.has_v65_rules():
+		match parts(card)[0]:
+			"Debt Due":
+				pen = "Unresolved debt costs 1 Gold per round."
+			"General Strike":
+				pen = "Occupies a slot in your planning hand until resolved."
+		if d.get("free_at_peace", false):
+			pen += " Free to resolve at peace."
+		if d.get("army_resolves", false):
+			pen += " Free to resolve with an army there."
+		return pen
 	var c := price(p, card)
 	var owed: Array = []
 	if c["energy"] > 0:

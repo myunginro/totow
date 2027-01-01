@@ -12,6 +12,7 @@ const PX := 19.0                       # height of an icon
 const PAD := 5.0
 
 var map: Map3D
+var campaign := false
 var on := false:
 	set(v):
 		on = v
@@ -93,7 +94,9 @@ func _draw() -> void:
 	if not on or map.state == null or map.mh == null:
 		return
 	_find_spots()
-	var whole := smoothstep(JOIN.x, JOIN.y, map.dist)
+	if map.drop_preview:
+		return
+	var whole := smoothstep(14.0, 22.0, map.dist) if campaign else smoothstep(JOIN.x, JOIN.y, map.dist)
 	var plates: Array = []             # [foot, what, mine, strength]
 	for h in _areas:
 		if whole < 1.0:
@@ -102,7 +105,10 @@ func _draw() -> void:
 		if whole > 0.0:
 			_plate(plates, _spots["r|" + h], _sum(_areas[h]), whole)
 	# one's own land is written first, then what is nearest; what finds no room is left out
-	plates.sort_custom(func(a, b): return a[0].y > b[0].y if a[2] == b[2] else a[2])
+	plates.sort_custom(func(a, b):
+		if campaign and a[1].get("economy", []).size() != b[1].get("economy", []).size():
+			return a[1].get("economy", []).size() > b[1].get("economy", []).size()
+		return a[0].y > b[0].y if a[2] == b[2] else a[2])
 	var taken: Array = map.marks.written.duplicate() if map.marks != null and map.marks.visible else []
 	taken.append_array(_names())
 	for p in plates:
@@ -113,6 +119,7 @@ func _draw() -> void:
 func _sum(tids: Array) -> Dictionary:
 	var out := {"goods": {}, "pic": null, "marks": [], "mine": false}
 	var known := false
+	var tags := {}
 	for tid in tids:
 		var one := _of(tid)
 		if one.is_empty():
@@ -121,9 +128,15 @@ func _sum(tids: Array) -> Dictionary:
 		out["mine"] = out["mine"] or one["mine"]
 		for k in one["goods"]:
 			out["goods"][k] = int(out["goods"].get(k, 0)) + int(one["goods"][k])
+		for tag in one.get("economy", []):
+			if not tags.has(tag[0]):
+				tags[tag[0]] = tag.duplicate()
+			elif tag[1] != "":
+				tags[tag[0]][1] = str(int(tags[tag[0]][1]) + int(tag[1]))
 		for m in one["marks"]:
 			if not out["marks"].has(m):
 				out["marks"].append(m)
+	out["economy"] = tags.values()
 	return out if known else {}
 
 
@@ -168,7 +181,14 @@ func _write(p: Array, taken: Array) -> void:
 			bits.append([int(m.trim_prefix("mood:")), ""])
 		else:
 			bits.append([FM.icon(m) if not m.begins_with("place:") else FM.place(m.trim_prefix("place:")), ""])
-	var pic: Texture2D = what["pic"]
+	var economy: Array = what.get("economy", [])
+	var pic: Texture2D = what["pic"] if not campaign else null
+	if campaign:
+		if not economy.is_empty():
+			for tag in economy:
+				bits.append([FM.icon(tag[0]), tag[1], tag[2]])
+		elif what["pic"] != null:
+			pic = what["pic"]
 	if bits.is_empty() and pic == null:
 		return
 	var tall := PX * 1.35 if pic != null else PX
@@ -189,6 +209,9 @@ func _write(p: Array, taken: Array) -> void:
 	var a: float = p[3]
 	draw_style_box(_paper(what["mine"], a), box)
 	var tint := Color(1, 1, 1, a)
+	if campaign:
+		var stripe := Color(economy[0][2], a) if not economy.is_empty() else Color("#9a876c", a)
+		draw_rect(Rect2(box.position + Vector2(2, 3), Vector2(2, box.size.y - 6)), stripe)
 	var x := box.position.x + PAD
 	var mid := box.get_center().y
 	if pic != null:
@@ -201,7 +224,7 @@ func _write(p: Array, taken: Array) -> void:
 			draw_texture_rect(b[0], Rect2(x, mid - PX * 0.5, PX, PX), false, tint)
 		x += PX
 		if b[1] != "":
-			draw_string(font, Vector2(x + 1.0, mid + 5.0), b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(FM.RED if b[1].begins_with("-") else INK, a))
+			draw_string(font, Vector2(x + 1.0, mid + 5.0), b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(b[2] if b.size() > 2 else (FM.RED if b[1].begins_with("-") else INK), a))
 			x += font.get_string_size(b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 1.0
 		x += 4.0
 

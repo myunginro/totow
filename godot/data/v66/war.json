@@ -1,0 +1,29 @@
+{
+ "units": {
+  "Militia": {"v4": "Levy", "person": false},
+  "Infantry": {"v4": "Conscripts", "person": true},
+  "Guards": {"v4": "Grenadiers", "person": true},
+  "Cavalry": {"v4": "Uhlans", "person": true},
+  "Guns": {"v4": "Artillery", "person": true},
+  "Engineers": {"v4": "Sappers", "person": true},
+  "Engine": {"v4": "Landship", "person": true}
+ },
+ "generals": ["Cavalier", "Stalwart", "Sapper", "Quartermaster", "Pathfinder"],
+ "units_per_grain": 2,
+ "units_per_gold": 3,
+ "professional_units_per_gold": 2,
+ "professional_max": 6,
+ "arms_per_hit": 1,
+ "hit_hp": 5,
+ "enforce_upkeeps": 2,
+ "enforce_lead": 3,
+ "annex_mood": 1,
+ "liberate_mood": 2,
+ "open_capacity": 2,
+ "reparations": {"gold": 3, "goods": 2, "rounds": 3, "territories": 2},
+ "arms": {"disband": 2, "truce_rounds": 3},
+ "exhaustion_after": 3,
+ "loot_share": 4,
+ "attacked_cause": 999,
+ "broken_cause_rounds": 4
+}

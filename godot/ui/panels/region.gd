@@ -119,7 +119,9 @@ static func campaign_view(g, box: Control, rn: String) -> void:
 			if state[0] != "building":
 				g._line(box, state[1], 14, FM.RED)
 	if p.surveys.has(tid):
-		g._line(box, "Surveyed in round %d" % p.surveys[tid]["round"], 14, FM.INK_SOFT)
+		var report: Dictionary = p.surveys[tid]
+		var said := "Survey expedition ordered" if not report.has("round") else "Surveyed in round %d" % report["round"]
+		g._line(box, said, 14, FM.INK_SOFT)
 	if not seen:
 		return
 	if rules.owner_of(tid) == p.pid:

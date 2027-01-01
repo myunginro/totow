@@ -14,6 +14,7 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `context/docs/multiplayer.md`: the host-run network design and its stages. `ui_feel.md`: motion and sound.
 - `context/docs/ui_review.md`: UI findings and style guide. `cpu_design.md`: CPU players.
 - `context/docs/playtest_2026_12_26.md`: first playtest: findings and the design decisions that wait for the user (logs and scripts in `context/playtests/`).
+- `context/V66_DESIGN.md`: the V6.6 design; `context/docs/v66_build.md`: its build contract (state, orders, parts, rulings); `context/docs/v66_playtest.md`: rules sheet and what to watch. Rules in `core/v66/`, data in `data/v66/`, screen in `ui/v66/`, map marks in `map3d/realm_marks.gd`.
 - `context/docs/unique_nation_mechanics_proposal.md`: not built; awaits the user's picks.
 - `data/content.json` and `data/v4/*.json`: all content and rule values (source of truth).
 - **Pending work:** `roadmap.md` (open items by area) and `implementation_audit.md` (missing features, build order). Update them when work lands; don't keep a to-do list here.

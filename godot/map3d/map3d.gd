@@ -28,6 +28,7 @@ const PlanMarks := preload("res://map3d/plan_marks.gd")
 ## the land of a free city: a neutral of its own, apart from the old kingdoms' grey
 const CITY_COL := Color("#6f3f66")
 const YieldMarks := preload("res://map3d/yield_marks.gd")
+const RealmMarks := preload("res://map3d/realm_marks.gd")
 const Feedback := preload("res://map3d/fx/feedback.gd")
 const RoundPlay := preload("res://map3d/round_play.gd")
 
@@ -967,7 +968,8 @@ func _show_ink(targets: Dictionary, attacks: Dictionary, seas: Dictionary, selec
 		var id: int = om.names.find(n)
 		if id >= 0:
 			sea_tint[id] = [Color("#f2c63c"), 1.0]
-	var paint := hash([tint, sea_tint, fog_vals])
+	var realm_said: Dictionary = realm_paint.call() if realm_paint.is_valid() else {}
+	var paint := hash([tint, sea_tint, fog_vals, realm_said])
 	if paint == _paint_sig and not rebuilt:
 		return
 	_paint_sig = paint
@@ -978,7 +980,15 @@ func _show_ink(targets: Dictionary, attacks: Dictionary, seas: Dictionary, selec
 		holding[t] = h
 		if tint.has(h):
 			by_terr[t] = tint[h]
+	if realm_paint.is_valid():
+		by_terr = realm_said["wash"]
+		for t in state.T:
+			var h: String = state.T[t]["h"]
+			if targets.has(h) or attacks.has(h):
+				by_terr[t] = tint[h]
 	flow.paint(by_terr, fog_vals, _clear, holding, sea_tint)
+	if realm_paint.is_valid():
+		flow.pattern(realm_said["over"], realm_said["lens"])
 	_light()        # the numbers of the regions may have changed
 
 
@@ -1163,6 +1173,30 @@ func _relief_params(material: ShaderMaterial) -> void:
 ## The grid of small hexes, on request: pen lines on the ground, cut as the land is.
 const GRID_TO := Vector2(17.0, 25.0)     # camera distances over which it fades out: beyond, the hexes are too small
 var hex_grid := false
+
+## V6.6. Says how the land is painted: {"wash": {territory: [Color, strength]}, "over": {territory: [pattern, second Color]},
+## "lens": bool}. Set by the game screen.
+var realm_paint := Callable()
+var realm: RealmMarks             # its plaques, links and arrows
+
+
+func set_realm_map(paint: Callable) -> void:
+	realm_paint = paint
+	realm = RealmMarks.new()
+	realm.map = self
+	add_child(realm)
+	set_campaign_map(true)
+	if yields != null:
+		yields.on = false
+	labels.hide()                   # the plaques carry the names
+	_paint_sig = 0
+
+func set_campaign_map(enabled: bool) -> void:
+	if flow != null:
+		flow.ground_mat.set_shader_parameter("campaign_map", enabled)
+	if yields != null:
+		yields.campaign = enabled
+
 
 func set_hex_grid(on: bool) -> void:
 	hex_grid = on
@@ -1834,7 +1868,7 @@ func _draw_signs() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var drawn := false
-	for tid in state.occ:
+	for tid in state.occ if realm == null else {}:
 		var by: int = state.occ[tid]
 		var col: Color = state.players[by].color if by >= 0 else Color("#3a3436")
 		for i in mh.hexes_of.get(tid, []):
@@ -2193,7 +2227,7 @@ func _place_camera() -> void:
 	else:
 		Lighting.update(zoom01())
 	if labels:
-		labels.visible = plan01() < 0.5 if ink else dist < 30.0
+		labels.visible = realm == null and (plan01() < 0.5 if ink else dist < 30.0)
 	_fade_grid()
 	if _people_root:
 		_people_root.visible = dist < PIPS_FROM
@@ -2298,6 +2332,8 @@ func _gui_input(ev: InputEvent) -> void:
 			else:
 				if _held and not _dragging:
 					var at: Vector2 = marks.aim(ev.position) if marks != null else ev.position
+					if realm != null:
+						at = realm.aim(at)
 					if pick(at) >= 0:
 						hex_clicked.emit(hex_at(_last_hit))
 					_click(at)
@@ -2455,6 +2491,7 @@ var _site_lit := ""
 var _site_mi: MeshInstance3D
 var _site_ghosts: Node3D
 var _site_sig := 0
+var drop_preview := false
 var _picked_sites = null            # null: choosing one place; else the settlers' picks so far
 var _site_spots := {}             # the hexes where the development itself would stand
 var _ghost_mat: ShaderMaterial = InkLook.prop({"body": 0.35, "mute": 0.35, "lift": 0.35})
@@ -2462,10 +2499,13 @@ var _ghost_mat: ShaderMaterial = InkLook.prop({"body": 0.35, "mute": 0.35, "lift
 
 ## Floating tiles over every territory that can be chosen, the one under the pointer (`lit`) filled in. `dev`: the
 ## development to be built, shown pale where it would stand. [] clears them.
-func show_sites(tids: Array, dev := "", lit := "", picked = null) -> void:
+func show_sites(tids: Array, dev := "", lit := "", picked = null, dropping := false) -> void:
 	if mh == null or (tids.is_empty() and _sites.is_empty()):
 		return
-	var sig := hash([tids, dev, picked])
+	var sig := hash([tids, dev, picked, dropping, lit if dropping and dev != "" else ""])
+	if drop_preview != dropping and yields != null:
+		yields.queue_redraw()
+	drop_preview = dropping
 	if sig == _site_sig and lit == _site_lit:
 		return
 	_picked_sites = null if picked == null else picked.duplicate()
@@ -2482,9 +2522,10 @@ func show_sites(tids: Array, dev := "", lit := "", picked = null) -> void:
 			_site_ghosts.queue_free()
 			_site_ghosts = null
 		_site_spots = {}
-		if dev != "" and not tids.is_empty():
+		var model_sites: Array = ([lit] if lit != "" else []) if dropping else tids
+		if dev != "" and not model_sites.is_empty():
 			var items: Array = []
-			for tid in tids:
+			for tid in model_sites:
 				items += Structures.preview(state, mh, tid, dev)
 			for it in items:
 				_site_spots[mh.keys[it["hex_index"]]] = true
@@ -2503,7 +2544,10 @@ func show_sites(tids: Array, dev := "", lit := "", picked = null) -> void:
 				continue
 			for i in mh.hexes_of.get(tid, []):
 				var spot: bool = _site_spots.has(mh.keys[i])
-				if on:
+				if dropping:
+					var tint := Color("#a76525") if on else Color("#297d72")
+					_tile(st, mh.keys[i], TILE, Color(tint, 0.4 if on else 0.2), tint, 0.02, 0.012)
+				elif on:
 					_tile(st, mh.keys[i], TILE, Color(0.64, 0.16, 0.11, 0.34), Color("#a3281c"), 0.034 if spot else 0.018, 0.012)
 				else:
 					_tile(st, mh.keys[i], TILE, Color(0.40, 0.55, 0.76, 0.42 if spot else 0.18), Color("#2f4f7f"), 0.030 if spot else 0.011)
@@ -2637,6 +2681,9 @@ func _mark() -> void:
 	for tid in _sites:
 		for i in mh.hexes_of.get(tid, []):
 			var k: Vector2i = mh.keys[i]
+			if drop_preview:
+				marks[k] = "destination_hover" if tid == _site_lit else "destination"
+				continue
 			marks[k] = ("lit_spot" if tid == _site_lit else "spot") if _site_spots.has(k) else ("lit" if tid == _site_lit else "site")
 			if _picked_sites != null:      # settling: the picks in red, the pointed-at one a stronger blue
 				marks[k] = "lit_spot" if _picked_sites.has(tid) else ("spot" if tid == _site_lit else "site")
@@ -2931,10 +2978,10 @@ func focus(name: String) -> void:
 
 
 ## The mini-hex drawn under a screen point (NO_HEX off the land), leaving the click's own point as it was.
-func peek_hex(screen: Vector2) -> Vector2i:
+func peek_hex(screen: Vector2, aim_pieces := true) -> Vector2i:
 	var was := _last_hit
 	var k := NO_HEX
-	if pick(marks.aim(screen) if marks != null else screen) >= 0:
+	if pick(marks.aim(screen) if aim_pieces and marks != null else screen) >= 0:
 		k = hex_at(_last_hit)
 	_last_hit = was
 	return k

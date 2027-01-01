@@ -1,0 +1,64 @@
+{
+ "room": {"land": 2, "urban": 4, "buildings": {"housing": 3, "garden": 4}},
+ "slots": {"land": 1, "urban": 2, "capital": 3},
+ "level_max": 3,
+ "secure_people": 2,
+ "integrate_upkeeps": 2,
+ "integrate_mood": 2,
+ "fall_rounds": 2,
+ "rebel_rounds": 2,
+ "town_people": 6,
+ "mood_max": 4,
+ "claim_mood": 2,
+ "identity": {
+  "weight": {"build": 3, "place": 2, "deposit": 1},
+  "good": {"Grain": "farmland", "Materiel": "foundry", "Fuel": "coalfield", "Luxuries": "market"},
+  "build": {"power": "coalfield", "machine": "foundry", "arsenal": "foundry", "market": "market", "port": "port", "depot": "market", "fort": "fortress", "granary": "farmland"},
+  "place": {"Capital": "capital", "Harbour": "port", "Market": "market"},
+  "none": "farmland"
+ },
+ "mirror_people": {"capital": 4, "urban": 3, "base": 1},
+ "places_dropped": ["Garrison"],
+ "deposits": {
+  "plains": {"Grain": 70, "Luxuries": 12, "Materiel": 9, "Fuel": 9},
+  "steppe": {"Grain": 60, "Fuel": 25, "Materiel": 15},
+  "forest": {"Fuel": 30, "Materiel": 30, "Luxuries": 25, "Grain": 15},
+  "jungle": {"Luxuries": 65, "Grain": 25, "Fuel": 10},
+  "hills": {"Materiel": 50, "Fuel": 35, "Luxuries": 15},
+  "mountains": {"Materiel": 60, "Fuel": 40},
+  "marsh": {"Fuel": 45, "Grain": 40, "Luxuries": 15},
+  "urban": {"Luxuries": 40, "Grain": 30, "Materiel": 30}
+ },
+ "rich_share": 0.2,
+ "opening": {
+  "attempts": 1500,
+  "rings_tried": 120,
+  "home_room_min": 14,
+  "borderland_level": 2,
+  "borderland_limit": 3,
+  "free_touch": 2,
+  "answers_needed": 2,
+  "take_reach": 2,
+  "gap_reach": 2,
+  "prizes_min": 2,
+  "prizes_max": 4,
+  "spare_level": {"Grain": 3, "default": 2},
+  "workarounds": {"Grain": ["Granary", "Relief Trains"], "Fuel": ["Charcoal Process", "Fuel-saving Engines"], "Materiel": ["Salvage"], "Luxuries": ["Harvest Fair", "Public Schools"]},
+  "good_words": {"Grain": "Grain", "Materiel": "Ore", "Fuel": "Fuel", "Luxuries": "Luxuries"}
+ },
+ "prizes": {
+  "strait": "The %s Narrows",
+  "pass": "The %s Pass",
+  "coalfield": "The Great Coalfield of %s",
+  "holy": "The Holy City of %s",
+  "other": "The Old Crossroads of %s"
+ },
+ "magic": {"wonders": 3, "wonders_hidden": 1, "circles": 2, "veil_per_seat": 3, "circles_shown": 8},
+ "independents": {
+  "people_per_territory": 2,
+  "stage": 2,
+  "gold": 8,
+  "characters": ["Free townsfolk"],
+  "created": "mercantile"
+ }
+}

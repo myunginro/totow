@@ -1,0 +1,44 @@
+{
+ "order": ["Kahedriya", "Aurebor", "Qolla", "Haus Rang de Fre"],
+ "profiles": {
+  "Kahedriya": {
+   "civ": "Kahedriya",
+   "deposits": {"Grain": 3, "Materiel": 2, "Luxuries": 1},
+   "short": ["Fuel"],
+   "cards": ["Harvest Fair", "Survey Expedition"],
+   "estates": ["Workers", "Clergy", "Army"]
+  },
+  "Aurebor": {
+   "civ": "Aurebor",
+   "deposits": {"Fuel": 3, "Grain": 2, "Materiel": 1},
+   "short": ["Luxuries"],
+   "cards": ["Public Works", "River Barges"],
+   "estates": ["Nobility", "Industrialists", "Merchants"]
+  },
+  "Qolla": {
+   "civ": "Qolla",
+   "deposits": {"Materiel": 3, "Fuel": 2, "Grain": 1},
+   "short": ["Luxuries", "Grain"],
+   "cards": ["Gun Batteries", "Second Shift"],
+   "estates": ["Industrialists", "Army", "Workers"]
+  },
+  "Haus Rang de Fre": {
+   "civ": "Haus Rang de Fre",
+   "deposits": {"Luxuries": 3, "Grain": 2, "Fuel": 1},
+   "short": ["Materiel"],
+   "cards": ["Envoy", "Port Works"],
+   "estates": ["Merchants", "Crown", "Academy"]
+  }
+ },
+ "start": {
+  "regions": 3,
+  "people": 12,
+  "stage": 3,
+  "mood": 2,
+  "gold": 6,
+  "works": 6,
+  "stock": {"Grain": 4, "Materiel": 2, "Fuel": 2, "Luxuries": 2, "Machines": 2, "Arms": 2},
+  "army": {"unit": "Infantry", "n": 2, "v4": "Conscripts"},
+  "deck": ["Improve Works", "Improve Works", "Raise a Plant", "Housing", "Settlement Charter", "Road Gang", "Trade Mission", "Raise Regiment"]
+ }
+}

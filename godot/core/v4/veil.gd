@@ -141,7 +141,8 @@ func court(p: PlayerState, where) -> bool:
 	if demand.has("unit"):
 		_give_unit(_spare_army(p))
 	if demand.has("disorder"):
-		rules.iss.add(p, "Disorder", tid)
+		if rules.iss != null:
+			rules.iss.add(p, "Disorder", tid)
 	c["favour"][p.pid] = favour + 1
 	if favour + 1 == int(_q()["allied_at"]):
 		var card: String = "C:Rite: " + c["name"]

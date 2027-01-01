@@ -16,7 +16,9 @@ var seat := 0
 var fog := PackedByteArray()
 var land_sight := {}
 var site_targets := {}
+var site_marks := {}
 var selected_site := ""
+var hovered_site := ""
 
 func show_fog(pid: int, enabled: bool) -> void:
 	seat = pid
@@ -114,7 +116,10 @@ func _draw() -> void:
 	for n in attack_targets:
 		draw_polyline(_closed(hex_points(center(state.regions[n]["cell"]), hex_size - 3.0)), Color("#ff4a3d"), 3.5)
 	for t in site_targets:
-		draw_polyline(_closed(wedge(t, hex_size - 3.0)), Color("#ffe27a"), 3.0)
+		var poly := wedge(t, hex_size - 2.0)
+		var tint := Color("#bf7027") if t == hovered_site else Color("#297d72")
+		draw_colored_polygon(poly, Color(tint, 0.4 if t == hovered_site else 0.25))
+		draw_polyline(_closed(poly), tint, 3.5 if t == hovered_site else 2.4)
 	if selected_site != "" and sight_of(selected_site) > 0:
 		draw_polyline(_closed(wedge(selected_site, hex_size - 3.0)), Color.WHITE, 3.0)
 	# armies: a disc in the owner's colour with the unit count
@@ -231,7 +236,12 @@ func _draw_territories() -> void:
 			if visibility > 0 and state.TT.get(tid, "") == "mountains":
 				var wc := wedge_center(tid)
 				draw_colored_polygon(PackedVector2Array([wc + Vector2(-5, 4), wc + Vector2(0, -5), wc + Vector2(5, 4)]), Color("#4a4440"))
-			draw_polyline(_closed(poly), Color(0, 0, 0, 0.18), 1.0)
+			var edge := Color(0, 0, 0, 0.18)
+			if campaign and visibility > 0:
+				edge = Color("#82705a")
+			draw_polyline(_closed(poly), edge, 1.2 if campaign else 1.0)
+			if campaign and visibility == 2 and site_marks.has(tid) and not site_marks[tid].is_empty():
+				_draw_site_mark(tid, site_marks[tid][0])
 		var c := center(state.regions[geo]["cell"])
 		draw_polyline(_closed(hex_points(c, hex_size)), Color(0.15, 0.12, 0.1, 0.9), 1.6)
 		if not range(k).any(func(j): return sight_of("%s#%d" % [geo, j]) > 0):
@@ -250,6 +260,15 @@ func _draw_territories() -> void:
 		var seg2 := _shared_side(e)
 		if not seg2.is_empty():
 			draw_circle((seg2[0] + seg2[1]) * 0.5, max(2.0, hex_size * 0.1), Color("#f0e6c8"))
+
+
+func _draw_site_mark(tid: String, mark: Array) -> void:
+	var p := wedge_center(tid) + Vector2(0, hex_size * 0.12)
+	var side := clampf(hex_size * 0.58, 10.0, 18.0)
+	var col: Color = mark[2]
+	draw_circle(p, side * 0.63, FM.LIGHT)
+	draw_arc(p, side * 0.63, 0.0, TAU, 20, col, 1.3, true)
+	draw_texture_rect(FM.icon(mark[0]), Rect2(p - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
 
 
 func _shared_side(e: String) -> Array:

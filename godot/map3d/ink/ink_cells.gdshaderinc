@@ -7,6 +7,7 @@ uniform sampler2D ridge_tex : filter_nearest, repeat_disable;
 uniform sampler2D ridge_seg_tex : filter_nearest, repeat_disable;
 uniform sampler2D seg_tex : filter_nearest, repeat_disable;     // those pieces: xz from, xz to
 uniform sampler2D mark_tex : filter_nearest, repeat_disable, hint_default_black;      // r: what a hex is marked as while planning (flow_terrain.gd MARK), 0 nothing
+uniform sampler2D over_tex : filter_nearest, repeat_disable, hint_default_black;      // V6.6, rgb: the second colour of a pattern, a: which pattern (flow_terrain.gd PATTERN), 0 none
 uniform vec2 cells_lo;
 uniform vec4 line_rect = vec4(0.0, 0.0, 1.0, 1.0);              // xz origin, size
 uniform float cell_r = 0.19;
@@ -86,6 +87,11 @@ ivec4 cell_ids(ivec2 c) {
 vec4 cell_tint(ivec2 c) {
 	ivec2 at = clamp(c - ivec2(cells_lo), ivec2(0), textureSize(tint_tex, 0) - 1);
 	return texelFetch(tint_tex, at, 0);
+}
+
+vec4 cell_over(ivec2 c) {
+	ivec2 at = clamp(c - ivec2(cells_lo), ivec2(0), textureSize(over_tex, 0) - 1);
+	return texelFetch(over_tex, at, 0);
 }
 
 int cell_mark(ivec2 c) {

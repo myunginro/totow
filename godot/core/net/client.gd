@@ -29,6 +29,8 @@ signal welcomed
 signal order_refused(order: Dictionary, why: String)   # one of `waiting`
 signal host_left                    # the host closed the table
 
+## The orders that take a card from the hand (V6.6 has "card" and "basic").
+const CARD_ORDERS := ["play", "card", "basic"]
 ## Done here at once as well: they change nothing but the seat's own orders, and need no secret.
 const PREDICT := ["march", "hold", "entrench", "sail", "mission", "priority"]
 
@@ -66,7 +68,7 @@ var _resuming := false
 func _init(edition := GameEdition.DEFAULT) -> void:
 	version = GameEdition.format_for(edition)
 	Content.load_all()
-	content = Wire.content_hash()
+	content = Wire.content_hash(GameEdition.normalize(edition))
 
 
 ## `l` is a link to the host, which is peer 1 on it.
@@ -200,6 +202,7 @@ func _new_rules() -> void:
 		rules.dispose()
 	rules = Rules.new(state)
 	rules.q = _q.duplicate(true)
+	rules.use_edition()
 	rules.planning = true
 	_real_rules = rules
 
@@ -252,7 +255,7 @@ func send(cmd: Dictionary) -> bool:
 func sent_already(kind: String, args: Dictionary) -> bool:
 	if kind == "choice":
 		return is_waiting("choice")
-	if kind == "play":
+	if CARD_ORDERS.has(kind):
 		var card: String = args.get("card", "")
 		return cards_sent().count(card) >= state.players[seat].hand.count(card)
 	return waiting.any(func(o): return o["kind"] == kind and str(o["args"]) == str(args))
@@ -264,7 +267,7 @@ func is_waiting(kind: String) -> bool:
 
 ## The cards whose play the host has not answered.
 func cards_sent() -> Array:
-	return waiting.filter(func(o): return o["kind"] == "play").map(func(o): return o["args"].get("card", ""))
+	return waiting.filter(func(o): return CARD_ORDERS.has(o["kind"])).map(func(o): return o["args"].get("card", ""))
 
 
 func seal() -> bool:

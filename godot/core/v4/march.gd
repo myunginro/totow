@@ -518,9 +518,17 @@ func _edges(camp: Array, foes: Array, seen: Array = []) -> Array:
 			out.append(["Entrenched", dug])
 		if stalwart:
 			out.append(["Stalwart", 1])
+		# V6.6 General Staff: armies in supply hold better
+		if seen.is_empty() and rules.has_v66_rules() and camp.any(func(u): return _staffed(u["a"])):
+			out.append(["General Staff", 1])
 	if camp.any(func(u): return u["caught"]):
 		out.append(["Caught on the march", -1])
 	return out + _own_edges(camp) if seen.is_empty() else out
+
+
+func _staffed(a: Dictionary) -> bool:
+	return a["owner"] >= 0 and s.v66["nations"][a["owner"]]["mods"].has("staff") and rules.v66.war != null \
+			and rules.v66.war.in_supply(a)
 
 
 func _home_edges(camp: Array) -> Array:
@@ -550,6 +558,13 @@ func _own_edges(camp: Array) -> Array:
 		spotter = spotter or a["units"].any(func(x): return Terrain.has_tag(x["t"], "spotter"))
 	if card != 0:
 		out.append(["Cards", card])
+	# V6.6 Siege Train, improved: the extra gun hit is one more step on the odds
+	if rules.has_v66_rules():
+		var guns := 0
+		for u in camp:
+			guns = maxi(guns, int(u["a"].get("siege_gun", 0)))
+		if guns > 0:
+			out.append(["Siege guns", guns])
 	var hunger := 0
 	for u in camp:
 		hunger = mini(hunger, war.morale_edge(u["a"]))
@@ -627,12 +642,20 @@ func _fight(x: Array, y: Array) -> Array:
 				_beaten[tid] = w["a"]["owner"]
 	for sp in splits:
 		routed.append_array(_split(sp[0], sp[1]))
+	_battlefield(hexes)
 	ter.wear(hexes)
 	_honours(winners, losers, hexes[0], had, losses, walled)
 	for u in winners + losers:
 		if u["a"]["units"].is_empty():
 			s.armies.erase(u["a"])
 	return routed.filter(func(u): return not u["a"]["units"].is_empty())
+
+
+## V6.6 remembers where battles were fought (Salvage).
+func _battlefield(hexes: Array) -> void:
+	if rules.has_v66_rules():
+		for k in hexes:
+			s.stats["battle|" + _tid(k)] = s.turn
 
 
 ## The side that moved attacks. Where both moved, the one in the other's land does, and in the open both do.
@@ -944,6 +967,7 @@ func _assault(camp: Array, pid: int, tid: String) -> void:
 		hexes.append_array(u["shape"].filter(func(x): return mh.tid[mh.index[x]] == tid))
 	s.playback.append({"t": "battle", "hex": camp[0]["shape"][0], "att": camp[0]["a"]["id"], "def": -1, "tid": tid,
 		"odds": chance, "won": res["won"], "losses": losses})
+	_battlefield(hexes)
 	ter.wear(hexes)
 	for u in camp:
 		if u["a"]["units"].is_empty():

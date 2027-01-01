@@ -15,7 +15,7 @@ var settings := {
 	"game_edition": GameEdition.DEFAULT,
 	"master": 0.8, "music": 0.6, "sfx": 0.8, "fullscreen": false, "ui_scale": 1.0, "anim_speed": 1.0,
 	"autosave": true, "difficulty": "normal", "map_view": "3d", "confirm_end_turn": false,
-	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false, "yields": false, "army_style": "men", "paper_grain": true, "yields_v65": true,
+	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false, "yields": false, "army_style": "men", "paper_grain": false, "yields_v65": true,
 	"shadows": true, "aa": 4, "vsync": true, "max_fps": 0,
 	"online_name": "", "online_address": "127.0.0.1", "online_port": Net.DEFAULT_PORT,
 }
@@ -170,7 +170,7 @@ func _open(make: Callable, word: String) -> void:
 		make.call()
 		Names.use(match_.state)
 		game_changed.emit()
-		goto("res://ui/game.tscn")
+		goto(_table())
 		return
 	if loading != null:
 		return
@@ -187,8 +187,9 @@ func _open(make: Callable, word: String) -> void:
 	await _apart(make)
 	Names.use(match_.state)
 	game_changed.emit()
-	ResourceLoader.load_threaded_request("res://ui/game.tscn")
-	if settings["map_view"] == "3d":
+	var table := _table()
+	ResourceLoader.load_threaded_request(table)
+	if settings["map_view"] == "3d" or match_.rules.has_v66_rules():
 		loading.stage("Drawing the map", 0.85)
 		var made := [null]
 		await _apart(func():
@@ -196,7 +197,7 @@ func _open(make: Callable, word: String) -> void:
 			made[0].prepare(match_.state))
 		_map = made[0]
 	loading.stage("Laying out the table", 0.97)
-	var scene: PackedScene = ResourceLoader.load_threaded_get("res://ui/game.tscn")
+	var scene: PackedScene = ResourceLoader.load_threaded_get(table)
 	for i in 2:
 		await get_tree().process_frame
 	get_tree().change_scene_to_packed(scene)
@@ -210,6 +211,11 @@ func _open(make: Callable, word: String) -> void:
 			break
 	loading.finish()
 	loading = null
+
+
+## The game screen of the match's edition.
+func _table() -> String:
+	return "res://ui/v66/table.tscn" if match_.rules.has_v66_rules() else "res://ui/game.tscn"
 
 
 ## Runs `work` on its own thread and waits for it, frame by frame.

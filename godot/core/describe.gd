@@ -14,6 +14,8 @@ static func card(rules: Rules, p: PlayerState, c: String) -> Dictionary:
 		"C:":
 			if id.begins_with(Rules.RITE):
 				var circle: Dictionary = Content.table("CIRCLES4").get(id.trim_prefix(Rules.RITE), {})
+				if rules.has_v65_rules():
+					return {"name": id, "text": "%s\nOvercast · %s" % [circle.get("text", ""), circle.get("over_text", "")]}
 				return {"name": id, "text": "%s Spend %d Veil. Or %d Veil: %s" % [circle.get("text", ""),
 					rules.veil.rite_veil(false), rules.veil.rite_veil(true), circle.get("over_text", "")]}
 			var d: Dictionary = Content.table("CARDS4").get(id, {})

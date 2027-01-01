@@ -19,7 +19,7 @@ func _t() -> Dictionary:
 
 # ------------------------------------------------------------------ slots and who may trade
 func slots(p: PlayerState) -> int:
-	var n: int = int(_t()["slots"]) + int(rules.est.effect(p, "route_slots")) + int(rules.law(p, "route_slot"))
+	var n: int = int(_t()["slots"]) + int(rules.estate_effect(p, "route_slots")) + int(rules.law(p, "route_slot"))
 	for tid in rules.territories_of(p.pid):
 		if s.TTYPE.get(tid, "") in ["Market", "Harbour"]:
 			n += 1
@@ -432,7 +432,7 @@ func _standing(p: PlayerState, r: Dictionary, freight: Freight) -> void:
 	if not v65:
 		r["pay"] = income(r["to"])
 		r["gain"] = _gain(r["pay"])
-		if to is int and rules.titles.has(to, "Merchant Prince"):
+		if to is int and rules.titles != null and rules.titles.has(to, "Merchant Prince"):
 			r["gain"] += int(Content.table("TITLES")["Merchant Prince"]["into"])
 	var ends_open: bool = not v65 or (rules.owner_of(r["from"]) == p.pid
 		and _allows_freight(p.pid, r["from"]) and _allows_freight(p.pid, r["to"]) and (not to is int or to != p.pid))
@@ -518,7 +518,7 @@ func _set_cut(r: Dictionary) -> void:
 func _pay_charter(p: PlayerState, r: Dictionary, to: Variant) -> void:
 	# a hated nation's routes pay less, and cost it more to cross a third nation
 	var hated: bool = rules.dip.hated(p.pid)
-	var due: int = maxi(0, int(r["pay"]) - (int(_t()["hated_cut"]) if hated else 0) + int(rules.est.effect(p, "route_pay")))
+	var due: int = maxi(0, int(r["pay"]) - (int(_t()["hated_cut"]) if hated else 0) + int(rules.estate_effect(p, "route_pay")))
 	var crossed := {}
 	for c in r["path"]:
 		var i: int = s.mhex.index.get(Vector2i(c[0], c[1]), -1)

@@ -8,6 +8,9 @@ const Names := preload("res://ui/names.gd")
 const Industry := preload("res://core/v65/industry.gd")
 const PoliticalWorld := preload("res://core/v65/political_world.gd")
 const Survey := preload("res://core/v65/survey.gd")
+const Engine66 := preload("res://core/v66/engine.gd")
+## V4 modules V6.6 goes without
+const V66_WITHOUT := ["iss", "est", "morale", "titles", "score", "disp", "settle", "spy"]
 const GOODS := ["Grain", "Materiel", "Luxuries", "Fuel"]
 const RITE := "Rite: "            # an allied circle's card: "C:Rite: <circle>"
 const MODULES := {"dev": "developments", "iss": "issues", "disp": "dispatch", "score": "score", "est": "estates",
@@ -43,11 +46,14 @@ var settle
 var ppl
 var morale
 var titles
+var v66                          # the V6.6 facade (core/v66/engine.gd); null in other editions
 var cpu_decider: Callable        # (rules, p, kind, options, ctx) -> chosen option (or null)
 var planning := false            # true on a planner's snapshot: orders are logged, not yet resolved
 var replaying := false
 var plan_log: Array = []
 var _drawn: Array = []           # cards drawn by the order being logged
+var dealt: Array = []            # V6.6: the cards a replayed order drew the first time, to be drawn again
+var lost_deal := false           # V6.6: a replayed order could not be done, or not with those cards
 
 
 func _init(state: GameState) -> void:
@@ -55,7 +61,7 @@ func _init(state: GameState) -> void:
 	Content.load_all()
 	q = Content.table("RULES").duplicate(true)
 	q.merge(Content.table("V4").duplicate(true), true)
-	q["edition"] = GameEdition.DEFAULT
+	q["edition"] = GameEdition.UNNAMED
 	tm = Territories.new(state, self)
 	ter = Terrain.new(state, self)
 	for key in MODULES:
@@ -71,12 +77,26 @@ func _load_module(file: String):
 	return script.new(s, self) if script != null and script.can_instantiate() else null
 
 
+## Call once q["edition"] is set: V6.6 brings its own facade and goes without several V4 modules.
+func use_edition() -> void:
+	if v66 != null or q.get("edition", GameEdition.UNNAMED) != GameEdition.V66:
+		return
+	for key: String in V66_WITHOUT:
+		if get(key) != null:
+			get(key).rules = null
+		set(key, null)
+	v66 = Engine66.new(s, self)
+
+
 ## Break the rules <-> module reference cycles so a throwaway clone is freed.
 func dispose() -> void:
 	for key in MODULES:
 		if get(key) != null:
 			get(key).rules = null
 		set(key, null)
+	if v66 != null:
+		v66.dispose()
+		v66 = null
 	tm.rules = null
 	ter.rules = null
 	tm = null
@@ -84,15 +104,23 @@ func dispose() -> void:
 
 
 func has_v65_rules() -> bool:
-	return q.get("edition", GameEdition.DEFAULT) == GameEdition.V65
+	return q.get("edition", GameEdition.UNNAMED) == GameEdition.V65
+
+
+func has_v66_rules() -> bool:
+	return v66 != null
 
 
 # ================================================================== setup
 func setup(civs_override: Array = [], foci_override: Array = [], human_seats: Array = []) -> void:
+	use_edition()
 	_setup_world()
 	if s.secret_seed != s.world_seed:        # online: nations and plans are dealt from the host's secret
 		s.rng.seed = hash([s.secret_seed, "setup"])
 	_setup_players(civs_override, foci_override, human_seats)
+	if v66 != null:
+		_setup66()
+		return
 	_setup_homes()
 	init_hexes()
 	ter.assign_land()
@@ -114,6 +142,20 @@ func setup(civs_override: Array = [], foci_override: Array = [], human_seats: Ar
 		_setup_start(p)
 	if score != null:
 		score.refresh()
+
+
+## The land, then §16's opening. V4's cities, roads, circles and wonders are not laid: the opening places V6.6's.
+func _setup66() -> void:
+	for p in s.players:
+		p.capital = "P%d Capital" % p.pid
+	init_hexes()
+	ter.assign_land()
+	if s.rounds <= 0:
+		s.rounds = 8
+	s.veil = -1.0
+	v66.setup()
+	if king != null:
+		king.setup()          # war with an independent people needs their record
 
 
 ## Regions get their land kind (it flavours terrain generation), territories, terrain and empty card slots.
@@ -141,6 +183,10 @@ func _setup_world() -> void:
 func _setup_players(civs_override: Array, foci_override: Array, human_seats: Array) -> void:
 	var nations: Array = Content.table("NATIONS").keys()
 	nations.sort()
+	if v66 != null:          # V6.6 deals its test nations (§16) when there are enough for the table
+		var profiles: Array = Data66.table("nations").get("order", [])
+		if profiles.size() >= s.seats:
+			nations = profiles
 	var civs: Array = civs_override.duplicate() if not civs_override.is_empty() else s.sample(nations, s.seats)
 	var foci: Array = foci_override.duplicate()
 	if foci.is_empty():
@@ -331,6 +377,10 @@ func event(kind: String, pid: int, data: Dictionary = {}) -> void:
 	for m in [est, dip, morale, titles]:
 		if m != null and m.has_method("on_event"):
 			m.on_event(kind, pid, data)
+	# V6.6's estates hear what only the V4 modules see happen (battles won). Hunger and kept treaties are reported
+	# by the V6.6 parts themselves.
+	if v66 != null and v66.est != null and not kind in ["hunger", "treaty_kept"]:
+		v66.est.event(pid, kind, data)
 
 
 ## The sum of effect `key` over p's laws.
@@ -478,6 +528,9 @@ func spend_energy(p: PlayerState, n: int) -> void:
 ## The start of a round: refill Energy, with what was kept or owed, and draw up to five.
 func start_turn(p: PlayerState) -> void:
 	if s.owned(p.pid).is_empty():
+		return
+	if v66 != null:
+		v66.start_turn(p)
 		return
 	p.energy_spent = 0
 	p.drawn = 0
@@ -967,6 +1020,8 @@ func _cure_target(p: PlayerState, names: Array, arg: Dictionary) -> String:
 ## Every way p can use the cards in hand: {card, action, arg, cost, price, ok, why, project}. Slow with Market Towns in
 ## hand (trade destinations): the interface asks plays_for() about the one card it shows.
 func legal_plays(p: PlayerState) -> Array:
+	if v66 != null:
+		return []          # V6.6: e.deck.legal
 	var out: Array = []
 	var seen := {}
 	for card in p.hand:
@@ -1430,6 +1485,8 @@ func _card_issue(p: PlayerState, name: String) -> void:
 ## Do one thing a nation asked for. `args` holds plain values only: while planning it is logged as it is, and
 ## replay() is order() again on the real state.
 func order(p: PlayerState, kind: String, args: Dictionary = {}) -> bool:
+	if v66 != null:
+		return _order66(p, kind, args)
 	if settle != null:
 		settle.forget()
 	# telling an army where to go moves nobody yet, so what is seen stays the same
@@ -1478,6 +1535,55 @@ func order(p: PlayerState, kind: String, args: Dictionary = {}) -> bool:
 			and not p.pending.is_empty() and p.pending[0]["kind"] == "plans":
 		order(p, "choice", dev.cpu_pick(p))
 	return ok
+
+
+## V6.6's order(): the facade does it; a planning copy logs it with its resolve step. "slot" is its place among
+## the nation's three orders, which is how one is taken back (Match.undo).
+func _order66(p: PlayerState, kind: String, args: Dictionary) -> bool:
+	var moves: bool = war != null and not kind in ["march", "hold", "entrench", "rename"]
+	if moves:
+		war.seen.clear()
+	_drawn = []
+	var first: int = s.next_id
+	var slots := _slots66(p.pid)
+	var jobs := _jobs66(p.pid)
+	var ok: bool
+	# a general for a new army is V4's question; everything else chosen is V6.6's
+	if kind == "choice" and not p.pending.is_empty() and p.pending[0]["kind"] == "general":
+		resolve_choice(p, int(args.get("index", -1)))
+		ok = true
+	else:
+		ok = v66.order(p, kind, args.duplicate(true))
+	if moves:
+		war.seen.clear()
+	if not ok:
+		return false
+	if planning:
+		var entry := {"kind": kind, "pid": p.pid, "args": args.duplicate(true), "step": v66.step_of(kind, args)}
+		if not _drawn.is_empty():
+			entry["drew"] = _drawn.duplicate()
+		var made := _made(p.pid, first)
+		if not made.is_empty():
+			entry["made"] = made
+		if _slots66(p.pid) > slots:
+			entry["slot"] = slots
+		var started := _jobs66(p.pid).filter(func(id): return not jobs.has(id))
+		if not started.is_empty():
+			entry["jobs"] = started
+		plan_log.append(entry)
+	if moves and not replaying:       # a round mirrors once, after its orders
+		v66.mirror()
+	return true
+
+
+func _slots66(pid: int) -> int:
+	var nations: Array = s.v66.get("nations", [])
+	return nations[pid]["orders"].size() if pid < nations.size() else 0
+
+
+## The ids of a nation's projects, oldest first.
+func _jobs66(pid: int) -> Array:
+	return s.v66.get("projects", []).filter(func(j): return int(j["pid"]) == pid).map(func(j): return int(j["id"]))
 
 
 static func _draw_key(ch: Dictionary) -> Array:
@@ -1622,6 +1728,8 @@ static func step_of(e: Dictionary) -> int:
 func replay(e: Dictionary) -> bool:
 	var pid: int = e["pid"]
 	var args: Dictionary = e["args"].duplicate(true)
+	if v66 != null:
+		return _replay66(e, pid, args)
 	for d in [args, args.get("arg", {}), args.get("arg", {}).get("then", {}).get("arg", {})]:
 		for k in ["army", "fleet"]:
 			if d.has(k):
@@ -1643,6 +1751,34 @@ func replay(e: Dictionary) -> bool:
 	_replaying_entry = false
 	if dev != null:
 		dev.replayed = []
+	var now := _made(pid, first)
+	var then: Array = e.get("made", [])
+	if ok and now.size() == then.size():
+		for i in now.size():
+			alias["%d|%d" % [pid, int(then[i])]] = now[i]
+	return ok
+
+
+func _replay66(e: Dictionary, pid: int, args: Dictionary) -> bool:
+	var at: Variant = args.get("at")
+	for d in [args, at if at is Dictionary else {}]:
+		if d.has("army"):
+			d["army"] = alias.get("%d|%d" % [pid, int(d["army"])], d["army"])
+	# a project, like an army, has another id where the plan is done again
+	if e["kind"] == "project_first":
+		args["id"] = alias.get("job|%d|%d" % [pid, int(args.get("id", -1))], args.get("id", -1))
+	var first: int = s.next_id
+	var jobs := _jobs66(pid)
+	dealt = e.get("drew", []).duplicate()
+	var ok := order(s.players[pid], e["kind"], args)
+	if not ok and e.has("drew"):
+		lost_deal = true
+	dealt = []
+	var started := _jobs66(pid).filter(func(id): return not jobs.has(id))
+	var planned: Array = e.get("jobs", [])
+	if ok and started.size() == planned.size():
+		for i in started.size():
+			alias["job|%d|%d" % [pid, int(planned[i])]] = started[i]
 	var now := _made(pid, first)
 	var then: Array = e.get("made", [])
 	if ok and now.size() == then.size():
@@ -1730,6 +1866,9 @@ func _bring_drawn(plans: Dictionary) -> void:
 func resolve_round(plans: Dictionary) -> void:
 	s.playback = []
 	alias = {}
+	if v66 != null:
+		_resolve66(plans)
+		return
 	ppl.drop_supply_choices()                  # an unanswered one lapses with the Plan
 	_bring_drawn(plans)
 	var kingdom_land: Array = _kingdom_land()
@@ -1770,6 +1909,46 @@ func resolve_round(plans: Dictionary) -> void:
 				disp.offer(p)
 	if score != null:
 		score.refresh()
+
+
+## V6.6's round (§17): deals, orders, claims, marches, then Upkeep and the Dispatch. Seats go in a hidden order.
+func _resolve66(plans: Dictionary) -> void:
+	var seats: Array = v66.seat_order().filter(func(pid): return plans.has(pid))
+	replaying = true
+	for step in range(1, 6):
+		if war != null:
+			war.seen.clear()
+			war.keep_sight = true
+		for pid: int in seats:
+			for e: Dictionary in plans[pid]:
+				if step_of(e) != step:
+					continue
+				s.stat("orders")
+				if not replay(e):
+					_failed66(s.players[pid], e)
+		if war != null:
+			war.keep_sight = false
+		v66.after_step(step)
+		if step == 4:
+			v66.mirror()          # the roads, buildings and claims the orders made, before anyone marches
+		if step == 5 and war != null:
+			war.resolve_movement()
+	replaying = false
+	_scan()
+	upkeep()
+	if s.turn >= s.rounds:
+		s.over = true
+	if not s.over:
+		v66.dispatch()
+
+
+## Nothing was paid for an order that could not be done; its owner is told.
+func _failed66(p: PlayerState, e: Dictionary) -> void:
+	s.stat("orders_failed")
+	s.stat("failed_" + String(e["kind"]))
+	var card := String(e["args"].get("card", ""))
+	if card != "":
+		s.emit("order_failed", {"pid": p.pid, "private": true, "text": "%s could not be carried out." % card.substr(2)})
 
 
 func _replay_step(plans: Dictionary, seats: Array, step: int) -> void:
@@ -1820,7 +1999,7 @@ func _scan() -> void:
 ## multiplied by its morale; the nation's total of each good is rounded once.
 func income(p: PlayerState) -> Dictionary:
 	var out := {}
-	if dev == null:
+	if dev == null or v66 != null:          # V6.6 forecasts with e.eco
 		return out
 	var sum := {}
 	for r in s.owned(p.pid):
@@ -1870,6 +2049,9 @@ func upkeep_costs(p: PlayerState) -> Dictionary:
 
 
 func upkeep() -> void:
+	if v66 != null:
+		v66.upkeep()
+		return
 	for p in s.players:
 		end_turn(p)
 	ppl.upkeep_projects()
@@ -2056,6 +2238,8 @@ func init_hexes() -> void:
 
 ## Rules changed who holds a territory: newly settled land gets its first person.
 func sync_hexes() -> void:
+	if v66 != null:
+		return          # s.people is a mirror of the regions'
 	if ppl != null and not s.people.is_empty():
 		ppl.settle_new()
 
@@ -2069,6 +2253,6 @@ func take_region(p: PlayerState, name: String) -> void:
 		for pile in [po.deck, po.hand, po.discard]:
 			pile.erase("R:" + name)
 	r["owner"] = p.pid
-	if not has_v65_rules():
+	if not has_v65_rules() and v66 == null:
 		p.deck.append("R:" + name)        # on top of the deck: it comes to hand next round
 	s.epoch += 1
