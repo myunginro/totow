@@ -16,7 +16,7 @@ const HORSE := 0.086         # horses are drawn a little smaller, so that two fi
 const KINDS := ["line", "militia", "light", "guard", "marines", "sappers", "lancer", "cuirassier", "dragoon", "camel",
 	"field_gun", "horse_gun", "mortar", "machine_gun", "balloon", "train", "landship", "walker", "clockwork", "mages", "burrower", "flyer", "caravan", "horror"]
 
-const RANKS := ["line", "militia", "light", "guard", "marines", "sappers"]      # kinds that can stand in a rank: layout 3
+const RANKS := ["line", "militia", "light", "guard", "marines", "sappers"]      # kinds that can also stand in a rank (layout 3) or close together (4)
 
 static var _cache := {}
 static var _light_cache := {}
@@ -26,7 +26,7 @@ static var _light_cache := {}
 static func light_mesh(kind: String, color: Color, tris: int) -> ArrayMesh:
 	var key := "%s|%s|%d" % [kind, color.to_html(), tris]
 	if not _light_cache.has(key):
-		var full := body_mesh(kind, color, "adrian", 3 if RANKS.has(kind) else 0)
+		var full := body_mesh(kind, color, "adrian", 4 if RANKS.has(kind) else 0)
 		var arr := full.surface_get_arrays(0)
 		if arr[Mesh.ARRAY_INDEX].size() / 3 <= tris:
 			_light_cache[key] = full
@@ -48,7 +48,7 @@ static func light_mesh(kind: String, color: Color, tris: int) -> ArrayMesh:
 static func body_mesh(kind: String, color: Color, helmet := "adrian", layout := 0) -> ArrayMesh:
 	if kind == "line" or not KINDS.has(kind):
 		return WW1.body_mesh(color, helmet, layout)
-	layout = layout % (4 if RANKS.has(kind) else 3)
+	layout = layout % (5 if RANKS.has(kind) else 3)
 	var key := "%s|%s|%s|%d" % [kind, color.to_html(), helmet, layout]
 	if not _cache.has(key):
 		var out := Parts.mesh()
@@ -115,7 +115,8 @@ const TRIO := [
 	[[0.004, 0.078, -4.0], [-0.088, -0.020, -7.0], [0.090, -0.026, 12.0]],
 	[[0.086, 0.046, -6.0], [-0.080, 0.036, 5.0], [0.010, -0.052, 2.0]],
 	[[-0.078, -0.036, -10.0], [0.018, 0.066, 5.0], [0.080, -0.034, 8.0]],
-	[[-0.1, 0.0, -3.0], [0.0, 0.0, 2.0], [0.1, 0.0, 4.0]],        # a rank, for army_mass.gd
+	[[-0.1, 0.0, -3.0], [0.0, 0.0, 2.0], [0.1, 0.0, 4.0]],        # a rank
+	[[0.006, 0.040, -3.0], [-0.044, -0.026, 5.0], [0.046, -0.022, -4.0]],        # shoulder to shoulder, for army_mass.gd
 ]
 
 

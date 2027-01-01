@@ -444,16 +444,19 @@ static func _playback(s: GameState, pid: int, fog: PackedByteArray, armies: Arra
 					if x["cover"].is_empty():
 						x["cover"] = [x["path"][-1]]
 			"battle":
-				if not (own.has(x["att"]) or own.has(x["def"]) or see.call(x["hex"])):
+				# by owner too: a destroyed army is no longer among one's own
+				if not (own.has(x["att"]) or own.has(x["def"]) or fought_in(x, pid) or see.call(x["hex"])):
 					continue
+				x = battle_seen(x, pid)
 			"sail":
 				if ships.get(x["fleet"], -9) != pid:
 					x["path"] = x["path"].filter(see)
 					if not ships.has(x["fleet"]) or x["path"].is_empty():
 						continue
 			"sea_battle":
-				if not see.call(x["sea"]):
+				if not (fought_in(x, pid) or see.call(x["sea"])):
 					continue
+				x = battle_seen(x, pid)
 			"burn":
 				if not (own.has(x["army"]) or see.call(x["tid"])):
 					continue
@@ -461,6 +464,35 @@ static func _playback(s: GameState, pid: int, fog: PackedByteArray, armies: Arra
 				if x.has("army") and not (own.has(x["army"]) or see.call(x["hex"])):
 					continue
 		out.append(x)
+	return out
+
+
+## Did one of pid's armies or fleets take part in this battle?
+static func fought_in(event: Dictionary, pid: int) -> bool:
+	var sides: Dictionary = event.get("sides", {})
+	return (sides.get("att", []) + sides.get("def", [])).any(func(x): return _is_seat(x["owner"], pid))
+
+
+static func _is_seat(owner: Variant, pid: int) -> bool:
+	return not owner is String and int(owner) == pid
+
+
+## A battle as pid may know it (also for the screens in local play): of a rival's army only how many units it had
+## and lost, and no edges but those of pid's own side. A copy; doing it twice changes nothing.
+static func battle_seen(event: Dictionary, pid: int) -> Dictionary:
+	var out: Dictionary = event.duplicate(true)
+	for side in ["att", "def"]:
+		var mine := false
+		for x: Dictionary in out.get("sides", {}).get(side, []):
+			if _is_seat(x["owner"], pid):
+				mine = true
+				continue
+			x["name"] = ""
+			if x.has("units"):
+				x["units"] = []
+				x["lost_units"] = []
+		if not mine and out.has("edges"):
+			out["edges"][side] = []
 	return out
 
 

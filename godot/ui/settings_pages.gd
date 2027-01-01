@@ -3,6 +3,8 @@
 ## (App.store_settings) when the page is left. The interface scale alone waits until then.
 extends RefCounted
 
+const Traffic := preload("res://map3d/traffic.gd")
+
 const PAGES := {"gameplay": ["Gameplay", "m_play_set"], "graphics": ["Graphics", "m_screen"], "audio": ["Audio", "m_audio"]}
 
 
@@ -25,7 +27,8 @@ static func build(page: String, box: VBoxContainer, changed := Callable(), opts 
 			note.name = "ScaleNote"
 			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			box.add_child(note)
-			_slider(box, w, "vehicle_size", "Trains, trucks and ships", 0.15, 1.0, 0.01, _percent)
+			if Traffic.vehicles:
+				_slider(box, w, "vehicle_size", "Trains, trucks and ships", 0.15, 1.0, 0.01, _percent)
 			_switch(box, w, "shadows", "Shadows")
 			_switch(box, w, "paper_grain", "Paper grain", "The grainy paper texture laid over the map")
 			_choice(box, w, "aa", "Smooth edges", [["Off", 0], ["2×", 2], ["4×", 4]])

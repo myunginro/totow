@@ -621,6 +621,7 @@ func _fight(x: Array, y: Array) -> Array:
 	var losses := {}
 	var routed: Array = []
 	var splits: Array = []
+	var sides := {"att": att.map(_side), "def": def.map(_side)}      # as they stood, for the battle's popup
 	for u in losers:
 		var through := _breakthrough(u, winners)
 		var share: float = float(war.num("loser_loss")) + float(war.num("loser_loss_margin")) * res["margin"]
@@ -630,8 +631,11 @@ func _fight(x: Array, y: Array) -> Array:
 		routed.append(u)
 	for u in winners:
 		losses[u["a"]["id"]] = war.lose(u["a"]["units"], roundi(engaged.get(u["a"]["id"], 0) * float(war.num("winner_loss")) * (1.0 - res["margin"])))
+	_count_lost(sides["att"], att)
+	_count_lost(sides["def"], def)
 	s.playback.append({"t": "battle", "hex": hexes[0], "att": att[0]["a"]["id"], "def": def[0]["a"]["id"], "odds": chance,
-		"won": res["won"], "losses": losses})
+		"won": res["won"], "losses": losses, "tid": _tid(hexes[0]), "sides": sides,
+		"edges": {"att": ea.duplicate(true), "def": ed.duplicate(true)}})
 	for u in winners:
 		u["lost"] = u["a"]["units"].is_empty()
 	for u in losers:
@@ -649,6 +653,29 @@ func _fight(x: Array, y: Array) -> Array:
 		if u["a"]["units"].is_empty():
 			s.armies.erase(u["a"])
 	return routed.filter(func(u): return not u["a"]["units"].is_empty())
+
+
+## One army as it goes into a battle: plain copies only, since a destroyed army is erased.
+func _side(u: Dictionary) -> Dictionary:
+	var a: Dictionary = u["a"]
+	var g: Dictionary = a.get("general", {})
+	var units: Array = a["units"].map(func(x): return x["t"])
+	return {"id": a["id"], "owner": a["owner"], "name": str(g.get("name", g.get("spec", ""))), "units": units,
+		"n": units.size(), "lost": 0, "lost_units": [], "gone": false}
+
+
+## What each of them lost, read off what it has left.
+func _count_lost(entries: Array, camp: Array) -> void:
+	for i in entries.size():
+		var x: Dictionary = entries[i]
+		var left: Array = camp[i]["a"]["units"].map(func(v): return v["t"])
+		x["lost"] = x["n"] - left.size()
+		x["gone"] = left.is_empty()
+		for t in x["units"]:
+			if left.has(t):
+				left.erase(t)
+			else:
+				x["lost_units"].append(t)
 
 
 ## V6.6 remembers where battles were fought (Salvage).
@@ -961,12 +988,17 @@ func _assault(camp: Array, pid: int, tid: String) -> void:
 			else float(war.num("loser_loss")) + float(war.num("loser_loss_margin")) * res["margin"]
 	var losses := {}
 	var hexes: Array = []
+	var storming: Array = camp.map(_side)
 	for u in camp:
 		var k: int = roundi(wa["engaged"][u["a"]["id"]] * share)
 		losses[u["a"]["id"]] = war.lose(u["a"]["units"], k if res["won"] else maxi(1, k))
 		hexes.append_array(u["shape"].filter(func(x): return mh.tid[mh.index[x]] == tid))
+	_count_lost(storming, camp)
+	var keeper: Variant = h if h != null else -1
 	s.playback.append({"t": "battle", "hex": camp[0]["shape"][0], "att": camp[0]["a"]["id"], "def": -1, "tid": tid,
-		"odds": chance, "won": res["won"], "losses": losses})
+		"odds": chance, "won": res["won"], "losses": losses,
+		"sides": {"att": storming, "def": [{"id": -1, "owner": keeper, "name": "", "units": [], "garrison": guard}]},
+		"edges": {"att": ea.duplicate(true), "def": ed.duplicate(true)}})
 	_battlefield(hexes)
 	ter.wear(hexes)
 	for u in camp:

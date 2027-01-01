@@ -196,9 +196,11 @@ func upkeep() -> void:
 func dispatch() -> void:
 	if deck == null:
 		return
+	# one forecast for all, taken before the first offer: what an offer writes the Upkeep does not read
+	var flows: Dictionary = eco.forecasts() if eco != null else {}
 	for pid: int in seat_order():
 		if not s.owned(pid).is_empty():
-			deck.offer(s.players[pid])
+			deck.offer(s.players[pid], flows.get(pid, {}).duplicate(true))
 
 
 ## Who is served first when something is scarce: shuffled anew each round from the hidden seed.

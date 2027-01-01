@@ -1,5 +1,5 @@
-## Goods on the move (V6.6). Near by, small wagons, lorries, trains, barges and freighters carry what each link carries,
-## with the load in view; from further off only arrowheads in the goods' colours run along the ways. What moves comes
+## Goods on the move (V6.6), in the trade lens only: arrowheads in the goods' colours run along the ways. With `vehicles`
+## small wagons, lorries, trains, barges and freighters take their place near by, with the load in view. What moves comes
 ## from `ask` (core/v66/look.gd traffic()); where it runs is the line the ground itself draws (flow_terrain.gd `ways`).
 extends Node3D
 
@@ -11,13 +11,15 @@ const NEAR := Vector2(6.6, 8.4)      # camera distances between which the vehicl
 const STEP := 0.05                   # map units between the points of a route
 const MOST := 90                     # vehicles on the map at once
 const SPEED := {"road": 0.13, "rail": 0.26, "sea": 0.16, "barge": 0.10}
-const WIDE := {"road": 11.0, "rail": 12.0, "sea": 12.0, "barge": 11.0, "feed": 8.0}
+const WIDE := {"road": 6.0, "rail": 6.5, "sea": 6.5, "barge": 6.0, "feed": 4.5}
 const REACH := 12.0                  # pixels from a line that still count as on it
 
+static var vehicles := false         # put away for now: arrowheads at every distance instead
 static var size := 0.33              # of the models as carriers.gd builds them; App.settings "vehicle_size"
 
 var map                              # Map3D
 var ask := Callable()                # () -> look.traffic()
+var on := false                      # the trade lens is up; nothing is shown in the others
 
 var _runs: Array = []                # [{"key", "way", "pts": PackedVector3Array, "goods", "mesh", "feed"}]
 var _rolling: Array = []             # [{"run", "nodes": [[node, behind]], "at", "speed", "aside"}]
@@ -43,16 +45,19 @@ func forget() -> void:
 func _process(delta: float) -> void:
 	if map == null or map.cam == null or map.mh == null or map.flow == null or map.state == null:
 		return
-	if _stale:
+	visible = on
+	if _stale:                 # also out of sight: the marks of full links follow the same courses
 		_stale = false
 		_build()
-	var near: float = 1.0 - smoothstep(NEAR.x, NEAR.y, map.dist)
+	if not on:
+		return
+	var near: float = 1.0 - smoothstep(NEAR.x, NEAR.y, map.dist) if vehicles else 0.0
 	var still := Feel.reduced()
 	for run in _runs:
 		var mat: ShaderMaterial = run["mesh"].material_override
 		run["mesh"].visible = near < 1.0
 		mat.set_shader_parameter("show", 1.0 - near)
-		mat.set_shader_parameter("beat", clampf(map.dist * 0.0165, 0.10, 0.50))
+		mat.set_shader_parameter("beat", clampf(map.dist * 0.0135, 0.05, 0.42))
 		mat.set_shader_parameter("hot", 1.0 if run["key"] == _hot and _hot != "" else 0.0)
 		mat.set_shader_parameter("still", 1.0 if still else 0.0)
 	for r in _rolling:
@@ -110,6 +115,8 @@ func _add(key: String, from: String, to: String, kind: String, goods: Dictionary
 
 ## One unit of goods is one load: a wagon or lorry each, a car in the train, a hold in the ship.
 func _load_up(run: Dictionary, names: Array, goods: Dictionary, color: Color) -> void:
+	if not vehicles:
+		return
 	var loads: Array = []
 	var left := goods.duplicate()
 	while loads.size() < 6 and names.any(func(g): return left[g] > 0):
@@ -443,7 +450,7 @@ func cool() -> void:
 
 ## The link whose line lies under a point of the screen, "" for none; it is lit up until asked again.
 func under(at: Vector2) -> String:
-	if map == null or map.cam == null or not is_inside_tree():
+	if not on or map == null or map.cam == null or not is_inside_tree():
 		return ""
 	var now: Transform3D = map.cam.global_transform
 	if now != _flat_at or _flat.is_empty():

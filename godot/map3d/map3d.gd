@@ -130,8 +130,12 @@ func _init() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and flow != null:
 		flow.close()
+		flow.mh = null         # the two hold each other, and would stay behind with all their meshes
+		if mh != null:
+			mh.flow = null
 	if what == NOTIFICATION_RESIZED:
 		_fit_picture()
+		wake()
 
 
 ## The 3D picture is drawn in real screen pixels. (A SubViewportContainer would use the interface's 1600x900 units and
@@ -880,6 +884,7 @@ var _terrain_sig := 0          # hash of state.TT and TTYPE: a drain or a develo
 var _paint_sig := 0
 var _items: Array = []
 var _army_nodes := {}             # army id -> piece
+var chosen_army = -1              # the id of the army in hand: it alone has a flag and a line round its men
 var _fleet_nodes := {}             # fleet id -> piece
 
 
@@ -1429,28 +1434,25 @@ func _piece(a: Dictionary, at: Vector3) -> Node3D:
 		made.position = at
 		made.set_meta("goal", at)
 		_army_nodes[id] = made
-	var lead: Array = _shares(a, mh.footprint(a).size())[0]
-	_army_nodes[id].set_kind(lead[0], lead[1])
+	_army_nodes[id].set_units(_shares(a, mh.footprint(a).size())[0])
 	return _army_nodes[id]
 
 
-## What stands on each of an army's n hexes: [kind of figure, units]. The units are dealt out in order, the commonest kind first.
+## Which units stand on each of an army's n hexes, by kind of figure: foot first, then horse, then guns and machines,
+## dealt out evenly. Every unit stands somewhere once, so a hex may be left empty.
 ## Rivals can count an army's units but not tell them apart, so theirs are all plain infantry.
 func _shares(a: Dictionary, n: int) -> Array:
-	var count := {}
-	if viewer < 0 or a["owner"] == viewer:
-		for u in a["units"]:
-			var kind := UnitBodies.kind_of(u["t"])
-			if kind != "":
-				count[kind] = count.get(kind, 0) + 1
-	var kinds: Array = count.keys()
-	kinds.sort_custom(func(x, y): return count[x] > count[y] or (count[x] == count[y] and x < y))
-	if kinds.is_empty():
-		kinds = ["line"]
+	var kinds: Array = []
+	for u in a["units"]:
+		var kind: String = UnitBodies.kind_of(u["t"]) if viewer < 0 or a["owner"] == viewer else "line"
+		kinds.append(kind if kind != "" else "line")
+	kinds.sort_custom(func(x, y): return UnitBodies.KINDS.find(x) < UnitBodies.KINDS.find(y))
 	var out: Array = []
-	var each := float(a["units"].size()) / n
+	var at := 0
 	for i in n:
-		out.append([kinds[i % kinds.size()], maxi(1, int(each * (i + 1) + 0.01) - int(each * i + 0.01))])
+		var here := ceili(float(kinds.size() - at) / (n - i))
+		out.append(kinds.slice(at, at + here))
+		at += here
 	return out
 
 
@@ -1654,7 +1656,7 @@ func _sync_squads(a: Dictionary, c: Vector2, from := Vector3.INF, lead: Node3D =
 			else:
 				way = PackedVector3Array([sq.position, to])
 			sq.march(way, lead.walk_time() if lead != null else 0.6)
-		sq.set_kind(kinds[next.size() + 1][0], kinds[next.size() + 1][1])
+		sq.set_units(kinds[next.size() + 1])
 		sq.visible = a["owner"] == viewer or fog_at(g) >= 2
 		next.append(sq)
 	for x in have:
@@ -2243,6 +2245,9 @@ func _process(delta: float) -> void:
 		flow.poll()
 	if cam == null or not is_visible_in_tree():
 		return
+	for id in _army_nodes:
+		for x in [_army_nodes[id]] + _squads.get(id, []):
+			x.chosen = id == chosen_army
 	_lift_fog(delta)
 	var moved := false
 	if zoom_goal > 0.0:
@@ -2272,6 +2277,46 @@ func _process(delta: float) -> void:
 		moved = true
 	if moved:
 		_place_camera()
+	_pace(moved)
+
+
+# ------------------------------------------------------------------ how often the picture is drawn
+const AWAKE := 1000             # ms at full speed after the last touch of mouse or keys, or a change of state
+const SWAY := 33                # ms between pictures when only a flag moves
+const REST := 120               # ms when nothing does; also how late an overlooked change can show
+var _awake_till := 0
+var _drawn_at := 0
+
+
+## Draw the map at full speed again: something on it is about to change.
+func wake() -> void:
+	_awake_till = Time.get_ticks_msec() + AWAKE
+
+
+func _input(_ev: InputEvent) -> void:
+	wake()
+
+
+## Drawing the map is most of what a frame costs, and while the player reads or thinks nothing on it moves. Then the
+## last picture is kept and only renewed now and again.
+func _pace(moved: bool) -> void:
+	var now := Time.get_ticks_msec()
+	if moved or zoom_goal > 0.0 or is_playing() or not _fog_next.is_empty() or (traffic != null and traffic.on) \
+			or (flow != null and flow.busy()) or _army_nodes.values().any(func(n): return n.is_marching()):
+		wake()
+	if now < _awake_till or not ink:
+		vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+		_drawn_at = now
+	elif now - _drawn_at >= (SWAY if chosen_army >= 0 else REST):
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_drawn_at = now
+	elif vp.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE:
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Is the picture standing still? What is drawn over it each frame can wait too.
+func resting() -> bool:
+	return Time.get_ticks_msec() >= _awake_till
 
 
 ## Physical keys too, so WASD still works on non-Latin keyboard layouts.
@@ -2872,6 +2917,7 @@ func show_state(s: GameState, selected: String = "") -> void:
 	var later := _turn_shown >= 0 and s.turn > _turn_shown      # the rules change the state in place
 	_turn_shown = s.turn
 	state = s
+	wake()
 	# a round has passed: the fog lifts along the marches it acts out, instead of all at once
 	var act: bool = later and ink and mh != null and not s.playback.is_empty() and not fog_vals.is_empty() and _fog_of == viewer
 	if act:

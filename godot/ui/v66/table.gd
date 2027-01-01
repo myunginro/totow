@@ -623,8 +623,10 @@ func _refresh_map() -> void:
 	map3d.realm.show_links = lens in ["supply", "trade"]
 	map3d.realm.arrows = look.lens(me, lens).get("arrows", [])
 	map3d.realm.chosen = _chosen_region()
+	map3d.chosen_army = march.army().get("id", -1)
 	map3d.realm.glow = _glow
 	map3d.realm.forget()
+	map3d.traffic.on = lens == "trade"
 	map3d.traffic.forget()
 	if sig != _shown_sig:
 		_shown_sig = sig
@@ -980,7 +982,7 @@ func _army_under(at: Vector2, hex: Vector2i, all: bool) -> Dictionary:
 		if foot == null:
 			continue
 		var node: Node3D = map3d._army_nodes[a["id"]]
-		var top: Vector2 = map3d.cam.unproject_position(node.global_position + Vector3(0, 0.36, 0))
+		var top: Vector2 = map3d.cam.unproject_position(node.global_position + Vector3(0, 0.2, 0))
 		var h := maxf(18.0, foot.distance_to(top))
 		if Rect2(foot.x - h * 0.45, foot.y - h, h * 0.9, h * 1.15).has_point(at):
 			return a
@@ -1721,11 +1723,31 @@ func _replaying() -> bool:
 	return Time.get_ticks_msec() - _replay_since < REPLAY_WAIT
 
 
-## After the round: the map acts it out, then the report, then the Dispatch, then planning.
+const BattleSheet := preload("res://ui/v66/sheets/battle.gd")
+const View := preload("res://core/net/view.gd")
+
+var _battled := {}                 # seat -> the round whose battles were shown
+var _looking := ""                 # the battlefield "Show on map" took the player to: the flow waits there
+
+
+## After the round: the map acts it out, then its battles, then the report, then the Dispatch, then planning.
 func _flow() -> void:
 	if (handover != null and handover.visible) or _replaying() or _sheet_open() or confirm_box != null or drag_layer != null:
 		return
 	var s := m.state
+	if _looking != "":
+		if str(sel["id"]) == _looking:
+			return
+		_looking = ""
+	if sheets != null and s.turn > 1 and _battled.get(me, 0) != s.turn and (s.over or my_turn()):
+		_battled[me] = s.turn
+		var pid := me
+		# online the host has already cut the playback to what this seat may see
+		var seen := func(at) -> bool: return App.is_online() or View.in_sight(s, e.rules.war.sight(pid), at)
+		var fights: Array = BattleSheet.list(s, pid, seen)
+		if not fights.is_empty():
+			open_sheet("battle", fights)
+			return
 	if s.over:
 		if not _ended and sheets != null:
 			_ended = true

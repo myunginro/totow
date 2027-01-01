@@ -319,7 +319,7 @@ func _draw_links(far: float, flags: Array) -> void:
 		if a == null or b == null:
 			continue
 		var pts := _bow(a, b, 0.0 if l["kind"] != "sea" else 0.16)
-		# what carries goods is drawn by traffic.gd, on the road itself: only the number is added here
+		# what carries goods follows the road itself; in the trade lens traffic.gd draws it, and only the number is added here
 		var course: PackedVector3Array = map.traffic.course(l["key"]) if map.traffic != null and not l["cut"] else PackedVector3Array()
 		if not course.is_empty():
 			pts = PackedVector2Array()
@@ -334,7 +334,7 @@ func _draw_links(far: float, flags: Array) -> void:
 			w = 1.5
 		if not show_links:      # only the troubled stretch, across the border
 			pts = pts.slice(6, 15)
-		if not course.is_empty():
+		if not course.is_empty() and (bad or map.traffic.on):
 			if bad:                       # a full one is still ruled in red
 				draw_polyline(pts, Color(col, 0.55), 3.0, true)
 		elif l["cut"]:

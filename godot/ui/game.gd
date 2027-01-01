@@ -693,6 +693,8 @@ func _replaying() -> bool:
 
 
 func _process(delta: float) -> void:
+	if map3d != null:
+		map3d.chosen_army = sel_army.get("id", -1)
 	if map3d != null and get_viewport().gui_get_hovered_control() == map3d:
 		_light_under(LandTip.under(self, _map_at))
 	if _held and not _replaying():
@@ -2458,7 +2460,7 @@ func _on_piece(a: Dictionary) -> bool:
 	if node == null or not node.visible:
 		return false
 	var base: Vector2 = map3d.cam.unproject_position(node.global_position)
-	var top: Vector2 = map3d.cam.unproject_position(node.global_position + Vector3(0, 0.36, 0))
+	var top: Vector2 = map3d.cam.unproject_position(node.global_position + Vector3(0, 0.2, 0))
 	var h := maxf(16.0, base.distance_to(top))
 	return Rect2(base.x - h * 0.4, base.y - h, h * 0.8, h * 1.1).has_point(map3d._press)
 

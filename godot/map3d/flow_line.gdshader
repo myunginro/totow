@@ -19,7 +19,7 @@ varying float side;
 void vertex() {
 	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	float px = -v.z * 2.0 / (PROJECTION_MATRIX[1][1] * 900.0);
-	float w = px * (wide + hot * 4.0);
+	float w = px * (wide + hot * 2.5);
 	vec3 right = (MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	v.xyz += right * w * (UV.y * 0.5 + 0.62);      // keep to the right, so that both directions show
 	v.xyz *= 0.985;                                 // clear of bumps in the ground, but behind what stands on it

@@ -57,8 +57,8 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `map3d/plan_marks.gd`: the zoomed-out map (`Map3D.plan01()`, camera distance 17 to 25): crests, names, army and fleet flags; the ground shader's `plan` turns the country into washes and borders. `Map3D.set_bird()`: the view from straight above.
 - `map3d/yield_marks.gd`: the layer of goods and troubles over each territory, from further off over each region (Y in the game; `game.gd _land_gives()` fills it).
 - `map3d/round_play.gd`: acts out `state.playback` on the map after a round. `map3d/pieces/`: unit and ship models; `army_mass.gd`
-  is an army on the map (ranks of men or counters, setting `army_style`), held together by the outline of `army_ring.gdshader`, which stays off whatever writes 7 in the stencil.
-- `map3d/traffic.gd`: goods on the move in V6.6 (vehicles near, arrowheads far); models in `map3d/pieces/carriers.gd`.
+  is an army on the map (a group of figures for each unit, or counters: setting `army_style`). Only the chosen army has a flag and the outline of `army_ring.gdshader`, which stays off whatever writes 7 in the stencil.
+- `map3d/traffic.gd`: goods on the move in V6.6 (arrowheads, trade lens only; the vehicles of `map3d/pieces/carriers.gd` are switched off).
 - `map3d/minihex.gd`: MiniHex grid: territory per small hex, height levels, fog.
 - `map3d/relief.gd`: smooth-elevation prototype, visual only.
 - `map3d/tiles/`: modular tile parts (`terrain_tiles.gd`), road/river ribbons (`road_ribbons.gd`).

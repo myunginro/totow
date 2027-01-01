@@ -187,15 +187,21 @@ table.gd    m, me, online, map3d, hand, seal_btn, clock_lbl, phase_lbl, hint, ha
 hud.gd      Control over the table: refresh(). Standing bars, estates, store, slips, lens buttons, order seals, forecast line
 panel.gd    PanelContainer on the right: refresh(). Region (no tabs), army, link; empty and hidden without a selection
 tip.gd      hover tips over the map, 0.3 s, at most four lines; Alt pins. ask(point) -> Control
-sheets.gd   Control over everything: open(name, arg), close(), is_open(). dispatch, trade, deal, nations, armies, deck, report, end
+sheets.gd   Control over everything: open(name, arg), close(), is_open(). dispatch, trade, deal, nations, armies, deck, battle, report, end
 march.gd    plotting a march for the selected army (map path, cover, aim and cost of a hostile act)
 ```
 
 Everything shown comes from `e.look`, `e.cards.check()` and `e.est.reaction()`; the screens work out no rule. Every order is sent with `send()` and can be undone from its seal. All text is short and plain; icons first (`Bits`). Sizes hold at 1600×900 and 1280×720.
 
+### Battles after a round
+- `playback` `battle` and `sea_battle` events carry `sides` (`att`, `def`: one plain entry per army or fleet, taken before losses: id, owner, name, units or ships, lost, `lost_units`, gone; a garrison is one entry with id -1 and `garrison`), `edges`, and `tid` for land.
+- `View.battle_seen(event, pid)` (`core/net/view.gd`) cuts a rival's unit types and general, and the edges of any side but one's own. The host's view and the sheet both go through it.
+- `table._flow()` opens `sheets/battle.gd` once per seat and round, before the report (and before the end sheet): one's own battles first, others only in sight. "Show on map" skips the rest; the flow waits until that territory's panel is closed.
+
 ### Goods on the move, and highlights
-- `map3d/traffic.gd` (made in `set_realm_map()`) asks `look.traffic()` and draws it. Near the ground: wagon or lorry (Road), train (Rail), freighter (sea), barge (river), each with its goods on it (`pieces/carriers.gd`). Further off: arrowheads in the goods' colours (`flow_line.gdshader`). `NEAR` is the camera distance where one fades into the other. Call `traffic.forget()` when the state changes.
-- Vehicles follow the drawn roads (`flow.ways`, `flow.river_ways`). `traffic.under(point)` gives the link under the pointer, for the tip.
+- `map3d/traffic.gd` (made in `set_realm_map()`) asks `look.traffic()` and draws it **in the trade lens only** (`traffic.on`): thin arrowheads in the goods' colours (`flow_line.gdshader`), at every distance. Call `traffic.forget()` when the state changes. The vehicles (`pieces/carriers.gd`: wagon, lorry, train, freighter, barge) are put away for now: `Traffic.vehicles = true` brings them back near the ground, with their size setting.
+- They follow the drawn roads (`flow.ways`, `flow.river_ways`). `traffic.under(point)` gives the link under the pointer, for the tip.
+- Armies (`pieces/army_mass.gd`): one small group for each unit, three men, two riders, or one gun or machine, dealt over the army's hexes by `Map3D._shares()`. Only the army in hand (`Map3D.chosen_army`) has its flag and the line round its men; zoomed far out `plan_marks.gd` still draws its small flags. A rival's units all show as infantry, since only their number is known.
 - What is shown is what the last Upkeep carried (`way`); before the first Upkeep it is the forecast (`planned`).
 - A rival's `way` is blanked in `net/view.gd`. A rival's supply order is blank on an online copy too, so `economy._turns()` falls back to the usual one in forecasts.
 - Highlights: `MARK` site (on offer), lit (under the pointer), picked (chosen) cover a whole territory: a white wash and a bold white border (`lifted()` in `ink_ground.gdshader`). No lines round the small hexes. Only an army's reach and cover are still marked by hex.
@@ -301,3 +307,9 @@ other, the other two at war as well. `tools/make_war_save.gd` checks it and writ
 "War test, hot seat" into the V6.6 save folder (nothing is written if a check fails); `tests/test_v66_scenario.gd`
 covers it. The saves replay from the setup, so a change to the opening or the rules changes what they load:
 run the tool again after such changes.
+
+## What a frame and a click cost
+- A still map is not redrawn every frame: `Map3D._pace()` draws at full speed for a second after any input or change of state, then about 8 times a second (30 with an army in hand). Code that changes the map without either calls `Map3D.wake()`. Anything overlooked shows within 120 ms.
+- Draw calls are the cost, not resolution or antialiasing. All buildings' pen lines are baked into a few meshes (`Structures._bake_lines()`); the bodies are not, as their hatching hangs on where each stands. A UI frame is one call (`Ink.Strokes`).
+- `eco.forecast()` plays a whole Upkeep on a clone. One run is kept, keyed on a hash of everything the clone is made from. `forecasts()` is read-only, `forecast(pid)` a copy.
+- `App._open()` calls `Match.dispose()` on the last game once its screen is gone, and the map lets go of its terrain when it closes: rules and terrain hold themselves in circles and are never freed otherwise.

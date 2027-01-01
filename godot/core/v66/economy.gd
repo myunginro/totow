@@ -26,6 +26,9 @@ var _transit := {}     # pid -> foreign units crossing its land
 var _dry := {}         # pid -> true: no Fuel for the rail this Upkeep
 var _works := {}       # pid -> Works made
 var _batches := {}     # "tid|i" -> {"ran": n, "why": words}
+# The last forecasts made: [_signature(), {pid: forecast}], or empty. Per engine like the scratch, so a clone starts with none.
+var _seen: Array = []
+var _player_vars: Array = []
 
 
 func _init(engine) -> void:
@@ -276,10 +279,15 @@ func cap(key: String) -> int:
 	var l: Dictionary = e.s.v66["links"].get(key, {})
 	if l.is_empty():
 		return 0
+	return _plain_cap(l) + _wonder(l["a"], "cap") + _wonder(l["b"], "cap")
+
+
+## What the link carries without the Wonders, which only ever add.
+func _plain_cap(l: Dictionary) -> int:
 	var base := int(_q()["links"][l["kind"]])
 	if l["kind"] == "rail" and (_dry.has(_owner(l["a"])) or _dry.has(_owner(l["b"]))):
 		base = int(_q()["rail_unfuelled"])
-	return base + int(l.get("bonus", 0)) + _wonder(l["a"], "cap") + _wonder(l["b"], "cap")
+	return base + int(l.get("bonus", 0))
 
 
 ## May pid's goods pass through rn? goods_ok lets them cross land that is not pid's: the partner's, unclaimed
@@ -317,7 +325,10 @@ func _find(sources: Array, targets: Dictionary, pid: int, partner: int, goods_ok
 			var other: String = step[0]
 			var key: String = step[1]
 			var l: Dictionary = e.s.v66["links"][key]
-			if came.has(other) or not _open(l) or (need_room and cap(key) - int(l.get("used", 0)) <= 0):
+			if came.has(other) or not _open(l):
+				continue
+			# the Wonders are asked only of a link that is full without them
+			if need_room and _plain_cap(l) <= int(l.get("used", 0)) and cap(key) <= int(l.get("used", 0)):
 				continue
 			if not (free_pass or _passable(other, pid, partner, goods_ok)):
 				continue
@@ -1568,26 +1579,58 @@ func _close_books(seats: Array) -> void:
 
 
 # ================================================================== the forecast
-## The next Upkeep, run on a copy.
+## The next Upkeep, run on a copy. One run serves every seat and is made once for the game as it stands, since a screen
+## asks for it many times over; each caller gets its own.
 func forecast(pid: int) -> Dictionary:
+	return forecasts()[pid].duplicate(true)
+
+
+## {pid: forecast} for every seat. Read only.
+func forecasts() -> Dictionary:
+	var now := _signature()
+	if _seen.is_empty() or _seen[0] != now:
+		_seen = [now, _run_ahead()]
+	return _seen[1]
+
+
+## Everything Snapshot.clone_rules() hands to the copy that the forecast is run on, as one hash each; so a forecast
+## cannot outlive any change to the game, whoever made it. The parts that never change after setup are left out.
+func _signature() -> Array:
+	var s: GameState = e.s
+	var out: Array = [s.get_instance_id(), hash(s.seas), s.rng.seed, s.rng.state, hash(e.rules.q)]
+	for prop: String in Snapshot.STATE_PROPS:
+		out.append(hash(s.get(prop)))
+	for p: PlayerState in s.players:
+		if _player_vars.is_empty():
+			for prop: Dictionary in p.get_property_list():
+				if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+					_player_vars.append(prop["name"])
+		for name_: String in _player_vars:
+			out.append(hash(p.get(name_)))
+	return out
+
+
+func _run_ahead() -> Dictionary:
 	var clone := Snapshot.clone_rules(e.rules)
 	var copy = clone.v66
-	var now: PlayerState = e.s.players[pid]
 	copy.eco.run()
-	var rec: Dictionary = copy.s.v66["nations"][pid]["report"]
-	var goods := {}
-	for good: String in rec["goods"]:
-		var line: Dictionary = rec["goods"][good]
-		var have := int(now.stock.get(good, 0.0))
-		var after: int = line["after"]
-		goods[good] = {"now": have, "make": line["made"], "use": line["used"], "in": line["bought"] + line["captured"],
-			"out": line["sold"], "lost": line["lost"], "kept": line["kept"], "after": after,
-			"rounds": after / (have - after) if after < have else -1}
-	var out := {"goods": goods, "works": int(rec["works"]["made"]), "gold": rec["gold"]["after"] - int(now.gold),
-		"stops": rec["stops"].duplicate(true), "grow": rec["grow"].duplicate(), "move": rec["move"].duplicate(true), "links": {}}
+	var links := {}
 	for key: String in copy.s.v66["links"]:
 		var l: Dictionary = copy.s.v66["links"][key]
 		if int(l["used"]) > 0:
-			out["links"][key] = {"used": l["used"], "way": l["way"].duplicate(true)}
+			links[key] = {"used": l["used"], "way": l["way"]}
+	var all := {}
+	for p: PlayerState in e.s.players:
+		var rec: Dictionary = copy.s.v66["nations"][p.pid]["report"]
+		var goods := {}
+		for good: String in rec["goods"]:
+			var line: Dictionary = rec["goods"][good]
+			var have := int(p.stock.get(good, 0.0))
+			var after: int = line["after"]
+			goods[good] = {"now": have, "make": line["made"], "use": line["used"], "in": line["bought"] + line["captured"],
+				"out": line["sold"], "lost": line["lost"], "kept": line["kept"], "after": after,
+				"rounds": after / (have - after) if after < have else -1}
+		all[p.pid] = {"goods": goods, "works": int(rec["works"]["made"]), "gold": rec["gold"]["after"] - int(p.gold),
+			"stops": rec["stops"], "grow": rec["grow"], "move": rec["move"], "links": links}
 	clone.dispose()
-	return out
+	return all

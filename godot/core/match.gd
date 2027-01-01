@@ -294,6 +294,17 @@ static func replan(real: Rules, log: Array) -> Rules:
 	return copy
 
 
+## The game is over and done with: break the circles its rules hold themselves in, or it stays in memory for good.
+## Nothing may use this match afterwards.
+func dispose() -> void:
+	_ahead.cancel()
+	for r: Rules in [rules, _real_rules]:
+		if r != null and r.tm != null:
+			r.dispose()
+	rules = null
+	_real_rules = null
+
+
 # ------------------------------------------------------------------ human planning (simultaneous, hot-seat or online)
 ## Hand a human their private planning copy: the UI keeps using m.rules / m.state, which now point at the copy.
 ## Everything the person does is logged as orders. submit_plan() puts the real game back.

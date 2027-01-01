@@ -295,7 +295,10 @@ static func build(mh, items: Array, keep: Callable = Callable()) -> Node3D:
 					lines[m] = true
 	var root := Node3D.new()
 	root.name = "structures"
+	_bake_lines(root, batches, lines)
 	for m in batches:
+		if lines.has(m):
+			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = m
@@ -304,11 +307,65 @@ static func build(mh, items: Array, keep: Callable = Callable()) -> Node3D:
 			mm.set_instance_transform(i, batches[m][i])
 		var inst := MultiMeshInstance3D.new()
 		inst.multimesh = mm
-		if lines.has(m):
-			inst.material_override = InkLook.edge()
-			inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(inst)
 	return root
+
+
+static var _line_cache := {}
+
+
+## A line mesh as plain triangles: [points, ways the edge runs, sides]. Kept, since asking a mesh for them is slow.
+static func _line_data(m: Mesh) -> Array:
+	if not _line_cache.has(m):
+		var a := m.surface_get_arrays(0)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		if a[Mesh.ARRAY_INDEX] != null and not a[Mesh.ARRAY_INDEX].is_empty():
+			var v2 := PackedVector3Array()
+			var n2 := PackedVector3Array()
+			var uv2 := PackedVector2Array()
+			for i: int in a[Mesh.ARRAY_INDEX]:
+				v2.append(v[i])
+				n2.append(n[i])
+				uv2.append(uv[i])
+			v = v2
+			n = n2
+			uv = uv2
+		_line_cache[m] = [v, n, uv]
+	return _line_cache[m]
+
+
+const LINE_BLOCK := 5.0              # map units; each block of pen lines is one mesh, so what is off the screen is skipped
+
+
+## The pen lines of all buildings, put together: nearly every building has its own, and one draw for each was a
+## quarter of what the whole map cost. (The bodies stay apart: their hatching hangs on where each one stands.)
+static func _bake_lines(root: Node3D, batches: Dictionary, lines: Dictionary) -> void:
+	var blocks := {}
+	for m: Mesh in lines:
+		var line := _line_data(m)
+		for at: Transform3D in batches[m]:
+			var key := Vector2i((Vector2(at.origin.x, at.origin.z) / LINE_BLOCK).floor())
+			if not blocks.has(key):
+				blocks[key] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array()]
+			var b: Array = blocks[key]
+			b[0].append_array(at * (line[0] as PackedVector3Array))
+			b[1].append_array(Transform3D(at.basis.orthonormalized(), Vector3.ZERO) * (line[1] as PackedVector3Array))
+			b[2].append_array(line[2])
+	for key in blocks:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = blocks[key][0]
+		arr[Mesh.ARRAY_NORMAL] = blocks[key][1]
+		arr[Mesh.ARRAY_TEX_UV] = blocks[key][2]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var inst := MeshInstance3D.new()
+		inst.mesh = mesh
+		inst.material_override = InkLook.edge()
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(inst)
 
 
 ## The hex layout() keeps free for an army piece: the one nearest the territory's middle. -1 if it has no hexes.

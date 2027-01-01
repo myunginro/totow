@@ -10,6 +10,7 @@ const SHEETS := {
 	"nations": preload("res://ui/v66/sheets/nations.gd"),
 	"armies": preload("res://ui/v66/sheets/armies.gd"),
 	"deck": preload("res://ui/v66/sheets/deck.gd"),
+	"battle": preload("res://ui/v66/sheets/battle.gd"),
 	"report": preload("res://ui/v66/sheets/report.gd"),
 	"end": preload("res://ui/v66/sheets/end.gd"),
 }

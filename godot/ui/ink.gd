@@ -9,7 +9,54 @@ static func jit(a: int, b: int) -> float:
 	return float(posmod(hash([a, b]), 1000)) / 1000.0 - 0.5
 
 
-static func line(ci: RID, a: Vector2, b: Vector2, col: Color, w: float = 1.2, salt: int = 0, wob: float = 1.1) -> void:
+## Strokes gathered into one drawing call: a frame of a dozen lines costs as much as one of them. Made to look as
+## Godot's own smoothed lines do: as much ink as their width asks for, with a soft rim.
+class Strokes:
+	const INKED := 1.1         # Godot's lines come out this much wider than asked
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+
+	func add(way: PackedVector2Array, col: Color, w: float) -> void:
+		var n := way.size()
+		if n < 2:
+			return
+		var closed := n > 2 and way[0].is_equal_approx(way[n - 1])
+		w *= INKED
+		var rim := minf(w, 1.0)
+		w -= rim                 # the full part; the two rims together weigh as much as one
+		var clear := Color(col, 0.0)
+		var from := pts.size()
+		var rows := 0
+		for i in n:
+			var into: Vector2 = way[i] - way[i - 1] if i > 0 else (way[0] - way[n - 2] if closed else way[1] - way[0])
+			var on: Vector2 = way[i + 1] - way[i] if i < n - 1 else (way[1] - way[0] if closed else into)
+			var side := (into.normalized() + on.normalized()).normalized().orthogonal()
+			side *= 1.0 / maxf(absf(side.dot(into.normalized().orthogonal())), 0.5)
+			if i == 0 and not closed:
+				_row(way[0] - on.normalized() * rim, side, w, rim, clear, clear)
+				rows += 1
+			_row(way[i], side, w, rim, col, clear)
+			rows += 1
+			if i == n - 1 and not closed:
+				_row(way[i] + into.normalized() * rim, side, w, rim, clear, clear)
+				rows += 1
+		for r in rows - 1:
+			var at := from + r * 4
+			for k in 3:
+				idx.append_array(PackedInt32Array([at + k, at + k + 1, at + k + 4, at + k + 1, at + k + 5, at + k + 4]))
+
+	func _row(at: Vector2, side: Vector2, w: float, rim: float, col: Color, clear: Color) -> void:
+		for o in [w * 0.5 + rim, w * 0.5, -w * 0.5, -w * 0.5 - rim]:
+			pts.append(at + side * o)
+		cols.append_array(PackedColorArray([clear, col, col, clear]))
+
+	func draw(ci: RID) -> void:
+		if not idx.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(ci, idx, pts, cols)
+
+
+static func line(ci: RID, a: Vector2, b: Vector2, col: Color, w: float = 1.2, salt: int = 0, wob: float = 1.1, into: Strokes = null) -> void:
 	var d := (b - a).normalized()
 	var n := Vector2(-d.y, d.x)
 	var length := a.distance_to(b)
@@ -18,12 +65,15 @@ static func line(ci: RID, a: Vector2, b: Vector2, col: Color, w: float = 1.2, sa
 	for k in range(1, steps):
 		pts.append(a + d * (length * k / steps) + n * jit(k, salt) * wob)
 	pts.append(b)
-	RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([col]), w, true)
+	if into != null:
+		into.add(pts, col, w)
+	else:
+		RenderingServer.canvas_item_add_polyline(ci, pts, PackedColorArray([col]), w, true)
 
 
 ## A pen stroke that was gone over: the line, then heavier and doubled stretches here and there.
-static func scratch(ci: RID, a: Vector2, b: Vector2, col: Color, w: float = 1.4, salt: int = 0) -> void:
-	line(ci, a, b, col, w, salt)
+static func scratch(ci: RID, a: Vector2, b: Vector2, col: Color, w: float = 1.4, salt: int = 0, into: Strokes = null) -> void:
+	line(ci, a, b, col, w, salt, 1.1, into)
 	var d := (b - a).normalized()
 	var n := Vector2(-d.y, d.x)
 	var length := a.distance_to(b)
@@ -32,7 +82,13 @@ static func scratch(ci: RID, a: Vector2, b: Vector2, col: Color, w: float = 1.4,
 	while t < length - 8.0:
 		var run := minf(8.0 + (jit(k, salt + 11) + 0.5) * 34.0, length - t)
 		var off := n * (jit(k, salt + 17) * 2.6)
-		RenderingServer.canvas_item_add_line(ci, a + d * t + off, a + d * (t + run) + off * 0.4, Color(col, col.a * 0.75), 0.6 + (jit(k, salt + 5) + 0.5) * 0.9, true)
+		var from := a + d * t + off
+		var to := a + d * (t + run) + off * 0.4
+		var thick := 0.6 + (jit(k, salt + 5) + 0.5) * 0.9
+		if into != null:
+			into.add(PackedVector2Array([from, to]), Color(col, col.a * 0.75), thick)
+		else:
+			RenderingServer.canvas_item_add_line(ci, from, to, Color(col, col.a * 0.75), thick, true)
 		t += run + 18.0 + (jit(k, salt + 23) + 0.5) * 70.0
 		k += 1
 

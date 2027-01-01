@@ -1628,17 +1628,20 @@ func wonder(tid: String) -> Dictionary:
 func wonder_effect(pid_or_rn: Variant, key: String) -> int:
 	var n := 0
 	for tid: String in e.s.wonders:
+		var w: Dictionary = e.s.wonders[tid]
+		if not w["found"]:
+			continue
+		# the key first: the Upkeep asks this for every link, and what follows is dear
+		var d: Dictionary = Data66.table("wonders").get("wonders", {}).get(w["name"], {})
+		if d.get("key", "") != key:
+			continue
 		var rn: String = e.s.T[tid]["h"] if e.s.T[tid]["h"] is String else ""
 		var owner: int = e.s.regions[rn]["owner"] if e.s.regions.has(rn) else -1
-		if not e.s.wonders[tid]["found"]:
-			continue
 		if owner < 0 or (pid_or_rn != owner if pid_or_rn is int else pid_or_rn != rn):
 			continue
 		if e.eco._taken(tid, owner) or e.eco._overrun(rn) or int(e.s.v66["regions"].get(rn, {}).get("cut", 0)) > 0:
 			continue
-		var d: Dictionary = Data66.table("wonders").get("wonders", {}).get(e.s.wonders[tid]["name"], {})
-		if d.get("key", "") == key:
-			n += int(d["restored" if e.s.wonders[tid]["restored"] else "held"])
+		n += int(d["restored" if w["restored"] else "held"])
 	return n
 
 

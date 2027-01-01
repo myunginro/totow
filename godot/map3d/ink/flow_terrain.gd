@@ -555,6 +555,10 @@ func poll() -> void:
 		_drawing = WorkerThreadPool.add_task(func(): box["made"] = _raster(sets, 5), true, "roads")
 
 
+func busy() -> bool:
+	return _drawing >= 0 or _draw_next != null
+
+
 ## Let the worker finish before the map goes.
 func close() -> void:
 	_draw_next = null

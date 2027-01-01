@@ -1,5 +1,5 @@
-## An army on the map: a mass of small men or a stack of counters (army_mass.gd) under a flag with the nation's crest
-## and the number of units. With figures = "line", the old look: a small formation of box soldiers on a base.
+## An army on the map: a group of small men for each unit, or a stack of counters (army_mass.gd). The `chosen` one stands
+## under a flag with the nation's crest and the number of units. With figures = "line", the old look: a small formation of box soldiers on a base.
 ## Load with preload (no class_name):
 ##   const ArmyModel = preload("res://map3d/pieces/army_model.gd")
 ##   var a := ArmyModel.create(player.color, ArtMap.crest(civ))
@@ -51,6 +51,7 @@ var ground := Callable()  # height of the land at a map point; unset = flat
 var squads: Array = []   # the men on the army's other hexes, who turn as it does
 var _mass: Node3D
 var _squad := false
+var chosen := false      # the army in hand: only it has its flag and the line round its men
 var _color := Color.WHITE
 var _ships: Array = []   # a fleet's ship kinds
 
@@ -88,16 +89,24 @@ func set_ships(kinds: Array) -> void:
 		_body.add_child(mi)
 
 
-## Which figures stand here (UnitBodies.kind_of(unit)), and for how many units.
-func set_kind(kind: String, units := 1) -> void:
+## Which units stand here: the figures of each (UnitBodies.kind_of(unit)).
+func set_units(kinds: Array) -> void:
 	if _mass != null:
-		_mass.show_kind(kind, units)
+		_mass.show_units(kinds)
+
+
+func set_kind(kind: String, units := 1) -> void:
+	set_units(range(units).map(func(_i): return kind))
+
+
+func _flagged() -> bool:
+	return not overhead and (chosen or _mass == null)
 
 
 func set_count(n: int) -> void:
 	_label.text = str(n)
 	_count = n
-	_label.visible = n > 0 and not _squad and not overhead
+	_label.visible = n > 0 and not _squad and _flagged()
 
 
 func is_marching() -> bool:
@@ -201,14 +210,15 @@ func _fit_to_camera() -> void:
 	if cam == null:
 		return
 	if not _squad:
-		_banner.visible = not overhead
-		_label.visible = _count > 0 and not overhead
+		_banner.visible = _flagged()
+		_label.visible = _count > 0 and _flagged()
 	var d := cam.global_position.distance_to(global_position)
 	var s := clampf(d / 11.0, 1.0, 1.8)
 	var k := clampf(d / 8.0, 1.0, 3.2)
 	if figures == "ww1":
 		var eye := cam.global_basis
 		if _mass != null:
+			_mass.show_ring(chosen)
 			_mass.stand(_get_pos(), _heading, ground, d > ArmyMass.FAR, atan2(eye.z.x, eye.z.z))
 		if not _squad:      # the number stands on the right half of the cloth, which leans back as in the shader
 			s = clampf(d / 6.5, 1.0, 3.2)

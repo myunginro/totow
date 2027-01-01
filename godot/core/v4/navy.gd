@@ -282,10 +282,18 @@ func _fight(sea: String, x: Array, y: Array) -> void:
 	for f in losers:
 		back += guns(f)
 	var had := _ships(losers)
+	var sides := {"att": x.map(_side), "def": y.map(_side)}      # as they stood, for the battle's popup
+	var edges := {"att": _edge_words(sea, x), "def": _edge_words(sea, y)}
 	var sunk_l := _damage(losers, out * (1.0 + res["margin"]))
 	var sunk_w := _damage(winners, back * 0.5 * (1.0 - res["margin"]))
 	var sunk := sunk_l + sunk_w
-	s.playback.append({"t": "sea_battle", "sea": sea, "att": x[0]["id"], "def": y[0]["id"], "odds": chance, "won": res["won"], "sunk": sunk})
+	for pair in [["att", x], ["def", y]]:
+		for i in pair[1].size():
+			var e: Dictionary = sides[pair[0]][i]
+			e["lost"] = e["ships"] - pair[1][i]["ships"].size()
+			e["gone"] = pair[1][i]["ships"].is_empty()
+	s.playback.append({"t": "sea_battle", "sea": sea, "att": x[0]["id"], "def": y[0]["id"], "odds": chance, "won": res["won"], "sunk": sunk,
+		"sides": sides, "edges": edges})
 	var done := {}
 	for w in winners:
 		for l in losers:
@@ -301,6 +309,15 @@ func _fight(sea: String, x: Array, y: Array) -> void:
 			s.emit("sea_battle", {"pid": p, "at": sea, "to": [q] if q >= 0 else [], "text": "%s wins at sea in %s" % [s.players[p].civ, Names.place(sea)]})
 	for f in losers:
 		_flee(f)
+
+
+static func _side(f: Dictionary) -> Dictionary:
+	return {"id": f["id"], "owner": f["owner"], "name": "", "ships": f["ships"].size(), "lost": 0, "gone": false}
+
+
+func _edge_words(sea: String, camp: Array) -> Array:
+	var n := _edge(sea, camp)
+	return [["Own coast", n]] if n != 0.0 else []
 
 
 ## Ships in a camp, by owner.

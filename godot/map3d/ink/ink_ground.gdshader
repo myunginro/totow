@@ -294,14 +294,22 @@ void fragment() {
 	}
 	int region = -1, terr = -1;
 	vec3 s1 = vec3(0.0), s2 = vec3(0.0), t1 = vec3(0.0), t2 = vec3(0.0);      // xy: slope, z: weight
-	for (int i = 0; i < 7; i++) {
+	// well inside a territory all seven hexes are alike: most of the picture, and there is nothing to compare
+	bool alike = total > 1e-4;
+	for (int i = 1; i < 7; i++) if (ids[i].rgb != ids[0].rgb) alike = false;
+	if (alike) {
+		for (int j = 0; j < 7; j++) s1 += ws[j];
+		t1 = s1;
+		region = ids[0].r;
+		terr = ids[0].g + ids[0].b * 256;
+	} else for (int i = 0; i < 7; i++) {
 		vec3 s = vec3(0.0);
 		for (int j = 0; j < 7; j++) if (ids[j].r == ids[i].r) s += ws[j];
 		if (s.z > s1.z) { s1 = s; region = ids[i].r; }
 	}
 	int mine = 0;
 	vec3 part[7];             // the weight of the whole territory each hex near belongs to
-	for (int i = 0; i < 7; i++) {
+	if (!alike) for (int i = 0; i < 7; i++) {
 		vec3 s = vec3(0.0);
 		if (ids[i].r != region) {
 			for (int j = 0; j < 7; j++) if (ids[j].r == ids[i].r) s += ws[j];
@@ -316,7 +324,7 @@ void fragment() {
 	for (int i = 0; i < 7; i++) {
 		bool own = ids[i].r == region && ids[i].g + ids[i].b * 256 == terr;
 		if (own && ws[i].z > top) { top = ws[i].z; mine = i; }
-		if (ids[i].r == region && !own && part[i].z > t2.z) t2 = part[i];
+		if (!alike && ids[i].r == region && !own && part[i].z > t2.z) t2 = part[i];
 	}
 	tint = cell_tint(cell_near(home, mine));
 	// how far off the line is: the lead of the strongest over how fast it changes. Without the second part a line
@@ -342,7 +350,7 @@ void fragment() {
 	float keep = tint.a > 0.0 ? 1.0 : 0.0;
 	float spill = 1.0 - smoothstep(0.02, 0.24, to_edge + wob * 0.30);
 	bool by_realm = false;
-	for (int i = 0; i < 7; i++) if (cell_tint(cell_near(home, i)).a > 0.0) by_realm = true;
+	if (keep < 0.5) for (int i = 0; i < 7; i++) if (cell_tint(cell_near(home, i)).a > 0.0) by_realm = true;
 	if (keep < 0.5 && by_realm) keep = spill * 0.8;
 	keep = max(keep, rocky * 0.80);      // bare mountains keep their grey under any ruler and none
 	c = sea ? mix(vec3(0.97), c, 0.82) : mix(vec3(1.0), c, mix(UNRULED, 1.0, keep));

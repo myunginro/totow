@@ -242,7 +242,7 @@ func basic(p: PlayerState, card: String, what: String, at: Dictionary) -> bool:
 
 # ================================================================== Dispatch
 ## This round's offer, put on p.pending: a card of the chosen field, one for something real, and a wildcard.
-func offer(p: PlayerState) -> void:
+func offer(p: PlayerState, flow: Dictionary = {}) -> void:
 	if e.cards == null:
 		return
 	# last round's unanswered offer lapses; a petition's reward (it has "only") waits
@@ -250,7 +250,8 @@ func offer(p: PlayerState) -> void:
 	var n := _nation(p.pid)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([s.secret_seed, s.turn, "dispatch", p.pid])
-	var flow: Dictionary = e.eco.forecast(p.pid) if e.eco != null else {}
+	if flow.is_empty() and e.eco != null:
+		flow = e.eco.forecast(p.pid)
 	var want: int = 4 if e.est != null and e.est.backing(p.pid, "Academy") else 3
 	var exhibit: bool = n["mods"].has("exhibit")
 	n["mods"].erase("exhibit")

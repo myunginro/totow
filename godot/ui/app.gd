@@ -186,6 +186,9 @@ func _open(make: Callable, word: String) -> void:
 		await get_tree().process_frame
 	if get_tree().current_scene != null:
 		get_tree().unload_current_scene()      # nothing may read match_ while it is made
+	if match_ != null and match_ != net.client:
+		match_.dispose()
+		match_ = null
 	await _apart(make)
 	Names.use(match_.state)
 	game_changed.emit()

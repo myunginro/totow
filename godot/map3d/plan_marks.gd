@@ -34,8 +34,9 @@ func _process(_delta: float) -> void:
 	var over: float = smoothstep(0.5, 0.9, map.bird01())      # from straight above a figure says nothing: flags at any zoom
 	ArmyModel.overhead = over > 0.5
 	modulate.a = maxf(_far, over)
+	var was := visible
 	visible = modulate.a > 0.0
-	if visible:
+	if visible and (not was or not map.resting() or Engine.get_process_frames() % 8 == 0):
 		queue_redraw()
 
 
