@@ -338,7 +338,7 @@ static func _v66(s: GameState, pid: int, rules: Rules, seen_regions: Dictionary)
 	for key: String in v.get("links", {}):
 		var l: Dictionary = v["links"][key]
 		if not inside.has(l.get("a", "")) and not inside.has(l.get("b", "")):
-			_blank(l, ["used", "goods", "foreign"])
+			_blank(l, ["used", "goods", "way", "foreign"])
 	var nations: Array = v.get("nations", [])
 	for q in nations.size():
 		if q == pid:

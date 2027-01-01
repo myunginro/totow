@@ -336,6 +336,15 @@ func path(from_rn: String, to_rn: String, pid: int, goods_ok := false) -> Array:
 	return [] if found == null else found
 
 
+## The end a path of links sets out from.
+func _start_of(keys: Array, sources: Array) -> String:
+	var l: Dictionary = e.s.v66["links"][keys[0]]
+	if keys.size() > 1:
+		var next: Dictionary = e.s.v66["links"][keys[1]]
+		return l["a"] if l["b"] in [next["a"], next["b"]] else l["b"]
+	return l["a"] if sources.has(l["a"]) else l["b"]
+
+
 ## Moves up to n of a good over whatever room the links have left; returns what got through. Every link counts
 ## both directions and every shipper against the same number.
 func _carry(sources: Array, targets: Dictionary, n: int, good: String, pid: int, partner := -1,
@@ -351,8 +360,16 @@ func _carry(sources: Array, targets: Dictionary, n: int, good: String, pid: int,
 		for key: String in found:
 			take = mini(take, cap(key) - int(e.s.v66["links"][key].get("used", 0)))
 		var hosts := {}
+		var at := _start_of(found, sources)
 		for key: String in found:
 			var l: Dictionary = e.s.v66["links"][key]
+			# which way it went, for the map: {the end it goes to: {good: how many}}
+			at = l["b"] if at == l["a"] else l["a"]
+			if not l.has("way"):
+				l["way"] = {}
+			if not l["way"].has(at):
+				l["way"][at] = {}
+			l["way"][at][good] = int(l["way"][at].get(good, 0)) + take
 			l["used"] = int(l.get("used", 0)) + take
 			if not l.has("goods"):
 				l["goods"] = {}
@@ -559,6 +576,7 @@ func run() -> void:
 	for l: Dictionary in s.v66["links"].values():
 		l["used"] = 0
 		l["goods"] = {}
+		l["way"] = {}
 		l["foreign"] = 0
 		l["left"] = 0
 	for rn: String in s.v66["regions"]:
@@ -895,7 +913,7 @@ func _rail(pid: int, engine_fuel: int, plant_fuel: int) -> void:
 		return
 	var need := ceili(float(rails) / int(_q()["rail_links_per_fuel"]))
 	var have: int = _total(pid, "Fuel")
-	for word: String in e.s.v66["nations"][pid]["supply"]:
+	for word: String in _turns(pid):
 		if word == "rail":
 			break
 		have -= engine_fuel if word == "armies" else plant_fuel
@@ -906,9 +924,15 @@ func _rail(pid: int, engine_fuel: int, plant_fuel: int) -> void:
 		_demands.append({"pid": pid, "rn": _entr[pid][0], "cat": "rail", "need": {"Fuel": need}, "have": {}, "done": false})
 
 
+## What comes first after food. An online player's copy does not hold a rival's order; a forecast there takes the usual one.
+func _turns(pid: int) -> Array:
+	var own: Array = e.s.v66["nations"][pid]["supply"]
+	return own if own.size() == 3 else ["armies", "rail", "plants"]
+
+
 ## Food, then the nation's own order of armies, rail and plants, then the towns.
 func _phase(pid: int, phase: int) -> Array:
-	var cat: String = "food" if phase == 0 else ("towns" if phase == 4 else e.s.v66["nations"][pid]["supply"][phase - 1])
+	var cat: String = "food" if phase == 0 else ("towns" if phase == 4 else _turns(pid)[phase - 1])
 	return _demands.filter(func(d): return d["pid"] == pid and d["cat"] == cat)
 
 
@@ -1164,7 +1188,7 @@ func _save() -> Dictionary:
 	var links := {}
 	for key: String in e.s.v66["links"]:
 		var l: Dictionary = e.s.v66["links"][key]
-		links[key] = [l["used"], l["goods"].duplicate(), l["foreign"]]
+		links[key] = [l["used"], l["goods"].duplicate(), l["foreign"], l.get("way", {}).duplicate(true)]
 	var smuggle := {}
 	for p: PlayerState in e.s.players:
 		var run: Dictionary = _nmods(p.pid).get("smuggle", {})
@@ -1182,6 +1206,7 @@ func _restore(saved: Dictionary) -> void:
 		l["used"] = saved["links"][key][0]
 		l["goods"] = saved["links"][key][1]
 		l["foreign"] = saved["links"][key][2]
+		l["way"] = saved["links"][key][3]
 	_pool = saved["pool"]
 	_store = saved["store"]
 	_promised = saved["promised"]
@@ -1559,6 +1584,10 @@ func forecast(pid: int) -> Dictionary:
 			"out": line["sold"], "lost": line["lost"], "kept": line["kept"], "after": after,
 			"rounds": after / (have - after) if after < have else -1}
 	var out := {"goods": goods, "works": int(rec["works"]["made"]), "gold": rec["gold"]["after"] - int(now.gold),
-		"stops": rec["stops"].duplicate(true), "grow": rec["grow"].duplicate(), "move": rec["move"].duplicate(true)}
+		"stops": rec["stops"].duplicate(true), "grow": rec["grow"].duplicate(), "move": rec["move"].duplicate(true), "links": {}}
+	for key: String in copy.s.v66["links"]:
+		var l: Dictionary = copy.s.v66["links"][key]
+		if int(l["used"]) > 0:
+			out["links"][key] = {"used": l["used"], "way": l["way"].duplicate(true)}
 	clone.dispose()
 	return out

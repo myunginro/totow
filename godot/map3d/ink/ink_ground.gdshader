@@ -42,6 +42,13 @@ const vec3 MARK_BLUE = vec3(0.184, 0.310, 0.498);
 const vec3 MARK_RED = vec3(0.640, 0.157, 0.110);
 const vec3 MARK_PALE = vec3(0.97, 0.95, 0.89);
 
+// How brightly a whole territory is lit: 1 on offer, 2 under the pointer, 3 chosen. Kinds of mark: flow_terrain.gd MARK.
+float lifted(int t, int mk) {
+	if (mk == 11 || t == lit.y) return 3.0;
+	if (mk == 10 || mk == 7 || t == lit.x) return 2.0;
+	return mk == 9 || mk == 3 ? 1.0 : 0.0;
+}
+
 // Lay a colour over the marks so far.
 void lay(inout vec4 marks, vec3 col, float a) {
 	float all = marks.a + a * (1.0 - marks.a);
@@ -456,33 +463,27 @@ void fragment() {
 	} else {
 		k = max(k, pen(to_edge, 1.2, px) * 0.35 * step(0.5, fract((p.x + p.y) * 14.0)));
 	}
-	float shown = !sea && terr == lit.x && terr != lit.y ? 1.0 : 0.0;
-	if (shown > 0.0) {      // lit up in its own shape: a glaze that deepens towards its border
-		float glow = 1.0 - smoothstep(0.0, 0.11, min(to_edge, to_terr) + wob * 0.02);
-		c = mix(c, vec3(1.0, 0.88, 0.56) * (0.55 + 0.6 * dot(c, vec3(0.33))), (0.40 + 0.35 * glow) * shown);
-	}
 	vec4 marks = vec4(0.0);
 	vec2 fog = cell_fog(hexp);
 	float drawn = smoothstep(0.42, 0.62, fog.x);      // nothing is lit on blank paper
 	float shore = abs(UV2.x - sea_y) / sl / dpr;      // pixels from the water's edge
-	if (!sea && region == lit_region.x && region != lit_region.y) lay(marks, vec3(1.0, 0.92, 0.66), 0.16 * drawn);
-	if (!sea && region == lit_region.y) {      // the chosen region is whitened, its chosen territory more; no line of its own, so no nation's colour is mistaken
-		lay(marks, vec3(1.0), (terr == lit.y ? 0.52 : 0.3) * drawn);
-	}
-	if (!sea && (marking || hex_grid > 0.0)) {
+	if (!sea && region == lit_region.x && region != lit_region.y) lay(marks, vec3(1.0), 0.14 * drawn);
+	if (!sea && region == lit_region.y) lay(marks, vec3(1.0), 0.24 * drawn);      // the chosen region is whitened; no line of its own, so no nation's colour is mistaken
+	if (!sea && (marking || hex_grid > 0.0 || lit.x >= 0 || lit.y >= 0)) {
 		// The hexes as the land cuts them: each keeps to its own territory, so their sides bend with the ground and run
 		// into the borders drawn above. What pick() in flow_terrain.gd answers is the same division.
 		int own_mark = marking ? cell_mark(cell_near(home, mine)) : 0;
-		float side = 1e3, room1 = -1.0, room2 = -1.0;      // pixels to the nearest side
-		int mark_e = 0, mark_t = 0, beyond = 0;
+		float side = 1e3, outer = 1e3, room1 = -1.0, room2 = -1.0;      // pixels to the nearest side, and to the nearest where the mark changes
+		int mark_e = 0, mark_t = 0, terr_e = -9, terr_t = -9, beyond = 0, across = 0;
 		vec2 c1 = cell_centre(cell_near(home, mine));
 		for (int i = 0; i < 7; i++) {
 			if (i == mine || ws[i].z <= 0.0) continue;
 			int mk = marking ? cell_mark(cell_near(home, i)) : 0;
+			int its = ids[i].g + ids[i].b * 256;
 			if (ids[i].r != region) {
-				if (ws[i].z > room1) { room1 = ws[i].z; mark_e = mk; }
-			} else if (ids[i].g + ids[i].b * 256 != terr) {
-				if (ws[i].z > room2) { room2 = ws[i].z; mark_t = mk; }
+				if (ws[i].z > room1) { room1 = ws[i].z; mark_e = mk; terr_e = its; }
+			} else if (its != terr) {
+				if (ws[i].z > room2) { room2 = ws[i].z; mark_t = mk; terr_t = its; }
 			} else {
 				vec2 c2 = cell_centre(cell_near(home, i));
 				vec2 to = (c2 - c1) / length(c2 - c1);
@@ -493,35 +494,49 @@ void fragment() {
 				float one = clamp(length(vec2(dot(n, dFdx(p)), dot(n, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
 				d = abs(d) / len / one;
 				if (d < side) { side = d; beyond = mk; }
+				if (mk != own_mark && d < outer) { outer = d; across = mk; }
 			}
 		}
-		bool parcel_edge = false;
-		if (s2.z > 0.0 && to_edge / epx < side) { side = to_edge / epx; beyond = mark_e; parcel_edge = true; }
+		// the territory's own border: how far off, and how brightly the land on its other side is lit
+		float rim = shore;
+		float lit_own = lifted(terr, own_mark), lit_far = 0.0;
+		if (shore < side) { side = shore; beyond = 0; }
+		if (own_mark != 0 && shore < outer) { outer = shore; across = 0; }
+		if (s2.z > 0.0) {
+			float d = to_edge / epx;
+			if (d < side) { side = d; beyond = mark_e; }
+			if (mark_e != own_mark && d < outer) { outer = d; across = mark_e; }
+			if (d < rim) { rim = d; lit_far = lifted(terr_e, mark_e); }
+		}
 		if (t2.z > 0.0) {
 			vec2 tn = normalize((t1.xy - t2.xy) * bend + 1e-6);
 			float one = clamp(length(vec2(dot(tn, dFdx(p)), dot(tn, dFdy(p)))) * dpr, px * 0.2, px * 5.0);
-			if (to_terr / one < side) { side = to_terr / one; beyond = mark_t; parcel_edge = true; }
+			float d = to_terr / one;
+			if (d < side) { side = d; beyond = mark_t; }
+			if (mark_t != own_mark && d < outer) { outer = d; across = mark_t; }
+			if (d < rim) { rim = d; lit_far = lifted(terr_t, mark_t); }
 		}
-		if (shore < side) { side = shore; beyond = 0; parcel_edge = true; }
-		if (own_mark > 0) {
-			bool red = own_mark >= 5;
-			float full = own_mark == 1 || own_mark == 2 ? 0.17 : own_mark == 3 ? 0.40 : own_mark == 4 ? 0.10 : own_mark == 5 ? 0.18 : own_mark == 7 ? 0.45 : 0.34;
-			float pool = 1.0 - smoothstep(0.0, 16.0, side + wob * 8.0);      // the wash gathers at the edge
-			if (own_mark >= 9) {
-				vec3 target = own_mark == 10 ? vec3(0.83, 0.55, 0.19) : vec3(0.21, 0.62, 0.54);
-				lay(marks, target, (own_mark == 10 ? 0.43 : 0.20) * (0.85 + 0.60 * pool));
-			} else if (own_mark == 8) lay(marks, mark_own, 0.16 * (0.80 + 0.70 * pool));
+		// a territory lit as a whole: white over its ground and a bold white line round it, no hexes inside
+		if (lit_own > 0.0) lay(marks, vec3(1.0), (lit_own < 1.5 ? 0.24 : lit_own < 2.5 ? 0.42 : 0.50) * drawn);
+		float lift = max(lit_own, lit_far);
+		if (lift > 0.0) {
+			float w = lift < 1.5 ? 2.6 : lift < 2.5 ? 4.4 : 5.0;
+			lay(marks, vec3(0.14, 0.11, 0.10), (1.0 - smoothstep(w * 0.5 + 0.6, w * 0.5 + 2.2, rim)) * 0.55 * drawn);
+			lay(marks, vec3(1.0), (1.0 - smoothstep(w * 0.5 - 0.35, w * 0.5 + 0.55, rim)) * drawn);
+		}
+		// marks laid hex by hex: reach and waiting orders are ruled round as one shape, what an army covers hex by hex
+		if (own_mark > 0 && own_mark < 9) {
+			bool red = own_mark == 5 || own_mark == 6;
+			float full = own_mark == 1 ? 0.17 : own_mark == 3 ? 0.40 : own_mark == 4 ? 0.10 : own_mark == 5 ? 0.18 : own_mark == 7 ? 0.45 : 0.34;
+			float pool = 1.0 - smoothstep(0.0, 16.0, (own_mark == 1 || own_mark == 8 ? outer : side) + wob * 8.0);      // the wash gathers at the edge
+			if (own_mark == 8) lay(marks, mark_own, 0.16 * (0.80 + 0.70 * pool));
 			else lay(marks, red ? vec3(0.74, 0.25, 0.18) : vec3(0.40, 0.55, 0.76), full * (0.80 + 0.70 * pool) * (1.0 + wob * 0.5));
 		}
-		int kind = max(own_mark % 8, beyond % 8);
-		int target_edge = max(own_mark, beyond);
-		if (target_edge >= 9) {
-			if (parcel_edge || beyond != own_mark) {
-				vec3 target_ink = target_edge == 10 ? vec3(0.56, 0.32, 0.09) : vec3(0.13, 0.42, 0.36);
-				rule(marks, side, target_edge == 10 ? 4.0 : 2.6, target_ink, 1.0);
-			}
-		} else if (kind > 0) rule(marks, side, kind >= 6 ? 3.6 : (kind == 3 ? 2.8 : 2.1), kind >= 5 ? MARK_RED : MARK_BLUE, kind == 5 ? 0.75 : 1.0);
-		else if (max(own_mark, beyond) == 8) rule(marks, side, 1.7, mark_own, 0.9);
+		int a = own_mark < 9 ? own_mark : 0, b = beyond < 9 ? beyond : 0, c3 = across < 9 ? across : 0;
+		int kind = max(a % 8, b % 8);
+		if (kind >= 4 && kind <= 6) rule(marks, side, kind == 6 ? 3.6 : 2.1, kind >= 5 ? MARK_RED : MARK_BLUE, kind == 5 ? 0.75 : 1.0);
+		else if (max(a % 8, c3 % 8) > 0) rule(marks, outer, max(a % 8, c3 % 8) >= 3 ? 2.8 : 2.1, MARK_BLUE, 1.0);
+		else if (max(a, c3) == 8) rule(marks, outer, 1.7, mark_own, 0.9);
 		else if (hex_grid > 0.0) lay(marks, MARK_BLUE * 0.7, (1.0 - smoothstep(0.3, 1.1, side)) * 0.55 * hex_grid * drawn);
 	}
 	over = marks;

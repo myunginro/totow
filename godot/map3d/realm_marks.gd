@@ -319,6 +319,13 @@ func _draw_links(far: float, flags: Array) -> void:
 		if a == null or b == null:
 			continue
 		var pts := _bow(a, b, 0.0 if l["kind"] != "sea" else 0.16)
+		# what carries goods is drawn by traffic.gd, on the road itself: only the number is added here
+		var course: PackedVector3Array = map.traffic.course(l["key"]) if map.traffic != null and not l["cut"] else PackedVector3Array()
+		if not course.is_empty():
+			pts = PackedVector2Array()
+			for i in 21:
+				var p: Vector3 = course[i * (course.size() - 1) / 20]
+				pts.append(map.cam.unproject_position(p) if not map.cam.is_position_behind(p) else a)
 		var col: Color = ALARM if bad else LINK_COL.get(l["kind"], INK)
 		var w := 2.5 + 4.0 * clampf(float(l["used"]) / maxf(1.0, l["cap"]), 0.0, 1.0)
 		var idle: bool = not bad and int(l["used"]) == 0
@@ -327,7 +334,10 @@ func _draw_links(far: float, flags: Array) -> void:
 			w = 1.5
 		if not show_links:      # only the troubled stretch, across the border
 			pts = pts.slice(6, 15)
-		if l["cut"]:
+		if not course.is_empty():
+			if bad:                       # a full one is still ruled in red
+				draw_polyline(pts, Color(col, 0.55), 3.0, true)
+		elif l["cut"]:
 			_dashes(pts.slice(0, pts.size() / 2 - 1), 1, w, col)
 			_dashes(pts.slice(pts.size() / 2 + 2), 1, w, col)
 		else:

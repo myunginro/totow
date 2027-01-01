@@ -544,6 +544,15 @@ func _mirror_ways() -> void:
 	ter.roads_changed()
 
 
+## The territory a link of this kind really ends in: the Port for a sea lane, else the town the roads run to.
+func way_end(rn: String, kind: String) -> String:
+	if kind == "sea":
+		for tid: String in _tids(rn):
+			if site(tid).get("builds", []).any(func(b): return b["id"] == "port"):
+				return tid
+	return _hub_tid(rn)
+
+
 ## The territory of a region that its ways run to: the Capital, else a town.
 func _hub_tid(rn: String) -> String:
 	var tids := _tids(rn)

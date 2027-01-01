@@ -772,7 +772,8 @@ func sites(pid: int) -> Dictionary:
 
 
 # ================================================================== links
-func link(pid: int, key: String, g := {}) -> Dictionary:
+## `ahead`: before the first Upkeep, work out what the next one will carry.
+func link(pid: int, key: String, g := {}, ahead := false) -> Dictionary:
 	if g.is_empty():
 		g = gather(pid)
 	var l: Dictionary = g["v"]["links"].get(key, {})
@@ -800,9 +801,49 @@ func link(pid: int, key: String, g := {}) -> Dictionary:
 		why = "Full: %d left behind" % left
 	elif l["kind"] == "sea" and cap <= 0:
 		why = "Needs a Port at both ends"
-	return {"key": key, "a": l["a"], "b": l["b"], "kind": l["kind"], "used": used, "cap": cap,
+	var way: Dictionary = l.get("way", {}).duplicate(true) if inside else {}
+	var planned := ahead and inside and _nothing_moved(g)
+	if planned:
+		var next: Dictionary = _forecast(g).get("links", {}).get(key, {})
+		way = next.get("way", {})
+	return {"key": key, "a": l["a"], "b": l["b"], "kind": l["kind"], "used": used, "cap": cap, "way": way, "planned": planned,
 		"goods": l.get("goods", {}).duplicate() if inside else {}, "left": left, "full": full, "cut": cut or stopped,
 		"why": why}
+
+
+## What moves on the map, for map3d/traffic.gd: the links whose load the viewer knows, and the ways from the viewer's own
+## deposits and plants to the town their region's road or rail runs from. Before the first Upkeep nothing has moved yet,
+## and what the next one will carry is shown ("planned").
+## {"links": [{"key", "kind", "from", "to" (territories), "a", "b", "way": {region it goes to: {good: n}}, "used", "cap",
+## "full", "cut", "owner"}], "feeds": [{"from", "to", "goods", "rn", "owner"}], "planned"}
+func traffic(pid: int) -> Dictionary:
+	var g := gather(pid)
+	var s: GameState = g["s"]
+	var out := {"links": [], "feeds": [], "planned": _nothing_moved(g)}
+	if e.land == null:
+		return out
+	for key: String in g["v"]["links"]:
+		var l := link(pid, key, g, true)
+		if l.is_empty():
+			continue
+		l["from"] = e.land.way_end(l["a"], l["kind"])
+		l["to"] = e.land.way_end(l["b"], l["kind"])
+		l["owner"] = _owner(l["a"]) if _owner(l["a"]) >= 0 else _owner(l["b"])
+		out["links"].append(l)
+	for rn: String in s.region_names:
+		if _owner(rn) != pid or know(pid, rn, g) < 3:
+			continue
+		var hub: String = e.land.way_end(rn, "road")
+		for tid: String in s.regions[rn]["terr"]:
+			var goods := _gives(rn, tid) if tid != hub else {}
+			goods.erase("Works")
+			if not goods.is_empty():
+				out["feeds"].append({"from": tid, "to": hub, "goods": goods, "rn": rn, "owner": pid})
+	return out
+
+
+func _nothing_moved(g: Dictionary) -> bool:
+	return g["s"].turn <= 1
 
 
 func _region_links(g: Dictionary, rn: String) -> Array:
@@ -1631,17 +1672,18 @@ func tip(pid: int, kind: String, id: Variant) -> Array:
 				elif v["next"] != "":
 					out.append(v["next"])
 		"link":
-			var l := link(pid, String(id), g)
+			var l := link(pid, String(id), g, true)
 			if l.is_empty():
 				return []
 			out.append("%s: %s to %s" % [LINKS.get(l["kind"], "Link"), _name(l["a"]), _name(l["b"])])
 			var inside: bool = maxi(know(pid, l["a"], g), know(pid, l["b"], g)) >= 3
-			out.append("%d of %d used" % [l["used"], l["cap"]] if inside else "Moves %d" % l["cap"])
-			var carried: Array = l["goods"].keys().map(func(x): return "%d %s" % [l["goods"][x], _good(x)])
-			if not carried.is_empty():
-				out.append(", ".join(carried))
-			if l["why"] != "":
-				out.append(l["why"])
+			var load_ := "%d of %d used" % [l["used"], l["cap"]] if inside and not l["planned"] else "Moves %d a round" % l["cap"]
+			out.append(load_ if l["why"] == "" else "%s. %s" % [load_, l["why"]])
+			for to: String in l["way"]:
+				var carried: Array = l["way"][to].keys().map(func(x): return "%d %s" % [l["way"][to][x], _good(x)])
+				out.append("%s to %s: %s" % ["Next Upkeep" if l["planned"] else "Carried", _name(to), ", ".join(carried)])
+			if inside and l["way"].is_empty():
+				out.append("Nothing moves on it")
 		"army":
 			var a := army(pid, int(id), g)
 			if a.is_empty():

@@ -38,6 +38,8 @@ func ask(point: Vector2) -> Control:
 ## [kind, id] under a point, given the control the pointer is on (null: nothing of the interface).
 func spot_at(point: Vector2, on: Control) -> Array:
 	var map = t.get("map3d") if t != null else null
+	if map != null and map.traffic != null:
+		map.traffic.cool()
 	var x: Node = on
 	while x is Control:
 		if x.has_meta(Kit.TIP):
@@ -51,6 +53,10 @@ func spot_at(point: Vector2, on: Control) -> Array:
 			return sign
 	if map.mh == null:
 		return []
+	# what runs along a road, a rail or a sea lane
+	var way: String = map.traffic.under(point) if map.traffic != null else ""
+	if way != "":
+		return ["link", way]
 	var hex: Vector2i = map.peek_hex(point, false)
 	if not map.mh.index.has(hex):
 		return []

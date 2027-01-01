@@ -53,7 +53,7 @@ s.v66 = {
  "sites": {tid: {"good": "" | good, "level": int, "limit": int, "slots": int,
      "builds": [{"id", "level": 1|2, "state": "ok"|"idle"|"damaged", "why": "", "ran": batches last Upkeep}], "mods": {}}},
  "links": {"a|b" (names sorted): {"a", "b", "kind": "track"|"barge"|"road"|"sea"|"rail", "river": bool, "bonus": int,
-     "cut": last round it is cut, "used": int, "cap": int, "goods": {good: n}, "foreign": int}},
+     "cut": last round it is cut, "used": int, "cap": int, "goods": {good: n}, "way": {region it goes to: {good: n}}, "foreign": int}},
  "nations": [per pid: {"profile": id, "orders": [{"card", "what", "at"}], "keep": "", "field": "Industry", "estates": [3],
      "stance": {estate: -1|0|1}, "petition": {}, "ignored": {estate: n}, "legacy": {id: round}, "legacy_private": [2 ids],
      "marks": {}, "history": [[I, P, C, D], ... last 2], "loans": [[rounds, gold]], "supply": ["armies", "rail", "plants"],
@@ -156,7 +156,8 @@ region(pid, rn) -> {"rn", "name", "owner": pid|-1, "npc", "who": words, "know", 
     "sites": [site(...)], "links": [link(...)], "claims": [pids], "occupied": {tid: pid}, "could": [words], "projects": [...]}
 site(pid, tid) -> {"tid", "rn", "name", "ground", "place", "good", "level", "limit", "slots", "free", "builds": [{"id", "name", "level", "state", "why", "takes": {}, "makes": {}, "staff"}],
     "gives": {good: n}, "state": "working"|"idle"|"damaged"|"occupied"|"empty", "why", "occupier", "project": {} | {"name", "done": 0..1, "left"}, "can": [words]}
-link(pid, key) -> {"key", "a", "b", "kind", "used", "cap", "goods", "left", "full": bool, "cut": bool, "why"}
+link(pid, key, g = {}, ahead = false) -> {"key", "a", "b", "kind", "used", "cap", "goods", "way", "planned", "left", "full": bool, "cut": bool, "why"}
+traffic(pid) -> {"links": [link views with "from"/"to" territories], "feeds": [{"from", "to", "goods"}], "planned": bool}   # what the map shows on the move
 army(pid, id) -> {"id", "owner", "general", "spec", "units": [{unit, hp}] or count only, "size", "power" or range, "ready", "supplied", "order", "aim"}
 plaque(pid, rn, lens) -> {"title", "ring": 0..3, "progress": 0..1, "icon", "number": words, "alert": icon|"", "tone": "own"|"rival"|"free"|"npc"|"old", "faded": bool, "col": Color|null}
 lens(pid, lens) -> {"regions": {rn: Color}, "legend": [[Color, words]], "links": bool, "arrows": [[from_rn, to_rn, words]]}
@@ -191,6 +192,13 @@ march.gd    plotting a march for the selected army (map path, cover, aim and cos
 ```
 
 Everything shown comes from `e.look`, `e.cards.check()` and `e.est.reaction()`; the screens work out no rule. Every order is sent with `send()` and can be undone from its seal. All text is short and plain; icons first (`Bits`). Sizes hold at 1600×900 and 1280×720.
+
+### Goods on the move, and highlights
+- `map3d/traffic.gd` (made in `set_realm_map()`) asks `look.traffic()` and draws it. Near the ground: wagon or lorry (Road), train (Rail), freighter (sea), barge (river), each with its goods on it (`pieces/carriers.gd`). Further off: arrowheads in the goods' colours (`flow_line.gdshader`). `NEAR` is the camera distance where one fades into the other. Call `traffic.forget()` when the state changes.
+- Vehicles follow the drawn roads (`flow.ways`, `flow.river_ways`). `traffic.under(point)` gives the link under the pointer, for the tip.
+- What is shown is what the last Upkeep carried (`way`); before the first Upkeep it is the forecast (`planned`).
+- A rival's `way` is blanked in `net/view.gd`. A rival's supply order is blank on an online copy too, so `economy._turns()` falls back to the usual one in forecasts.
+- Highlights: `MARK` site (on offer), lit (under the pointer), picked (chosen) cover a whole territory: a white wash and a bold white border (`lifted()` in `ink_ground.gdshader`). No lines round the small hexes. Only an army's reach and cover are still marked by hex.
 
 ## Shared names
 

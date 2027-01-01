@@ -58,6 +58,7 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `map3d/yield_marks.gd`: the layer of goods and troubles over each territory, from further off over each region (Y in the game; `game.gd _land_gives()` fills it).
 - `map3d/round_play.gd`: acts out `state.playback` on the map after a round. `map3d/pieces/`: unit and ship models; `army_mass.gd`
   is an army on the map (ranks of men or counters, setting `army_style`), held together by the outline of `army_ring.gdshader`, which stays off whatever writes 7 in the stencil.
+- `map3d/traffic.gd`: goods on the move in V6.6 (vehicles near, arrowheads far); models in `map3d/pieces/carriers.gd`.
 - `map3d/minihex.gd`: MiniHex grid: territory per small hex, height levels, fog.
 - `map3d/relief.gd`: smooth-elevation prototype, visual only.
 - `map3d/tiles/`: modular tile parts (`terrain_tiles.gd`), road/river ribbons (`road_ribbons.gd`).
@@ -73,7 +74,7 @@ The Godot project is in `godot/`. Paths below are relative to it unless they sta
 - `ui/alerts.gd`: what needs the player's attention each turn (`alert_slips.gd` draws it).
 - `ui/card_shape.gd`: the picture window of each kind of card, on one common sheet (`fm_card.gd` draws them).
 - The first click on the map takes a region (`light_region()`), the next one a territory inside it (`choose_territory()`); `game.gd _lit_region()`. The ground shader rules these lines.
-- Planning marks (reach, cover, places on offer, waiting orders) are drawn by the ground itself, each small hex cut as the land is: `Map3D._mark()` -> `flow.mark()` (kinds in `MARK`). The floating tiles (`_tile`) are only for the old stepped look.
+- Planning marks (reach, cover, places on offer, waiting orders) are drawn by the ground itself, each small hex cut as the land is: `Map3D._mark()` -> `flow.mark()` (kinds in `MARK`). A highlighted territory is a white wash with a bold white border, never its small hexes. The floating tiles (`_tile`) are only for the old stepped look.
 - `ui/card_tips.gd`: keyword boxes at a card's edge (`data/v4/keywords.json`); cards have no other tooltip. `ui/land_tip.gd`: the tip over a territory. `ui/works_gauge.gd`: Works.
 - `ui/panels/muster_pop.gd`: the popup that raises units (a region card's Muster, or General Mobilisation's up to X).
 - `ui/region_parts.gd`: a region as a whole, the lands held and the rest (greyed and locked), for its card and the side panel.

@@ -310,8 +310,9 @@ func light(under: String, chosen: String, under_region := "", chosen_region := "
 		m.set_shader_parameter("lit_region", Vector2i(_region_no.get(under_region, -1), _region_no.get(chosen_region, -1)))
 
 
-## What a hex can be marked as while planning. Where two marks meet, the higher one rules the line between them.
-const MARK := {"range": 1, "site": 2, "spot": 3, "more": 4, "maybe": 5, "cover": 6, "lit": 6, "lit_spot": 7, "order": 8, "destination": 9, "destination_hover": 10}
+## What a hex can be marked as while planning. Up to 8 the hexes themselves are meant: an army's reach and ground, and the
+## spot where a building would stand. From 9 on the whole territory is: white, with a white line round it and none inside.
+const MARK := {"range": 1, "spot": 3, "more": 4, "maybe": 5, "cover": 6, "lit_spot": 7, "order": 8, "site": 9, "lit": 10, "picked": 11}
 var _mark_tex: ImageTexture
 
 ## V6.6: how firmly land is held. Claimed and disputed land is hatched, occupied land striped, integrated land painted full.
@@ -466,7 +467,14 @@ func _river_lines(state) -> Array:
 				if not adj.has(ends[e]):
 					adj[ends[e]] = []
 				adj[ends[e]].append(ends[1 - e])
-	return _curves(adj, spot, 1)
+	river_ways.clear()
+	return _curves(adj, spot, 1, true, river_ways)
+
+
+## The drawn ways piece by piece, so that what travels on them stays on the line: two neighbouring hexes, the lower index
+## first -> the points between them. Of the rivers the same between the corners they run along.
+var ways := {}
+var river_ways := {}
 
 
 func _net_lines(state, net: Dictionary, links: Dictionary, skip: Dictionary) -> Array:
@@ -487,12 +495,12 @@ func _net_lines(state, net: Dictionary, links: Dictionary, skip: Dictionary) -> 
 			if not adj.has(e[0]):
 				adj[e[0]] = []
 			adj[e[0]].append(e[1])
-	return _curves(adj, spot, 1, false)
+	return _curves(adj, spot, 1, false, ways)
 
 
 ## Smooth lines through chains of spots. `bent`: the spots are on the regular grid and the lines bend with the ground;
 ## otherwise they are already where they are drawn, and the lines keep their own easy curves.
-func _curves(adj: Dictionary, spot: Dictionary, ease: int, bent := true) -> Array:
+func _curves(adj: Dictionary, spot: Dictionary, ease: int, bent := true, pieces := {}) -> Array:
 	var out: Array = []
 	for chain in Ribbons._chains(adj):
 		var pts: Array[Vector2] = []
@@ -510,10 +518,16 @@ func _curves(adj: Dictionary, spot: Dictionary, ease: int, bent := true) -> Arra
 				line.append(unwarp(p) if bent else p)
 		line.append(unwarp(pts[-1]) if bent else pts[-1])
 		out.append(line)
+		for k in chain.size() - 1:
+			var piece := line.slice(k * 6, k * 6 + 7)
+			if chain[k] > chain[k + 1]:
+				piece.reverse()
+			pieces[Vector2i(mini(chain[k], chain[k + 1]), maxi(chain[k], chain[k + 1]))] = piece
 	return out
 
 
 func _line_sets(state) -> Array:
+	ways.clear()
 	return [_rivers, _net_lines(state, state.road, state.road_links, state.rail_links), _net_lines(state, state.rail, state.rail_links, {})]
 
 

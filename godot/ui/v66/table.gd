@@ -193,6 +193,7 @@ func _build_map() -> void:
 	map3d.realm.ask = _ask_plaque
 	map3d.realm.ask_links = _ask_links
 	map3d.realm.ask_site = _ask_site
+	map3d.traffic.ask = func() -> Dictionary: return look.traffic(me) if look != null else {"links": [], "feeds": []}
 	map3d.marks.relation = func(q: int) -> String:
 		return "" if q == me else ("m_war" if m.rules.at_war(me, q) else ("m_ally" if m.rules.dip.open_border(q, me) else ""))
 	map3d.set_bird(App.settings["bird_eye"], true)
@@ -624,6 +625,7 @@ func _refresh_map() -> void:
 	map3d.realm.chosen = _chosen_region()
 	map3d.realm.glow = _glow
 	map3d.realm.forget()
+	map3d.traffic.forget()
 	if sig != _shown_sig:
 		_shown_sig = sig
 		map3d.viewer = viewer
@@ -1353,6 +1355,7 @@ func _update_drag(at: Vector2) -> void:
 		return
 	_drag_key = key
 	_aim_box = _box_of(there)
+	map3d.show_sites(_lit_tids(), "", str(there.get("tid", "")))
 	for c in preview.get_children():
 		preview.remove_child(c)
 		c.queue_free()

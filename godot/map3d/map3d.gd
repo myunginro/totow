@@ -29,6 +29,7 @@ const PlanMarks := preload("res://map3d/plan_marks.gd")
 const CITY_COL := Color("#6f3f66")
 const YieldMarks := preload("res://map3d/yield_marks.gd")
 const RealmMarks := preload("res://map3d/realm_marks.gd")
+const Traffic := preload("res://map3d/traffic.gd")
 const Feedback := preload("res://map3d/fx/feedback.gd")
 const RoundPlay := preload("res://map3d/round_play.gd")
 
@@ -1178,6 +1179,7 @@ var hex_grid := false
 ## "lens": bool}. Set by the game screen.
 var realm_paint := Callable()
 var realm: RealmMarks             # its plaques, links and arrows
+var traffic: Traffic              # goods on the move along its links
 
 
 func set_realm_map(paint: Callable) -> void:
@@ -1185,6 +1187,9 @@ func set_realm_map(paint: Callable) -> void:
 	realm = RealmMarks.new()
 	realm.map = self
 	add_child(realm)
+	traffic = Traffic.new()
+	traffic.map = self
+	world.add_child(traffic)
 	set_campaign_map(true)
 	if yields != null:
 		yields.on = false
@@ -2681,12 +2686,11 @@ func _mark() -> void:
 	for tid in _sites:
 		for i in mh.hexes_of.get(tid, []):
 			var k: Vector2i = mh.keys[i]
-			if drop_preview:
-				marks[k] = "destination_hover" if tid == _site_lit else "destination"
-				continue
-			marks[k] = ("lit_spot" if tid == _site_lit else "spot") if _site_spots.has(k) else ("lit" if tid == _site_lit else "site")
-			if _picked_sites != null:      # settling: the picks in red, the pointed-at one a stronger blue
-				marks[k] = "lit_spot" if _picked_sites.has(tid) else ("spot" if tid == _site_lit else "site")
+			marks[k] = "lit" if tid == _site_lit else "site"
+			if _picked_sites != null:      # settling: the picks stay lit, the pointed-at one a little less
+				marks[k] = "picked" if _picked_sites.has(tid) else marks[k]
+			elif _site_spots.has(k) and not drop_preview:
+				marks[k] = "lit_spot" if tid == _site_lit else "spot"
 	for k in _covered:
 		marks[k] = _covered[k]
 	if viewer >= 0 and not _ordered.is_empty():
