@@ -10,7 +10,6 @@ const MEASURES := ["Industry", "Prosperity", "Commerce", "Dominion"]
 const MEASURE_ICON := {"Industry": "works", "Prosperity": "people", "Commerce": "trade", "Dominion": "land"}
 const FULL := 25.0             # the most a measure can give; 20 is the goal
 const LEGACY_MOST := 4
-const ROUNDS := 8
 const LENSES := [["realm", "land", "Realm", "Owner, stage and what each region sends out."],
 	["supply", "supply", "Supply", "Who is fed and supplied, and the load on each link."],
 	["trade", "trade", "Trade", "Partners, contracts and blocked routes."],
@@ -109,7 +108,7 @@ func _standing() -> void:
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", -3)
 	names.add_child(FM.label(String(t.m.state.players[me].civ), 15, FM.INK, "strong"))
-	names.add_child(FM.label("Round %d of %d · %d points" % [t.m.state.turn, ROUNDS, total], 13, FM.INK_SOFT))
+	names.add_child(FM.label("Round %d of %d · %d points" % [t.m.state.turn, t.m.state.rounds, total], 13, FM.INK_SOFT))
 	v.add_child(FM.row([crest, names], 6))
 
 	for k in MEASURES:

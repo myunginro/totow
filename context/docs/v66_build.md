@@ -290,3 +290,14 @@ Names added: `army.passage`, `army.siege_gun`, `army.siege_train`, `regions[rn].
 - A reshuffle paid for with Gold that only arrives later in the round fails at resolve.
 - Private discovery of Wonders. Machines and Arms use borrowed icons.
 - Stage 7: three-beat battle, ships and sea missions, computer players, more than four nations, national estates.
+
+## Named starts
+A setup may carry `"scenario": "<name>"`. `Match.create` then calls `core/v66/scenario.gd` `apply()` after
+`Rules.setup()` and before the first round, so a save of such a game replays like any other (the save format is
+unchanged). It must draw only on its own generator, seeded from the setup, and work through the parts' own
+functions. Unknown names and `""` change nothing. One start so far, `war_test`: round 6 of 20, four developed
+nations with roads, rail, ports, a sea lane and contracts, the first two seats at war with armies in reach of each
+other, the other two at war as well. `tools/make_war_save.gd` checks it and writes "War test, one seat" and
+"War test, hot seat" into the V6.6 save folder (nothing is written if a check fails); `tests/test_v66_scenario.gd`
+covers it. The saves replay from the setup, so a change to the opening or the rules changes what they load:
+run the tool again after such changes.

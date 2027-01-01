@@ -6,6 +6,7 @@ const Cursor := preload("res://ui/cursor.gd")
 const Loading := preload("res://ui/loading.gd")
 const InkLook := preload("res://map3d/ink/ink_look.gd")
 const ArmyMass := preload("res://map3d/pieces/army_mass.gd")
+const Traffic := preload("res://map3d/traffic.gd")
 
 signal applied(pid: int, cmd: Dictionary)
 signal game_changed
@@ -16,7 +17,7 @@ var settings := {
 	"master": 0.8, "music": 0.6, "sfx": 0.8, "fullscreen": false, "ui_scale": 1.0, "anim_speed": 1.0,
 	"autosave": true, "difficulty": "normal", "map_view": "3d", "confirm_end_turn": false,
 	"confirm_alerts": true, "confirm_choices": true, "reduced_motion": false, "bird_eye": false, "yields": false, "army_style": "men", "paper_grain": false, "yields_v65": true,
-	"shadows": true, "aa": 4, "vsync": true, "max_fps": 0,
+	"shadows": true, "aa": 4, "vsync": true, "max_fps": 0, "vehicle_size": 0.33,
 	"online_name": "", "online_address": "127.0.0.1", "online_port": Net.DEFAULT_PORT,
 }
 var edition: String:
@@ -111,6 +112,7 @@ func apply_graphics() -> void:
 	InkLook.shadows = bool(settings["shadows"])
 	ArmyMass.style = str(settings["army_style"])
 	InkLook.grain = bool(settings["paper_grain"])
+	Traffic.size = float(settings["vehicle_size"])
 	var cap := int(settings["max_fps"])
 	if cap > 0 or _capped:          # "none" leaves alone what the engine was started with
 		Engine.max_fps = cap

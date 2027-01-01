@@ -506,7 +506,8 @@ func close() -> void:
 			history.pop_front()
 		_turning_points(p.pid)
 	_publish()
-	if s.turn >= int(_q()["final_after"]) and s.turn < s.rounds and not s.stats.has("countdown_from"):
+	# the data counts for a game of its own length; a longer one has its final session as many rounds before the end
+	if s.turn >= s.rounds - int(_q()["rounds"]) + int(_q()["final_after"]) and s.turn < s.rounds and not s.stats.has("countdown_from"):
 		s.stats["countdown_from"] = s.turn
 		s.emit("countdown", {"text": "The final session begins. %d rounds remain." % (s.rounds - s.turn)})
 	if s.turn >= s.rounds:

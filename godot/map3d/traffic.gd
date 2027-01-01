@@ -14,6 +14,8 @@ const SPEED := {"road": 0.13, "rail": 0.26, "sea": 0.16, "barge": 0.10}
 const WIDE := {"road": 11.0, "rail": 12.0, "sea": 12.0, "barge": 11.0, "feed": 8.0}
 const REACH := 12.0                  # pixels from a line that still count as on it
 
+static var size := 0.33              # of the models as carriers.gd builds them; App.settings "vehicle_size"
+
 var map                              # Map3D
 var ask := Callable()                # () -> look.traffic()
 
@@ -91,7 +93,7 @@ func _add(key: String, from: String, to: String, kind: String, goods: Dictionary
 	var names: Array = goods.keys()
 	names.sort_custom(func(a, b): return goods[a] > goods[b] if goods[a] != goods[b] else a < b)
 	var mi := MeshInstance3D.new()
-	mi.mesh = _ribbon(pts)
+	mi.mesh = _ribbon(pts, way)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
@@ -159,19 +161,24 @@ func _send(run: Dictionary, nodes: Array, at: float, lap: float, aside: float) -
 
 
 # ------------------------------------------------------------------ moving
+## A nation knows where its own ships are, also far from any coast it can see; on land the fog hides what it hides.
+func _seen(way: String, p: Vector3) -> bool:
+	return way == "sea" or map.fog_at(Vector2(p.x, p.z)) > 0
+
+
 func _roll(r: Dictionary, delta: float, near: float) -> void:
 	r["at"] = fposmod(r["at"] + delta * r["speed"], r["lap"])
 	var pts: PackedVector3Array = r["run"]["pts"]
 	var long := (pts.size() - 1) * STEP
 	for n in r["nodes"]:
 		var node: MeshInstance3D = n[0]
-		var d: float = r["at"] - n[1]
+		var d: float = r["at"] - n[1] * size    # the cars close up as the train gets smaller
 		if near <= 0.0 or d <= 0.0 or d >= long:
 			node.visible = false
 			continue
 		var p := _on(pts, d)
 		var ahead := _on(pts, minf(d + 0.07, long)) - _on(pts, maxf(d - 0.07, 0.0))
-		if ahead.length_squared() < 1e-8 or map.fog_at(Vector2(p.x, p.z)) == 0 or not map.cam.is_position_in_frustum(p):
+		if ahead.length_squared() < 1e-8 or not _seen(r["run"]["way"], p) or not map.cam.is_position_in_frustum(p):
 			node.visible = false
 			continue
 		var right := ahead.cross(Vector3.UP).normalized()
@@ -179,10 +186,10 @@ func _roll(r: Dictionary, delta: float, near: float) -> void:
 		if r["run"]["way"] == "sea":
 			p.y += sin(Time.get_ticks_msec() * 0.0017 + r["lap"] * 9.0) * 0.004
 		# they grow out of the town they leave and shrink into the one they reach
-		var size := near * smoothstep(0.0, 0.16, d) * smoothstep(0.0, 0.16, long - d)
-		node.visible = size > 0.02
+		var grown := near * smoothstep(0.0, 0.16, d) * smoothstep(0.0, 0.16, long - d)
+		node.visible = grown > 0.02
 		if node.visible:
-			node.transform = Transform3D(Basis.looking_at(-ahead, Vector3.UP).scaled(Vector3.ONE * size), p)
+			node.transform = Transform3D(Basis.looking_at(-ahead, Vector3.UP).scaled(Vector3.ONE * grown * size), p)
 
 
 func _on(pts: PackedVector3Array, d: float) -> Vector3:
@@ -403,14 +410,14 @@ func _drape(line: PackedVector2Array, way: String) -> PackedVector3Array:
 	return out
 
 
-func _ribbon(pts: PackedVector3Array) -> ArrayMesh:
+func _ribbon(pts: PackedVector3Array, way: String) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in pts.size():
 		var d := pts[mini(k + 1, pts.size() - 1)] - pts[maxi(k - 1, 0)]
 		var right := Vector3(-d.z, 0, d.x).normalized()
 		var end := minf(k, pts.size() - 1 - k) * STEP
-		st.set_color(Color(1, 1, 1, (1.0 if map.fog_at(Vector2(pts[k].x, pts[k].z)) > 0 else 0.0) * smoothstep(0.0, 0.2, end)))
+		st.set_color(Color(1, 1, 1, (1.0 if _seen(way, pts[k]) else 0.0) * smoothstep(0.0, 0.2, end)))
 		for s in [-1.0, 1.0]:
 			st.set_normal(right)
 			st.set_uv(Vector2(k * STEP, s))
@@ -448,7 +455,7 @@ func under(at: Vector2) -> String:
 			var line := PackedVector2Array()
 			for k in range(0, run["pts"].size(), 3):
 				var p: Vector3 = run["pts"][k]
-				if not map.cam.is_position_behind(p) and map.fog_at(Vector2(p.x, p.z)) > 0:
+				if not map.cam.is_position_behind(p) and _seen(run["way"], p):
 					line.append(map.cam.unproject_position(p))
 			_flat.append([run["key"], line])
 	var best := REACH

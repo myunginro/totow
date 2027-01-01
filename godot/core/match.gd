@@ -42,6 +42,9 @@ static func create(seats: int, world_seed: int, human_seats: Array = [], world: 
 		m.rules.cpu_decider = Callable(ai, "decide")
 	m.brain = ai
 	m.rules.setup(setup_opts.get("civs", []), setup_opts.get("foci", []), human_seats)
+	# a named start (core/v66/scenario.gd) is part of the setup, so that a save of it replays
+	if m.rules.v66 != null and String(setup_opts.get("scenario", "")) != "":
+		load("res://core/v66/scenario.gd").apply(m.rules.v66, setup_opts["scenario"])
 	m.round_mode = str(setup_opts.get("round_mode", "ready"))
 	m.last_player_clock = int(setup_opts.get("last_player_clock", 60))
 	m.plan_seconds = int(setup_opts.get("plan_seconds", 120))
@@ -97,7 +100,8 @@ static func from_setup(setup: Dictionary) -> Match:
 	return create(seats, int(setup.get("seed", 1)), humans, world,
 		({"rounds": setup["rounds"]} if setup.has("rounds") else {}).merged({"civs": setup.get("civs", []), "foci": setup.get("foci", []), "difficulty": diffs,
 		"edition": setup.get("edition", GameEdition.UNNAMED), "rules": setup.get("rules", {}), "round_mode": setup.get("rules", {}).get("round_mode", "ready"),
-		"plan_seconds": setup.get("rules", {}).get("plan_seconds", 120)}).merged({"secret_seed": setup["secret_seed"]} if setup.has("secret_seed") else {}))
+		"plan_seconds": setup.get("rules", {}).get("plan_seconds", 120),
+		"scenario": setup.get("scenario", "")}).merged({"secret_seed": setup["secret_seed"]} if setup.has("secret_seed") else {}))
 
 
 func _begin_round() -> void:

@@ -25,6 +25,7 @@ static func build(page: String, box: VBoxContainer, changed := Callable(), opts 
 			note.name = "ScaleNote"
 			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			box.add_child(note)
+			_slider(box, w, "vehicle_size", "Trains, trucks and ships", 0.15, 1.0, 0.01, _percent)
 			_switch(box, w, "shadows", "Shadows")
 			_switch(box, w, "paper_grain", "Paper grain", "The grainy paper texture laid over the map")
 			_choice(box, w, "aa", "Smooth edges", [["Off", 0], ["2×", 2], ["4×", 4]])
@@ -52,7 +53,7 @@ static func _put(w: Dictionary, key: String, value: Variant) -> void:
 	match key:
 		"fullscreen":
 			App.apply_window()
-		"shadows", "aa", "vsync", "max_fps", "army_style", "paper_grain":
+		"shadows", "aa", "vsync", "max_fps", "army_style", "paper_grain", "vehicle_size":
 			App.apply_graphics()
 		"master", "music", "sfx":
 			App.apply_audio()

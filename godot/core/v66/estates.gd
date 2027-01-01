@@ -251,7 +251,7 @@ func possible(pid: int, task: String) -> bool:
 func _offer(p: PlayerState, last: String) -> void:
 	var n := _nation(p.pid)
 	var three: Array = n["estates"]
-	if three.is_empty() or e.s.turn >= int(Data66.table("standing")["rounds"]) - 1:
+	if three.is_empty() or e.s.turn >= e.s.rounds - 1:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([e.s.secret_seed, e.s.turn, "petition", p.pid])
